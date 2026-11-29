@@ -24,17 +24,6 @@
 namespace resource_managers {
 
 auto
-convertImageToFrame(const QImage& image) -> std::unique_ptr<QVideoFrame>
-{
-    auto frame = std::make_unique<QVideoFrame>(
-      QVideoFrameFormat(image.size(), QVideoFrameFormat::Format_RGBA8888));
-    frame->map(QVideoFrame::WriteOnly);
-    std::copy(image.bits(), image.bits() + image.sizeInBytes(), frame->bits(0));
-    frame->unmap();
-    return frame;
-}
-
-auto
 prepareBmp(QImage image) -> QImage
 {
     if (image.isNull()) {
@@ -175,7 +164,7 @@ prepareBga(std::array<BgaResources::Track, 4> tracks,
                   return result;
               }
               if (!image.isNull()) {
-                  result.image = *convertImageToFrame(image);
+                  result.image = QVideoFrame{ image };
               } else {
                   result.videoPath =
                     archived ? assetStore->materialize(filePath, &cancelled)

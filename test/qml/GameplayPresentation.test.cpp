@@ -296,3 +296,42 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     INFO(warnings.join('\n').toStdString());
     CHECK(warnings.isEmpty());
 }
+
+TEST_CASE("BGA output routes bitmap and mixed layers and clears their frames",
+          "[qml][Bga][StandardGameplayFlow][GameplayPresentation]")
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.loadFromModule("RhythmGameQml", "BgaLayerOutput");
+    INFO(component.errorString().toStdString());
+    REQUIRE(component.isReady());
+
+    QImage pixels(19, 11, QImage::Format_RGBA8888);
+    pixels.fill(Qt::red);
+    QVideoFrame frame(pixels);
+    QMediaPlayer movie;
+    using namespace std::chrono_literals;
+    qml_components::Bga stills({}, { { 0ns, &frame } });
+    qml_components::Bga mixed({ { 1s, &movie } }, { { 0ns, &frame } });
+    std::unique_ptr<QObject> output(component.createWithInitialProperties(
+      { { "bgaLayer", QVariant::fromValue(&stills) } }));
+    REQUIRE(output);
+    auto* bitmapSink = output->property("videoSink").value<QVideoSink*>();
+    REQUIRE(bitmapSink);
+    stills.setVideoSink(bitmapSink);
+    stills.update(1ns);
+    CHECK(output->property("sourceRect").toRectF().size() == QSizeF(19, 11));
+    REQUIRE(QMetaObject::invokeMethod(output.get(), "clearOutput"));
+    CHECK_FALSE(bitmapSink->videoFrame().isValid());
+    CHECK(output->property("sourceRect").toRectF().size().isEmpty());
+
+    output->setProperty("bgaLayer", QVariant::fromValue(&mixed));
+    auto* movieSink = output->property("videoSink").value<QVideoSink*>();
+    REQUIRE(movieSink);
+    CHECK(movieSink != bitmapSink);
+    mixed.setVideoSink(movieSink);
+    mixed.update(1ns);
+    CHECK(movieSink->videoFrame() == frame);
+    mixed.update(2s);
+    CHECK(movie.videoSink() == movieSink);
+}

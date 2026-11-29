@@ -35,6 +35,7 @@ class Bga : public QObject
      */
     Q_PROPERTY(QVideoSink* videoSink READ getVideoSink WRITE setVideoSink NOTIFY
                  videoSinkChanged)
+    Q_PROPERTY(bool bitmapOnly READ isBitmapOnly CONSTANT)
     QPointer<QVideoSink> videoSink = nullptr;
     std::vector<std::pair<std::chrono::nanoseconds, QMediaPlayer*>> videoFiles;
     decltype(videoFiles)::iterator currentVideoFile = videoFiles.begin();
@@ -49,6 +50,7 @@ class Bga : public QObject
         videoFiles,
       std::vector<std::pair<std::chrono::nanoseconds, QVideoFrame*>> images,
       QObject* parent = nullptr);
+    auto isBitmapOnly() const -> bool { return videoFiles.empty(); }
     auto getVideoSink() const -> QVideoSink*;
     void setVideoSink(QVideoSink* newVideoSink);
     void update(std::chrono::nanoseconds offsetFromStart);

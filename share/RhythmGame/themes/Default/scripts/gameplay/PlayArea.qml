@@ -360,7 +360,12 @@ Item {
     GhostScore {
         id: ghostScore
         fontFile: playArea.vars.ghostScoreFont
-        points: playArea.score.points - playArea.pointTarget
+        Binding {
+            target: ghostScore
+            property: "points"
+            value: playArea.score.points - playArea.pointTarget
+            delayed: true
+        }
 
         color: {
             if (!playArea.pointTargetAvailable

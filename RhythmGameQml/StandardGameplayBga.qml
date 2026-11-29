@@ -1,5 +1,4 @@
 import QtQuick
-import QtMultimedia
 import RhythmGameQml
 
 /*!
@@ -60,24 +59,26 @@ Item {
         height: Math.max(videoBase.sourceRect.height, videoLayer.sourceRect.height, videoLayer2.sourceRect.height, videoPoor.sourceRect.height, 256)
         scale: Math.min(root.width / width, root.height / height)
 
-        VideoOutput {
+        BgaLayerOutput {
             id: videoBase
+            bgaLayer: bgaState.bga?.layers[0] || null
             anchors.centerIn: parent
             width: sourceRect.width || 256
             height: sourceRect.height || 256
             Binding {
-                target: bgaState.bga?.layers[0] || null
+                target: videoBase.bgaLayer
                 property: "videoSink"
                 value: videoBase.videoSink
             }
         }
-        VideoOutput {
+        BgaLayerOutput {
             id: videoLayer
+            bgaLayer: bgaState.bga?.layers[1] || null
             anchors.centerIn: parent
             width: sourceRect.width || 256
             height: sourceRect.height || 256
             Binding {
-                target: bgaState.bga?.layers[1] || null
+                target: videoLayer.bgaLayer
                 property: "videoSink"
                 value: videoLayer.videoSink
             }
@@ -89,13 +90,14 @@ Item {
                 hideSource: true
             }
         }
-        VideoOutput {
+        BgaLayerOutput {
             id: videoLayer2
+            bgaLayer: bgaState.bga?.layers[2] || null
             anchors.centerIn: parent
             width: sourceRect.width || 256
             height: sourceRect.height || 256
             Binding {
-                target: bgaState.bga?.layers[2] || null
+                target: videoLayer2.bgaLayer
                 property: "videoSink"
                 value: videoLayer2.videoSink
             }
@@ -107,14 +109,15 @@ Item {
                 hideSource: true
             }
         }
-        VideoOutput {
+        BgaLayerOutput {
             id: videoPoor
+            bgaLayer: bgaState.bga?.layers[3] || null
             anchors.centerIn: parent
             width: sourceRect.width || 256
             height: sourceRect.height || 256
             visible: poorTimer.running
             Binding {
-                target: bgaState.bga?.layers[3] || null
+                target: videoPoor.bgaLayer
                 property: "videoSink"
                 value: videoPoor.videoSink
             }

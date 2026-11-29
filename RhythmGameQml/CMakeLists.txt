@@ -138,6 +138,8 @@ set(LR2_SKIN_SHADERS
 )
 
 set(RHYTHM_GAME_QML_SOURCES
+        BgaBitmapOutput.h
+        BgaBitmapOutput.cpp
         ScreenContexts.h
         ScreenContexts.cpp
         FontResolver.h
@@ -187,6 +189,7 @@ set(RHYTHM_GAME_QML_FILES
         StandardResultInput.qml
         StandardChartRetry.qml
         StandardGameplayFlow.qml
+        BgaLayerOutput.qml
         StandardGameplayBga.qml
         StandardGameplaySpeedControls.qml
         StandardGameplayTarget.qml
@@ -230,6 +233,7 @@ qt_policy(SET QTP0005 NEW)
 qt_add_qml_module(RhythmGame_qml
         URI RhythmGameQml
         VERSION 1.0
+        DEPENDENCIES QtQuick QtMultimedia
         SOURCES
         ${RHYTHM_GAME_QML_SOURCES}
         QML_FILES

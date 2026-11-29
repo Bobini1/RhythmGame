@@ -96,10 +96,10 @@ Item {
         let layer2 = bgaLayer(container, 2);
         let poor = bgaLayer(container, 3);
 
-        if (base && base.videoSink === baseSink) base.videoSink = null;
-        if (layer && layer.videoSink === layerSink) layer.videoSink = null;
-        if (layer2 && layer2.videoSink === layer2Sink) layer2.videoSink = null;
-        if (poor && poor.videoSink === poorSink) poor.videoSink = null;
+        if (base && videoBase.ownsSink(base.videoSink)) base.videoSink = null;
+        if (layer && videoLayer.ownsSink(layer.videoSink)) layer.videoSink = null;
+        if (layer2 && videoLayer2.ownsSink(layer2.videoSink)) layer2.videoSink = null;
+        if (poor && videoPoor.ownsSink(poor.videoSink)) poor.videoSink = null;
 
         attachedBga = null;
         clearOutput();
@@ -127,22 +127,22 @@ Item {
 
         if (base && drawBaseLayer) {
             base.videoSink = baseSink;
-        } else if (base && base.videoSink === baseSink) {
+        } else if (base && videoBase.ownsSink(base.videoSink)) {
             base.videoSink = null;
         }
         if (layer && drawAdditionalLayers) {
             layer.videoSink = layerSink;
-        } else if (layer && layer.videoSink === layerSink) {
+        } else if (layer && videoLayer.ownsSink(layer.videoSink)) {
             layer.videoSink = null;
         }
         if (layer2 && drawAdditionalLayers) {
             layer2.videoSink = layer2Sink;
-        } else if (layer2 && layer2.videoSink === layer2Sink) {
+        } else if (layer2 && videoLayer2.ownsSink(layer2.videoSink)) {
             layer2.videoSink = null;
         }
         if (poor && drawPoorLayer) {
             poor.videoSink = poorSink;
-        } else if (poor && poor.videoSink === poorSink) {
+        } else if (poor && videoPoor.ownsSink(poor.videoSink)) {
             poor.videoSink = null;
         }
 
@@ -197,28 +197,31 @@ Item {
             angle: root.currentState ? root.currentState.angle : 0
         }
 
-        VideoOutput {
+        BgaLayerOutput {
             id: videoBase
+            fillMode: VideoOutput.Stretch
+            bgaLayer: root.bgaLayer(root.bgaContainer, 0)
 
             anchors.fill: parent
-            fillMode: VideoOutput.Stretch
             visible: root.drawBaseLayer
         }
 
-        VideoOutput {
+        BgaLayerOutput {
             id: videoLayer
+            fillMode: VideoOutput.Stretch
+            bgaLayer: root.bgaLayer(root.bgaContainer, 1)
 
             anchors.fill: parent
-            fillMode: VideoOutput.Stretch
             visible: root.drawAdditionalLayers
             z: 1
         }
 
-        VideoOutput {
+        BgaLayerOutput {
             id: videoLayer2
+            fillMode: VideoOutput.Stretch
+            bgaLayer: root.bgaLayer(root.bgaContainer, 2)
 
             anchors.fill: parent
-            fillMode: VideoOutput.Stretch
             visible: root.drawAdditionalLayers
             z: 2
         }
@@ -249,11 +252,12 @@ Item {
             }
         }
 
-        VideoOutput {
+        BgaLayerOutput {
             id: videoPoor
+            fillMode: VideoOutput.Stretch
+            bgaLayer: root.bgaLayer(root.bgaContainer, 3)
 
             anchors.fill: parent
-            fillMode: VideoOutput.Stretch
             visible: root.drawPoorLayer && root.poorVisible
             z: 3
         }

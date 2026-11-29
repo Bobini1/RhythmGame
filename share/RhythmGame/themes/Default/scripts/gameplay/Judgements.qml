@@ -95,12 +95,15 @@ Item {
         Repeater {
             id: comboNumber
 
-            model: judgement.combo > 0 && judgement.lastJudgement !== Judgement.EmptyPoor
-                ? Array.from(judgement.combo.toString(), Number)
-                : []
+            readonly property string digits: judgement.combo > 0 && judgement.lastJudgement !== Judgement.EmptyPoor
+                ? judgement.combo.toString() : ""
+            model: digits.length
 
             delegate: Image {
-                source: lastJudgement === Judgement.Perfect ? pgreatDigits.itemAt(modelData).source : greatDigits.itemAt(modelData).source
+                required property int index
+                readonly property int digit: Number(comboNumber.digits.charAt(index))
+                source: judgement.lastJudgement === Judgement.Perfect
+                    ? pgreatDigits.itemAt(digit).source : greatDigits.itemAt(digit).source
                 height: judgement.height
                 width: sourceSize.width * (judgement.height / sourceSize.height)
             }

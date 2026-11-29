@@ -43,6 +43,7 @@ Item {
         spacing: 4
 
         Text {
+            id: gradeText
             Layout.fillWidth: true
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignRight
@@ -57,9 +58,15 @@ Item {
                 pixelSize: 60,
                 capitalization: Font.AllUppercase
             })
-            text: Helpers.getGrade(judgementCountsContainer.score.points, judgementCountsContainer.score.maxPointsNow)
+            Binding {
+                target: gradeText
+                property: "text"
+                value: Helpers.getGrade(judgementCountsContainer.score.points, judgementCountsContainer.score.maxPointsNow)
+                delayed: true
+            }
         }
         Text {
+            id: percentageText
             Layout.fillWidth: true
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignRight
@@ -74,22 +81,27 @@ Item {
                 pixelSize: 60,
                 capitalization: Font.AllUppercase
             })
-            text: {
-                let points = judgementCountsContainer.score.points;
-                let maxPoints = judgementCountsContainer.score.maxPointsNow;
-                let ratio = width / height;
-                let digits = 0;
-                if (ratio > 2.5) {
-                    digits = 1;
+            Binding {
+                target: percentageText
+                property: "text"
+                value: {
+                    let points = judgementCountsContainer.score.points;
+                    let maxPoints = judgementCountsContainer.score.maxPointsNow;
+                    let ratio = percentageText.width / percentageText.height;
+                    let digits = 0;
+                    if (ratio > 2.5) {
+                        digits = 1;
+                    }
+                    if (ratio > 2.9) {
+                        digits = 2;
+                    }
+                    if (maxPoints > 0) {
+                        return (points * 100 / maxPoints).toFixed(digits) + "%";
+                    } else {
+                        return (100).toFixed(digits) + "%";
+                    }
                 }
-                if (ratio > 2.9) {
-                    digits = 2;
-                }
-                if (maxPoints > 0) {
-                    return (points * 100 / maxPoints).toFixed(digits) + "%";
-                } else {
-                    return (100).toFixed(digits) + "%";
-                }
+                delayed: true
             }
         }
         Repeater {
