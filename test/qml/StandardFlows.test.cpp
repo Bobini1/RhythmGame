@@ -417,3 +417,89 @@ TEST_CASE("Arena gameplay waits for presentation before requesting its start",
 {
     checkGameplayFlow(true);
 }
+
+TEST_CASE("Discord arena joins wait for the browser and its room directory",
+          "[DiscordJoinFlow][StandardGameplayFlow]")
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(R"(
+import QtQuick
+import RhythmGameQml
+
+Item {
+    id: screen
+    property alias ready: fakeSession.directoryReady
+    property alias pending: flow.pendingRoom
+    property int browserOpens: 0
+    property string joined: ""
+    property bool playing: false
+    property Item current: null
+    function receive(room) { flow.receive(room); }
+    QtObject {
+        id: fakeSession
+        property int state: ArenaSession.Browsing
+        property bool directoryReady: false
+        property bool active: true
+        property bool admissionPending: false
+        property string roomId: ""
+        property string errorCode: ""
+        signal roomChanged()
+        signal invitePasswordRequired(string id, string name)
+        signal errorChanged()
+        function joinInvitedRoom(room) { screen.joined = room; }
+    }
+    Item { id: browser }
+    DiscordArenaJoin {
+        id: flow
+        session: fakeSession
+        stackBusy: false
+        playing: screen.playing
+        currentScreen: screen.current
+        showBrowser: function() {
+            screen.browserOpens++;
+            screen.current = browser;
+            return browser;
+        }
+    }
+}
+)",
+                      QUrl());
+    INFO(component.errorString().toStdString());
+    REQUIRE(component.isReady());
+    std::unique_ptr<QObject> object(component.create());
+    REQUIRE(object);
+    const auto invite = [&](QString room) {
+        REQUIRE(QMetaObject::invokeMethod(
+          object.get(), "receive", Q_ARG(QVariant, room)));
+        QCoreApplication::processEvents();
+    };
+    SECTION("cold browser and delayed directory")
+    {
+        invite("room-1");
+        CHECK(object->property("browserOpens").toInt() == 1);
+        CHECK(object->property("joined").toString().isEmpty());
+        object->setProperty("ready", true);
+        REQUIRE(QTest::qWaitFor(
+          [&] { return object->property("joined").toString() == "room-1"; }));
+        CHECK(object->property("pending").toString().isEmpty());
+    }
+    SECTION("leaving the browser cancels a pending join")
+    {
+        invite("room-1");
+        object->setProperty("current",
+                            QVariant::fromValue<QQuickItem*>(nullptr));
+        QCoreApplication::processEvents();
+        object->setProperty("ready", true);
+        QCoreApplication::processEvents();
+        CHECK(object->property("pending").toString().isEmpty());
+        CHECK(object->property("joined").toString().isEmpty());
+    }
+    SECTION("an invite during a chart does not navigate away")
+    {
+        object->setProperty("playing", true);
+        invite("room-1");
+        CHECK(object->property("browserOpens").toInt() == 0);
+        CHECK(object->property("pending").toString() == "room-1");
+    }
+}

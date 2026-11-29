@@ -53,6 +53,7 @@ class ArenaSession final : public QObject
                    roundLaunchCancellationStatusKeyChanged FINAL)
 
     Q_PROPERTY(QString roomId READ getRoomId NOTIFY roomChanged FINAL)
+    Q_PROPERTY(int roomCapacity READ roomCapacity NOTIFY roomChanged FINAL)
     Q_PROPERTY(QString roomName READ getRoomName NOTIFY roomChanged FINAL)
     Q_PROPERTY(
       qint64 roomGeneration READ getRoomGeneration NOTIFY roomChanged FINAL)
@@ -150,6 +151,7 @@ class ArenaSession final : public QObject
     [[nodiscard]] auto getRoundLaunchCancellationStatusKey() const -> QString;
 
     [[nodiscard]] auto getRoomId() const -> QString;
+    [[nodiscard]] auto roomCapacity() const -> int { return m_roomCapacity; }
     [[nodiscard]] auto getRoomName() const -> QString;
     [[nodiscard]] auto getRoomGeneration() const -> qint64;
     [[nodiscard]] auto getSelfMemberId() const -> QString;
@@ -190,6 +192,7 @@ class ArenaSession final : public QObject
     Q_INVOKABLE void connectForBrowsing();
     Q_INVOKABLE void exitArena();
     Q_INVOKABLE void createRoom(const QString& name, const QString& password);
+    Q_INVOKABLE void joinInvitedRoom(const QString& roomId);
     Q_INVOKABLE void joinRoom(const QString& roomId, const QString& password);
     Q_INVOKABLE void leaveRoom();
     Q_INVOKABLE void kickMember(const QString& memberId);
@@ -215,6 +218,7 @@ class ArenaSession final : public QObject
     void errorChanged();
     void roundLaunchCancellationStatusKeyChanged();
     void roomChanged();
+    void invitePasswordRequired(const QString& roomId, const QString& roomName);
     void ownerChanged();
     void capabilitiesChanged();
     void availabilityChanged();
@@ -311,6 +315,7 @@ class ArenaSession final : public QObject
 
     QString m_roomId;
     QString m_roomName;
+    int m_roomCapacity{};
     qint64 m_roomGeneration{};
     qint64 m_connectionGeneration{};
     QString m_selfMemberId;

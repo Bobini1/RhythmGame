@@ -1,2 +1,3 @@
 vcpkgOverlayPorts/qtdeclarative/24205cd-qquickwindow-child-window-stacking.patch -text
 vcpkgOverlayPorts/backbeat/*.patch -text -whitespace
+RhythmGame.sh text eol=lf

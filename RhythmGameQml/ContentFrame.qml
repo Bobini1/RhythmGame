@@ -73,6 +73,7 @@ ApplicationWindow {
                 frameImplementation.componentFor("decide")
             property url mainScreenUrl
             property var activeSettingsItem: null
+            property Item arenaBrowser: null
             property bool fpsOverlayVisible: false
 
             onMainComponentChanged: Qt.callLater(sceneStack.updateEnabledStates)
@@ -86,7 +87,10 @@ ApplicationWindow {
                 return Qt.createComponent(Rg.themes.availableThemeFamilies[themeName].screens[screenKey].script);
             }
 
-            function createScreen(component, properties) {
+            // Store roles on the host side so skins can use any root item.
+            readonly property var activities: new Map()
+
+            function createScreen(component, properties, activityKind = "menu") {
                 if (!component || sceneStack.busy) {
                     return null;
                 }
@@ -103,10 +107,16 @@ ApplicationWindow {
                     return null;
                 }
                 if (item) {
+                    activities.set(item, {kind: activityKind, gameplay: properties.gameplay, result: properties.result});
                     // StackView does not destroy items created outside the stack.
-                    item.StackView.removed.connect(() => item.destroy());
+                    item.StackView.removed.connect(() => frameImplementation.discardScreen(item));
                 }
                 return item;
+            }
+
+            function discardScreen(item) {
+                activities.delete(item);
+                item.destroy();
             }
 
             function pushScreen(item) {
@@ -115,7 +125,7 @@ ApplicationWindow {
                 }
                 // Destroy the prepared screen if the stack rejects the push.
                 if (sceneStack.busy || sceneStack.pushItem(item) !== item) {
-                    item.destroy();
+                    discardScreen(item);
                     return null;
                 }
                 sceneStack.updateEnabledStates();
@@ -136,7 +146,7 @@ ApplicationWindow {
                 if (sceneStack.replaceCurrentItem(item, {}, StackView.Immediate) === item) {
                     frameState.mainScreenUrl = component.url;
                 } else {
-                    item.destroy();
+                    discardScreen(item);
                 }
             }
 
@@ -147,7 +157,7 @@ ApplicationWindow {
                 const battle = gameplay.players.length === 2;
                 const screenKey = "k" + gameplay.keymode + (battle ? "battle" : "");
                 return frameImplementation.createScreen(
-                    frameImplementation.componentFor(screenKey), { "gameplay": gameplay });
+                    frameImplementation.componentFor(screenKey), { "gameplay": gameplay }, "gameplay");
             }
 
             function screenForGameplay(gameplay) {
@@ -160,13 +170,13 @@ ApplicationWindow {
 
             function openResultScreen(component, result) {
                 return result ? frameImplementation.pushScreen(
-                    frameImplementation.createScreen(component, { "result": result })) : null;
+                    frameImplementation.createScreen(component, { "result": result }, "result")) : null;
             }
 
             function openDecide(runner) {
                 const gameplay = ScreenContexts.createGameplay(runner);
                 const item = frameImplementation.createScreen(
-                    frameState.decideComponent, { "gameplay": gameplay });
+                    frameState.decideComponent, { "gameplay": gameplay }, "decide");
                 if (!item) {
                     gameplay.destroy();
                     return null;
@@ -240,13 +250,16 @@ ApplicationWindow {
         }
 
         function openArenaBrowser(): var {
-            return frameImplementation.pushScreen(
-                frameImplementation.createScreen(frameState.multiplayerComponent, {}));
+            const browser = frameImplementation.pushScreen(
+                frameImplementation.createScreen(frameState.multiplayerComponent, {}, "arena"));
+            if (browser)
+                frameState.arenaBrowser = browser;
+            return browser;
         }
 
         function openSelect(): var {
             return frameImplementation.pushScreen(frameImplementation.createScreen(
-                frameState.selectComponent, {}));
+                frameState.selectComponent, {}, "select"));
         }
 
         function openChart(path: var, players = [{profile: Rg.profileList.mainProfile}]): var {
@@ -323,7 +336,7 @@ ApplicationWindow {
             item.QmlUtils.adopt(gameplay);
             if (sceneStack.replace(screen, item, StackView.Immediate) !== item) {
                 if (screen.gameplay === gameplay) screen.QmlUtils.adopt(gameplay);
-                item.destroy();
+                frameImplementation.discardScreen(item);
                 sceneStack.updateEnabledStates();
                 return null;
             }
@@ -397,6 +410,46 @@ ApplicationWindow {
             pushExit: null
             replaceEnter: null
             replaceExit: null
+        }
+        DiscordActivity {
+            id: discordActivity
+            screen: sceneStack.currentItem ? frameImplementation.activities.get(sceneStack.currentItem) : null
+            tables: Rg.tables
+            arena: Rg.arenaSession
+        }
+        DiscordArenaJoin {
+            id: arenaInvite
+            anchors.fill: parent
+            session: Rg.arenaSession
+            currentScreen: globalRoot.currentScreen
+            stackBusy: sceneStack.busy
+            playing: {
+                // A settings screen can cover a chart that is still in progress.
+                let item = sceneStack.currentItem;
+                for (let i = sceneStack.depth - 1; item; --i) {
+                    const kind = frameImplementation.activities.get(item)?.kind;
+                    if (kind === "result")
+                        return false;
+                    if (kind === "gameplay" || kind === "decide")
+                        return true;
+                    item = i > 0 ? sceneStack.get(i - 1, StackView.DontLoad) : null;
+                }
+                return false;
+            }
+            showBrowser: function() {
+                const browser = frameState.arenaBrowser;
+                if (!browser || browser.StackView.view !== sceneStack)
+                    return globalRoot.openArenaBrowser();
+                if (browser !== globalRoot.currentScreen) {
+                    sceneStack.popToItem(browser, StackView.Immediate);
+                    sceneStack.updateEnabledStates();
+                }
+                return browser === globalRoot.currentScreen ? browser : null;
+            }
+        }
+        DiscordIpcClient {
+            activity: discordActivity.activity
+            onJoinRequested: roomId => arenaInvite.receive(roomId)
         }
         Binding {
             target: Rg.programSettings

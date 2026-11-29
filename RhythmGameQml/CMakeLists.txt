@@ -140,6 +140,8 @@ set(LR2_SKIN_SHADERS
 set(RHYTHM_GAME_QML_SOURCES
         BgaBitmapOutput.h
         BgaBitmapOutput.cpp
+        DiscordIpcClient.h
+        DiscordIpcClient.cpp
         ScreenContexts.h
         ScreenContexts.cpp
         FontResolver.h
@@ -152,6 +154,8 @@ set(RHYTHM_GAME_QML_SOURCES
 set(RHYTHM_GAME_QML_FILES
         ScoreDetails.qml
         ContentFrame.qml
+        DiscordActivity.qml
+        DiscordArenaJoin.qml
         Log.qml
         ColorChanger.qml
         LegacySkinCustomizeOverlay.qml
@@ -222,7 +226,7 @@ set(RHYTHM_GAME_QML_SHADERS
 )
 
 qt_add_library(RhythmGame_qml STATIC)
-target_link_libraries(RhythmGame_qml PUBLIC RhythmGame_lib)
+target_link_libraries(RhythmGame_qml PUBLIC RhythmGame_lib Qt6::Network)
 target_include_directories(RhythmGame_qml PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
 )

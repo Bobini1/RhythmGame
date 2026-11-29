@@ -34,6 +34,7 @@
 #include "qml_components/FileQuery.h"
 #include "qml_components/Lr2NativeCursor.h"
 #include "qml_components/InputAttached.h"
+#include "../RhythmGameQml/DiscordIpcClient.h"
 #include "../RhythmGameQml/QmlForeignTypes.h"
 #include "../RhythmGameQml/Rg.h"
 #include "gameplay_logic/BmsScoreCourse.h"
@@ -308,6 +309,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
                                              .arg(RHYTHMGAME_VERSION_PATCH));
 
     try {
+        rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
         if (!isPortable) {
             createStandardDirectories();
         }

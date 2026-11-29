@@ -3127,4 +3127,70 @@ TEST_CASE("ArenaSession leave while reconnecting abandons the seat locally",
     CHECK(fixture.transport.connectCalls.back().generation == 3);
 }
 
+TEST_CASE("Arena invitations use the directory and normal room admission",
+          "[DiscordPresence][arena]")
+{
+    ensureCoreApplication();
+    Fixture fixture;
+    fixture.browse();
+    fixture.transport.injectText(1, directorySnapshot(1));
+    auto* rooms = fixture.session.getRooms();
+    REQUIRE(rooms->findRoom(QStringLiteral("room-1")));
+    auto room = *rooms->findRoom(QStringLiteral("room-1"));
+    SECTION("the invited player enters the room after admission")
+    {
+        fixture.identity.setLoggedIn(true);
+        fixture.session.joinInvitedRoom(room.roomId);
+        REQUIRE_FALSE(fixture.identity.ticketRequests.isEmpty());
+        fixture.identity.succeedTicket(fixture.identity.ticketRequests.back(),
+                                       QStringLiteral("ticket"));
+        fixture.transport.injectConnected(2);
+        fixture.transport.injectText(2, serverHello(true));
+        const auto command =
+          messageObject(fixture.transport.textCalls.back().message);
+        REQUIRE(command.value("type") == "room_join");
+        CHECK(command.value("data").toObject().value("roomId") == room.roomId);
+        fixture.transport.injectText(
+          2,
+          roomSnapshot(command.value("requestId").toString(),
+                       roomSnapshotData()));
+        CHECK(fixture.session.getState() == arena::ArenaSession::State::InRoom);
+        CHECK(fixture.session.getRoomId() == room.roomId);
+        CHECK(fixture.session.roomCapacity() == room.maxCount);
+    }
+    SECTION("open rooms retain the normal login requirement")
+    {
+        fixture.identity.setLoggedIn(false);
+        fixture.session.joinInvitedRoom(room.roomId);
+        CHECK(fixture.session.getLoginRequired());
+        CHECK(fixture.session.getAdmissionPending());
+    }
+    SECTION("locked rooms prompt before admission")
+    {
+        room.hasPassword = true;
+        rooms->upsert(room);
+        QString requested;
+        QObject::connect(
+          &fixture.session,
+          &arena::ArenaSession::invitePasswordRequired,
+          [&](const QString& id, const QString&) { requested = id; });
+        fixture.session.joinInvitedRoom(room.roomId);
+        CHECK(requested == room.roomId);
+        CHECK_FALSE(fixture.session.getAdmissionPending());
+    }
+    SECTION("reserved seats count toward capacity")
+    {
+        room.reservedCount = room.maxCount - room.connectedCount;
+        rooms->upsert(room);
+        fixture.session.joinInvitedRoom(room.roomId);
+        CHECK(fixture.session.getErrorMessageKey() == "arena.error.roomFull");
+    }
+    SECTION("expired invitations surface an error in the browser")
+    {
+        fixture.session.joinInvitedRoom(QStringLiteral("missing-room"));
+        CHECK(fixture.session.getErrorMessageKey() ==
+              "arena.error.roomNotFound");
+    }
+}
+
 #include "ArenaSession.test.moc"
