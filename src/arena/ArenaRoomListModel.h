@@ -34,6 +34,7 @@ class ArenaRoomListModel : public QAbstractListModel
     [[nodiscard]] auto applyDelta(const QVector<RoomSummary>& upserts,
                                   const QVector<QString>& removedRoomIds)
       -> bool;
+    [[nodiscard]] auto findRoom(QStringView id) const -> const RoomSummary*;
     void upsert(RoomSummary room);
     [[nodiscard]] auto remove(QStringView roomId) -> bool;
     void clear();

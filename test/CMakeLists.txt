@@ -56,6 +56,7 @@ qt_add_executable(RhythmGame_test
         support/Dxa.test.cpp
         support/FrameRateLimiter.test.cpp
         support/PendingReply.test.cpp
+        qml/DiscordPresence.test.cpp
         qml/GameplaySession.test.cpp
         qml/SelectOptions.test.cpp
         qml/ScreenContexts.test.cpp

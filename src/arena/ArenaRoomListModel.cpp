@@ -43,6 +43,13 @@ ArenaRoomListModel::ArenaRoomListModel(QObject* parent)
 }
 
 auto
+ArenaRoomListModel::findRoom(QStringView id) const -> const RoomSummary*
+{
+    const auto room = std::ranges::find(m_rooms, id, &RoomSummary::roomId);
+    return room == m_rooms.end() ? nullptr : &*room;
+}
+
+auto
 ArenaRoomListModel::rowCount(const QModelIndex& parent) const -> int
 {
     return parent.isValid() ? 0 : static_cast<int>(m_rooms.size());

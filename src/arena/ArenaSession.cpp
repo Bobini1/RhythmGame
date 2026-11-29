@@ -1370,6 +1370,27 @@ ArenaSession::createRoom(const QString& name, const QString& password)
 }
 
 void
+ArenaSession::joinInvitedRoom(const QString& roomId)
+{
+    if (!m_active || m_state != State::Browsing || !m_directoryReady ||
+        getAdmissionPending()) {
+        return;
+    }
+    const auto* room = m_rooms.findRoom(roomId);
+    if (!room) {
+        setError(QStringLiteral("room_not_found"),
+                 QStringLiteral("arena.error.roomNotFound"));
+    } else if (room->connectedCount + room->reservedCount >= room->maxCount) {
+        setError(QStringLiteral("room_full"),
+                 QStringLiteral("arena.error.roomFull"));
+    } else if (room->hasPassword) {
+        emit invitePasswordRequired(roomId, room->name);
+    } else {
+        joinRoom(roomId, {});
+    }
+}
+
+void
 ArenaSession::joinRoom(const QString& roomId, const QString& password)
 {
     if (!m_active || m_state != State::Browsing) {
@@ -1997,6 +2018,7 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
     const auto oldIsOwner = getIsOwner();
     m_roomId = snapshot.roomId;
     m_roomName = snapshot.name;
+    m_roomCapacity = snapshot.maxCount;
     m_roomGeneration = snapshot.roomGeneration;
     m_connectionGeneration = snapshot.self.connectionGeneration;
     m_selfMemberId = snapshot.self.memberId;
@@ -2155,6 +2177,7 @@ ArenaSession::clearRoom()
     const auto hadOwner = m_ownerMemberId.has_value();
     m_roomId.clear();
     m_roomName.clear();
+    m_roomCapacity = 0;
     m_roomGeneration = 0;
     m_connectionGeneration = 0;
     m_selfMemberId.clear();
