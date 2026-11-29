@@ -1,26 +1,30 @@
 <map id="src/sounds/SlicedSoundBuffer.cpp" name="src/sounds/SlicedSoundBuffer.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="399,5,637,31"/>
-<area shape="rect" id="Node000002" href="$SlicedSoundBuffer_8h.html" title=" " alt="" coords="372,79,523,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="508,33,470,71,466,67,504,29"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="547,79,633,104"/>
-<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="532,29,570,67,567,71,528,33"/>
-<area shape="rect" id="Node000003" href="$SoundBuffer_8h.html" title=" " alt="" coords="333,152,445,177"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="440,106,409,143,405,140,436,103"/>
-<area shape="rect" id="Node000012" title=" " alt="" coords="469,152,546,177"/>
-<area shape="poly" id="edge12_Node000002_Node000012" title=" " alt="" coords="459,103,491,140,487,143,455,106"/>
-<area shape="rect" id="Node000004" href="$AudioEngine_8h.html" title=" " alt="" coords="202,225,317,251"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="369,180,294,221,292,216,367,175"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="327,299,381,324"/>
-<area shape="poly" id="edge11_Node000003_Node000009" title=" " alt="" coords="388,178,363,286,357,285,383,177"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="392,225,455,251"/>
-<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="397,176,414,212,409,214,392,179"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="479,225,570,251"/>
-<area shape="poly" id="edge10_Node000003_Node000011" title=" " alt="" coords="412,175,492,217,489,221,409,180"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="589,5,828,31"/>
+<area shape="rect" id="Node000002" href="$SlicedSoundBuffer_8h.html" title=" " alt="" coords="563,79,713,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="699,33,661,71,657,67,695,29"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="738,79,823,104"/>
+<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="722,29,761,67,757,71,719,33"/>
+<area shape="rect" id="Node000003" href="$SoundBuffer_8h.html" title=" " alt="" coords="523,152,635,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="630,106,599,143,595,140,626,103"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="659,152,737,177"/>
+<area shape="poly" id="edge14_Node000002_Node000014" title=" " alt="" coords="650,103,682,140,677,143,646,106"/>
+<area shape="rect" id="Node000004" href="$AudioEngine_8h.html" title=" " alt="" coords="358,225,473,251"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="554,180,456,222,453,217,552,175"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="554,299,607,324"/>
+<area shape="poly" id="edge13_Node000003_Node000010" title=" " alt="" coords="580,178,575,211,574,251,578,285,573,285,569,251,570,210,574,177"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="583,225,645,251"/>
+<area shape="poly" id="edge11_Node000003_Node000012" title=" " alt="" coords="587,176,605,212,600,214,583,179"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="670,225,761,251"/>
+<area shape="poly" id="edge12_Node000003_Node000013" title=" " alt="" coords="602,175,682,217,680,221,600,180"/>
 <area shape="rect" id="Node000005" href="$MiniaudioBackend_8h.html" title=" " alt="" coords="40,299,193,324"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="238,253,153,295,151,290,235,248"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="368,253,179,298,178,293,367,248"/>
 <area shape="rect" id="Node000008" title=" " alt="" coords="218,299,303,324"/>
-<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="262,251,263,285,258,285,257,251"/>
-<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="276,249,329,288,326,292,273,253"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="392,253,299,295,297,290,389,248"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="327,299,391,324"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="408,253,379,289,375,286,404,249"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="443,248,542,291,540,296,441,253"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="415,299,530,324"/>
+<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="427,249,457,286,453,290,423,253"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="5,372,105,397"/>
 <area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="109,326,76,363,72,360,105,323"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="130,372,229,397"/>
