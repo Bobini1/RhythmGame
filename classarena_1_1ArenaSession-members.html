@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.2</span>
+   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.3</span>
    </div>
   </td>
  </tr>
@@ -149,7 +149,9 @@ $(function() {
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a1c3097351b5a46639675cddef9fa420a">getSelectionRevision</a>() const -&gt; qint64</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#aa594b455f09b1724a725888258bdc0c4">getSelfMemberId</a>() const -&gt; QString</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a1dfb5cd37c4da0bf1d012587f7209019">getState</a>() const -&gt; State</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#ab1f0c418c088d97ae4c596de9c3f7af1">isOwner</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#abc0d4ca0d8afdb26ceccbb0a33c87295">invitePasswordRequired</a>(const QString &amp;roomId, const QString &amp;roomName)</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"><span class="mlabel">signal</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#ab1f0c418c088d97ae4c596de9c3f7af1">isOwner</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a9ce9a7ee805671d03b057d4cfff3f48c">joinInvitedRoom</a>(const QString &amp;roomId)</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a10023cdc33ecbc9611b286ff3dbf7b4f">joinRoom</a>(const QString &amp;roomId, const QString &amp;password)</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a742766380b624aeacc34d779ca6c368e">kickMember</a>(const QString &amp;memberId)</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#acf642bbb3f0c093bc27f1943eaf0a8d2">lastResult</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
@@ -177,6 +179,8 @@ $(function() {
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a4ff2425efda23159d806e75c2dc14de0">resultPresentationActive</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a4077f63fe008b8a77ea2323fc7f01897">resultPresentationActive</a>() const -&gt; bool</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a6d69c18d554c79fc72a4679af626858f">retry</a>()</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a1278833227bcc0934cfbd42d6156b247">roomCapacity</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#ac1678d63b8ab69d1ffaa1a4312d70b61">roomCapacity</a>() const -&gt; int</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a4a8a4dc7ff6a7d91184531a435807c9d">roomChanged</a>()</td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"><span class="mlabel">signal</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a2f0237274a57cb67e227bab962da742f">roomGeneration</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html#a7097653ccdf643ab15445d5924804a6e">roomId</a></td><td class="entry"><a class="el" href="classarena_1_1ArenaSession.html">arena::ArenaSession</a></td><td class="entry"></td></tr>

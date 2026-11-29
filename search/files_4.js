@@ -9,8 +9,10 @@ var searchData=
   ['dev_5fengine_2emd_6',['DEV_ENGINE.md',['../DEV__ENGINE_8md.html',1,'']]],
   ['dev_5flang_2emd_7',['DEV_LANG.md',['../DEV__LANG_8md.html',1,'']]],
   ['dev_5ftheme_2emd_8',['DEV_THEME.md',['../DEV__THEME_8md.html',1,'']]],
-  ['dxa_2ecpp_9',['dxa.cpp',['../dxa_8cpp.html',1,'']]],
-  ['dxa_2eh_10',['dxa.h',['../dxa_8h.html',1,'']]],
-  ['dxaimageprovider_2ecpp_11',['DxaImageProvider.cpp',['../DxaImageProvider_8cpp.html',1,'']]],
-  ['dxaimageprovider_2eh_12',['DxaImageProvider.h',['../DxaImageProvider_8h.html',1,'']]]
+  ['discordipcclient_2ecpp_9',['DiscordIpcClient.cpp',['../DiscordIpcClient_8cpp.html',1,'']]],
+  ['discordipcclient_2eh_10',['DiscordIpcClient.h',['../DiscordIpcClient_8h.html',1,'']]],
+  ['dxa_2ecpp_11',['dxa.cpp',['../dxa_8cpp.html',1,'']]],
+  ['dxa_2eh_12',['dxa.h',['../dxa_8h.html',1,'']]],
+  ['dxaimageprovider_2ecpp_13',['DxaImageProvider.cpp',['../DxaImageProvider_8cpp.html',1,'']]],
+  ['dxaimageprovider_2eh_14',['DxaImageProvider.h',['../DxaImageProvider_8h.html',1,'']]]
 ];
