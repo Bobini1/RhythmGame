@@ -6,6 +6,7 @@
 #define RHYTHMGAME_AUDIOENGINE_H
 #include "MiniaudioBackend.h"
 #include <QSettings>
+#include <span>
 namespace sounds {
 class Sound;
 
@@ -55,11 +56,10 @@ class AudioEngine : public QObject
 
   private:
     void setDeviceImpl(const QString& deviceName);
-    void setBackendImpl(const QString& backendName);
+    void setBackendImpl(std::span<const ma_backend> backends);
     QSettings settings;
     QString currentBackend;
     QString currentDevice;
-    std::vector<ma_backend> backends;
     QStringList backendNames;
     QStringList deviceNames;
     QList<ma_device_id> deviceIds;

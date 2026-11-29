@@ -15,9 +15,42 @@
 #include <QFile>
 #include <QScopeGuard>
 #include <QTemporaryDir>
+#include <QTest>
 #include <QUrl>
 #include <latch>
 #include <thread>
+
+TEST_CASE("Selecting JACK preserves playback with or without a server",
+          "[sounds][AudioEngine]")
+{
+    qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+    sounds::AudioEngine engine;
+    if (!engine.getBackendNames().contains("JACK"))
+        SKIP("JACK is disabled in this build");
+
+    auto* mixer = engine.getEngine();
+    const auto config = ma_waveform_config_init(
+      ma_format_f32, 2, engine.getSampleRate(), ma_waveform_type_sine, 0, 440);
+    ma_waveform silence{};
+    REQUIRE(ma_waveform_init(&config, &silence) == MA_SUCCESS);
+    const auto freeWaveform =
+      qScopeGuard([&] { ma_waveform_uninit(&silence); });
+    ma_sound sound{};
+    REQUIRE(ma_sound_init_from_data_source(
+              mixer, &silence, 0, nullptr, &sound) == MA_SUCCESS);
+    const auto freeSound = qScopeGuard([&] { ma_sound_uninit(&sound); });
+    REQUIRE(ma_sound_start(&sound) == MA_SUCCESS);
+
+    engine.setBackend("JACK");
+    CAPTURE(engine.getBackend().toStdString());
+    REQUIRE((engine.getBackend() == "JACK" || engine.getBackend() == "Null"));
+    REQUIRE(engine.getEngine() == mixer);
+    const auto start = ma_engine_get_time_in_pcm_frames(mixer);
+    CHECK(QTest::qWaitFor(
+      [&] { return ma_engine_get_time_in_pcm_frames(mixer) > start; }, 2000));
+    engine.setBackend("Null");
+    CHECK(engine.getBackend() == "Null");
+}
 
 TEST_CASE("Changing the audio device preserves the mixer and sound cursor",
           "[sounds][AudioEngine]")

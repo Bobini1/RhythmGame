@@ -6,11 +6,13 @@
 #include "Sound.h"
 
 #include <QByteArray>
+#include <algorithm>
 #include <qsettings.h>
 #include <ranges>
 #include <spdlog/spdlog.h>
 
 #include <stdexcept>
+#include <vector>
 
 //
 
@@ -132,29 +134,23 @@ AudioEngine::setDeviceImpl(const QString& deviceName)
     }
 }
 void
-AudioEngine::setBackendImpl(const QString& backendName)
+AudioEngine::setBackendImpl(std::span<const ma_backend> backends)
 {
     auto config = ma_context_config_init();
     config.jack.pClientName = "RhythmGame";
-    config.jack.tryStartServer = MA_TRUE;
+    // JACK2's temporary server can exit when miniaudio closes its probe client,
+    // before the playback client is activated. Connect to a running server.
+    config.jack.tryStartServer = MA_FALSE;
     config.pLog = &log;
     config.threadPriority = ma_thread_priority_highest;
     config.pulse.pApplicationName = "RhythmGame";
     config.pulse.tryAutoSpawn = MA_TRUE;
 
-    auto currentBackendEnum = backends[0];
-    if (backendName != "") {
-        ma_get_backend_from_name(backendName.toStdString().c_str(),
-                                 &currentBackendEnum);
-        if (currentBackendEnum != backends[0]) {
-            backends.erase(
-              std::ranges::remove(backends, currentBackendEnum).begin(),
-              backends.end());
-            backends.insert(backends.begin(), currentBackendEnum);
-        }
-    }
-    if (const auto result = ma_context_init(
-          backends.data(), std::size(backends), &config, context.get());
+    if (const auto result =
+          ma_context_init(backends.data(),
+                          static_cast<ma_uint32>(backends.size()),
+                          &config,
+                          context.get());
         result != MA_SUCCESS) {
         throw std::runtime_error("Failed to initialize audio context.");
     }
@@ -184,7 +180,7 @@ AudioEngine::AudioEngine()
 {
     ma_log_init(nullptr, &log);
     ma_log_register_callback(&log, ma_log_callback_init(logCallback, nullptr));
-    backends = std::vector<ma_backend>{ MA_BACKEND_COUNT };
+    auto backends = std::vector<ma_backend>(MA_BACKEND_COUNT);
     auto count = size_t{};
     const auto result =
       ma_get_enabled_backends(backends.data(), std::size(backends), &count);
@@ -198,13 +194,13 @@ AudioEngine::AudioEngine()
         backendNames.append(ma_get_backend_name(backend));
     }
     const auto backend = qgetenv("RHYTHMGAME_AUDIO_BACKEND");
-    if (!backend.isEmpty()) {
-        currentBackend = QString::fromUtf8(backend);
-    } else {
-        currentBackend = settings.value("audio/backend", "").toString();
-    }
-    if (!backendNames.contains(currentBackend)) {
-        currentBackend = "";
+    const auto preferredBackend = backend.isEmpty()
+                                    ? settings.value("audio/backend").toString()
+                                    : QString::fromUtf8(backend);
+    const auto index = backendNames.indexOf(preferredBackend);
+    if (index >= 0) {
+        auto preferred = backends.begin() + index;
+        std::rotate(backends.begin(), preferred, preferred + 1);
     }
     auto resourceManagerConfig = ma_resource_manager_config_init();
     resourceManagerConfig.jobThreadCount = std::thread::hardware_concurrency();
@@ -226,7 +222,7 @@ AudioEngine::AudioEngine()
         throw std::runtime_error("Failed to initialize audio engine.");
     }
     try {
-        setBackendImpl(currentBackend);
+        setBackendImpl(backends);
     } catch (...) {
         ma_engine_uninit(engine.get());
         ma_resource_manager_uninit(resourceManager.get());
@@ -262,7 +258,9 @@ AudioEngine::setBackend(const QString& backend)
         context = std::make_unique<ma_context>();
         device = std::make_unique<ma_device>();
         try {
-            setBackendImpl(backend);
+            ma_backend requested{};
+            ma_get_backend_from_name(backend.toStdString().c_str(), &requested);
+            setBackendImpl({ &requested, 1 });
             if (oldBackend != currentBackend) {
                 emit backendChanged();
             }
@@ -273,7 +271,8 @@ AudioEngine::setBackend(const QString& backend)
                 emit deviceChanged();
             }
         } catch (const std::exception& e) {
-            spdlog::error("Failed to set audio backend: {}", e.what());
+            spdlog::error("Failed to set audio backend to {}: {}",
+                          backend.toStdString(), e.what());
             context = std::move(tempContext);
             device = std::move(tempDevice);
             deviceNames = std::move(oldDeviceNames);
