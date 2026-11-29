@@ -73,6 +73,9 @@
 
 #include <filesystem>
 #include <chrono>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 
 Q_IMPORT_QML_PLUGIN(RhythmGameQmlPlugin)
 Q_IMPORT_PLUGIN(TgaPlugin)
@@ -80,6 +83,29 @@ Q_IMPORT_PLUGIN(CimPlugin)
 Q_IMPORT_PLUGIN(DdsPlugin)
 
 namespace {
+
+#ifdef Q_OS_WIN
+void
+honorTimerResolutionRequests()
+{
+    auto policy = PROCESS_POWER_THROTTLING_STATE{};
+    policy.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    const auto process = GetCurrentProcess();
+    constexpr auto flag = PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
+    if (!GetProcessInformation(
+          process, ProcessPowerThrottling, &policy, sizeof(policy)) ||
+        (policy.ControlMask & flag)) {
+        return;
+    }
+
+    // Windows may otherwise coalesce Qt's timers to 15.6 ms even while the
+    // game window is active. Let Qt's resolution requests apply on all screens.
+    policy.ControlMask |= flag;
+    policy.StateMask &= ~flag;
+    SetProcessInformation(
+      process, ProcessPowerThrottling, &policy, sizeof(policy));
+}
+#endif
 
 auto
 arenaEndpointFromEnvironment() -> QUrl
@@ -244,6 +270,9 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
     if (!qEnvironmentVariableIsSet("QT_QPA_UPDATE_IDLE_TIME")) {
         qputenv("QT_QPA_UPDATE_IDLE_TIME", QByteArray("0"));
     }
+#ifdef Q_OS_WIN
+    honorTimerResolutionRequests();
+#endif
     auto app = input::CustomNotifyApp{ argc, argv };
 
     auto appPath =
