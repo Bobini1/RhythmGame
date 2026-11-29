@@ -60,7 +60,7 @@ var searchData=
   ['beststatschanged_57',['bestStatsChanged',['../classLr2SelectDetailState.html#ae09d135ba64bee3a69f81fbf44b9a1d7',1,'Lr2SelectDetailState']]],
   ['beststatsobject_58',['beststatsobject',['../classLr2SelectScoreSummary.html#a324b27a99a10a9d3391e5697dc132218',1,'Lr2SelectScoreSummary::bestStatsObject()'],['../classLr2SelectDetailState.html#a72299f16173304668c6bcfa329159faa',1,'Lr2SelectDetailState::bestStatsObject()']]],
   ['beststatsstats_59',['bestStatsStats',['../classLr2SelectScoreSummary.html#a4350ed6e4e56576c600a9c981d06bfd6',1,'Lr2SelectScoreSummary']]],
-  ['bga_60',['bga',['../classrhythm__game__qml_1_1GameplayContext.html#acae101846379699668f07be1b85b6920',1,'rhythm_game_qml::GameplayContext::bga()'],['../classqml__components_1_1Bga.html#a2f371fcfacaac730e2431cfb11b4cdf7',1,'qml_components::Bga::Bga()']]],
+  ['bga_60',['bga',['../classqml__components_1_1Bga.html#a2f371fcfacaac730e2431cfb11b4cdf7',1,'qml_components::Bga::Bga()'],['../classrhythm__game__qml_1_1GameplayContext.html#acae101846379699668f07be1b85b6920',1,'rhythm_game_qml::GameplayContext::bga() const -&gt; qml_components::BgaContainer *']]],
   ['bgachanged_61',['bgachanged',['../classrhythm__game__qml_1_1GameplayContext.html#a1144684eced19ea8b9b5e367e1388fa9',1,'rhythm_game_qml::GameplayContext::bgaChanged()'],['../classgameplay__logic_1_1CourseRunner.html#ad7ae38e006f0efecf1ab541c124a4631',1,'gameplay_logic::CourseRunner::bgaChanged()']]],
   ['bgacontainer_62',['BgaContainer',['../classqml__components_1_1BgaContainer.html#a6d9b0b53550d2ada5f76fffaf5833793',1,'qml_components::BgaContainer']]],
   ['bgaloaded_63',['bgaLoaded',['../classgameplay__logic_1_1ChartRunner.html#ac522da23dadd8ad2f83e5270e577f4da',1,'gameplay_logic::ChartRunner']]],
