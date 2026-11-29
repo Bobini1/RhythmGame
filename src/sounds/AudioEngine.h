@@ -6,7 +6,9 @@
 #define RHYTHMGAME_AUDIOENGINE_H
 #include "MiniaudioBackend.h"
 #include <QSettings>
+#include <mutex>
 #include <span>
+#include <unordered_set>
 namespace sounds {
 class Sound;
 
@@ -55,6 +57,13 @@ class AudioEngine : public QObject
     auto getDeviceNames() const -> QStringList;
 
   private:
+    friend class NormalSound;
+    void playChartSound(ma_sound* sound);
+    void stopChartSound(ma_sound* sound);
+    void detachFinishedChartSounds();
+    std::mutex chartSoundsMutex;
+    std::unordered_set<ma_sound*> attachedChartSounds;
+    bool chartSoundCleanupPending = false;
     void setDeviceImpl(const QString& deviceName);
     void setBackendImpl(std::span<const ma_backend> backends);
     QSettings settings;

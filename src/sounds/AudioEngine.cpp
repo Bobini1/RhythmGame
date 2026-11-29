@@ -6,6 +6,7 @@
 #include "Sound.h"
 
 #include <QByteArray>
+#include <QTimer>
 #include <algorithm>
 #include <qsettings.h>
 #include <ranges>
@@ -75,6 +76,63 @@ getDevices(ma_context& context) -> QList<AudioEngine::DeviceId>
 }
 
 } // namespace
+
+void
+AudioEngine::playChartSound(ma_sound* sound)
+{
+    std::scoped_lock lock(chartSoundsMutex);
+    ma_sound_stop(sound);
+    ma_sound_seek_to_pcm_frame(sound, 0);
+    if (attachedChartSounds.insert(sound).second &&
+        ma_node_attach_output_bus(
+          sound, 0, ma_engine_get_endpoint(engine.get()), 0) != MA_SUCCESS) {
+        attachedChartSounds.erase(sound);
+        spdlog::error("Failed to attach chart sound to the mixer.");
+        return;
+    }
+    if (ma_sound_start(sound) != MA_SUCCESS) {
+        ma_node_detach_output_bus(sound, 0);
+        attachedChartSounds.erase(sound);
+        spdlog::error("Failed to start chart sound.");
+        return;
+    }
+    if (!chartSoundCleanupPending) {
+        chartSoundCleanupPending = true;
+        QTimer::singleShot(std::chrono::milliseconds(100),
+                           this,
+                           &AudioEngine::detachFinishedChartSounds);
+    }
+}
+
+void
+AudioEngine::stopChartSound(ma_sound* sound)
+{
+    std::scoped_lock lock(chartSoundsMutex);
+    if (attachedChartSounds.erase(sound)) {
+        ma_sound_stop(sound);
+        ma_node_detach_output_bus(sound, 0);
+    }
+}
+
+void
+AudioEngine::detachFinishedChartSounds()
+{
+    // Detaching waits for any in-flight mixer read. Do it on the control
+    // thread, never in miniaudio's sound-end callback.
+    std::scoped_lock lock(chartSoundsMutex);
+    std::erase_if(attachedChartSounds, [](ma_sound* sound) {
+        if (ma_sound_is_playing(sound))
+            return false;
+        ma_node_detach_output_bus(sound, 0);
+        return true;
+    });
+    chartSoundCleanupPending = !attachedChartSounds.empty();
+    if (chartSoundCleanupPending)
+        QTimer::singleShot(std::chrono::milliseconds(100),
+                           this,
+                           &AudioEngine::detachFinishedChartSounds);
+}
+
 void
 AudioEngine::setDeviceImpl(const QString& deviceName)
 {

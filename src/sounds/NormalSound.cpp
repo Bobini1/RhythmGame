@@ -12,7 +12,8 @@
 namespace sounds {
 NormalSound::NormalSound(AudioEngine* engine,
                          std::shared_ptr<const SoundBuffer> buffer)
-  : buffer(std::move(buffer))
+  : engine(engine)
+  , buffer(std::move(buffer))
 {
 
     const auto audioBufferConfig =
@@ -30,7 +31,7 @@ NormalSound::NormalSound(AudioEngine* engine,
       engine->getEngine(),
       audioBuffer.get(),
       MA_SOUND_FLAG_DECODE | MA_SOUND_FLAG_WAIT_INIT | MA_SOUND_FLAG_NO_PITCH |
-        MA_SOUND_FLAG_NO_SPATIALIZATION,
+        MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_DEFAULT_ATTACHMENT,
       nullptr,
       sound.get());
     if (result != MA_SUCCESS) {
@@ -42,6 +43,7 @@ NormalSound::NormalSound(AudioEngine* engine,
 NormalSound::~NormalSound()
 {
     if (sound) {
+        engine->stopChartSound(sound.get());
         ma_sound_uninit(sound.get());
     }
     if (audioBuffer) {
@@ -52,15 +54,13 @@ NormalSound::~NormalSound()
 void
 NormalSound::play()
 {
-    stop();
-    ma_sound_start(sound.get());
+    engine->playChartSound(sound.get());
 }
 
 void
 NormalSound::stop()
 {
-    ma_sound_stop(sound.get());
-    ma_sound_seek_to_pcm_frame(sound.get(), 0);
+    engine->stopChartSound(sound.get());
 }
 
 auto

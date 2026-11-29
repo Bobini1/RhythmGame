@@ -12,6 +12,7 @@ class AudioEngine;
 class SoundBuffer;
 class NormalSound : public Sound
 {
+    AudioEngine* engine;
     std::shared_ptr<const SoundBuffer> buffer;
     std::unique_ptr<ma_audio_buffer> audioBuffer =
       std::make_unique<ma_audio_buffer>();

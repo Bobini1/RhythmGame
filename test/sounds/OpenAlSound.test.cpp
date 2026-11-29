@@ -12,13 +12,58 @@
 #include "support/PathToQString.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QFile>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 #include <latch>
+#include <optional>
 #include <thread>
+
+TEST_CASE("Chart sounds only occupy the mixer during playback",
+          "[sounds][AudioEngine]")
+{
+    int argc = 1;
+    char name[] = "RhythmGame_test";
+    char* argv[] = { name, nullptr };
+    std::optional<QCoreApplication> application;
+    if (!QCoreApplication::instance())
+        application.emplace(argc, argv);
+
+    qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+    sounds::AudioEngine engine;
+    const auto buffer = std::make_shared<sounds::NormalSoundBuffer>(
+      &engine,
+      findTestAssetsFolder() / "supportedSoundFormats" /
+        "audiocheck.net_sin_1000Hz_-3dBFS_0.2s_44.1k.ogg");
+    const auto attachedCount = [&] {
+        const auto& input =
+          engine.getEngine()->nodeGraph.endpoint.pInputBuses[0];
+        size_t count = 0;
+        for (auto* bus = input.head.pNext; bus; bus = bus->pNext)
+            ++count;
+        return count;
+    };
+    sounds::NormalSound first(&engine, buffer);
+    {
+        sounds::NormalSound second(&engine, buffer);
+        REQUIRE(attachedCount() == 0);
+        std::thread worker([&] { first.play(); });
+        worker.join();
+        second.play();
+        first.play();
+        REQUIRE(attachedCount() == 2);
+    }
+    REQUIRE(attachedCount() == 1);
+    REQUIRE(QTest::qWaitFor([&] { return attachedCount() == 0; }, 2000));
+    first.play();
+    REQUIRE(first.isPlaying());
+    REQUIRE(attachedCount() == 1);
+    first.stop();
+    CHECK(attachedCount() == 0);
+}
 
 TEST_CASE("Selecting JACK preserves playback with or without a server",
           "[sounds][AudioEngine]")
