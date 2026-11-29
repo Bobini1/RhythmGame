@@ -1,0 +1,23 @@
+<map id="RhythmGameQml/BgaBitmapOutput.cpp" name="RhythmGameQml/BgaBitmapOutput.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="478,5,765,31"/>
+<area shape="rect" id="Node000002" href="$BgaBitmapOutput_8h.html" title=" " alt="" coords="109,79,259,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="551,33,268,79,267,74,551,28"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="283,79,405,104"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="577,33,403,78,402,73,576,28"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="429,79,555,104"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="602,33,527,74,524,69,599,28"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="579,79,664,104"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="624,31,624,65,619,65,619,31"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="688,79,731,104"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="637,29,686,68,683,72,634,33"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="755,79,832,104"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="650,28,754,71,752,76,648,33"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="857,79,917,104"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="665,28,844,76,843,81,663,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,152,104,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="164,106,89,147,87,143,162,102"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="129,152,239,177"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="187,104,187,138,181,138,181,104"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="263,152,361,177"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="206,102,280,143,278,147,203,106"/>
+</map>

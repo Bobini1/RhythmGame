@@ -1,13 +1,15 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,104,104,129"/>
-<area shape="rect" id="Node000001" href="$classLr2BarPositionedItem.html" title=" " alt="" coords="173,5,336,31"/>
-<area shape="poly" id="edge142_Node000000_Node000001" title=" " alt="" coords="78,92,111,64,151,40,181,28,183,33,153,44,114,69,81,96"/>
-<area shape="rect" id="Node000002" href="$classLr2BarTextItem.html" title=" " alt="" coords="194,55,315,80"/>
-<area shape="poly" id="edge143_Node000000_Node000002" title=" " alt="" coords="116,98,151,89,198,77,199,83,153,94,117,103"/>
-<area shape="rect" id="Node000003" href="$classLr2BitmapFontTexture.html" title=" " alt="" coords="172,104,337,129"/>
-<area shape="poly" id="edge144_Node000000_Node000003" title=" " alt="" coords="118,114,172,114,172,119,118,119"/>
-<area shape="rect" id="Node000004" href="$classLr2BlendSprite.html" title=" " alt="" coords="196,153,313,179"/>
-<area shape="poly" id="edge145_Node000000_Node000004" title=" " alt="" coords="118,129,203,151,202,156,117,135"/>
-<area shape="rect" id="Node000005" href="$classqml__components_1_1Lr2NativeCursor.html" title=" " alt="" coords="152,203,357,243"/>
-<area shape="poly" id="edge146_Node000000_Node000005" title=" " alt="" coords="82,137,115,163,153,188,183,201,181,206,151,192,112,167,79,141"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,129,104,155"/>
+<area shape="rect" id="Node000001" href="$classBgaBitmapOutput.html" title=" " alt="" coords="185,5,324,31"/>
+<area shape="poly" id="edge142_Node000000_Node000001" title=" " alt="" coords="70,117,104,77,126,57,151,40,184,26,186,31,153,44,130,61,108,81,74,120"/>
+<area shape="rect" id="Node000002" href="$classLr2BarPositionedItem.html" title=" " alt="" coords="173,55,336,80"/>
+<area shape="poly" id="edge143_Node000000_Node000002" title=" " alt="" coords="87,120,151,89,188,77,190,83,153,94,89,125"/>
+<area shape="rect" id="Node000003" href="$classLr2BarTextItem.html" title=" " alt="" coords="194,104,315,129"/>
+<area shape="poly" id="edge144_Node000000_Node000003" title=" " alt="" coords="117,131,194,122,194,127,118,137"/>
+<area shape="rect" id="Node000004" href="$classLr2BitmapFontTexture.html" title=" " alt="" coords="172,153,337,179"/>
+<area shape="poly" id="edge145_Node000000_Node000004" title=" " alt="" coords="118,147,172,153,171,159,117,152"/>
+<area shape="rect" id="Node000005" href="$classLr2BlendSprite.html" title=" " alt="" coords="196,203,313,228"/>
+<area shape="poly" id="edge146_Node000000_Node000005" title=" " alt="" coords="91,159,153,188,197,201,195,206,151,192,89,164"/>
+<area shape="rect" id="Node000006" href="$classqml__components_1_1Lr2NativeCursor.html" title=" " alt="" coords="152,253,357,293"/>
+<area shape="poly" id="edge147_Node000000_Node000006" title=" " alt="" coords="76,165,110,202,153,237,180,250,177,255,151,242,106,206,72,168"/>
 </map>
