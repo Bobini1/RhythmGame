@@ -268,6 +268,15 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
     if (!qEnvironmentVariableIsSet("QSG_NO_VSYNC")) {
         qputenv("QSG_NO_VSYNC", QByteArray("1"));
     }
+#ifdef Q_OS_LINUX
+    // With vsync disabled, Qt Quick's default animation driver falls back to
+    // a timer based on the primary display, even when the game is on a faster
+    // display. Advance animations with elapsed time on each update instead.
+    if (qEnvironmentVariableIntValue("QSG_NO_VSYNC") != 0 &&
+        !qEnvironmentVariableIsSet("QSG_USE_SIMPLE_ANIMATION_DRIVER")) {
+        qputenv("QSG_USE_SIMPLE_ANIMATION_DRIVER", QByteArray("1"));
+    }
+#endif
     if (!qEnvironmentVariableIsSet("QT_QPA_UPDATE_IDLE_TIME")) {
         qputenv("QT_QPA_UPDATE_IDLE_TIME", QByteArray("0"));
     }
