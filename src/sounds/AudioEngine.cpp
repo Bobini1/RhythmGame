@@ -330,7 +330,8 @@ AudioEngine::setBackend(const QString& backend)
             }
         } catch (const std::exception& e) {
             spdlog::error("Failed to set audio backend to {}: {}",
-                          backend.toStdString(), e.what());
+                          backend.toStdString(),
+                          e.what());
             context = std::move(tempContext);
             device = std::move(tempDevice);
             deviceNames = std::move(oldDeviceNames);

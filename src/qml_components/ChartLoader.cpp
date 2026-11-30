@@ -8,7 +8,6 @@
 #include "gameplay_logic/ChartRunner.h"
 #include "support/PathToQString.h"
 #include "support/QStringToPath.h"
-#include "magic_enum/magic_enum.hpp"
 #include "gameplay_logic/Judgement.h"
 #include <QDir>
 #include "gameplay_logic/CourseRunner.h"
@@ -834,10 +833,6 @@ ChartLoader::loadCourseChart(
   bool p1Pre130,
   bool p2Pre130) const -> std::unique_ptr<gameplay_logic::ChartRunner>
 {
-    const auto rankInt = chartComponents.chartData->getRank();
-    const auto rank =
-      magic_enum::enum_cast<gameplay_logic::rules::BmsRank>(rankInt).value_or(
-        gameplay_logic::rules::defaultBmsRank);
     auto hitRules =
       std::vector<std::unique_ptr<gameplay_logic::rules::HitRules>>{};
     // Use ChartData's timing windows (new scheme) and convert to TimingWindows
