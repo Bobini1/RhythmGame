@@ -6,14 +6,14 @@ Item {
     id: root
 
     required property var session
+    required property var returnToMain
     required property var showBrowser
+    required property Item arenaBrowser
     required property Item currentScreen
     required property bool stackBusy
-    required property bool playing
 
     property string pendingRoom: ""
     property Item inviteBrowser: null
-    property bool confirmJoin: false
     property bool leavingRoom: false
 
     function receive(roomId: string): void {
@@ -21,33 +21,34 @@ Item {
             return;
         if (roomId === session.roomId) {
             pendingRoom = "";
-            confirmDialog.close();
             passwordDialog.close();
             return;
         }
         pendingRoom = roomId;
         inviteBrowser = null;
-        confirmJoin = playing;
         passwordDialog.close();
         Qt.callLater(advance);
     }
 
     function advance(): void {
-        if (!pendingRoom || stackBusy || playing || session.admissionPending)
+        if (!pendingRoom || stackBusy || session.admissionPending)
             return;
         if (pendingRoom === session.roomId) {
             pendingRoom = "";
-            confirmDialog.close();
             return;
         }
-        if (leavingRoom && session.roomId)
-            return;
-        leavingRoom = false;
-        if (confirmJoin || session.roomId) {
-            confirmDialog.open();
+        if (session.roomId) {
+            if (!leavingRoom) {
+                leavingRoom = true;
+                session.leaveRoom();
+            }
             return;
         }
         if (!inviteBrowser) {
+            returnToMain();
+            // The old browser disconnects the session when Qt destroys it.
+            if (arenaBrowser)
+                return;
             inviteBrowser = showBrowser();
             if (!inviteBrowser) {
                 pendingRoom = "";
@@ -63,14 +64,8 @@ Item {
         }
     }
 
-    onPlayingChanged: {
-        if (playing && pendingRoom) {
-            confirmJoin = true;
-            confirmDialog.close();
-        }
-        Qt.callLater(advance);
-    }
     onStackBusyChanged: Qt.callLater(advance)
+    onArenaBrowserChanged: Qt.callLater(advance)
     onCurrentScreenChanged: {
         if (passwordDialog.visible && currentScreen !== inviteBrowser)
             passwordDialog.close();
@@ -81,7 +76,11 @@ Item {
         target: root.session
         function onDirectoryReadyChanged(): void { Qt.callLater(root.advance); }
         function onStateChanged(): void { Qt.callLater(root.advance); }
-        function onRoomChanged(): void { Qt.callLater(root.advance); }
+        function onRoomChanged(): void {
+            if (!root.session.roomId)
+                root.leavingRoom = false;
+            Qt.callLater(root.advance);
+        }
         function onAdmissionPendingChanged(): void { Qt.callLater(root.advance); }
         function onActiveChanged(): void {
             if (!root.session.active && root.inviteBrowser)
@@ -94,29 +93,18 @@ Item {
             }
         }
         function onInvitePasswordRequired(roomId: string, roomName: string): void {
+            const browser = root.inviteBrowser;
+            if (!browser || root.currentScreen !== browser)
+                return;
+            const openJoinDialog = Reflect.get(browser, "openJoinDialog");
+            if (typeof openJoinDialog === "function") {
+                openJoinDialog.call(browser, roomId, roomName, null);
+                return;
+            }
             passwordDialog.roomId = roomId;
             passwordDialog.title = qsTr("Join %1").arg(roomName);
             password.clear();
             passwordDialog.open();
-        }
-    }
-
-    Dialog {
-        id: confirmDialog
-        anchors.centerIn: parent
-        modal: true
-        title: root.session.roomId ? qsTr("Leave this Arena room and join your friend?") : qsTr("Join your friend’s Arena room?")
-        standardButtons: Dialog.Yes | Dialog.Cancel
-        onRejected: root.pendingRoom = ""
-        onAccepted: {
-            if (!root.pendingRoom || root.pendingRoom === root.session.roomId || root.playing)
-                return;
-            root.confirmJoin = false;
-            if (root.session.roomId) {
-                root.leavingRoom = true;
-                root.session.leaveRoom();
-            }
-            Qt.callLater(root.advance);
         }
     }
 

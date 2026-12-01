@@ -425,6 +425,7 @@ TEST_CASE("Discord arena joins wait for the browser and its room directory",
     QQmlComponent component(&engine);
     component.setData(R"(
 import QtQuick
+import QtQuick.Controls
 import RhythmGameQml
 
 Item {
@@ -433,8 +434,21 @@ Item {
     property alias pending: flow.pendingRoom
     property int browserOpens: 0
     property string joined: ""
-    property bool playing: false
-    property Item current: null
+    property string promptedRoom: ""
+    property alias roomId: fakeSession.roomId
+    property int leaveRequests: 0
+    property Item trackedBrowser: null
+    readonly property int depth: stack.depth
+    readonly property string current: stack.currentItem?.objectName ?? ""
+    property int oldDisconnects: 0
+    function back() { stack.popCurrentItem(StackView.Immediate); }
+    function enterGameplay() { stack.pushItem(page, {objectName: "gameplay"}, StackView.Immediate); }
+    function enterResults(fromArena) {
+        if (fromArena)
+            trackedBrowser = stack.pushItem(oldBrowser, {}, StackView.Immediate);
+        stack.pushItem(page, {objectName: "select"}, StackView.Immediate);
+        stack.pushItem(page, {objectName: "result"}, StackView.Immediate);
+    }
     function receive(room) { flow.receive(room); }
     QtObject {
         id: fakeSession
@@ -443,23 +457,59 @@ Item {
         property bool active: true
         property bool admissionPending: false
         property string roomId: ""
+        onRoomIdChanged: roomChanged()
         property string errorCode: ""
         signal roomChanged()
         signal invitePasswordRequired(string id, string name)
         signal errorChanged()
-        function joinInvitedRoom(room) { screen.joined = room; }
+        function joinInvitedRoom(room) {
+            if (room === "locked")
+                invitePasswordRequired(room, "Locked room");
+            else
+                screen.joined = room;
+        }
+        function leaveRoom() { screen.leaveRequests++; }
     }
-    Item { id: browser }
+    Component { id: page; Item {} }
+    Component {
+        id: lobby
+        Item {
+            objectName: "lobby"
+            function openJoinDialog(id, name, origin) {
+                if (this.objectName === "lobby" && origin === null)
+                    screen.promptedRoom = id + "/" + name;
+            }
+        }
+    }
+    Component {
+        id: oldBrowser
+        Item {
+            Component.onDestruction: {
+                screen.oldDisconnects++;
+                fakeSession.active = false;
+                fakeSession.directoryReady = false;
+            }
+        }
+    }
+    StackView {
+        id: stack
+        initialItem: Item { objectName: "main" }
+    }
     DiscordArenaJoin {
         id: flow
         session: fakeSession
         stackBusy: false
-        playing: screen.playing
-        currentScreen: screen.current
+        currentScreen: stack.currentItem
+        arenaBrowser: screen.trackedBrowser
+        returnToMain: function() {
+            if (stack.depth > 1)
+                stack.popToIndex(0, StackView.Immediate);
+        }
         showBrowser: function() {
             screen.browserOpens++;
-            screen.current = browser;
-            return browser;
+            fakeSession.active = true;
+            screen.trackedBrowser = stack.pushItem(lobby, {}, StackView.Immediate);
+            return screen.trackedBrowser;
         }
     }
 }
@@ -487,19 +537,60 @@ Item {
     SECTION("leaving the browser cancels a pending join")
     {
         invite("room-1");
-        object->setProperty("current",
-                            QVariant::fromValue<QQuickItem*>(nullptr));
+        REQUIRE(QMetaObject::invokeMethod(object.get(), "back"));
         QCoreApplication::processEvents();
         object->setProperty("ready", true);
         QCoreApplication::processEvents();
         CHECK(object->property("pending").toString().isEmpty());
         CHECK(object->property("joined").toString().isEmpty());
     }
-    SECTION("an invite during a chart does not navigate away")
+    SECTION("solo and Arena results both lead to a fresh lobby above main")
     {
-        object->setProperty("playing", true);
-        invite("room-1");
+        const bool fromArena = GENERATE(false, true);
+        REQUIRE(QMetaObject::invokeMethod(
+          object.get(), "enterResults", Q_ARG(QVariant, fromArena)));
+        REQUIRE(object->property("current").toString() == "result");
+        invite("room-2");
+        REQUIRE(QTest::qWaitFor([&] {
+            return object->property("current").toString() == "lobby";
+        }));
+        CHECK(object->property("depth").toInt() == 2);
+        CHECK(object->property("browserOpens").toInt() == 1);
+        CHECK(object->property("oldDisconnects").toInt() == int(fromArena));
+        object->setProperty("ready", true);
+        REQUIRE(QTest::qWaitFor([&] {
+            return object->property("joined").toString() == "room-2";
+        }));
+        REQUIRE(QMetaObject::invokeMethod(object.get(), "back"));
+        CHECK(object->property("current").toString() == "main");
+    }
+    SECTION("a room switch waits for departure and joins without another prompt")
+    {
+        object->setProperty("roomId", "old");
+        object->setProperty("ready", true);
+        invite("room-2");
+        CHECK(object->property("leaveRequests").toInt() == 1);
         CHECK(object->property("browserOpens").toInt() == 0);
-        CHECK(object->property("pending").toString() == "room-1");
+        object->setProperty("roomId", "");
+        REQUIRE(QTest::qWaitFor(
+          [&] { return object->property("joined").toString() == "room-2"; }));
+        CHECK(object->property("leaveRequests").toInt() == 1);
+    }
+    SECTION("the active multiplayer skin supplies its password dialog")
+    {
+        object->setProperty("ready", true);
+        invite("locked");
+        CHECK(object->property("promptedRoom").toString() ==
+              "locked/Locked room");
+    }
+    SECTION("an invite leaves gameplay immediately")
+    {
+        REQUIRE(QMetaObject::invokeMethod(object.get(), "enterGameplay"));
+        REQUIRE(object->property("current").toString() == "gameplay");
+        object->setProperty("ready", true);
+        invite("room-1");
+        REQUIRE(QTest::qWaitFor(
+          [&] { return object->property("joined").toString() == "room-1"; }));
+        CHECK(object->property("depth").toInt() == 2);
     }
 }

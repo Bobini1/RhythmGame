@@ -423,29 +423,15 @@ ApplicationWindow {
             session: Rg.arenaSession
             currentScreen: globalRoot.currentScreen
             stackBusy: sceneStack.busy
-            playing: {
-                // A settings screen can cover a chart that is still in progress.
-                let item = sceneStack.currentItem;
-                for (let i = sceneStack.depth - 1; item; --i) {
-                    const kind = frameImplementation.activities.get(item)?.kind;
-                    if (kind === "result")
-                        return false;
-                    if (kind === "gameplay" || kind === "decide")
-                        return true;
-                    item = i > 0 ? sceneStack.get(i - 1, StackView.DontLoad) : null;
-                }
-                return false;
-            }
-            showBrowser: function() {
-                const browser = frameState.arenaBrowser;
-                if (!browser || browser.StackView.view !== sceneStack)
-                    return globalRoot.openArenaBrowser();
-                if (browser !== globalRoot.currentScreen) {
-                    sceneStack.popToItem(browser, StackView.Immediate);
+            arenaBrowser: frameState.arenaBrowser
+            returnToMain: function() {
+                if (sceneStack.depth > 1) {
+                    sceneStack.currentItem.enabled = false;
+                    sceneStack.popToIndex(0, StackView.Immediate);
                     sceneStack.updateEnabledStates();
                 }
-                return browser === globalRoot.currentScreen ? browser : null;
             }
+            showBrowser: globalRoot.openArenaBrowser
         }
         DiscordIpcClient {
             activity: discordActivity.activity
