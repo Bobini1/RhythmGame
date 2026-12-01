@@ -105,6 +105,7 @@ Shared behavior</h1>
 </table>
 <p>The components are optional and expose ways to customize their behavior. Start with the complete controller or flow for your screen, then change the parts you need. Its reference page describes the available properties and actions.</p>
 <p>Arena panels also belong to themes. The <a href="./theme_tutorial_select.html">selection</a>, <a href="./theme_tutorial_gameplay.html">gameplay</a> and <a href="./theme_tutorial_results.html">result</a> lessons show how to include the standard room and standings panels.</p>
+<p>For Discord invites to password-protected rooms, the multiplayer screen can implement <code>openJoinDialog(roomId, roomName, origin)</code>. The game passes <code>null</code> for the focus origin. Submit the password with <code>session.joinRoom(roomId, password)</code>. Screens that omit this method use the game's password prompt.</p>
 <p>The game manages screen creation and navigation. For custom navigation, use <code>globalRoot</code> operations such as <code>openSelect()</code> and <code>returnToPreviousScreen()</code>. Let the game manage the underlying screen stack.</p>
 <h1><a class="anchor" id="autotoc_md31"></a>
 Game data</h1>
