@@ -53,11 +53,6 @@ Arena panels also belong to themes. The [selection](https://bobini1.github.io/Rh
 [result](https://bobini1.github.io/RhythmGame/theme_tutorial_results.html) lessons show how to include
 the standard room and standings panels.
 
-For Discord invites to password-protected rooms, the multiplayer screen can
-implement `openJoinDialog(roomId, roomName, origin)`. The game passes `null`
-for the focus origin. Submit the password with `session.joinRoom(roomId, password)`.
-Screens that omit this method use the game's password prompt.
-
 The game manages screen creation and navigation. For custom navigation, use
 `globalRoot` operations such as `openSelect()` and `returnToPreviousScreen()`.
 Let the game manage the underlying screen stack.
