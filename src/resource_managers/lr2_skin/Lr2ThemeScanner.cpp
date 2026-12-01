@@ -1,5 +1,6 @@
 #include "Lr2ThemeScanner.h"
 
+#include "gameplay_logic/lr2_skin/Lr2SkinDialect.h"
 #include "support/PathToQString.h"
 #include "support/PathToUtfString.h"
 #include "support/QStringToPath.h"
@@ -441,8 +442,8 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
             if (parts.size() >= 4) {
                 maker = parts[3].trimmed();
             }
-        } else if (command == "#CUSTOMOFFSET" ||
-                   command == "#CUSTOMOPTION_ADDITION_SETTING") {
+        } else if (gameplay_logic::lr2_skin::isBeatorajaHeaderCommand(
+                     command)) {
             beatorajaSkin = true;
         } else if (command == "#CUSTOMOPTION") {
             if (parts.size() < 4) {

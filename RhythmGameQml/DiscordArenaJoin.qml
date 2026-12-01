@@ -25,6 +25,7 @@ Item {
             return;
         }
         pendingRoom = roomId;
+        session.cancelAdmissionAwaitingLogin();
         inviteBrowser = null;
         passwordDialog.close();
         Qt.callLater(advance);
@@ -38,7 +39,7 @@ Item {
             return;
         }
         if (session.roomId) {
-            if (!leavingRoom) {
+            if (!leavingRoom && session.state === ArenaSession.InRoom) {
                 leavingRoom = true;
                 session.leaveRoom();
             }
@@ -75,7 +76,11 @@ Item {
     Connections {
         target: root.session
         function onDirectoryReadyChanged(): void { Qt.callLater(root.advance); }
-        function onStateChanged(): void { Qt.callLater(root.advance); }
+        function onStateChanged(): void {
+            if (root.session.state === ArenaSession.Reconnecting)
+                root.leavingRoom = false;
+            Qt.callLater(root.advance);
+        }
         function onRoomChanged(): void {
             if (!root.session.roomId)
                 root.leavingRoom = false;

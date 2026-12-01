@@ -228,7 +228,6 @@ AudioEngine::setBackendImpl(std::span<const ma_backend> backends)
         } else {
             setDeviceImpl(currentDevice);
         }
-        settings.setValue("audio/backend", currentBackend);
     } catch (const std::exception& e) {
         ma_context_uninit(context.get());
         throw;
@@ -305,7 +304,11 @@ AudioEngine::getBackend() const -> QString
 void
 AudioEngine::setBackend(const QString& backend)
 {
-    if (backendNames.contains(backend) && backend != currentBackend) {
+    if (backend == currentBackend) {
+        settings.setValue("audio/backend", backend);
+        return;
+    }
+    if (backendNames.contains(backend)) {
         auto oldBackend = currentBackend;
         auto oldDeviceNames = deviceNames;
         auto oldDeviceIds = deviceIds;
@@ -319,6 +322,7 @@ AudioEngine::setBackend(const QString& backend)
             ma_backend requested{};
             ma_get_backend_from_name(backend.toStdString().c_str(), &requested);
             setBackendImpl({ &requested, 1 });
+            settings.setValue("audio/backend", currentBackend);
             if (oldBackend != currentBackend) {
                 emit backendChanged();
             }

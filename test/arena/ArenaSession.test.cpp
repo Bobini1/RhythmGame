@@ -3165,6 +3165,20 @@ TEST_CASE("Arena invitations use the directory and normal room admission",
         CHECK(fixture.session.getLoginRequired());
         CHECK(fixture.session.getAdmissionPending());
     }
+    SECTION("signing in cannot send a superseded create request")
+    {
+        fixture.identity.setLoggedIn(false);
+        fixture.session.createRoom("old room", {});
+        REQUIRE(fixture.session.getLoginRequired());
+        fixture.session.cancelAdmissionAwaitingLogin();
+        fixture.identity.setLoggedIn(true);
+        CHECK(fixture.identity.ticketRequests.isEmpty());
+        CHECK_FALSE(fixture.session.getAdmissionPending());
+        fixture.session.joinInvitedRoom(room.roomId);
+        REQUIRE_FALSE(fixture.identity.ticketRequests.isEmpty());
+        fixture.session.cancelAdmissionAwaitingLogin();
+        CHECK(fixture.session.getAdmissionPending());
+    }
     SECTION("locked rooms prompt before admission")
     {
         room.hasPassword = true;

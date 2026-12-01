@@ -17,6 +17,7 @@
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUuid>
 #include <QUrl>
 #include <latch>
 #include <optional>
@@ -63,6 +64,33 @@ TEST_CASE("Chart sounds only occupy the mixer during playback",
     REQUIRE(attachedCount() == 1);
     first.stop();
     CHECK(attachedCount() == 0);
+}
+
+TEST_CASE(
+  "Audio startup preserves the preferred backend until a user selects one",
+  "[sounds][AudioEngine]")
+{
+    const auto previousOrganization = QCoreApplication::organizationName();
+    const auto previousOverride = qgetenv("RHYTHMGAME_AUDIO_BACKEND");
+    QCoreApplication::setOrganizationName(
+      QUuid::createUuid().toString(QUuid::WithoutBraces));
+    const auto restore = qScopeGuard([&] {
+        QSettings().clear();
+        QCoreApplication::setOrganizationName(previousOrganization);
+        if (previousOverride.isNull()) {
+            qunsetenv("RHYTHMGAME_AUDIO_BACKEND");
+        } else {
+            qputenv("RHYTHMGAME_AUDIO_BACKEND", previousOverride);
+        }
+    });
+    QSettings settings;
+    settings.setValue("audio/backend", "JACK");
+    qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+    sounds::AudioEngine engine;
+    REQUIRE(engine.getBackend() == "Null");
+    CHECK(settings.value("audio/backend").toString() == "JACK");
+    engine.setBackend("Null");
+    CHECK(settings.value("audio/backend").toString() == "Null");
 }
 
 TEST_CASE("Selecting JACK preserves playback with or without a server",

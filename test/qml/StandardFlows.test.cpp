@@ -436,6 +436,9 @@ Item {
     property string joined: ""
     property string promptedRoom: ""
     property alias roomId: fakeSession.roomId
+    property alias arenaState: fakeSession.state
+    property alias loginRequired: fakeSession.loginRequired
+    property alias admissionPending: fakeSession.admissionPending
     property int leaveRequests: 0
     property Item trackedBrowser: null
     readonly property int depth: stack.depth
@@ -456,6 +459,7 @@ Item {
         property bool directoryReady: false
         property bool active: true
         property bool admissionPending: false
+        property bool loginRequired: false
         property string roomId: ""
         onRoomIdChanged: roomChanged()
         property string errorCode: ""
@@ -469,6 +473,12 @@ Item {
                 screen.joined = room;
         }
         function leaveRoom() { screen.leaveRequests++; }
+        function cancelAdmissionAwaitingLogin() {
+            if (loginRequired) {
+                loginRequired = false;
+                admissionPending = false;
+            }
+        }
     }
     Component { id: page; Item {} }
     Component {
@@ -565,15 +575,40 @@ Item {
     SECTION(
       "a room switch waits for departure and joins without another prompt")
     {
+        using State = arena::ArenaSession::State;
+        object->setProperty("arenaState", int(State::InRoom));
         object->setProperty("roomId", "old");
         object->setProperty("ready", true);
         invite("room-2");
         CHECK(object->property("leaveRequests").toInt() == 1);
         CHECK(object->property("browserOpens").toInt() == 0);
+        const auto reconnect = GENERATE(false, true);
+        if (reconnect) {
+            object->setProperty("arenaState", int(State::Reconnecting));
+            QCoreApplication::processEvents();
+            invite("room-3");
+            REQUIRE(object->property("leaveRequests").toInt() == 1);
+            object->setProperty("arenaState", int(State::InRoom));
+            REQUIRE(QTest::qWaitFor(
+              [&] { return object->property("leaveRequests").toInt() == 2; }));
+        }
         object->setProperty("roomId", "");
+        object->setProperty("arenaState", int(State::Browsing));
+        REQUIRE(QTest::qWaitFor([&] {
+            return object->property("joined").toString() ==
+                   (reconnect ? "room-3" : "room-2");
+        }));
+        CHECK(object->property("leaveRequests").toInt() == (reconnect ? 2 : 1));
+    }
+    SECTION("an invite supersedes a room action waiting for login")
+    {
+        object->setProperty("admissionPending", true);
+        object->setProperty("loginRequired", true);
+        object->setProperty("ready", true);
+        invite("room-2");
+        CHECK_FALSE(object->property("loginRequired").toBool());
         REQUIRE(QTest::qWaitFor(
           [&] { return object->property("joined").toString() == "room-2"; }));
-        CHECK(object->property("leaveRequests").toInt() == 1);
     }
     SECTION("the active multiplayer skin supplies its password dialog")
     {

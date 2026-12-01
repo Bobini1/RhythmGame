@@ -21,10 +21,25 @@ Item {
         movie.clearOutput();
     }
 
-    BgaBitmapOutput {
-        id: bitmap
+    Item {
         anchors.fill: parent
         visible: root.bitmapOnly
+        clip: root.fillMode === VideoOutput.PreserveAspectCrop
+
+        BgaBitmapOutput {
+            id: bitmap
+            anchors.centerIn: parent
+            anchors.alignWhenCentered: false
+            readonly property real aspectScale: {
+                if (!implicitWidth || !implicitHeight)
+                    return 0;
+                const sx = root.width / implicitWidth;
+                const sy = root.height / implicitHeight;
+                return root.fillMode === VideoOutput.PreserveAspectCrop ? Math.max(sx, sy) : Math.min(sx, sy);
+            }
+            width: root.fillMode === VideoOutput.Stretch ? root.width : implicitWidth * aspectScale
+            height: root.fillMode === VideoOutput.Stretch ? root.height : implicitHeight * aspectScale
+        }
     }
     VideoOutput {
         id: movie

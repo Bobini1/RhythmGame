@@ -5,6 +5,7 @@
 #include "support/QStringToPath.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <QCoreApplication>
 #include <QEventLoop>
@@ -188,25 +189,40 @@ TEST_CASE("LR2 skin parser ignores image slots in skipped branches",
     CHECK(source.source.contains(QStringLiteral("notes.png")));
 }
 
-TEST_CASE("LR2 skin parser reserves slots for legacy image placeholders",
+TEST_CASE("LR2 skin parser resolves suffixed image commands by dialect",
           "[lr2][skin]")
 {
     QTemporaryDir tempDir;
     const auto path = tempSkinPath(tempDir);
 
-    writeSkinFile(path,
+    QString header = "#INCLUDE,images.csv\n";
+    const bool beatoraja = GENERATE(false, true);
+    if (beatoraja) {
+        header += "#CUSTOMOFFSET,Notes,30\n";
+    }
+    writeSkinFile(path, header);
+    writeSkinFile(path.parent_path() / "images.csv",
                   QStringLiteral("#IMAGE,base.png\n"
-                                 "#imagedummy,ignored.png\n"
+                                 "#imagedummy,dummy.png\n"
+                                 "#IMAGEunused\n"
                                  "#IMAGE,notes.png\n"
                                  "#SRC_NOTE,0,1,0,0,60,30,1,1,0,0,0,0,0\n"
-                                 "#SRC_NOTE,1,2,0,0,60,30,1,1,0,0,0,0,0\n"));
+                                 "#SRC_NOTE,1,2,0,0,60,30,1,1,0,0,0,0,0\n"
+                                 "#SRC_NOTE,2,3,0,0,60,30,1,1,0,0,0,0,0\n"));
 
     const auto skin = Lr2SkinParser::parseData(support::pathToQString(path));
 
-    REQUIRE(skin.noteSources.size() == 2);
-    CHECK(skin.noteSources[0].value<Lr2SrcImage>().source.isEmpty());
-    CHECK(
-      skin.noteSources[1].value<Lr2SrcImage>().source.endsWith("notes.png"));
+    REQUIRE(skin.noteSources.size() == 3);
+    const auto source = [&](int i) {
+        return skin.noteSources[i].value<Lr2SrcImage>().source;
+    };
+    CHECK(source(0).endsWith(beatoraja ? "notes.png" : "dummy.png"));
+    CHECK(source(1).isEmpty());
+    if (beatoraja) {
+        CHECK(source(2).isEmpty());
+    } else {
+        CHECK(source(2).endsWith("notes.png"));
+    }
 }
 
 TEST_CASE("LR2 skin parser records select detail option gates", "[lr2][skin]")

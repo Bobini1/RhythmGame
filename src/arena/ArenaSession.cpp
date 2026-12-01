@@ -1370,6 +1370,14 @@ ArenaSession::createRoom(const QString& name, const QString& password)
 }
 
 void
+ArenaSession::cancelAdmissionAwaitingLogin()
+{
+    if (m_loginRequired) {
+        clearPendingAdmission();
+    }
+}
+
+void
 ArenaSession::joinInvitedRoom(const QString& roomId)
 {
     if (!m_active || m_state != State::Browsing || !m_directoryReady ||

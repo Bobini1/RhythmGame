@@ -1,5 +1,6 @@
 #include "Lr2SkinParser.h"
 
+#include "Lr2SkinDialect.h"
 #include "support/PathToQString.h"
 #include "support/PathToUtfString.h"
 #include "support/QStringToPath.h"
@@ -35,6 +36,7 @@ namespace gameplay_logic::lr2_skin {
 struct Lr2SkinDefinition::Data
 {
     std::filesystem::path rootPath;
+    bool beatoraja = false;
     QHash<QString, std::shared_ptr<const std::vector<QStringList>>> files;
 };
 
@@ -1927,20 +1929,18 @@ processCommand(const QStringList& tokens,
                                               parseLr2IntegerPrefix(tokens[3]));
             state.hasTransColor = true;
         }
-    } else if (command == "#IMAGE") {
+    } else if (command == "#IMAGESET") {
+        if (tokens.size() > 2 && !tokens[2].trimmed().isEmpty()) {
+            state.imageSets.append(parseImageSource(tokens, state));
+        }
+    } else if (command == "#IMAGE" ||
+               (command.startsWith("#IMAGE") &&
+                !(state.definition && state.definition->beatoraja))) {
         setImageSource(
           state,
           resolvePath(currentDir,
                       tokens.size() > 1 ? tokens[1].trimmed() : QString{},
                       state));
-    } else if (command == "#IMAGESET") {
-        if (tokens.size() > 2 && !tokens[2].trimmed().isEmpty()) {
-            state.imageSets.append(parseImageSource(tokens, state));
-        }
-    } else if (command.startsWith("#IMAGE")) {
-        // Legacy LR2 treated suffixed commands such as #IMAGEdummy as empty
-        // slots.
-        setImageSource(state, {});
     } else if (command == "#FONT") {
         FontDefinition font;
         if (tokens.size() > 1 && !tokens[1].trimmed().isEmpty()) {
@@ -2916,12 +2916,19 @@ compileFileGraph(const std::filesystem::path& filePath,
 
     auto lines =
       std::make_shared<const std::vector<QStringList>>(loadLines(absolutePath));
+    const bool rootFile = definition.files.isEmpty();
     definition.files.insert(key, lines);
     const auto currentDir = absolutePath.parent_path();
 
     for (const auto& tokens : *lines) {
-        if (tokens.size() < 2 ||
-            normalizeCommand(tokens[0]) != QStringLiteral("#INCLUDE")) {
+        if (tokens.isEmpty()) {
+            continue;
+        }
+        const auto command = normalizeCommand(tokens[0]);
+        if (rootFile && isBeatorajaHeaderCommand(command)) {
+            definition.beatoraja = true;
+        }
+        if (tokens.size() < 2 || command != QStringLiteral("#INCLUDE")) {
             continue;
         }
 

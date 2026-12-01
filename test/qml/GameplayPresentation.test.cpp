@@ -1,3 +1,4 @@
+#include "BgaBitmapOutput.h"
 #include "Rg.h"
 #include "ScreenContexts.h"
 #include "qml_components/Bga.h"
@@ -302,7 +303,15 @@ TEST_CASE("BGA output routes bitmap and mixed layers and clears their frames",
 {
     QQmlEngine engine;
     QQmlComponent component(&engine);
-    component.loadFromModule("RhythmGameQml", "BgaLayerOutput");
+    component.setData(R"(
+        import QtMultimedia
+        import RhythmGameQml
+        BgaLayerOutput {
+            function crop() { fillMode = VideoOutput.PreserveAspectCrop; }
+            function stretch() { fillMode = VideoOutput.Stretch; }
+        }
+    )",
+                      QUrl());
     INFO(component.errorString().toStdString());
     REQUIRE(component.isReady());
 
@@ -321,6 +330,20 @@ TEST_CASE("BGA output routes bitmap and mixed layers and clears their frames",
     stills.setVideoSink(bitmapSink);
     stills.update(1ns);
     CHECK(output->property("sourceRect").toRectF().size() == QSizeF(19, 11));
+    auto* bitmap = output->findChild<BgaBitmapOutput*>();
+    REQUIRE(bitmap);
+    auto* layer = qobject_cast<QQuickItem*>(output.get());
+    REQUIRE(layer);
+    layer->setSize({ 38, 44 });
+    CHECK(bitmap->size() == QSizeF(38, 22));
+    CHECK(bitmap->position() == QPointF(0, 11));
+    REQUIRE(QMetaObject::invokeMethod(output.get(), "crop"));
+    CHECK(bitmap->size() == QSizeF(76, 44));
+    CHECK(bitmap->position() == QPointF(-19, 0));
+    CHECK(bitmap->parentItem()->clip());
+    REQUIRE(QMetaObject::invokeMethod(output.get(), "stretch"));
+    CHECK(bitmap->size() == layer->size());
+    CHECK(bitmap->position() == QPointF(0, 0));
     REQUIRE(QMetaObject::invokeMethod(output.get(), "clearOutput"));
     CHECK_FALSE(bitmapSink->videoFrame().isValid());
     CHECK(output->property("sourceRect").toRectF().size().isEmpty());

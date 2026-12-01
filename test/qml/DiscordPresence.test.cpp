@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QLocalServer>
+#include <QScopeGuard>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QTest>
@@ -14,9 +15,11 @@
 #include <memory>
 #ifdef Q_OS_WIN
 #include <QDir>
-#include <QScopeGuard>
 #include <QSettings>
 #include <qt_windows.h>
+#elif defined(Q_OS_LINUX)
+#include <QFile>
+#include <QTemporaryDir>
 #endif
 
 namespace {
@@ -245,5 +248,42 @@ TEST_CASE(
     CHECK(key.value("shell/open/command/Default").toString() ==
           QStringLiteral("\"%1\"").arg(
             QDir::toNativeSeparators(QCoreApplication::applicationFilePath())));
+}
+#elif defined(Q_OS_LINUX)
+TEST_CASE("Discord retries Linux registration with an existing desktop entry",
+          "[DiscordPresence]")
+{
+    ensureApplication();
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const auto dataHome = qgetenv("XDG_DATA_HOME");
+    const auto path = qgetenv("PATH");
+    const auto restore = qScopeGuard([&] {
+        if (dataHome.isNull()) {
+            qunsetenv("XDG_DATA_HOME");
+        } else {
+            qputenv("XDG_DATA_HOME", dataHome);
+        }
+        qputenv("PATH", path);
+    });
+    qputenv("XDG_DATA_HOME", directory.path().toUtf8());
+    qputenv("PATH", directory.path().toUtf8());
+    rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+    const auto entry = QStringLiteral("discord-1576694108112691300.desktop");
+    REQUIRE(QFile::exists(directory.filePath("applications/" + entry)));
+
+    QFile helper(directory.filePath("xdg-mime"));
+    REQUIRE(helper.open(QIODevice::WriteOnly));
+    helper.write(
+      "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$XDG_DATA_HOME/registered\"\n");
+    helper.close();
+    REQUIRE(helper.setPermissions(QFile::ReadOwner | QFile::ExeOwner));
+    rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+    const auto expected = "default\n" + entry.toUtf8() +
+                          "\nx-scheme-handler/discord-1576694108112691300\n";
+    REQUIRE(QTest::qWaitFor([&] {
+        QFile record(directory.filePath("registered"));
+        return record.open(QIODevice::ReadOnly) && record.readAll() == expected;
+    }));
 }
 #endif

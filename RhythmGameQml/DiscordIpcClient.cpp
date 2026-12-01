@@ -172,14 +172,16 @@ DiscordIpcClient::registerLaunchCommand()
         .arg(executable, scheme)
         .toUtf8();
     QFile current(applications.filePath(filename));
-    if (current.open(QIODevice::ReadOnly) && current.readAll() == contents) {
-        return;
+    if (!current.open(QIODevice::ReadOnly) || current.readAll() != contents) {
+        current.close();
+        QSaveFile file(current.fileName());
+        if (!applications.mkpath(".") || !file.open(QIODevice::WriteOnly) ||
+            file.write(contents) != contents.size() || !file.commit()) {
+            qWarning() << "Could not write Discord's RhythmGame desktop entry";
+            return;
+        }
     }
-    current.close();
-    QSaveFile file(current.fileName());
-    if (!applications.mkpath(".") || !file.open(QIODevice::WriteOnly) ||
-        file.write(contents) != contents.size() || !file.commit() ||
-        !QProcess::startDetached(
+    if (!QProcess::startDetached(
           QStringLiteral("xdg-mime"),
           { QStringLiteral("default"),
             filename,

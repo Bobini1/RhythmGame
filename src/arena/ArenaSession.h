@@ -192,6 +192,7 @@ class ArenaSession final : public QObject
     Q_INVOKABLE void connectForBrowsing();
     Q_INVOKABLE void exitArena();
     Q_INVOKABLE void createRoom(const QString& name, const QString& password);
+    Q_INVOKABLE void cancelAdmissionAwaitingLogin();
     Q_INVOKABLE void joinInvitedRoom(const QString& roomId);
     Q_INVOKABLE void joinRoom(const QString& roomId, const QString& password);
     Q_INVOKABLE void leaveRoom();
