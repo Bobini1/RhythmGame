@@ -551,20 +551,19 @@ Item {
           object.get(), "enterResults", Q_ARG(QVariant, fromArena)));
         REQUIRE(object->property("current").toString() == "result");
         invite("room-2");
-        REQUIRE(QTest::qWaitFor([&] {
-            return object->property("current").toString() == "lobby";
-        }));
+        REQUIRE(QTest::qWaitFor(
+          [&] { return object->property("current").toString() == "lobby"; }));
         CHECK(object->property("depth").toInt() == 2);
         CHECK(object->property("browserOpens").toInt() == 1);
         CHECK(object->property("oldDisconnects").toInt() == int(fromArena));
         object->setProperty("ready", true);
-        REQUIRE(QTest::qWaitFor([&] {
-            return object->property("joined").toString() == "room-2";
-        }));
+        REQUIRE(QTest::qWaitFor(
+          [&] { return object->property("joined").toString() == "room-2"; }));
         REQUIRE(QMetaObject::invokeMethod(object.get(), "back"));
         CHECK(object->property("current").toString() == "main");
     }
-    SECTION("a room switch waits for departure and joins without another prompt")
+    SECTION(
+      "a room switch waits for departure and joins without another prompt")
     {
         object->setProperty("roomId", "old");
         object->setProperty("ready", true);
