@@ -435,7 +435,13 @@ ApplicationWindow {
         }
         DiscordIpcClient {
             activity: discordActivity.activity
-            onJoinRequested: roomId => arenaInvite.receive(roomId)
+            onJoinRequested: roomId => {
+                if (contentContainer.visibility === Window.Minimized)
+                    contentContainer.visibility = settings.visibility || Window.Windowed;
+                contentContainer.raise();
+                contentContainer.requestActivate();
+                arenaInvite.receive(roomId);
+            }
         }
         Binding {
             target: Rg.programSettings
