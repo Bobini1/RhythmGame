@@ -544,6 +544,8 @@ FocusScope {
                     echoMode: TextInput.Password
                     inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                     selectByMouse: true
+
+                    onAccepted: joinDialog.accept()
                 }
             }
         }
