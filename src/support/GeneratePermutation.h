@@ -65,6 +65,13 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
                     bool usePre130) -> ShuffleResult;
 
 auto
+shufflePopn(std::array<std::vector<charts::BmsNotesData::Note>,
+                       charts::BmsNotesData::columnNumber>& notes,
+            resource_managers::NoteOrderAlgorithm algorithm,
+            uint64_t seed,
+            Lr2Random* lr2) -> ShuffleResult;
+
+auto
 generateBeatorajaLanePermutation(
   std::span<std::vector<charts::BmsNotesData::Note>> notes,
   resource_managers::NoteOrderAlgorithm algorithm,

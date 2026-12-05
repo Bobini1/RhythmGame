@@ -31,6 +31,7 @@ QtObject {
     function isGameplayKey(key: var) : var {
         switch (key) {
         case "k5":
+        case "k9":
         case "k7":
         case "k10":
         case "k14":

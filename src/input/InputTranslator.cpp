@@ -251,6 +251,7 @@ AnalogAxisConfig::AnalogAxisConfig(QObject* parent)
 void
 InputTranslator::pressButton(BmsKey button, int64_t time)
 {
+    button = mappedButton(button);
     const auto index = buttonIndex(button);
     auto& state = buttons[index];
     if (state.physicallyPressed) {
@@ -382,12 +383,15 @@ InputTranslator::pressButton(BmsKey button, int64_t time)
         }
     }
     auto& timer = tickTimers[index];
-    emitTick(button);
-    timer.start();
+    if (state.logicallyPressed)
+        emitTick(button);
+    if (state.logicallyPressed)
+        timer.start();
 }
 void
 InputTranslator::releaseButton(BmsKey button, int64_t time, ReleaseMode mode)
 {
+    button = mappedButton(button);
     const auto index = buttonIndex(button);
     auto& state = buttons[index];
     if (!state.physicallyPressed && mode == ReleaseMode::Debounced) {
@@ -555,9 +559,10 @@ InputTranslator::saveKeyConfig() const
 {
     auto statement =
       db->createStatement("INSERT OR REPLACE INTO properties (key, value) "
-                          "VALUES ('key_config', ?)");
+                          "VALUES (?, ?)");
+    statement.bind(1, popnActive ? "popn_key_config" : "key_config");
     const auto data = support::compress(config);
-    statement.bind(1, data.data(), data.size());
+    statement.bind(2, data.data(), data.size());
     statement.execute();
 }
 
@@ -1185,6 +1190,7 @@ InputTranslator::InputTranslator(db::SqliteCppDb* db, QObject* parent)
             this,
             &InputTranslator::saveKeyConfig);
     loadKeyConfig();
+    loadPopnConfig();
     loadAnalogAxisConfig();
     loadDebounce();
     connect(this,
@@ -1208,7 +1214,133 @@ InputTranslator::InputTranslator(db::SqliteCppDb* db, QObject* parent)
             emitTick(static_cast<BmsKey>(index));
         });
     }
+    connect(this,
+            &InputTranslator::keyConfigModified,
+            this,
+            &InputTranslator::keyConfigChanged);
+    updateLayout();
 }
+void
+InputTranslator::loadPopnConfig()
+{
+    auto stored =
+      db->createStatement(
+          "SELECT value FROM properties WHERE key='popn_key_config'")
+        .executeAndGet<std::string>();
+    if (stored) {
+        inactiveConfig = support::decompress<QHash<Key, BmsKey>>(
+          QByteArray::fromStdString(*stored));
+        removeDuplicateButtonMappings(inactiveConfig);
+    } else {
+#ifdef SC_A
+        // Physical home row ASDF, Space, JKL; on a US keyboard.
+        const std::array codes{ SC_A, SC_S, SC_D,     SC_D + 1, SC_SPACE, SC_J,
+                                SC_K, SC_L, SC_L + 1, SC_O,     SC_P };
+        const std::array keys{ BmsKey::Col11,  BmsKey::Col12,  BmsKey::Col13,
+                               BmsKey::Col14,  BmsKey::Col15,  BmsKey::Col16,
+                               BmsKey::Col17,  BmsKey::Col21,  BmsKey::Col22,
+                               BmsKey::Start1, BmsKey::Select1 };
+        for (size_t i = 0; i < keys.size(); ++i)
+            inactiveConfig.insert(Key{ QVariant::fromValue(nullptr),
+                                       Key::Device::Keyboard,
+                                       static_cast<quint32>(codes[i]) },
+                                  keys[i]);
+#endif
+    }
+    popnMenus =
+      db->createStatement("SELECT value FROM properties WHERE key='popn_menus'")
+        .executeAndGet<int>()
+        .value_or(0) != 0;
+}
+
+auto
+InputTranslator::mappedButton(BmsKey button) const -> BmsKey
+{
+    if (!menuMapping)
+        return button;
+    // Reuse the existing menu actions and held-direction repeat.
+    switch (button) {
+        case BmsKey::Col11:
+            return BmsKey::Col15; // autoplay
+        case BmsKey::Col12:
+            return BmsKey::Col14;
+        case BmsKey::Col13:
+            return BmsKey::Col12; // back
+        case BmsKey::Col14:
+            return BmsKey::Col1sDown;
+        case BmsKey::Col15:
+            return BmsKey::Col11; // confirm
+        case BmsKey::Col16:
+            return BmsKey::Col1sUp;
+        case BmsKey::Col17:
+            return BmsKey::Col13;
+        case BmsKey::Col21:
+            return BmsKey::Col16; // replay type
+        case BmsKey::Col22:
+            return BmsKey::Col17; // replay
+        default:
+            return button;
+    }
+}
+
+void
+InputTranslator::updateLayout()
+{
+    int mode = gameplayKeymode ? gameplayKeymode : editingKeymode;
+    bool navigate = !mode && popnMenus;
+    bool popn = mode == 9 || navigate;
+    if (popn != popnActive || navigate != menuMapping) {
+        setConfiguredButton({});
+        const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::steady_clock::now().time_since_epoch())
+                           .count();
+        for (auto& timer : tickTimers)
+            timer.stop();
+        for (auto&& [index, state] : std::ranges::views::enumerate(buttons)) {
+            state.physicallyPressed = false;
+            state.debounceTimer.stop();
+            finishRelease(static_cast<BmsKey>(index), now);
+        }
+        tickTypes.fill(ButtonTick);
+        menuMapping = navigate;
+        if (popn != popnActive) {
+            popnActive = popn;
+            config.swap(inactiveConfig);
+            checkAnalogAxisStatus();
+            emit keyConfigChanged();
+        }
+    }
+    emit layoutChanged();
+}
+void
+InputTranslator::setGameplayKeymode(int mode)
+{
+    if (gameplayKeymode == mode)
+        return;
+    gameplayKeymode = mode;
+    updateLayout();
+}
+void
+InputTranslator::setEditingKeymode(int mode)
+{
+    if (editingKeymode == mode)
+        return;
+    editingKeymode = mode;
+    updateLayout();
+}
+void
+InputTranslator::setPopnMenus(bool enabled)
+{
+    if (popnMenus == enabled)
+        return;
+    auto statement = db->createStatement(
+      "INSERT OR REPLACE INTO properties (key,value) VALUES ('popn_menus',?)");
+    statement.bind(1, static_cast<int>(enabled));
+    statement.execute();
+    popnMenus = enabled;
+    updateLayout();
+}
+
 void
 InputTranslator::setConfiguredButton(const QVariant& button)
 {

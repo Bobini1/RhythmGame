@@ -411,6 +411,14 @@ ApplicationWindow {
             replaceEnter: null
             replaceExit: null
         }
+        Binding {
+            target: Rg.inputTranslator
+            property: "gameplayKeymode"
+            value: {
+                const activity = frameImplementation.activities.get(sceneStack.currentItem);
+                return activity?.kind === "gameplay" ? activity.gameplay.keymode : 0;
+            }
+        }
         DiscordActivity {
             id: discordActivity
             screen: sceneStack.currentItem ? frameImplementation.activities.get(sceneStack.currentItem) : null

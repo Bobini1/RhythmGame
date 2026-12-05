@@ -9,6 +9,9 @@
 #include "gameplay_logic/rules/Lr2TimingWindows.h"
 #include "gameplay_logic/rules/Lr2HitValues.h"
 #include "resource_managers/GaugeFactory.h"
+#include "gameplay_logic/rules/Lr2Gauge.h"
+#include <QQmlExpression>
+#include "resource_managers/lr2_skin/Lr2ThemeScanner.h"
 #include "support/TimingWindowsFromHash.h"
 #include "sounds/AudioPlayer.h"
 #include "support/QStringToPath.h"
@@ -48,6 +51,100 @@ registerLegacySkinTypes()
     }();
     (void)registered;
 }
+}
+
+TEST_CASE("Imported PMS gauges animate the tip and respect the skin clock",
+          "[qml][LegacyGameplay][pms][GaugeAnimation]")
+{
+    registerLegacySkinTypes();
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(R"(
+import QtQuick
+import RhythmGameQml.Lr2
+Lr2GrooveGaugeRenderer {
+    id: bar
+    property int mode: 3
+    property int period: 1500
+    property int nodes: 12
+    property real life: 85
+    property string name: "NORMAL"
+    property bool csv: false
+    property QtObject host: QtObject {
+        property string activeGaugeName1: bar.name
+        property bool activeGaugeSurvival1: bar.name === "HARD"
+        property bool activeGaugeUsesExSprites1: false
+        function gameplayPlayer(side) { return { score: { keymode: 9 } }; }
+        function gameplayGaugeValue(score) { return bar.life; }
+    }
+    screenRoot: host
+    srcData: ({op1: 0, op2: 0, op3: 24, gaugeAnimationType: mode,
+               gaugeAnimationRange: 3, gaugeAnimationCycle: period,
+               div_x: nodes, div_y: 1, grooveGaugeEx: nodes === 12,
+               imageSetSources: csv ? [] : Array.from({length: nodes}, (_, i) => ({x: i}))})
+    dsts: [{time: 0, x: 0, y: 0, w: 240, h: 20, a: 128, timer: 0, loop: 0}]
+    readonly property int tip: gaugeNodeIndex(hpSegments - 1, false)
+    readonly property int preceding: gaugeNodeIndex(hpSegments - 2, false)
+    readonly property int bright: gaugeNodeIndex(hpSegments - 1, true)
+})", QUrl());
+    INFO(component.errorString().toStdString());
+    REQUIRE(component.isReady());
+    std::unique_ptr<QObject> bar(component.create());
+    REQUIRE(bar);
+    const auto number = [&](const char* key) { return bar->property(key).toInt(); };
+    CHECK(number("hpSegments") == 17);
+    CHECK(number("preceding") == 1);
+    CHECK(number("tip") == 0);
+    CHECK(number("bright") == 8);
+    for (int time : { 0, 375, 749, 750, 1124, 1499, 1500 }) {
+        bar->setProperty("skinTime", time);
+        const auto alpha = bar->property("tipAlpha").toDouble();
+        const auto phase = time % 1500;
+        CHECK(std::abs(alpha - std::min(phase, 1499 - phase) / 749.0) < 0.0001);
+        CHECK(number("tip") == 0);
+    }
+    bar->setProperty("period", 33);
+    bar->setProperty("skinTime", 8);
+    CHECK(std::abs(bar->property("tipAlpha").toDouble() - 8.0 / 15.5) < 0.0001);
+    bar->setProperty("period", 1500);
+    bar->setProperty("name", "EASY");
+    bar->setProperty("life", 2);
+    CHECK(number("hpSegments") == 1);
+    CHECK(number("bright") == 11);
+    bar->setProperty("nodes", 36);
+    CHECK(number("bright") == 11);
+    bar->setProperty("nodes", 4);
+    CHECK_FALSE(bar->property("hasBrightSprite").toBool());
+    CHECK(number("tip") == 1);
+    bar->setProperty("csv", true);
+    bar->setProperty("nodes", 6);
+    CHECK(number("bright") == 5);
+    bar->setProperty("nodes", 12);
+    CHECK(number("bright") == 9);
+    bar->setProperty("name", "HARD");
+    bar->setProperty("life", 100);
+    CHECK(number("hpSegments") == 24);
+    bar->setProperty("life", 0);
+    CHECK(number("hpSegments") == 0);
+    bar->setProperty("life", 100);
+    bar->setProperty("mode", 1);
+    bar->setProperty("skinTime", 1501);
+    CHECK(number("animationStep") == 3);
+    CHECK(number("preceding") == 2);
+    bar->setProperty("skinTime", 3001);
+    CHECK(number("animationStep") == 3);
+    bar->setProperty("skinTime", 3002);
+    CHECK(number("animationStep") == 2);
+    bar->setProperty("mode", 2);
+    bar->setProperty("skinTime", 4503);
+    CHECK(number("animationStep") == 3);
+    bar->setProperty("skinTime", 6004);
+    CHECK(number("animationStep") == 0);
+    CHECK(number("preceding") == 0);
+    bar->setProperty("mode", 0);
+    bar->setProperty("skinTime", 7505);
+    CHECK(number("animationStep") >= 0);
+    CHECK(number("animationStep") <= 3);
 }
 
 TEST_CASE("Legacy sprites keep image crops stable during hits",
@@ -155,12 +252,10 @@ Lr2SpriteRenderer {
     }
 }
 
-TEST_CASE(
-  "Legacy gameplay controls follow hits and misses after loading the skin",
-  "[qml][LegacyGameplay]")
+static void
+checkLegacyGameplay(bool autoplay, bool popn)
 {
     registerLegacySkinTypes();
-    const auto autoplay = GENERATE(false, true);
     CAPTURE(autoplay);
     QTemporaryDir directory;
     const auto root = support::qStringToPath(directory.path());
@@ -175,20 +270,39 @@ TEST_CASE(
       &network, QDir(directory.filePath("tables")), &database);
     qml_components::ProgramSettings settings(directory.path(),
                                              directory.path());
-    const auto skinPath = directory.filePath("play.lr2skin");
-    const qml_components::Screen legacyScreen(
+    const auto external =
+      popn ? qEnvironmentVariable("RHYTHMGAME_TEST_POPN_SKIN") : QString{};
+    const auto skinPath =
+      external.isEmpty() ? directory.filePath("play.lr2skin") : external;
+    qml_components::Screen legacyScreen(
       QUrl("qrc:/qt/qml/RhythmGameQml/Lr2/Lr2GameplayScreen.qml"),
       {},
       R"({"items":[]})",
       {},
       false,
       skinPath);
+    if (!external.isEmpty()) {
+        const auto found = resource_managers::lr2_skin::scanThemeDirectory(
+          support::qStringToPath(external).parent_path());
+        bool matched = false;
+        for (const auto& family : found) {
+            auto it = family.getScreens().constFind("k9");
+            if (it != family.getScreens().cend() &&
+                QFileInfo(it->getCsvPath()) == QFileInfo(external)) {
+                legacyScreen = it.value();
+                matched = true;
+                break;
+            }
+        }
+        REQUIRE(matched);
+    }
     const QMap<QString, qml_components::ThemeFamily> families{
         { "Default",
-          qml_components::ThemeFamily(
-            directory.path(),
-            { { "k5", legacyScreen }, { "k7", legacyScreen } },
-            {}) }
+          qml_components::ThemeFamily(directory.path(),
+                                      { { "k5", legacyScreen },
+                                        { "k7", legacyScreen },
+                                        { "k9", legacyScreen } },
+                                      {}) }
     };
     qml_components::Themes themes(families);
     qml_components::FileQuery fileQuery;
@@ -201,6 +315,11 @@ TEST_CASE(
                                          &assets);
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile);
+    if (popn) {
+        profile->getVars()->getGeneralVars()->setGaugeMode(
+          resource_managers::GaugeMode::Exclusive);
+        profile->getVars()->getGeneralVars()->setGaugeType("NORMAL");
+    }
     arena::test::FakeArenaTransport transport;
     arena::test::FakeArenaIdentityProvider identity;
     arena::test::FakeArenaScheduler scheduler;
@@ -211,20 +330,26 @@ TEST_CASE(
                               "test");
     resource_managers::ChartFactory factory(&audio, &input, &assets);
     auto components = resource_managers::ChartDataFactory{}.loadChartData(
-      "#TITLE Legacy scoring\n#BPM 120\n#00011:0001\n#00118:01\n"
-      "#00251:01\n#00351:01\n"
-      "#00252:01\n#00352:01\n#00253:01\n#00353:01\n",
-      root / "chart.bms",
+      popn ? "#TITLE PMS\n#BPM 120\n#00024:0001\n#00025:0001\n#00111:01\n"
+           : "#TITLE Legacy scoring\n#BPM 120\n#00011:0001\n#00118:01\n"
+             "#00251:01\n#00351:01\n"
+             "#00252:01\n#00352:01\n#00253:01\n#00353:01\n",
+      root / (popn ? "chart.pms" : "chart.bms"),
       [](auto) { return 1; });
     resource_managers::ChartFactory::PlayerSpecificData player{
         .profile = profile,
         .gauges =
-          resource_managers::GaugeFactory{}.getStandardGauges(profile, 200, 5),
+          popn
+            ? resource_managers::selectGauges(
+                profile, gameplay_logic::rules::Lr2Gauge::getPopnGauges(260, 3))
+            : resource_managers::GaugeFactory{}.getStandardGauges(
+                profile, 200, 5),
         .hitRules =
           gameplay_logic::rules::HitRules{
             support::timingWindowsFromHash(
               components.chartData->getTimingWindowsHash()),
-            gameplay_logic::rules::lr2_hit_values::getLr2HitValue },
+            gameplay_logic::rules::lr2_hit_values::getLr2HitValue,
+            popn ? std::optional<double>{ 70 } : std::nullopt },
         .replayedScore = nullptr,
         .noteOrderAlgorithm = resource_managers::NoteOrderAlgorithm::Normal,
         .noteOrderAlgorithmP2 = resource_managers::NoteOrderAlgorithm::Normal,
@@ -262,31 +387,43 @@ TEST_CASE(
     });
     QFile skin(directory.filePath("play.lr2skin"));
     REQUIRE(skin.open(QIODevice::WriteOnly));
-    skin.write(
-      "#INFORMATION,0,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n"
-      "#IMAGE,atlas.png\n"
-      "#SRC_NUMBER,0,0,0,0,100,10,10,1,0,0,101,0,4\n"
-      "#DST_NUMBER,0,0,0,0,10,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_NUMBER,1,0,0,0,100,10,10,1,0,0,105,0,4\n"
-      "#DST_NUMBER,1,0,0,20,10,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_NUMBER,2,0,0,0,100,10,10,1,0,0,107,0,4\n"
-      "#DST_NUMBER,2,0,0,30,10,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_NUMBER,3,0,0,0,100,10,10,1,0,0,421,0,3\n"
-      "#DST_NUMBER,3,0,0,50,10,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_NUMBER,4,0,0,0,100,10,10,1,0,0,422,0,3\n"
-      "#DST_NUMBER,4,0,0,60,10,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_GROOVEGAUGE,0,0,0,0,40,10,4,1,0,0,1,0\n"
-      "#DST_GROOVEGAUGE,0,0,0,40,1,10,0,255,255,255,255,1,0,0,0\n"
-      "#SRC_IMAGE,0,0,0,0,10,10,1,1,0,0\n"
-      "#DST_IMAGE,0,0,50,0,10,10,0,255,255,255,255,1,0,0,0,0,51\n"
-      "#SRC_IMAGE,1,0,0,0,10,10,1,1,0,0\n"
-      "#DST_IMAGE,1,0,60,0,10,10,0,255,255,255,255,1,0,0,0,0,71\n"
-      "#SRC_IMAGE,2,0,0,0,10,10,1,1,0,0\n"
-      "#DST_IMAGE,2,0,70,0,10,10,0,255,255,255,255,1,0,0,0,0,72\n"
-      "#SRC_IMAGE,3,0,0,0,10,10,1,1,0,0\n"
-      "#DST_IMAGE,3,0,80,0,10,10,0,255,255,255,255,1,0,0,0,0,73\n"
-      "#SRC_IMAGE,4,0,0,0,10,10,1,1,0,0\n"
-      "#DST_IMAGE,4,0,90,0,10,10,0,255,255,255,255,1,0,0,0,0,0,274,275\n");
+    if (popn) {
+        skin.write("#INFORMATION,4,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n#IMAGE,"
+                   "atlas.png\n"
+                   "#SRC_GROOVEGAUGE,0,0,0,0,60,10,6,1,0,0,0,0,24,3,0,1500\n"
+                   "#DST_GROOVEGAUGE,0,0,10,430,240,10,0,128,255,255,255,1,0,0,0\n");
+        for (int lane = 1; lane <= 9; ++lane)
+            skin.write(QString("#SRC_NOTE,%1,0,0,0,10,10,1,1,0,0\n#DST_NOTE,%1,"
+                               "0,%2,400,30,10,0,255,255,255,255,1,0,0,0\n")
+                         .arg(lane)
+                         .arg(lane * 30)
+                         .toUtf8());
+    } else
+        skin.write(
+          "#INFORMATION,0,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n"
+          "#IMAGE,atlas.png\n"
+          "#SRC_NUMBER,0,0,0,0,100,10,10,1,0,0,101,0,4\n"
+          "#DST_NUMBER,0,0,0,0,10,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_NUMBER,1,0,0,0,100,10,10,1,0,0,105,0,4\n"
+          "#DST_NUMBER,1,0,0,20,10,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_NUMBER,2,0,0,0,100,10,10,1,0,0,107,0,4\n"
+          "#DST_NUMBER,2,0,0,30,10,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_NUMBER,3,0,0,0,100,10,10,1,0,0,421,0,3\n"
+          "#DST_NUMBER,3,0,0,50,10,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_NUMBER,4,0,0,0,100,10,10,1,0,0,422,0,3\n"
+          "#DST_NUMBER,4,0,0,60,10,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_GROOVEGAUGE,0,0,0,0,40,10,4,1,0,0,1,0\n"
+          "#DST_GROOVEGAUGE,0,0,0,40,1,10,0,255,255,255,255,1,0,0,0\n"
+          "#SRC_IMAGE,0,0,0,0,10,10,1,1,0,0\n"
+          "#DST_IMAGE,0,0,50,0,10,10,0,255,255,255,255,1,0,0,0,0,51\n"
+          "#SRC_IMAGE,1,0,0,0,10,10,1,1,0,0\n"
+          "#DST_IMAGE,1,0,60,0,10,10,0,255,255,255,255,1,0,0,0,0,71\n"
+          "#SRC_IMAGE,2,0,0,0,10,10,1,1,0,0\n"
+          "#DST_IMAGE,2,0,70,0,10,10,0,255,255,255,255,1,0,0,0,0,72\n"
+          "#SRC_IMAGE,3,0,0,0,10,10,1,1,0,0\n"
+          "#DST_IMAGE,3,0,80,0,10,10,0,255,255,255,255,1,0,0,0,0,73\n"
+          "#SRC_IMAGE,4,0,0,0,10,10,1,1,0,0\n"
+          "#DST_IMAGE,4,0,90,0,10,10,0,255,255,255,255,1,0,0,0,0,0,274,275\n");
     skin.close();
     QImage atlas(100, 10, QImage::Format_RGBA8888);
     atlas.fill(Qt::white);
@@ -362,8 +499,96 @@ Item {
             std::chrono::steady_clock::now().time_since_epoch() -
             chart->currentOffsetFromStart() + std::chrono::seconds(1))
             .count();
-        input.buttonPressed(input::BmsKey::Col11, now);
-        input.buttonReleased(input::BmsKey::Col11, now + 1);
+        if (popn) {
+            for (auto key : { input::BmsKey::Col21, input::BmsKey::Col22 }) {
+                input.buttonPressed(key, now);
+                input.buttonReleased(key, now + 1);
+            }
+        } else {
+            input.buttonPressed(input::BmsKey::Col11, now);
+            input.buttonReleased(input::BmsKey::Col11, now + 1);
+        }
+    }
+    if (popn) {
+        REQUIRE(QTest::qWaitFor([&] { return score->getPoints() == 4; }, 3000));
+        CHECK(score->getMaxCombo() == 2);
+        CHECK(score->getGauges().front()->getGauge() == 120);
+        auto* screen = host->property("currentScreen").value<QObject*>();
+        REQUIRE(screen);
+        auto eval = [&](const QString& expr) {
+            QQmlExpression expression(qmlContext(screen), screen, expr);
+            auto value = expression.evaluate();
+            INFO(expression.error().toString().toStdString());
+            REQUIRE_FALSE(expression.hasError());
+            return value.toInt();
+        };
+        CHECK(eval("skinModelRef.noteDsts.filter(x => x && x.length).length") ==
+              9);
+        CHECK(eval("gameplayEngineColumnForLr2Lane(9)") == 9);
+        CHECK(eval("gameplayKeyOnTimerForKey(8)") == 108);
+        CHECK(eval("gameplayHitDisplaySide(1,9)") == 1);
+        CHECK(eval("gameplayLr2LaneForHitTimer(59)") == 9);
+        CHECK(eval("gameplayLr2LaneForLongNoteTimer(78)") == 8);
+        CHECK(eval("gameplayParseKeymodeOption(9,165)") == 169);
+        if (external.isEmpty() || external.endsWith("/default/play9.json")) {
+            auto children = qobject_cast<QQuickItem*>(screen)->childItems();
+            QQuickItem* gauge = nullptr;
+            QQuickItem* tip = nullptr;
+            for (int i = 0; i < children.size(); ++i) {
+                auto* child = children.at(i);
+                children.append(child->childItems());
+                if (child->property("tipAlpha").isValid())
+                    gauge = child;
+                if (child->property("nodeIndex").isValid() &&
+                    child->property("overlay").toBool())
+                    tip = child;
+            }
+            REQUIRE(gauge);
+            REQUIRE(tip);
+            CHECK(gauge->property("segments").toInt() == 24);
+            CHECK(gauge->property("animationCycle").toInt() == 1500);
+            CHECK(tip->property("index").toInt() == 23);
+            CHECK(tip->property("nodeIndex").toInt() ==
+                  (external.isEmpty() ? 4 : 8));
+            CHECK(tip->width() > 0);
+            CHECK(tip->property("hasRenderableTexture").toBool());
+            const auto alpha = tip->parentItem()->opacity();
+            CHECK(QTest::qWaitFor(
+              [&] { return tip->parentItem()->opacity() != alpha; }, 250));
+        }
+        if (!autoplay) {
+            const auto tapAt = [&](int ms) {
+                using namespace std::chrono;
+                REQUIRE(QTest::qWaitFor(
+                  [&] {
+                      return chart->currentOffsetFromStart() >=
+                             milliseconds(ms - 30);
+                  },
+                  2000));
+                auto time =
+                  duration_cast<milliseconds>(
+                    steady_clock::now().time_since_epoch() -
+                    chart->currentOffsetFromStart() + milliseconds(ms))
+                    .count();
+                input.buttonPressed(input::BmsKey::Col11, time);
+                input.buttonReleased(input::BmsKey::Col11, time + 1);
+            };
+            tapAt(1600);
+            REQUIRE(QTest::qWaitFor([&] { return score->getCombo() == 0; }));
+            CHECK(score->getGauges().front()->getGauge() == 114);
+            tapAt(2000);
+            REQUIRE(QTest::qWaitFor([&] { return score->getPoints() == 6; }));
+            CHECK(score->getCombo() == 1);
+            CHECK(score->getResult()->getClearType() == "NORMAL");
+        }
+        for (auto size : { QSize(1280, 720), QSize(800, 600) }) {
+            window.resize(size);
+            item->setSize(size);
+            QCoreApplication::processEvents();
+        }
+        INFO(warnings.join('\n').toStdString());
+        CHECK(warnings.isEmpty());
+        return;
     }
     QEventLoop playLoop;
     QTimer::singleShot(2300, &playLoop, &QEventLoop::quit);
@@ -573,4 +798,18 @@ Item {
         CHECK_FALSE(lateBadColumn->isHoldingLongNote());
         CHECK(lateBadBomb->property("dstTimerFire").toInt() < 0);
     }
+}
+
+TEST_CASE(
+  "Legacy gameplay controls follow hits and misses after loading the skin",
+  "[qml][LegacyGameplay]")
+{
+    checkLegacyGameplay(GENERATE(false, true), false);
+}
+
+TEST_CASE(
+  "Nine-button gameplay routes the two rightmost keys and timers to player one",
+  "[qml][LegacyGameplay][pms]")
+{
+    checkLegacyGameplay(GENERATE(false, true), true);
 }

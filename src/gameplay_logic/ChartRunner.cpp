@@ -199,7 +199,10 @@ ChartRunner::passKey(input::BmsKey key,
     auto mapped =
       restoreScratchDirection(static_cast<input::BmsKey>(mappedIndex), key);
     const auto index = playerIndexFromKey(mapped);
-    const auto doublePlay = isDp(keymode);
+    const bool popn = keymode == ChartData::Keymode::K9;
+    if (popn && (mappedIndex == 7 || mappedIndex > 9))
+        return;
+    const auto doublePlay = isDp(keymode) || popn;
     // key pressed for a player side that is not present
     if (!doublePlay && index == 1 && player2 == nullptr) {
         return;
@@ -604,6 +607,8 @@ Player::getColumns() const -> QList<int>
     const auto keymode = score->getKeymode();
     const auto fiveKeys =
       keymode == ChartData::Keymode::K5 || keymode == ChartData::Keymode::K10;
+    if (keymode == ChartData::Keymode::K9)
+        return { 0, 1, 2, 3, 4, 5, 6, 8, 9 };
     auto columns = fiveKeys ? QList<int>{ 7, 0, 1, 2, 3, 4 }
                             : QList<int>{ 7, 0, 1, 2, 3, 4, 5, 6 };
     if (keymode == ChartData::Keymode::K10)

@@ -516,3 +516,57 @@ TEST_CASE("MIDI device removal releases mapped held keys", "[input][midi]")
     REQUIRE(releases.size() == 1);
     CHECK(releases.front() == ButtonEvent{ BmsKey::Col11, 9'050 });
 }
+
+TEST_CASE("PMS bindings and scratch-free navigation are isolated from BMS",
+          "[pms][input]")
+{
+    using input::BmsKey;
+    using input::Key;
+    ensureCoreApplication();
+    db::SqliteCppDb database(":memory:");
+    database.execute("CREATE TABLE properties (key TEXT PRIMARY KEY, value)");
+    database.execute("INSERT INTO properties VALUES ('version',1)");
+    QHash<Key, BmsKey> beat;
+    {
+        input::InputTranslator translator(&database);
+        beat = translator.getKeyConfigHash();
+        translator.setEditingKeymode(9);
+        auto bindings = translator.getKeyConfigHash();
+#if defined(_WIN32) || defined(__linux__)
+        REQUIRE(bindings.size() == 11);
+        CHECK_FALSE(bindings.values().contains(BmsKey::Col1sUp));
+#endif
+        const std::array buttons{ BmsKey::Col11, BmsKey::Col12, BmsKey::Col13,
+                                  BmsKey::Col14, BmsKey::Col15, BmsKey::Col16,
+                                  BmsKey::Col17, BmsKey::Col21, BmsKey::Col22 };
+        bindings.clear();
+        for (quint32 i = 0; i < buttons.size(); ++i)
+            bindings.insert(Key{ QVariant::fromValue(nullptr),
+                                 Key::Device::Keyboard,
+                                 100 + i },
+                            buttons[i]);
+        translator.setKeyConfig(bindings);
+        translator.setPopnMenus(true);
+        translator.setEditingKeymode(0);
+        translator.handleKeyEvent(103, true, 1000);
+        CHECK(translator.col1sDown());
+        translator.setGameplayKeymode(9);
+        CHECK_FALSE(translator.col1sDown());
+        translator.handleKeyEvent(103, true, 1001);
+        CHECK(translator.col14());
+        translator.handleKeyEvent(108, true, 1002);
+        CHECK(translator.col22());
+        translator.setGameplayKeymode(7);
+        CHECK_FALSE(translator.col22());
+        CHECK(translator.getKeyConfigHash() == beat);
+    }
+    input::InputTranslator restored(&database);
+    REQUIRE(restored.getPopnMenus());
+    restored.handleKeyEvent(104, true, 2000);
+    CHECK(restored.col11());
+    restored.handleKeyEvent(105, true, 2001);
+    CHECK(restored.col1sUp());
+    restored.setPopnMenus(false);
+    CHECK_FALSE(restored.col11());
+    CHECK(restored.getKeyConfigHash() == beat);
+}

@@ -9,6 +9,18 @@ Item {
     id: keySettings
 
     property Button checkedButton: null
+    readonly property bool popn: bindingSet.currentIndex === 1
+    Component.onDestruction: {
+        if (Rg.inputTranslator)
+            Rg.inputTranslator.editingKeymode = 0;
+    }
+
+    Binding {
+        target: Rg.inputTranslator
+        property: "editingKeymode"
+        when: keySettings.visible && keySettings.enabled
+        value: keySettings.popn ? 9 : 7
+    }
     readonly property bool hasAnalogAxis1: Rg.inputTranslator.analogAxisConfig1 !== null
     readonly property bool hasAnalogAxis2: Rg.inputTranslator.analogAxisConfig2 !== null
 
@@ -29,7 +41,30 @@ Item {
             Layout.fillWidth: true
         }
 
+        TabBar {
+            id: bindingSet
+            Layout.fillWidth: true
+            Component.onCompleted: currentIndex = Rg.inputTranslator.popnMenus ? 1 : 0
+            TabButton { text: "BMS" }
+            TabButton { text: "PMS" }
+        }
+
+        CheckBox {
+            visible: keySettings.popn
+            text: qsTr("Use 9K buttons in menus")
+            checked: Rg.inputTranslator.popnMenus
+            onToggled: Rg.inputTranslator.popnMenus = checked
+        }
+        ButtonGroup {
+            visible: keySettings.popn
+            Layout.fillWidth: true
+            title: "PMS"
+            model: ["col11", "col12", "col13", "col14", "col15", "col16", "col17", "col21", "col22", "start1", "select1"]
+            nineKeys: true
+        }
+
         GridLayout {
+            visible: !keySettings.popn
             Layout.fillWidth: true
             columns: pageScaffold.availableWidth >= 1100 ? 2 : 1
             columnSpacing: 14
@@ -94,6 +129,7 @@ Item {
     component ButtonGroup: WorkbenchPanel {
         id: buttonGroup
 
+        property bool nineKeys: false
         property alias model: keyRepeater.model
         readonly property int stateColumnWidth: 86
         readonly property int configureColumnWidth: Math.max(112, Math.ceil(Math.max(configureTextMetrics.advanceWidth, listeningTextMetrics.advanceWidth) + 28))
@@ -144,7 +180,9 @@ Item {
                     readonly property var button: BmsKey[Helpers.capitalizeFirstLetter(modelData)]
 
                     Label {
-                        text: qsTr(buttonGroup.names[index])
+                        text: buttonGroup.nineKeys && index < 9
+                            ? qsTr("Button %1").arg(index + 1)
+                            : qsTr(buttonGroup.names[index])
                         color: palette.text
                         elide: Text.ElideRight
                         maximumLineCount: 1

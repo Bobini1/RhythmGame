@@ -109,6 +109,9 @@ struct Lr2SrcImage
     Q_PROPERTY(int hiddenDisappearLine MEMBER hiddenDisappearLine)
     Q_PROPERTY(bool hiddenDisappearLineLinkLift MEMBER hiddenDisappearLineLinkLift)
     Q_PROPERTY(bool grooveGaugeEx MEMBER grooveGaugeEx)
+    Q_PROPERTY(int gaugeAnimationType MEMBER gaugeAnimationType)
+    Q_PROPERTY(int gaugeAnimationRange MEMBER gaugeAnimationRange)
+    Q_PROPERTY(int gaugeAnimationCycle MEMBER gaugeAnimationCycle)
     Q_PROPERTY(bool nowJudge MEMBER nowJudge)
     Q_PROPERTY(int specialType MEMBER specialType)
     Q_PROPERTY(int side MEMBER side)
@@ -169,6 +172,9 @@ struct Lr2SrcImage
     int hiddenDisappearLine = -1;
     bool hiddenDisappearLineLinkLift = true;
     bool grooveGaugeEx = false;
+    int gaugeAnimationType = 0;
+    int gaugeAnimationRange = 0;
+    int gaugeAnimationCycle = 0;
     bool nowJudge = false;
     int specialType = None;
     int side = 0;

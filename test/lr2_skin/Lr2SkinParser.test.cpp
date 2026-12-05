@@ -464,3 +464,56 @@ TEST_CASE("LR2 NOWJUDGE and NOWCOMBO select their judgement directly",
     CHECK(model.hasNowJudgeMaxGaugeVariant1());
     CHECK(model.hasNowJudgeMaxGaugeVariant2());
 }
+
+TEST_CASE(
+  "Beatoraja JSON play9 skins preserve lane indices and bottom-up coordinates",
+  "[pms][lr2]")
+{
+    QTemporaryDir dir;
+    QFile skinFile(dir.filePath("play9.json"));
+    REQUIRE(skinFile.open(QIODevice::WriteOnly));
+    skinFile.write(R"({"type":4,"w":1280,"h":720,"playstart":123,
+        "source":[{"id":"atlas","path":"notes.png"}],
+        "image":[{"id":"n","src":"atlas","x":3,"y":4,"w":32,"h":16}],
+        "note":{"id":"field","note":["n","n","n","n","n","n","n","n","n"],
+          "dst":[{},{},{},{},{},{},{},{},{"x":800,"y":100,"w":64,"h":600}]},
+        "gauge":{"id":"bar","parts":24,"type":3,"range":0,"cycle":1500,
+                 "nodes":["n","n","n","n"]},
+        "destination":[{"id":"field"},{"id":"bar","dst":[{"x":0,"y":0,"w":240,"h":24}]}]})");
+    skinFile.close();
+    const auto skin = Lr2SkinParser::parseData(skinFile.fileName());
+    CHECK(skin.playStart == 123);
+    CHECK(skin.skinWidth == 1280);
+    REQUIRE(skin.noteSources.size() == 10);
+    CHECK(skin.noteSources[9].value<Lr2SrcImage>().x == 3);
+    REQUIRE(skin.noteDsts.size() == 10);
+    auto dst = skin.noteDsts[9].toList().first().value<Lr2Dst>();
+    CHECK(dst.x == 800);
+    CHECK(dst.y == 604);
+    const auto bar = skin.elements.last().src.value<Lr2SrcImage>();
+    REQUIRE(bar.imageSetSources.size() == 4);
+    CHECK(bar.op3 == 24);
+    CHECK(bar.gaugeAnimationType == 3);
+    CHECK(bar.gaugeAnimationRange == 0);
+    CHECK(bar.gaugeAnimationCycle == 1500);
+}
+
+TEST_CASE("PMS CSV gauge animation is independent of atlas timing", "[pms][lr2]")
+{
+    QTemporaryDir dir;
+    QFile file(dir.filePath("play.lr2skin"));
+    REQUIRE(file.open(QIODevice::WriteOnly));
+    file.write("#INFORMATION,4,Test,Test\n#IMAGE,atlas.png\n"
+               "#SRC_GROOVEGAUGE_EX,0,0,0,0,120,16,12,1,500,0,0,0,24,3,2,2500\n"
+               "#DST_GROOVEGAUGE,0,0,0,0,240,16,0,255,255,255,255,1,0,0,0\n");
+    file.close();
+    const auto skin = Lr2SkinParser::parseData(file.fileName());
+    REQUIRE(skin.elements.size() == 1);
+    const auto bar = skin.elements.first().src.value<Lr2SrcImage>();
+    CHECK(bar.grooveGaugeEx);
+    CHECK(bar.cycle == 500);
+    CHECK(bar.op3 == 24);
+    CHECK(bar.gaugeAnimationType == 3);
+    CHECK(bar.gaugeAnimationRange == 2);
+    CHECK(bar.gaugeAnimationCycle == 2500);
+}

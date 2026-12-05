@@ -22,7 +22,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.horizontalStretchFactor: 10
                 gaugeImage: lifeBar.gaugeImage
-                gauges: lifeBar.score.gauges
+                score: lifeBar.score
             }
             LifeNumber {
                 Layout.fillHeight: true
@@ -52,7 +52,7 @@ Item {
                     rotation: 270
                     transformOrigin: Item.Center
                     width: parent.height
-                    gauges: lifeBar.score.gauges
+                    score: lifeBar.score
                 }
             }
             LifeNumber {

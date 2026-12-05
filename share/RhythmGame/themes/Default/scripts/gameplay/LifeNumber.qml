@@ -14,12 +14,14 @@ Text {
 
     function getLifeText() {
         let gauges = lifeText.score.gauges;
+        let active = gauges[gauges.length - 1];
         for (let gauge of gauges) {
-            if (gauge.gauge > gauge.threshold) {
-                return gauge.gauge.toFixed(1) + "%";
+            if (gauge.gauge > gauge.threshold || (gauge.gaugeMax === 120 && gauge.gauge === gauge.threshold)) {
+                active = gauge;
+                break;
             }
         }
-        return gauges[gauges.length - 1].gauge.toFixed(1) + "%";
+        return active.gauge.toFixed(1) + "%";
     }
 
     TextMetrics {

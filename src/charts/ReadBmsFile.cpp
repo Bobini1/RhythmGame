@@ -282,7 +282,11 @@ RG_STRONG_TYPEDEF(std::string, StageFile)
 RG_STRONG_TYPEDEF(std::string, Banner)
 RG_STRONG_TYPEDEF(std::string, BackBmp)
 RG_STRONG_TYPEDEF(double, Total)
-RG_STRONG_TYPEDEF(double, Rank)
+struct Rank
+{
+    double beat;
+    int popn;
+};
 RG_STRONG_TYPEDEF(double, Bpm)
 RG_STRONG_TYPEDEF(int, PlayLevel)
 RG_STRONG_TYPEDEF(int, Difficulty)
@@ -418,15 +422,17 @@ struct RankTag
     static constexpr auto value = lexy::callback<Rank>([](int num) {
         switch (num) {
             case 0:
-                return Rank{ 25 };
+                return Rank{ 25, 33 };
             case 1:
-                return Rank{ 50 };
+                return Rank{ 50, 50 };
             case 2:
-                return Rank{ 75 };
+                return Rank{ 75, 70 };
             case 3:
-                return Rank{ 100 };
+                return Rank{ 100, 100 };
+            case 4:
+                return Rank{ 75, 133 };
         }
-        return Rank{ 75 };
+        return Rank{ 75, 70 };
     });
 };
 
@@ -434,10 +440,14 @@ struct DefExRankTag
 {
     static constexpr auto rule = [] {
         auto rankTag = dsl::ascii::case_folding(LEXY_LIT("#defexrank"));
-        return rankTag >> dsl::p<FloatingPoint>;
+        // Unicode whitespace already covers UTF-8 U+3000. Shift-JIS
+        // headers are parsed as raw bytes before text fields are decoded.
+        return rankTag >>
+               (dsl::while_(LEXY_LIT("\x81\x40")) + dsl::p<FloatingPoint>);
     }();
-    static constexpr auto value =
-      lexy::callback<Rank>([](double num) { return Rank{ num }; });
+    static constexpr auto value = lexy::callback<Rank>([](double num) {
+        return Rank{ num, num > 0 ? static_cast<int>(num * 70 / 100) : 70 };
+    });
 };
 
 struct BaseTag
@@ -650,7 +660,8 @@ struct TagsSink
         }
         auto operator()(Rank&& rank) -> void
         {
-            state.rank = static_cast<int>(rank);
+            state.rank = static_cast<int>(rank.beat);
+            state.pmsRank = rank.popn;
         }
         auto operator()(Base&& base) -> void
         {

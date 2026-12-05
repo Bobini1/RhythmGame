@@ -399,7 +399,8 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
     auto visibleNotes = notesData.notes;
     const auto isDpFlip =
       dpOptions == DpOptions::Flip || dpOptions == DpOptions::Lr2Flip;
-    if ((dpOptions == DpOptions::Battle && isDp(chartData.getKeymode())) ||
+    if (chartData.getKeymode() == gameplay_logic::ChartData::Keymode::K9 ||
+        (dpOptions == DpOptions::Battle && isDp(chartData.getKeymode())) ||
         (isDpFlip && !isDp(chartData.getKeymode()))) {
         dpOptions = DpOptions::Off;
     }
@@ -444,6 +445,13 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
         }
         auto* lr2RandomGeneratorPtr =
           lr2RandomGenerator ? &*lr2RandomGenerator : nullptr;
+        if (keymode == gameplay_logic::ChartData::Keymode::K9) {
+            auto result = support::shufflePopn(visibleNotes,
+                                               player.noteOrderAlgorithm,
+                                               player.randomSeed,
+                                               lr2RandomGeneratorPtr);
+            return { result, support::ShuffleResult{} };
+        }
         if (isDp(keymode)) {
             auto notes1 =
               std::span{ visibleNotes.data(), visibleNotes.size() / 2 };

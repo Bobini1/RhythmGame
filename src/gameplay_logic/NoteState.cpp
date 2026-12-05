@@ -130,8 +130,7 @@ ColumnState::onHitEvent(HitEvent hit)
         setPressed(false);
         setHoldingLongNote(false);
     }
-    if (hit.getNoteIndex() == -1 ||
-        hit.getPointsOptional()->getJudgement() == Judgement::EmptyPoor) {
+    if (hit.getNoteIndex() == -1 || !hit.getNoteRemoved()) {
         return;
     }
     auto& note = notes[mapTimeIndexToPositionIndex(hit.getNoteIndex())];

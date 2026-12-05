@@ -127,6 +127,7 @@ enum class SelectKeymodeFilter
     K7,
     K10,
     K14,
+    K9,
 };
 Q_ENUM_NS(SelectKeymodeFilter)
 } // namespace select_keymode_filter

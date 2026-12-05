@@ -1,6 +1,7 @@
 #include "Lr2SkinParser.h"
 
 #include "Lr2SkinDialect.h"
+#include "BeatorajaPopnSkin.h"
 #include "support/PathToQString.h"
 #include "support/PathToUtfString.h"
 #include "support/QStringToPath.h"
@@ -1802,6 +1803,10 @@ processCommand(const QStringList& tokens,
         if (tokens.size() > 1) {
             state.skip = tokens[1].trimmed().toInt();
         }
+    } else if (command == "#JSONSIZE" && tokens.size() == 3) {
+        state.skinWidth = std::max(1, tokens[1].toInt());
+        state.skinHeight = std::max(1, tokens[2].toInt());
+        state.hasSkinResolution = true;
     } else if (command == "#RESOLUTION") {
         if (tokens.size() > 1) {
             setSkinResolution(state, tokens[1].trimmed().toInt());
@@ -2392,6 +2397,24 @@ processCommand(const QStringList& tokens,
             state.noteDsts[tokens[1].toInt()].append(
               QVariant::fromValue(parseDstValue(tokens, state.sortId)));
         }
+    } else if (command == "#SRC_GAUGENODES") {
+        flushCurrentElement(state);
+        state.currentElement = Lr2Element{};
+        state.currentElement.type = 9;
+        state.hasCurrentElement = true;
+        Lr2SrcImage src;
+        src.side = 1;
+        src.op3 = std::clamp(tokens.value(1).toInt(), 1, 256);
+        src.gaugeAnimationType = tokens.value(2).toInt();
+        src.gaugeAnimationRange = tokens.value(3).toInt();
+        src.gaugeAnimationCycle = tokens.value(4).toInt();
+        for (qsizetype i = 5; i < tokens.size(); ++i) {
+            const int index = tokens[i].toInt();
+            if (index >= 0 && index < state.imageSets.size())
+                src.imageSetSources.append(
+                  QVariant::fromValue(state.imageSets.at(index)));
+        }
+        state.currentElement.src = QVariant::fromValue(src);
     } else if (command == "#SRC_GROOVEGAUGE" ||
                command == "#SRC_GROOVEGAUGE_EX") {
         flushCurrentElement(state);
@@ -2401,6 +2424,13 @@ processCommand(const QStringList& tokens,
 
         auto src = parseImageSource(tokens, state);
         src.grooveGaugeEx = command == "#SRC_GROOVEGAUGE_EX";
+        // Beatoraja extends the LR2 step fields with parts, type, range
+        // and duration. The atlas cycle in field 9 is independent.
+        if (src.op3 > 0) {
+            src.gaugeAnimationType = src.op4;
+            src.gaugeAnimationRange = tokens.value(15).toInt();
+            src.gaugeAnimationCycle = tokens.value(16).toInt();
+        }
         if (tokens.size() > 1 && !tokens[1].isEmpty()) {
             src.side = tokens[1].toInt() + 1;
         }
@@ -2644,6 +2674,8 @@ loadLines(const std::filesystem::path& filePath) -> std::vector<QStringList>
     }
 
     std::vector<QStringList> lines;
+    if (filePath.extension() == ".json")
+        return popnSkinCommands(file.readAll());
     const auto text = decodeSkinText(file.readAll());
     const auto rawLines = text.split('\n');
     lines.reserve(static_cast<std::size_t>(rawLines.size()));

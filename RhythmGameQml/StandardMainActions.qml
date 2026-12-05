@@ -72,6 +72,10 @@ Item {
                                   () => globalRoot.quitApplication());
     }
 
+    Input.onCol11Pressed: {
+        if (root.enabled && root.startOpensSelect && Rg.inputTranslator?.popnMenus)
+            root.openSelect();
+    }
     Input.onStart1Pressed: {
         if (root.enabled && root.startOpensSelect) {
             root.openSelect();

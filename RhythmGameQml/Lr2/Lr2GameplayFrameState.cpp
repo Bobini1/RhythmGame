@@ -308,7 +308,9 @@ Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
         if (!gauge) {
             continue;
         }
-        if (gauge->getGauge() > gauge->getThreshold()) {
+        if (gauge->getGauge() > gauge->getThreshold() ||
+            (gauge->getGaugeMax() == 120 &&
+             gauge->getGauge() == gauge->getThreshold())) {
             selected = gauge;
             break;
         }

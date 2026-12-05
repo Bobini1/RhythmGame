@@ -781,7 +781,8 @@ keyFilterMatches(const SortEntry& entry, int keymodeFilter)
     }
     switch (keymodeFilter) {
         case 1:
-            return entry.keymode == 5 || entry.keymode == 7;
+            return entry.keymode == 5 || entry.keymode == 7 ||
+                   entry.keymode == 9;
         case 2:
             return entry.keymode == 10 || entry.keymode == 14;
         case 3:
@@ -792,6 +793,8 @@ keyFilterMatches(const SortEntry& entry, int keymodeFilter)
             return entry.keymode == 10;
         case 6:
             return entry.keymode == 14;
+        case 7:
+            return entry.keymode == 9;
         default:
             return true;
     }

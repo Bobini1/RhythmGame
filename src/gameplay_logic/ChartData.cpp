@@ -653,6 +653,18 @@ gameplay_logic::ChartData::getTimingWindowsHash() const
     QHash<Judgement, QPair<qint64, qint64>> ret;
     static constexpr qint64 kMs = 1'000'000LL;
 
+    if (keymode == Keymode::K9) {
+        const auto window = [&](Judgement j, qint64 us) {
+            ret.insert(j, { -us * 1000, us * 1000 });
+        };
+        ret.insert(Judgement::EmptyPoor, { -500 * kMs, 175 * kMs });
+        window(Judgement::Bad, 183000);
+        window(Judgement::Good, std::clamp(1170.0 * rank, 20000.0, 183000.0));
+        window(Judgement::Great, std::clamp(500.0 * rank, 20000.0, 183000.0));
+        window(Judgement::Perfect, 20000);
+        return ret;
+    }
+
     constexpr auto perfectMsBase = std::array{ 8.0, 15.0, 18.0, 21.0 };
     constexpr auto greatMsBase = std::array{ 24.0, 30.0, 40.0, 60.0 };
     constexpr auto goodMsBase = std::array{ 40.0, 60.0, 100.0, 120.0 };

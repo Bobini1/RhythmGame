@@ -17,6 +17,7 @@ QtObject {
         1: "k5",
         2: "k14",
         3: "k10",
+        4: "k9",
         5: "select",
         6: "decide",
         7: "result",

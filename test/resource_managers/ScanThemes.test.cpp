@@ -175,7 +175,9 @@ TEST_CASE("LR2 skin scanner skips unsupported beatoraja keymodes",
             .getScreens()
             .contains(QStringLiteral("k5battle")));
 
-    CHECK_FALSE(themes.contains(QStringLiteral("Nine (play9.lr2skin)")));
+    REQUIRE(themes.contains(QStringLiteral("Nine (play9.lr2skin)")));
+    CHECK(themes[QStringLiteral("Nine (play9.lr2skin)")].getScreens().contains(
+      QStringLiteral("k9")));
     CHECK_FALSE(
       themes.contains(QStringLiteral("Nine Battle (play9battle.lr2skin)")));
     CHECK_FALSE(

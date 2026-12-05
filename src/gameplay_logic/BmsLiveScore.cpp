@@ -180,6 +180,10 @@ BmsLiveScore::addHit(const HitEvent& tap)
 {
     hits.append(tap);
     if (!tap.getPointsOptional()) {
+        if (keymode == ChartData::Keymode::K9 && tap.getNoteRemoved()) {
+            maxPointsNow += maxHitValue;
+            emit maxPointsNowChanged();
+        }
         emit hit(tap);
         return;
     }
@@ -208,6 +212,10 @@ BmsLiveScore::addHit(const HitEvent& tap)
             }
             break;
         case Judgement::MineHit:
+            // OpenLR2 includes mines in the POOR total without breaking
+            // combo or charging the regular empty-POOR gauge penalty.
+            if (keymode != ChartData::Keymode::K9)
+                judgementCounts.addJudgement(Judgement::EmptyPoor);
             for (auto* gauge : gauges) {
                 gauge->addMineHit(
                   std::chrono::nanoseconds(tap.getOffsetFromStart()),
@@ -231,7 +239,9 @@ BmsLiveScore::addHit(const HitEvent& tap)
             if (points->getValue() != 0.0) {
                 emit pointsChanged();
             }
-            if (judgement == Judgement::Bad) {
+            if (judgement == Judgement::Bad ||
+                (keymode == ChartData::Keymode::K9 &&
+                 judgement == Judgement::EmptyPoor)) {
                 resetCombo();
             } else if (judgement != Judgement::EmptyPoor &&
                        judgement != Judgement::LnBeginHit) {
@@ -297,22 +307,28 @@ BmsLiveScore::getResult() const -> std::unique_ptr<BmsResult>
     auto clearType =
       allCourses ? QStringLiteral("NOPLAY") : QStringLiteral("FAILED");
     for (auto* gauge : gauges) {
-        if (gauge->getGauge() > gauge->getThreshold()) {
+        if (gauge->getGauge() > gauge->getThreshold() ||
+            (keymode == ChartData::Keymode::K9 && gauge->getGauge() > 0 &&
+             gauge->getGauge() == gauge->getThreshold())) {
             if (!gauge->isCourseGauge()) {
                 clearType = gauge->getName();
             }
             break;
         }
     }
-    if (points == maxPoints) {
+    const bool comboClear =
+      keymode != ChartData::Keymode::K9 ||
+      (combo == maxHits && clearType != QStringLiteral("FAILED"));
+    if (comboClear && points == maxPoints) {
         clearType = QStringLiteral("MAX");
-    } else if (judgementCounts
-                   .getJudgementCounts()[static_cast<int>(Judgement::Perfect)] +
-                 judgementCounts
-                   .getJudgementCounts()[static_cast<int>(Judgement::Great)] ==
-               maxHits) {
+    } else if (comboClear &&
+               judgementCounts.getJudgementCounts()[static_cast<int>(
+                 Judgement::Perfect)] +
+                   judgementCounts.getJudgementCounts()[static_cast<int>(
+                     Judgement::Great)] ==
+                 maxHits) {
         clearType = QStringLiteral("PERFECT");
-    } else if (maxCombo == maxHits) {
+    } else if (comboClear && maxCombo == maxHits) {
         clearType = QStringLiteral("FC");
     }
     auto mineHitsSize = std::ranges::count_if(hits, [](const auto& hit) {

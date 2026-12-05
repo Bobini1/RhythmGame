@@ -56,6 +56,7 @@ Item {
             switch (root.layoutVariant) {
             case "k5": return "arenaOverlayK5";
             case "k7": return "arenaOverlayK7";
+            case "k9": return "arenaOverlayK9";
             case "k10": return "arenaOverlayK10";
             case "k14": return "arenaOverlayK14";
             case "result": return "arenaOverlayResult";

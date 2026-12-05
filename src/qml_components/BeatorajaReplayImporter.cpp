@@ -459,6 +459,10 @@ mapBeatorajaReplayKeycode(gameplay_logic::ChartData::Keymode keymode,
     using input::BmsKey;
 
     switch (keymode) {
+        case ChartData::Keymode::K9:
+            if (keycode < 0 || keycode >= 9)
+                return std::nullopt;
+            return static_cast<BmsKey>(keycode < 7 ? keycode : keycode + 1);
         case ChartData::Keymode::K5:
             switch (keycode) {
                 case 0:
@@ -595,6 +599,8 @@ mapLr2ReplayKeycode(gameplay_logic::ChartData::Keymode keymode, int keycode)
     };
 
     switch (keymode) {
+        case ChartData::Keymode::K9:
+            return mapBeatorajaReplayKeycode(keymode, keycode - 1);
         case ChartData::Keymode::K5:
             if (keycode == 0) {
                 return BmsKey::Col1sUp;
@@ -842,8 +848,15 @@ createScoreFromReplay(resource_managers::Profile& profile,
 
     auto shuffle = support::ShuffleResult{};
     auto shuffleP2 = support::ShuffleResult{};
-    if (keymode == gameplay_logic::ChartData::Keymode::K10 ||
-        keymode == gameplay_logic::ChartData::Keymode::K14) {
+    const bool popn = keymode == gameplay_logic::ChartData::Keymode::K9;
+    if (popn) {
+        shuffle = support::shufflePopn(visibleNotes,
+                                       *algorithm,
+                                       replay.randomOptionSeed,
+                                       lr2RandomGenerator ? &*lr2RandomGenerator
+                                                          : nullptr);
+    } else if (keymode == gameplay_logic::ChartData::Keymode::K10 ||
+               keymode == gameplay_logic::ChartData::Keymode::K14) {
         auto notes1 = std::span{ visibleNotes.data(), visibleNotes.size() / 2 };
         auto notes2 = std::span{ visibleNotes.data() + visibleNotes.size() / 2,
                                  visibleNotes.size() / 2 };
@@ -880,10 +893,14 @@ createScoreFromReplay(resource_managers::Profile& profile,
                              laneRandomGenerator);
     }
 
-    auto gaugesRaw = gameplay_logic::rules::Lr2Gauge::getGauges(
-      chartData->getTotal(),
-      (chartData->getNormalNoteCount() + chartData->getLnCount() +
-       chartData->getBssCount() + chartData->getScratchCount()));
+    auto gaugesRaw =
+      popn ? gameplay_logic::rules::Lr2Gauge::getPopnGauges(
+               chartData->getTotal(),
+               chartData->getNormalNoteCount() + chartData->getLnCount())
+           : gameplay_logic::rules::Lr2Gauge::getGauges(
+               chartData->getTotal(),
+               (chartData->getNormalNoteCount() + chartData->getLnCount() +
+                chartData->getBssCount() + chartData->getScratchCount()));
     auto gauges = QList<gameplay_logic::rules::BmsGauge*>{};
     for (auto& gauge : gaugesRaw) {
         gauges.append(gauge.release());
@@ -926,7 +943,8 @@ createScoreFromReplay(resource_managers::Profile& profile,
       {},
       gameplay_logic::rules::HitRules(
         support::timingWindowsFromHash(chartData->getTimingWindowsHash()),
-        gameplay_logic::rules::lr2_hit_values::getLr2HitValue));
+        gameplay_logic::rules::lr2_hit_values::getLr2HitValue,
+        popn ? std::optional{ chartData->getRank() } : std::nullopt));
 
     for (const auto& event : replay.keylog) {
         const auto mapped = mapReplayKeycode(replay, keymode, event.keycode);

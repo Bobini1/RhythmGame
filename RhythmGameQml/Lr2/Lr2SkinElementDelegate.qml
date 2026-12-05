@@ -481,7 +481,8 @@ Loader {
         Lr2GrooveGaugeRenderer {
             dsts: elemLoader.elementData.dsts
             srcData: elemLoader.elementData.src
-            skinTime: elementState.sourceHasFrameAnimation || elemLoader.usesDstSkinTime
+            sourceTimerFire: elemLoader.srcTimerFire
+            skinTime: animateGauge || elementState.sourceHasFrameAnimation || elemLoader.usesDstSkinTime
                 ? elemLoader.screenRoot.renderSkinTime
                 : 0
             activeOptionsState: elemLoader.elementActiveOptionsState

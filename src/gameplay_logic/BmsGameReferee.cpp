@@ -117,9 +117,9 @@ gameplay_logic::BmsGameReferee::addNote(
                                 index);
         }
     } else if (note.noteType == charts::BmsNotesData::NoteType::Landmine) {
-        auto penalty = -note.sound / 2;
-        minesColumn.emplace_back(
-          static_cast<double>(penalty), note.time.timestamp, index);
+        // Mine values are gauge points. addMineHit takes a fraction of 100.
+        const auto penalty = -note.sound / 100.0;
+        minesColumn.emplace_back(penalty, note.time.timestamp, index);
     }
 }
 
@@ -144,12 +144,17 @@ gameplay_logic::BmsGameReferee::update(std::chrono::nanoseconds offsetFromStart,
                                                 columnIndex,
                                                 offsetFromStart,
                                                 pressedState[columnIndex],
-                                                mineHitSound.get()),
+                                                mineHitSound.get(),
+                                                column),
                           std::back_inserter(events));
     }
-    std::ranges::sort(events, [](const auto& left, const auto& right) {
-        return left.getHitOffset() < right.getHitOffset();
-    });
+    if (score->getKeymode() == ChartData::Keymode::K9) {
+        // A held LN carries its start deviation. Combo and gauge changes
+        // belong at the time the judgement resolves, regardless of deviation.
+        std::ranges::stable_sort(events, {}, &HitEvent::getOffsetFromStart);
+    } else {
+        std::ranges::sort(events, {}, &HitEvent::getHitOffset);
+    }
     for (const auto& event : events) {
         score->addHit(event);
     }
@@ -197,10 +202,18 @@ gameplay_logic::BmsGameReferee::passPressed(
     if (pressedKeys[keyIndex]) {
         return;
     }
+    // Live input can arrive between frame updates. Settle earlier mines
+    // while the lane still has its previous pressed state.
+    if (!mines[columnIndex].empty())
+        update(offsetFromStart);
     pressedKeys[keyIndex] = true;
     pressedState[columnIndex]++;
-    for (const auto& hit : hitRules.press(
-           notes[columnIndex], columnIndex, offsetFromStart, key)) {
+    for (const auto& hit : hitRules.press(notes[columnIndex],
+                                          columnIndex,
+                                          offsetFromStart,
+                                          key,
+                                          mines[columnIndex],
+                                          mineHitSound.get())) {
         score->addHit(hit);
     }
 }
@@ -239,6 +252,8 @@ gameplay_logic::BmsGameReferee::passReleased(
     if (!pressedKeys[keyIndex]) {
         return;
     }
+    if (!mines[columnIndex].empty())
+        update(offsetFromStart);
     pressedKeys[keyIndex] = false;
     pressedState[columnIndex] = std::max(0, pressedState[columnIndex] - 1);
     score->addHit(

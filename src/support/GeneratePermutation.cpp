@@ -273,6 +273,7 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         notes[5].swap(notes[7]);
         notes = notes.subspan(0, 6);
     }
+    const int scratches = notes.size() == 9 ? 0 : 1;
     auto columns = getColumsIota(notes.size());
     switch (algorithm) {
         case resource_managers::NoteOrderAlgorithm::Normal: {
@@ -283,8 +284,8 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
             return { 0, columns };
         }
         case resource_managers::NoteOrderAlgorithm::Mirror: {
-            std::reverse(columns.begin(), columns.end() - 1);
-            std::reverse(notes.begin(), notes.end() - 1);
+            std::reverse(columns.begin(), columns.end() - scratches);
+            std::reverse(notes.begin(), notes.end() - scratches);
             convertColumnsToK7(columns);
             if (k5) {
                 convertNotesToK7(originalSpan);
@@ -294,15 +295,17 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         case resource_managers::NoteOrderAlgorithm::RRandom: {
             auto randomGenerator = RandomGenerator{ randomSeed };
             const auto shift = std::uniform_int_distribution<>(
-              0, notes.size() - 2)(randomGenerator);
+              0, notes.size() - 1 - scratches)(randomGenerator);
             // rotate all but last column
+            std::rotate(columns.begin(),
+                        columns.begin() + shift,
+                        columns.end() - scratches);
             std::rotate(
-              columns.begin(), columns.begin() + shift, columns.end() - 1);
-            std::rotate(notes.begin(), notes.begin() + shift, notes.end() - 1);
+              notes.begin(), notes.begin() + shift, notes.end() - scratches);
             // also mirror sometimes
             if (std::uniform_int_distribution(0, 1)(randomGenerator) != 0) {
-                std::reverse(columns.begin(), columns.end() - 1);
-                std::reverse(notes.begin(), notes.end() - 1);
+                std::reverse(columns.begin(), columns.end() - scratches);
+                std::reverse(notes.begin(), notes.end() - scratches);
             }
             convertColumnsToK7(columns);
             if (k5) {
@@ -313,13 +316,14 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         case resource_managers::NoteOrderAlgorithm::Random: {
             auto randomGenerator = RandomGenerator{ randomSeed };
             fisherYatesShuffle(
-              std::span(columns).subspan(0, columns.size() - 1),
+              std::span(columns).subspan(0, columns.size() - scratches),
               randomGenerator,
               usePre130);
             randomGenerator.seed(randomSeed);
-            fisherYatesShuffle(std::span(notes).subspan(0, notes.size() - 1),
-                               randomGenerator,
-                               usePre130);
+            fisherYatesShuffle(
+              std::span(notes).subspan(0, notes.size() - scratches),
+              randomGenerator,
+              usePre130);
             convertColumnsToK7(columns);
             if (k5) {
                 convertNotesToK7(originalSpan);
@@ -340,10 +344,11 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         case resource_managers::NoteOrderAlgorithm::SRandom: {
             auto randomGenerator = RandomGenerator{ randomSeed };
             static constexpr auto preferredNoteDistance = 40ms;
-            shuffleAllNotes(std::span(notes).subspan(0, notes.size() - 1),
-                            preferredNoteDistance,
-                            randomGenerator,
-                            usePre130);
+            shuffleAllNotes(
+              std::span(notes).subspan(0, notes.size() - scratches),
+              preferredNoteDistance,
+              randomGenerator,
+              usePre130);
             convertColumnsToK7(columns);
             if (k5) {
                 convertNotesToK7(originalSpan);
@@ -749,6 +754,16 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
 {
     const auto seed = rng.getInitialSeed();
     const auto columnCount = static_cast<int>(notes.size());
+    if (columnCount == 9) {
+        auto destinations = makeLaneIdentity(9);
+        for (int i = 0; i < 8; ++i)
+            std::swap(destinations[i], destinations[i + rng.getRand(8 - i)]);
+        auto columns = makeLaneIdentity(9);
+        for (int i = 0; i < 9; ++i)
+            columns[destinations[i]] = i;
+        applyLanePermutation(notes, columns);
+        return { seed, columns };
+    }
     const auto keyCount = columnCount - 1;
     if (keyCount != 5 && keyCount != 7) {
         throw std::runtime_error(
@@ -789,6 +804,26 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
 }
 
 auto
+shufflePopn(std::array<std::vector<charts::BmsNotesData::Note>,
+                       charts::BmsNotesData::columnNumber>& notes,
+            resource_managers::NoteOrderAlgorithm algorithm,
+            uint64_t seed,
+            Lr2Random* lr2) -> ShuffleResult
+{
+    // Pack the buttons into a scratch-free span, then restore the engine slots.
+    std::rotate(notes.begin() + 7, notes.begin() + 8, notes.begin() + 10);
+    auto lanes = std::span{ notes.data(), 9u };
+    auto result = isBeatorajaNoteOrderAlgorithm(algorithm)
+                    ? generateBeatorajaLanePermutation(
+                        lanes, algorithm, static_cast<int64_t>(seed))
+                  : isLr2NoteOrderAlgorithm(algorithm) && lr2
+                    ? generateLr2LanePermutation(lanes, algorithm, *lr2)
+                    : generatePermutation(lanes, algorithm, seed, false, false);
+    std::rotate(notes.begin() + 7, notes.begin() + 9, notes.begin() + 10);
+    return result;
+}
+
+auto
 generateBeatorajaLanePermutation(
   std::span<std::vector<Note>> notes,
   resource_managers::NoteOrderAlgorithm algorithm,
@@ -797,7 +832,8 @@ generateBeatorajaLanePermutation(
     auto columns = makeLaneIdentity(static_cast<int>(notes.size()));
     auto includesScratch =
       algorithm == resource_managers::NoteOrderAlgorithm::BeatorajaRandomEx;
-    auto scratchCol = notes.size() - 1;
+    auto scratchCol =
+      notes.size() == 9 ? -1 : static_cast<int>(notes.size()) - 1;
     const auto lanes = makeModifyLanes(
       static_cast<int>(notes.size()), scratchCol, includesScratch);
 

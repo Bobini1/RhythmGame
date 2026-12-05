@@ -13,6 +13,7 @@
 #include <QFontDatabase>
 #include <QFontMetricsF>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QStringList>
 #include <QUrl>
 #include <QStringDecoder>
@@ -352,6 +353,18 @@ FileQuery::readTextFile(const QString& path, const QString& encoding) const
         return {};
     }
     return decodeTextFile(file.readAll(), encoding);
+}
+
+auto
+FileQuery::readIniSection(const QString& path, const QString& section) const
+  -> QVariantMap
+{
+    QSettings settings(localPathFromUserPath(path), QSettings::IniFormat);
+    settings.beginGroup(section);
+    QVariantMap values;
+    for (const auto& key : settings.childKeys())
+        values.insert(key, settings.value(key));
+    return values;
 }
 
 auto

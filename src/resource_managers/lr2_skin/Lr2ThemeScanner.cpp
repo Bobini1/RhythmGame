@@ -1,4 +1,5 @@
 #include "Lr2ThemeScanner.h"
+#include "gameplay_logic/lr2_skin/BeatorajaPopnSkin.h"
 
 #include "gameplay_logic/lr2_skin/Lr2SkinDialect.h"
 #include "support/PathToQString.h"
@@ -419,14 +420,18 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
     QJsonArray itemsArray;
     SettingsIdState idState;
     bool beatorajaSkin = false;
-    const auto lines = decodeSkinText(file.readAll()).split('\n');
-    for (auto line : lines) {
-        line = line.trimmed();
-        if (line.isEmpty() || line.startsWith("//")) {
-            continue;
+    std::vector<QStringList> header;
+    if (lr2SkinPath.extension() == ".json") {
+        header =
+          gameplay_logic::lr2_skin::popnSkinCommands(file.readAll(), true);
+    } else {
+        for (auto line : decodeSkinText(file.readAll()).split('\n')) {
+            line = line.trimmed();
+            if (!line.isEmpty() && !line.startsWith("//"))
+                header.push_back(tokenizeLr2HeaderLine(line));
         }
-
-        const auto parts = tokenizeLr2HeaderLine(line);
+    }
+    for (const auto& parts : header) {
         if (parts.isEmpty()) {
             continue;
         }
@@ -554,6 +559,7 @@ lr2SkinTypeScreenKey(int typeId) -> QString
         { 1, QStringLiteral("k5") },
         { 2, QStringLiteral("k14") },
         { 3, QStringLiteral("k10") },
+        { 4, QStringLiteral("k9") },
         { 5, QStringLiteral("select") },
         { 6, QStringLiteral("decide") },
         { 7, QStringLiteral("result") },
@@ -590,7 +596,8 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory)
             if (!lr2Entry.is_regular_file()) {
                 continue;
             }
-            if (lr2Entry.path().extension() != ".lr2skin") {
+            if (lr2Entry.path().extension() != ".lr2skin" &&
+                lr2Entry.path().extension() != ".json") {
                 continue;
             }
 

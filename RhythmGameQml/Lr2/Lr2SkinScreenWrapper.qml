@@ -257,11 +257,11 @@ Item {
     property alias resultTimingStatsCache: resultState.resultTimingStatsCache
     property alias resultJudgeTimingCountsCache: resultState.resultJudgeTimingCountsCache
     readonly property var gameplayKeyTimers: [
-        100, 101, 102, 103, 104, 105, 106, 107,
+        100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
         110, 111, 112, 113, 114, 115, 116, 117
     ]
     readonly property var gameplayLongNoteTimers: [
-        70, 71, 72, 73, 74, 75, 76, 77,
+        70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
         80, 81, 82, 83, 84, 85, 86, 87
     ]
 
@@ -1820,7 +1820,7 @@ Item {
     }
 
     function gaugeAboveThreshold(value: var, threshold: var) : var {
-        return Number(value || 0) > Number(threshold || 0);
+        return Number(value || 0) > Number(threshold || 0) || (root.gameplayKeymode() === 9 && threshold > 0 && value === threshold);
     }
 
     function gameplayActiveGauge(score: var) : var {
@@ -2789,6 +2789,7 @@ Item {
         if (lane < 0) {
             return false;
         }
+        if (root.gameplayKeymode() === 9) return lane >= 1 && lane <= 9;
         let side = lane >= 10 ? 2 : 1;
         let laneInSide = side === 2 ? lane - 10 : lane;
         if (laneInSide === 0) {
@@ -2809,6 +2810,8 @@ Item {
     }
 
     function gameplayEngineColumnForLr2Lane(lane: var) : var {
+        if (root.gameplayKeymode() === 9)
+            return lane >= 1 && lane <= 9 ? (lane <= 7 ? lane - 1 : lane) : -1;
         if (lane >= 10) {
             let laneInSide = lane - 10;
             if (root.chart && root.chart.player2) {
@@ -2848,7 +2851,7 @@ Item {
         if (timer === 100) {
             return 0;
         }
-        if (timer >= 101 && timer <= 107) {
+        if (timer >= 101 && timer <= 109) {
             return timer - 100;
         }
         if (timer === 110) {
@@ -2864,7 +2867,7 @@ Item {
         if (timer === 70) {
             return 0;
         }
-        if (timer >= 71 && timer <= 77) {
+        if (timer >= 71 && timer <= 79) {
             return timer - 70;
         }
         if (timer === 80) {
@@ -2887,7 +2890,7 @@ Item {
     }
 
     function gameplayLr2LaneForHitTimer(timer: var) : var {
-        if (timer >= 50 && timer <= 57) {
+        if (timer >= 50 && timer <= 59) {
             return timer - 50;
         }
         if (timer >= 60 && timer <= 67) {
@@ -3568,7 +3571,9 @@ Item {
         let judgement = scoreSide === 2
             ? root.gameplayLastJudgement2
             : root.gameplayLastJudgement1;
-        let maxGauge = root.gameplayGaugeValue(root.gameplayScore(scoreSide)) >= 100;
+        let score = root.gameplayScore(scoreSide);
+        let maximum = score?.keymode === 9 ? root.gameplayActiveGauge(score)?.gaugeMax : 100;
+        let maxGauge = root.gameplayGaugeValue(score) >= maximum;
         let hasMaxGaugeVariant = scoreSide === 2
             ? skinModel.hasNowJudgeMaxGaugeVariant2
             : skinModel.hasNowJudgeMaxGaugeVariant1;
@@ -3897,7 +3902,7 @@ Item {
             return -1;
         }
         let laneStart = side === 2 ? 10 : 0;
-        let laneEnd = side === 2 ? 17 : 7;
+        let laneEnd = side === 2 ? 17 : (root.gameplayKeymode() === 9 ? 9 : 7);
         for (let lane = laneStart; lane <= laneEnd; ++lane) {
             if (root.gameplayLr2LaneAllowedForTimers(lane)
                     && root.gameplayEngineColumnForLr2Lane(lane) === column) {
@@ -3917,7 +3922,7 @@ Item {
         if (scoreSide === 2) {
             return 2;
         }
-        if (column >= 8) {
+        if (column >= 8 && root.gameplayKeymode() !== 9) {
             return 2;
         }
         return root.gameplayLr2LaneForColumn(scoreSide, column) >= 10 ? 2 : 1;
@@ -3943,8 +3948,9 @@ Item {
         let startsLongNote = action === hitEvent.Press
             && noteRemoved
             && noteType === note.Type.LongNoteBegin;
-        let endsLongNote = action === hitEvent.Release
-            && noteType === note.Type.LongNoteEnd;
+        let endsLongNote = noteType === note.Type.LongNoteEnd
+            && (action === hitEvent.Release || (root.gameplayKeymode() === 9
+                && noteRemoved && judgement >= Judgement.Bad && judgement <= Judgement.Perfect));
         let judgedTap = action === hitEvent.Press
             && noteType >= 0
             && noteRemoved
@@ -4274,7 +4280,7 @@ Item {
 
     function gameplayLr2LaneForEngineColumn(side: var, column: var) : var {
         let laneStart = side === 2 ? 10 : 0;
-        let laneEnd = side === 2 ? 17 : 7;
+        let laneEnd = side === 2 ? 17 : (root.gameplayKeymode() === 9 ? 9 : 7);
         for (let lane = laneStart; lane <= laneEnd; ++lane) {
             if (root.gameplayLr2LaneAllowedForTimers(lane)
                     && root.gameplayEngineColumnForLr2Lane(lane) === column) {
@@ -4288,7 +4294,7 @@ Item {
         if (lane === 0) {
             return 100;
         }
-        if (lane >= 1 && lane <= 7) {
+        if (lane >= 1 && lane <= 9) {
             return 100 + lane;
         }
         if (lane === 10) {
@@ -4348,7 +4354,7 @@ Item {
         }
         let mapping = root.gameplayInputMapping();
         let mappedColumn = rawIndex < mapping.length ? mapping[rawIndex] : rawIndex;
-        let side = rawIndex >= 8 ? 2 : 1;
+        let side = rawIndex >= 8 && root.gameplayKeymode() !== 9 ? 2 : 1;
         let engineColumn = side === 2 && root.chart && root.chart.player2
             ? (mappedColumn === 15 ? 7 : mappedColumn - 8)
             : mappedColumn;
