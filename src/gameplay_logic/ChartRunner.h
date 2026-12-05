@@ -105,7 +105,13 @@ class ChartRunner final : public QObject
     QList<int> inputMapping;
     static constexpr auto physicalKeyCount =
       static_cast<std::size_t>(input::BmsKey::Col2sDown) + 1;
-    std::array<bool, physicalKeyCount> pressedInputKeys{};
+    enum class KeyState
+    {
+        Released,
+        VisualOnly,
+        Gameplay
+    };
+    std::array<KeyState, physicalKeyCount> pressedInputKeys{};
     bool m_inputSuppressed{};
 
     void updateElapsed();

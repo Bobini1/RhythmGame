@@ -215,10 +215,17 @@ ChartRunner::passKey(input::BmsKey key,
     if (physicalKeyIndex >= pressedInputKeys.size()) {
         return;
     }
-    if (status != Finished) {
-        pressedInputKeys[physicalKeyIndex] = eventType == EventType::KeyPress;
+    auto& keyState = pressedInputKeys[physicalKeyIndex];
+    // The referee never saw presses made before playback started.
+    const bool visualOnly = status != Running ||
+                            (eventType == EventType::KeyRelease &&
+                             keyState == KeyState::VisualOnly);
+    if (eventType == EventType::KeyRelease) {
+        keyState = KeyState::Released;
+    } else if (status != Finished) {
+        keyState = visualOnly ? KeyState::VisualOnly : KeyState::Gameplay;
     }
-    if (status != Running) {
+    if (visualOnly) {
         constexpr auto visualOffset = std::chrono::nanoseconds{ 0 };
         const auto logicalColumn = logicalColumnFor(mapped);
         if (eventType == ChartRunner::EventType::KeyPress) {
@@ -249,7 +256,7 @@ ChartRunner::passKey(input::BmsKey key,
 void
 ChartRunner::clearPressedInputKeys()
 {
-    pressedInputKeys.fill(false);
+    pressedInputKeys.fill(KeyState::Released);
 }
 
 auto
@@ -268,7 +275,7 @@ ChartRunner::setInputSuppressed(bool suppressed)
         auto pressedKeys = QList<input::BmsKey>{};
         pressedKeys.reserve(static_cast<qsizetype>(pressedInputKeys.size()));
         for (std::size_t index = 0; index < pressedInputKeys.size(); ++index) {
-            if (pressedInputKeys[index]) {
+            if (pressedInputKeys[index] != KeyState::Released) {
                 pressedKeys.push_back(static_cast<input::BmsKey>(index));
             }
         }

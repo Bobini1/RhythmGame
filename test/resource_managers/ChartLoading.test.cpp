@@ -113,6 +113,50 @@ TEST_CASE("Chart loading reaches ready with image BGA and both players",
           gameplay_logic::ChartRunner::Ready);
 }
 
+TEST_CASE("Keys held across chart start release without scoring",
+          "[ChartLoading]")
+{
+    using gameplay_logic::ChartRunner;
+    using enum ChartRunner::EventType;
+    ensureApplication();
+    qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+    sounds::AudioEngine engine;
+    resource_managers::SongAssetStore assets;
+    resource_managers::ChartFactory factory(&engine, nullptr, &assets);
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const auto runner =
+      factory.createChart(chart(support::qStringToPath(directory.path())),
+                          playerData(),
+                          std::nullopt,
+                          2.0);
+    auto* player = runner->getPlayer1();
+    const auto columns = player->getState()->getColumnStates();
+    runner->passKey(input::BmsKey::Col11, KeyPress, 0);
+    waitUntilReady(*runner);
+    runner->passKey(input::BmsKey::Col12, KeyPress, 0);
+    runner->start();
+    REQUIRE(runner->getStatus() == ChartRunner::Running);
+    REQUIRE(columns[0]->isPressed());
+    REQUIRE(columns[1]->isPressed());
+
+    runner->passKey(input::BmsKey::Col11, KeyRelease, 0);
+    CHECK_FALSE(columns[0]->isPressed());
+    CHECK(columns[1]->isPressed());
+    runner->passKey(input::BmsKey::Col12, KeyRelease, 0);
+    CHECK_FALSE(columns[1]->isPressed());
+    CHECK(player->getScore()->getReplayData()->getHitEvents().isEmpty());
+
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                       .count();
+    runner->passKey(input::BmsKey::Col11, KeyPress, now);
+    CHECK(columns[0]->isPressed());
+    runner->passKey(input::BmsKey::Col11, KeyRelease, now + 1);
+    CHECK_FALSE(columns[0]->isPressed());
+    CHECK(player->getScore()->getReplayData()->getHitEvents().size() == 2);
+}
+
 TEST_CASE("Cancelling chart loading does not wait for GUI callbacks",
           "[ChartLoading]")
 {
