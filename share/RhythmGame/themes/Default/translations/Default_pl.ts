@@ -39,17 +39,17 @@
     <message>
         <location filename="../scripts/common/ArenaActivityLabel.qml" line="9"/>
         <source>Arena: unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Arena: niedostępna</translation>
     </message>
     <message>
         <location filename="../scripts/common/ArenaActivityLabel.qml" line="12"/>
         <source>Arena: 1 room online</source>
-        <translation type="unfinished"></translation>
+        <translation>Arena: 1 pokój online</translation>
     </message>
     <message>
         <location filename="../scripts/common/ArenaActivityLabel.qml" line="13"/>
         <source>Arena: %1 rooms online</source>
-        <translation type="unfinished"></translation>
+        <translation>Arena: pokoje online (%1)</translation>
     </message>
 </context>
 <context>
@@ -558,12 +558,12 @@
         <translation>Panel areny</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="227"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="228"/>
         <source>%1 is hidden</source>
         <translation>%1 jest ukryty</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="248"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="249"/>
         <source>Show Arena panel</source>
         <translation>Pokaż panel areny</translation>
     </message>
@@ -576,7 +576,7 @@
         <translation>Szczegóły</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaPanelTabs.qml" line="74"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaPanelTabs.qml" line="72"/>
         <source>Chat</source>
         <translation>Czat</translation>
     </message>
@@ -840,82 +840,82 @@
 <context>
     <name>ArenaRosterView</name>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="27"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="28"/>
         <source>you</source>
         <translation>TY</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="30"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="31"/>
         <source>owner</source>
         <translation>właściciel</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="33"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="34"/>
         <source>selected</source>
         <translation>wybrano</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="41"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="42"/>
         <source>Waiting</source>
         <translation>Czeka</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="43"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="44"/>
         <source>Checking chart</source>
         <translation>Sprawdzanie chartu</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="45"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="46"/>
         <source>Loading</source>
         <translation>Wczytywanie</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="47"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="48"/>
         <source>Loaded</source>
         <translation>Wczytano</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="49"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="50"/>
         <source>Playing</source>
         <translation>Gra</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="57"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="58"/>
         <source>Connected</source>
         <translation>Połączony</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="57"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="58"/>
         <source>Reserved</source>
         <translation>Miejsce zarezerwowane</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="59"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="60"/>
         <source>Library unavailable</source>
         <translation>Biblioteka utworów niedostępna</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="61"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="62"/>
         <source>Syncing library</source>
         <translation>Synchronizowanie biblioteki utworów</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="63"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="64"/>
         <source>Updating availability</source>
         <translation>Aktualizowanie dostępności utworów</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="69"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="70"/>
         <source>Ready</source>
         <translation>Gotowy</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="69"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="70"/>
         <source>Not ready</source>
         <translation>Niegotowy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="219"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="220"/>
         <source>%n win(s)</source>
         <comment>Arena lobby wins</comment>
         <translation>
@@ -925,7 +925,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="230"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="231"/>
         <source>Kick</source>
         <translation>Wyrzuć</translation>
     </message>
@@ -935,7 +935,7 @@
     <message>
         <location filename="../../../../../RhythmGameQml/StandardArenaSelectOverlay.qml" line="53"/>
         <source>Wait for the room connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Poczekaj na połączenie z pokojem.</translation>
     </message>
     <message>
         <location filename="../../../../../RhythmGameQml/StandardArenaSelectOverlay.qml" line="76"/>
@@ -1274,6 +1274,72 @@
     </message>
 </context>
 <context>
+    <name>DiscordActivity</name>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="51"/>
+        <source>Arena</source>
+        <translation>Arena</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="51"/>
+        <source>Selecting a chart</source>
+        <translation>Wybiera chart</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="53"/>
+        <source>Browsing songs</source>
+        <translation>Przegląda utwory</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="56"/>
+        <source>Viewing course results</source>
+        <translation>Przegląda wyniki serii</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="57"/>
+        <source>In the menu</source>
+        <translation>W menu</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="66"/>
+        <source>Lv. %1</source>
+        <translation>Poz. %1</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="67"/>
+        <source>Viewing results</source>
+        <translation>Przegląda wyniki</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="68"/>
+        <source>Finished playing</source>
+        <translation>Gra zakończona</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="69"/>
+        <source>Playing</source>
+        <translation>Gra</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="69"/>
+        <source>Preparing to play</source>
+        <translation>Przygotowuje się do gry</translation>
+    </message>
+</context>
+<context>
+    <name>DiscordArenaJoin</name>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordArenaJoin.qml" line="110"/>
+        <source>Join %1</source>
+        <translation>Dołącz do pokoju „%1”</translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordArenaJoin.qml" line="124"/>
+        <source>Room password</source>
+        <translation>Hasło do pokoju</translation>
+    </message>
+</context>
+<context>
     <name>FastslowPopup</name>
     <message>
         <location filename="../scripts/gameplay/popups/FastslowPopup.qml" line="11"/>
@@ -1342,42 +1408,42 @@
 <context>
     <name>FontSelection</name>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme font</source>
         <translation>Czcionka motywu</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme monospace font</source>
         <translation>Czcionka stałej szerokości motywu</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme tabular-digit font</source>
         <translation>Czcionka cyfr tabelarycznych motywu</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System font</source>
         <translation>Czcionka systemowa</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System monospace font</source>
         <translation>Systemowa czcionka stałej szerokości</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System tabular-digit font</source>
         <translation>Systemowa czcionka cyfr tabelarycznych</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="57"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="58"/>
         <source>None</source>
         <translation>Brak</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="170"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="167"/>
         <source>Search fonts</source>
         <translation>Szukaj czcionek</translation>
     </message>
@@ -1418,7 +1484,7 @@
     </message>
     <message>
         <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="11"/>
-        <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="42"/>
+        <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="43"/>
         <source>Gauge</source>
         <translation>Gajga</translation>
     </message>
@@ -1811,145 +1877,155 @@
 <context>
     <name>KeySettings</name>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="45"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="80"/>
         <source>Player 1</source>
         <translation>Gracz 1</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="67"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
         <source>Player 2</source>
         <translation>Gracz 2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="27"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="39"/>
         <source>Key config</source>
         <translation>Konfiguracja klawiszy</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="54"/>
+        <source>Use 9K buttons in menus</source>
+        <translation>Używaj przycisków 9K w menu</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 1</source>
         <translation>Przycisk 1</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 2</source>
         <translation>Przycisk 2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 3</source>
         <translation>Przycisk 3</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 4</source>
         <translation>Przycisk 4</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 5</source>
         <translation>Przycisk 5</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 6</source>
         <translation>Przycisk 6</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 7</source>
         <translation>Przycisk 7</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Scratch Up</source>
         <translation>Płyta +</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Scratch Down</source>
         <translation>Płyta -</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Start</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Select</source>
         <translation>Select</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="176"/>
-        <source>MIDI Ch%1 N%2</source>
-        <translation></translation>
+        <location filename="../scripts/settings/KeySettings.qml" line="184"/>
+        <source>Button %1</source>
+        <translation>Przycisk %1</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="178"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="214"/>
+        <source>MIDI Ch%1 N%2</source>
+        <translation>MIDI Ch%1 Nuta %2</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/KeySettings.qml" line="216"/>
         <source>MIDI Ch%1 Pedal</source>
         <translation>MIDI Ch%1 Pedał</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="180"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
         <source>MIDI Ch%1 Bend%2</source>
         <translation>MIDI Ch%1 Bend%2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="188"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="226"/>
         <source> axis</source>
         <translation> oś</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="191"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="229"/>
         <source> down</source>
         <translation> -</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="193"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="231"/>
         <source> up</source>
         <translation> +</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="198"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="236"/>
         <source>Keyboard</source>
         <translation>Klawiatura</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="204"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="242"/>
         <source>Not Configured</source>
         <translation>Nie skonfigurowano</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="211"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="249"/>
         <source>DOWN</source>
         <translation>Aktywny</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="211"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="249"/>
         <source>UP</source>
         <translation>Nieaktywny</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="110"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="146"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="256"/>
         <source>Configure</source>
         <translation>Skonfiguruj</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="28"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="40"/>
         <source>Configure keyboard, controller, and MIDI bindings for each player.</source>
         <translation>Skonfiguruj klawisze klawiatury, kontrolera lub MIDI</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="117"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="153"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="256"/>
         <source>Listening</source>
         <translation>Nasłuchiwanie</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="124"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="234"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="160"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="272"/>
         <source>Reset</source>
         <translation>Reset</translation>
     </message>
@@ -1957,47 +2033,52 @@
 <context>
     <name>KeymodeButton</name>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="23"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="24"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="44"/>
         <source>ALL keys</source>
         <translation>WSZYSTKIE klawisze</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="12"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="17"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="37"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="38"/>
         <source>SINGLE</source>
         <translation>1 strona</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="13"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="18"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="39"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="40"/>
         <source>5 keys</source>
         <translation>5 klawiszy</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="14"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="19"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="40"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="41"/>
         <source>7 keys</source>
         <translation>7 klawiszy</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="20"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="38"/>
+        <source>9 keys</source>
+        <translation>9 klawiszy</translation>
+    </message>
+    <message>
+        <location filename="../scripts/select/KeymodeButton.qml" line="21"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="39"/>
         <source>DOUBLE</source>
         <translation>2 strony</translation>
     </message>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="21"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="41"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="22"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
         <source>10 keys</source>
         <translation>10 klawiszy</translation>
     </message>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="22"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="23"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
         <source>14 keys</source>
         <translation>14 klawiszy</translation>
     </message>
@@ -2079,12 +2160,12 @@
 <context>
     <name>Lr2SkinScreenWrapper</name>
     <message>
-        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2722"/>
+        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2759"/>
         <source>Screenshot saved to %1 and clipboard.</source>
         <translation>Zapisano zrzut ekranu do %1 i schowka.</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2724"/>
+        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2761"/>
         <source>Failed to save screenshot.</source>
         <translation>Nie udało się zapisać zrzutu ekranu.</translation>
     </message>
@@ -2092,32 +2173,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../scripts/main/Main.qml" line="157"/>
+        <location filename="../scripts/main/Main.qml" line="155"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="186"/>
+        <location filename="../scripts/main/Main.qml" line="184"/>
         <source>Song Selection</source>
         <translation>Wybór piosenek</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="193"/>
+        <location filename="../scripts/main/Main.qml" line="191"/>
         <source>Online Arena</source>
         <translation>Arena online</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="219"/>
+        <location filename="../scripts/main/Main.qml" line="217"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="232"/>
+        <location filename="../scripts/main/Main.qml" line="230"/>
         <source>Attributions</source>
         <translation>Atrybucje</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="247"/>
+        <location filename="../scripts/main/Main.qml" line="245"/>
         <source>Quit</source>
         <translation>Wyjdź</translation>
     </message>
@@ -2547,22 +2628,22 @@
     <message>
         <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="64"/>
         <source>Managed by Backbeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Zarządzane przez Backbeat</translation>
     </message>
     <message>
         <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="328"/>
         <source>Backbeat courses</source>
-        <translation type="unfinished"></translation>
+        <translation>Serie z Backbeat</translation>
     </message>
     <message>
         <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="347"/>
         <source>This course uses rules RhythmGame does not support.</source>
-        <translation type="unfinished"></translation>
+        <translation>RhythmGame nie obsługuje zasad tej serii.</translation>
     </message>
     <message>
         <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="362"/>
         <source>This course uses an unsupported chart identifier.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta seria używa nieobsługiwanego identyfikatora chartu.</translation>
     </message>
 </context>
 <context>
@@ -2621,12 +2702,12 @@
 <context>
     <name>Result</name>
     <message>
-        <location filename="../scripts/result/ResultView.qml" line="124"/>
+        <location filename="../scripts/result/ResultView.qml" line="121"/>
         <source>Screenshot saved to %1 and clipboard.</source>
         <translation>Zapisano zrzut ekranu do %1 i schowka.</translation>
     </message>
     <message>
-        <location filename="../scripts/result/ResultView.qml" line="126"/>
+        <location filename="../scripts/result/ResultView.qml" line="123"/>
         <source>Failed to save screenshot.</source>
         <translation>Nie udało się zapisać zrzutu ekranu.</translation>
     </message>
@@ -2734,7 +2815,7 @@
 <context>
     <name>ScreenSettings</name>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="44"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="45"/>
         <source>%1 Settings</source>
         <translation>Ustawienia %1</translation>
     </message>
@@ -2755,41 +2836,46 @@
     </message>
     <message>
         <location filename="../scripts/settings/ScreenSettings.qml" line="34"/>
+        <source>9k Settings</source>
+        <translation>Ustawienia 9k</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="35"/>
         <source>7k Battle Settings</source>
         <translation>Ustawienia bitwy 7k</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="35"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="36"/>
         <source>14k Settings</source>
         <translation>Ustawienia 14k</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="36"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="37"/>
         <source>Main Menu Settings</source>
         <translation>Ustawienia menu głównego</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="37"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="38"/>
         <source>Settings Settings</source>
         <translation>Ustawienia ustawień</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="38"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="39"/>
         <source>Select Settings</source>
         <translation>Ustawienia wyboru piosenek</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="39"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="40"/>
         <source>Decide Settings</source>
         <translation>Ustawienia decyzji</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="40"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="41"/>
         <source>Result Settings</source>
         <translation>Ustawienia ekranu wyników</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="41"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="42"/>
         <source>Course Result Settings</source>
         <translation>Ustawienia ekranu wyników serii</translation>
     </message>
@@ -2801,12 +2887,12 @@
         <translation type="vanished">Naciśnij dwukrotnie start, żeby przełączyć stan gotowości</translation>
     </message>
     <message>
-        <location filename="../scripts/select/Select.qml" line="357"/>
+        <location filename="../scripts/select/Select.qml" line="356"/>
         <source>Score Details</source>
         <translation>Szczegóły wyniku</translation>
     </message>
     <message numerus="yes">
-        <location filename="../scripts/select/Select.qml" line="406"/>
+        <location filename="../scripts/select/Select.qml" line="405"/>
         <source>%n chart(s) found</source>
         <translation>
             <numerusform>Znaleziono %n chart</numerusform>
@@ -3363,51 +3449,56 @@
     </message>
     <message>
         <location filename="../scripts/settings/ThemeSettings.qml" line="62"/>
+        <source>9k</source>
+        <translation>9k</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="63"/>
         <source>7k Battle</source>
         <translation>7k bitwa</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="63"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="64"/>
         <source>14k</source>
         <translation>14k</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="64"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="65"/>
         <source>Main Menu</source>
         <translation>Menu główne</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="65"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="66"/>
         <source>Multiplayer</source>
         <translation>Tryb wieloosobowy</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="66"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="67"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="67"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="68"/>
         <source>Select</source>
         <translation>Wybór piosenek</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="68"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="69"/>
         <source>Decide</source>
         <translation>Decyzja</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="69"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="70"/>
         <source>Result</source>
         <translation>Ekran wyników</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="70"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="71"/>
         <source>Course Result</source>
         <translation>Ekran wyników serii</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="150"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="151"/>
         <source>Theme family for this screen.</source>
         <translation>Rodzina motywów dla tego ekranu.</translation>
     </message>
@@ -3443,9 +3534,9 @@
 <context>
     <name>resource_managers::BackbeatCatalog</name>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatCatalog.cpp" line="273"/>
+        <location filename="../../../../../src/resource_managers/BackbeatCatalog.cpp" line="275"/>
         <source>Backbeat: %1 chart(s) could not be indexed. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Backbeat: błędy indeksowania chartów (%1). %2</translation>
     </message>
 </context>
 </TS>

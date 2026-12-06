@@ -932,7 +932,8 @@
             {
               "id": "laneWidth",
               "name": {
-                "en": "Lane Width"
+                "en": "Lane Width",
+                "pl": "Szerokość kolumny"
               },
               "type": "range",
               "min": 1,

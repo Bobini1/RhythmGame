@@ -48,7 +48,7 @@
 <context>
     <name>ArenaRosterView</name>
     <message numerus="yes">
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="219"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="220"/>
         <source>%n win(s)</source>
         <comment>Arena lobby wins</comment>
         <translation>
@@ -83,7 +83,7 @@
 <context>
     <name>Select</name>
     <message numerus="yes">
-        <location filename="../scripts/select/Select.qml" line="406"/>
+        <location filename="../scripts/select/Select.qml" line="405"/>
         <source>%n chart(s) found</source>
         <translation>
             <numerusform>Found %n chart</numerusform>

@@ -550,12 +550,12 @@
         <translation>大厅面板</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="227"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="228"/>
         <source>%1 is hidden</source>
         <translation>%1 已隐藏</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="248"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaOverlayPlacementFrame.qml" line="249"/>
         <source>Show Arena panel</source>
         <translation>显示大厅面板</translation>
     </message>
@@ -568,7 +568,7 @@
         <translation>详情</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaPanelTabs.qml" line="74"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaPanelTabs.qml" line="72"/>
         <source>Chat</source>
         <translation>聊天</translation>
     </message>
@@ -832,82 +832,82 @@
 <context>
     <name>ArenaRosterView</name>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="27"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="28"/>
         <source>you</source>
         <translation>你</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="30"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="31"/>
         <source>owner</source>
         <translation>房主</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="33"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="34"/>
         <source>selected</source>
         <translation>已选</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="41"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="42"/>
         <source>Waiting</source>
         <translation>等待中</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="43"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="44"/>
         <source>Checking chart</source>
         <translation>检查谱面</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="45"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="46"/>
         <source>Loading</source>
         <translation>加载中</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="47"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="48"/>
         <source>Loaded</source>
         <translation>已加载</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="49"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="50"/>
         <source>Playing</source>
         <translation>游玩中</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="57"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="58"/>
         <source>Connected</source>
         <translation>已连接</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="57"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="58"/>
         <source>Reserved</source>
         <translation>保留成功</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="59"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="60"/>
         <source>Library unavailable</source>
         <translation>曲库不可用</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="61"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="62"/>
         <source>Syncing library</source>
         <translation>同步曲库</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="63"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="64"/>
         <source>Updating availability</source>
         <translation>更新可用性</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="69"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="70"/>
         <source>Ready</source>
         <translation>准备就绪</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="69"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="70"/>
         <source>Not ready</source>
         <translation>未准备</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="219"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="220"/>
         <source>%n win(s)</source>
         <comment>Arena lobby wins</comment>
         <translation>
@@ -915,7 +915,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="230"/>
+        <location filename="../../../../../RhythmGameQml/Arena/ArenaRosterView.qml" line="231"/>
         <source>Kick</source>
         <translation>踢出</translation>
     </message>
@@ -1262,6 +1262,72 @@
     </message>
 </context>
 <context>
+    <name>DiscordActivity</name>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="51"/>
+        <source>Arena</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="51"/>
+        <source>Selecting a chart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="53"/>
+        <source>Browsing songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="56"/>
+        <source>Viewing course results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="57"/>
+        <source>In the menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="66"/>
+        <source>Lv. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="67"/>
+        <source>Viewing results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="68"/>
+        <source>Finished playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="69"/>
+        <source>Playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordActivity.qml" line="69"/>
+        <source>Preparing to play</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DiscordArenaJoin</name>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordArenaJoin.qml" line="110"/>
+        <source>Join %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../../../RhythmGameQml/DiscordArenaJoin.qml" line="124"/>
+        <source>Room password</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FastslowPopup</name>
     <message>
         <location filename="../scripts/gameplay/popups/FastslowPopup.qml" line="11"/>
@@ -1330,42 +1396,42 @@
 <context>
     <name>FontSelection</name>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme font</source>
         <translation>主题字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme monospace font</source>
         <translation>主题等宽字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="24"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="25"/>
         <source>Theme tabular-digit font</source>
         <translation>主题难度表数字字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System font</source>
         <translation>系统字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System monospace font</source>
         <translation>系统等宽字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="31"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="32"/>
         <source>System tabular-digit font</source>
         <translation>系统表格数字字体</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="57"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="58"/>
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="170"/>
+        <location filename="../scripts/gameplay/popups/FontSelection.qml" line="167"/>
         <source>Search fonts</source>
         <translation>搜索字体</translation>
     </message>
@@ -1406,7 +1472,7 @@
     </message>
     <message>
         <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="11"/>
-        <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="42"/>
+        <location filename="../scripts/gameplay/popups/GaugePopup.qml" line="43"/>
         <source>Gauge</source>
         <translation>血条</translation>
     </message>
@@ -1799,145 +1865,155 @@
 <context>
     <name>KeySettings</name>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="45"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="80"/>
         <source>Player 1</source>
         <translation>玩家 1</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="67"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
         <source>Player 2</source>
         <translation>玩家 2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="27"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="39"/>
         <source>Key config</source>
         <translation>按键配置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="54"/>
+        <source>Use 9K buttons in menus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 1</source>
         <translation>按键 1</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 2</source>
         <translation>按键 2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="102"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="138"/>
         <source>Key 3</source>
         <translation>按键 3</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 4</source>
         <translation>按键 4</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 5</source>
         <translation>按键 5</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 6</source>
         <translation>按键 6</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="103"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="139"/>
         <source>Key 7</source>
         <translation>按键 7</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Scratch Up</source>
         <translation>搓盘上</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Scratch Down</source>
         <translation>搓盘下</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Start</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="104"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="140"/>
         <source>Select</source>
         <translation>选择</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="176"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="184"/>
+        <source>Button %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/KeySettings.qml" line="214"/>
         <source>MIDI Ch%1 N%2</source>
         <translation>MIDI 通道%1 编号%2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="178"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="216"/>
         <source>MIDI Ch%1 Pedal</source>
         <translation>MIDI 通道%1 踏板</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="180"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
         <source>MIDI Ch%1 Bend%2</source>
         <translation>MIDI 通道%1 弯音%2</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="188"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="226"/>
         <source> axis</source>
         <translation> 轴</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="191"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="229"/>
         <source> down</source>
         <translation> 下</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="193"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="231"/>
         <source> up</source>
         <translation> 上</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="198"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="236"/>
         <source>Keyboard</source>
         <translation>键盘</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="204"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="242"/>
         <source>Not Configured</source>
         <translation>未配置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="211"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="249"/>
         <source>DOWN</source>
         <translation>按下</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="211"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="249"/>
         <source>UP</source>
         <translation>释放</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="110"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="146"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="256"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="28"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="40"/>
         <source>Configure keyboard, controller, and MIDI bindings for each player.</source>
         <translation>为每位玩家配置键盘、控制器和 MIDI 绑定。</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="117"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="218"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="153"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="256"/>
         <source>Listening</source>
         <translation>监听中</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/KeySettings.qml" line="124"/>
-        <location filename="../scripts/settings/KeySettings.qml" line="234"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="160"/>
+        <location filename="../scripts/settings/KeySettings.qml" line="272"/>
         <source>Reset</source>
         <translation>重置</translation>
     </message>
@@ -1945,47 +2021,52 @@
 <context>
     <name>KeymodeButton</name>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="23"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="24"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="44"/>
         <source>ALL keys</source>
         <translation>ALL keys</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="12"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="17"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="37"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="38"/>
         <source>SINGLE</source>
         <translation>SINGLE</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="13"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="18"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="39"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="40"/>
         <source>5 keys</source>
         <translation>5 keys</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="14"/>
         <location filename="../scripts/select/KeymodeButton.qml" line="19"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="40"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="41"/>
         <source>7 keys</source>
         <translation>7 keys</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="20"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="38"/>
+        <source>9 keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../scripts/select/KeymodeButton.qml" line="21"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="39"/>
         <source>DOUBLE</source>
         <translation>DOUBLE</translation>
     </message>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="21"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="41"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="22"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
         <source>10 keys</source>
         <translation>10 keys</translation>
     </message>
     <message>
-        <location filename="../scripts/select/KeymodeButton.qml" line="22"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="23"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
         <source>14 keys</source>
         <translation>14 keys</translation>
     </message>
@@ -2065,12 +2146,12 @@
 <context>
     <name>Lr2SkinScreenWrapper</name>
     <message>
-        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2722"/>
+        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2759"/>
         <source>Screenshot saved to %1 and clipboard.</source>
         <translation>截图已保存至 %1 并复制到剪贴板。</translation>
     </message>
     <message>
-        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2724"/>
+        <location filename="../../../../../RhythmGameQml/Lr2/Lr2SkinScreenWrapper.qml" line="2761"/>
         <source>Failed to save screenshot.</source>
         <translation>截图保存失败。</translation>
     </message>
@@ -2078,32 +2159,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../scripts/main/Main.qml" line="157"/>
+        <location filename="../scripts/main/Main.qml" line="155"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="186"/>
+        <location filename="../scripts/main/Main.qml" line="184"/>
         <source>Song Selection</source>
         <translation>选曲</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="193"/>
+        <location filename="../scripts/main/Main.qml" line="191"/>
         <source>Online Arena</source>
         <translation>在线对战</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="219"/>
+        <location filename="../scripts/main/Main.qml" line="217"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="232"/>
+        <location filename="../scripts/main/Main.qml" line="230"/>
         <source>Attributions</source>
         <translation>致谢</translation>
     </message>
     <message>
-        <location filename="../scripts/main/Main.qml" line="247"/>
+        <location filename="../scripts/main/Main.qml" line="245"/>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
@@ -2607,12 +2688,12 @@
 <context>
     <name>Result</name>
     <message>
-        <location filename="../scripts/result/ResultView.qml" line="124"/>
+        <location filename="../scripts/result/ResultView.qml" line="121"/>
         <source>Screenshot saved to %1 and clipboard.</source>
         <translation>截图已保存至 %1 并复制到剪贴板。</translation>
     </message>
     <message>
-        <location filename="../scripts/result/ResultView.qml" line="126"/>
+        <location filename="../scripts/result/ResultView.qml" line="123"/>
         <source>Failed to save screenshot.</source>
         <translation>截图保存失败。</translation>
     </message>
@@ -2720,7 +2801,7 @@
 <context>
     <name>ScreenSettings</name>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="44"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="45"/>
         <source>%1 Settings</source>
         <translation>%1 设置</translation>
     </message>
@@ -2741,41 +2822,46 @@
     </message>
     <message>
         <location filename="../scripts/settings/ScreenSettings.qml" line="34"/>
+        <source>9k Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="35"/>
         <source>7k Battle Settings</source>
         <translation>7k 对战设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="35"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="36"/>
         <source>14k Settings</source>
         <translation>14k 设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="36"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="37"/>
         <source>Main Menu Settings</source>
         <translation>主菜单设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="37"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="38"/>
         <source>Settings Settings</source>
         <translation>设置页设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="38"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="39"/>
         <source>Select Settings</source>
         <translation>选曲界面设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="39"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="40"/>
         <source>Decide Settings</source>
         <translation>确认界面设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="40"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="41"/>
         <source>Result Settings</source>
         <translation>结算界面设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ScreenSettings.qml" line="41"/>
+        <location filename="../scripts/settings/ScreenSettings.qml" line="42"/>
         <source>Course Result Settings</source>
         <translation>组曲结算界面设置</translation>
     </message>
@@ -2787,12 +2873,12 @@
         <translation type="vanished">按两次开始以准备。</translation>
     </message>
     <message>
-        <location filename="../scripts/select/Select.qml" line="357"/>
+        <location filename="../scripts/select/Select.qml" line="356"/>
         <source>Score Details</source>
         <translation>得分详情</translation>
     </message>
     <message numerus="yes">
-        <location filename="../scripts/select/Select.qml" line="406"/>
+        <location filename="../scripts/select/Select.qml" line="405"/>
         <source>%n chart(s) found</source>
         <translation>
             <numerusform>找到 %n 个谱面</numerusform>
@@ -3347,51 +3433,56 @@
     </message>
     <message>
         <location filename="../scripts/settings/ThemeSettings.qml" line="62"/>
+        <source>9k</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="63"/>
         <source>7k Battle</source>
         <translation>7k 对战</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="63"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="64"/>
         <source>14k</source>
         <translation>14k</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="64"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="65"/>
         <source>Main Menu</source>
         <translation>主菜单</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="65"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="66"/>
         <source>Multiplayer</source>
         <translation>多人游戏</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="66"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="67"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="67"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="68"/>
         <source>Select</source>
         <translation>选曲</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="68"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="69"/>
         <source>Decide</source>
         <translation>确认</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="69"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="70"/>
         <source>Result</source>
         <translation>结算</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="70"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="71"/>
         <source>Course Result</source>
         <translation>组曲结算</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/ThemeSettings.qml" line="150"/>
+        <location filename="../scripts/settings/ThemeSettings.qml" line="151"/>
         <source>Theme family for this screen.</source>
         <translation>此界面所使用的主题。</translation>
     </message>
@@ -3427,7 +3518,7 @@
 <context>
     <name>resource_managers::BackbeatCatalog</name>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatCatalog.cpp" line="273"/>
+        <location filename="../../../../../src/resource_managers/BackbeatCatalog.cpp" line="275"/>
         <source>Backbeat: %1 chart(s) could not be indexed. %2</source>
         <translation type="unfinished"></translation>
     </message>
