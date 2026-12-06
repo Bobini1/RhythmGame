@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.3</span>
+   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.4</span>
    </div>
   </td>
  </tr>
@@ -113,6 +113,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a2cf956ce8e2746d96f87a608941d62e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af1ab4f6e37111e0bf09ce95768b6b541" id="r_af1ab4f6e37111e0bf09ce95768b6b541"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml__components_1_1FileQuery.html#af1ab4f6e37111e0bf09ce95768b6b541">readTextFile</a> (const QString &amp;<a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const QString &amp;encoding=&quot;UTF-8&quot;) const</td></tr>
 <tr class="separator:af1ab4f6e37111e0bf09ce95768b6b541"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adca4e46c3d76ec5560095bc099bcdd95" id="r_adca4e46c3d76ec5560095bc099bcdd95"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QVariantMap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml__components_1_1FileQuery.html#adca4e46c3d76ec5560095bc099bcdd95">readIniSection</a> (const QString &amp;<a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const QString &amp;section) const</td></tr>
+<tr class="separator:adca4e46c3d76ec5560095bc099bcdd95"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7c2d3c68d24848e4ae27e37159013e61" id="r_a7c2d3c68d24848e4ae27e37159013e61"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QList&lt; QString &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml__components_1_1FileQuery.html#a7c2d3c68d24848e4ae27e37159013e61">getSelectableFilesForDirectory</a> (const QString &amp;<a class="el" href="Lr2SkinParser_8cpp.html#ae62b61b88ecdd32256d335fa853edc41">directory</a>) const</td></tr>
 <tr class="memdesc:a7c2d3c68d24848e4ae27e37159013e61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a list of all files in a directory EXCLUDING ini files.  <br /></td></tr>
 <tr class="separator:a7c2d3c68d24848e4ae27e37159013e61"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -372,6 +374,35 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="adca4e46c3d76ec5560095bc099bcdd95" name="adca4e46c3d76ec5560095bc099bcdd95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adca4e46c3d76ec5560095bc099bcdd95">&#9670;&#160;</a></span>readIniSection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto qml_components::FileQuery::readIniSection </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>path</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>section</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Returns the direct keys of a local INI section, or an empty map if absent. </p>
 
 </div>
 </div>

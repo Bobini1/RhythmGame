@@ -13,7 +13,9 @@ var searchData=
   ['judgenowvalue1changed_10',['judgeNowValue1Changed',['../classLr2GameplayJudgeState.html#a7dd84cd867b35a944e4e74a18b2da549',1,'Lr2GameplayJudgeState']]],
   ['judgenowvalue2_11',['judgeNowValue2',['../classLr2GameplayJudgeState.html#ae597e0f3e7699b88f385b5e8f5dc9a83',1,'Lr2GameplayJudgeState']]],
   ['judgenowvalue2changed_12',['judgeNowValue2Changed',['../classLr2GameplayJudgeState.html#a2321ebb223cf07a19bcb4ca33966e965',1,'Lr2GameplayJudgeState']]],
-  ['judgevalueforid_13',['judgeValueForId',['../classLr2GameplayJudgeState.html#a69d49b45e8f212cce3b81b837aeddab3',1,'Lr2GameplayJudgeState']]],
-  ['judgeveryhard_14',['judgeVeryHard',['../namespacegameplay__logic_1_1rules_1_1lr2__timing__windows.html#aed4b50696eb6984ffd2ba63f624a2bb2',1,'gameplay_logic::rules::lr2_timing_windows']]],
-  ['jumpto_15',['jumpTo',['../classLr2SelectVisualState.html#a8036e5d375795e4d394119400a9c1571',1,'Lr2SelectVisualState']]]
+  ['judgeregions_13',['judgeRegions',['../classgameplay__logic_1_1lr2__skin_1_1Lr2SkinModel.html#a1a863be2698a97052c14f911a16d3a38',1,'gameplay_logic::lr2_skin::Lr2SkinModel']]],
+  ['judgetimer_14',['judgeTimer',['../classgameplay__logic_1_1lr2__skin_1_1Lr2SkinModel.html#a53c9f650ec6f7202f80a883743b60f83',1,'gameplay_logic::lr2_skin::Lr2SkinModel']]],
+  ['judgevalueforid_15',['judgeValueForId',['../classLr2GameplayJudgeState.html#a69d49b45e8f212cce3b81b837aeddab3',1,'Lr2GameplayJudgeState']]],
+  ['judgeveryhard_16',['judgeVeryHard',['../namespacegameplay__logic_1_1rules_1_1lr2__timing__windows.html#aed4b50696eb6984ffd2ba63f624a2bb2',1,'gameplay_logic::rules::lr2_timing_windows']]],
+  ['jumpto_17',['jumpTo',['../classLr2SelectVisualState.html#a8036e5d375795e4d394119400a9c1571',1,'Lr2SelectVisualState']]]
 ];

@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.3</span>
+   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.4</span>
    </div>
   </td>
  </tr>
@@ -209,8 +209,8 @@ Functions</h2></td></tr>
 <tr class="separator:a328ed900df4f43724208e89d8e968f2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab88f271a9c7c0c2cfbcd15ee7db3f3fe" id="r_ab88f271a9c7c0c2cfbcd15ee7db3f3fe"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceresource__managers.html#ab88f271a9c7c0c2cfbcd15ee7db3f3fe">selectGauges</a> (<a class="el" href="classresource__managers_1_1Profile.html">Profile</a> *profile, std::vector&lt; std::unique_ptr&lt; <a class="el" href="classgameplay__logic_1_1rules_1_1BmsGauge.html">gameplay_logic::rules::BmsGauge</a> &gt; &gt; gauges) -&gt; QList&lt; <a class="el" href="classgameplay__logic_1_1rules_1_1BmsGauge.html">gameplay_logic::rules::BmsGauge</a> * &gt;</td></tr>
 <tr class="separator:ab88f271a9c7c0c2cfbcd15ee7db3f3fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a413db7d6d3f42126711d2e430a4fe086" id="r_a413db7d6d3f42126711d2e430a4fe086"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceresource__managers.html#a413db7d6d3f42126711d2e430a4fe086">scanThemes</a> (std::filesystem::path themesFolder) -&gt; QMap&lt; QString, <a class="el" href="classqml__components_1_1ThemeFamily.html">qml_components::ThemeFamily</a> &gt;</td></tr>
-<tr class="separator:a413db7d6d3f42126711d2e430a4fe086"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab508fb10f79b853e3606272b9c8d009a" id="r_ab508fb10f79b853e3606272b9c8d009a"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceresource__managers.html#ab508fb10f79b853e3606272b9c8d009a">scanThemes</a> (const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}) -&gt; QMap&lt; QString, <a class="el" href="classqml__components_1_1ThemeFamily.html">qml_components::ThemeFamily</a> &gt;</td></tr>
+<tr class="separator:ab508fb10f79b853e3606272b9c8d009a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afd50ac873ffb6f3786d8bc1853f5d53c" id="r_afd50ac873ffb6f3786d8bc1853f5d53c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceresource__managers.html#afd50ac873ffb6f3786d8bc1853f5d53c">fillWithDefaults</a> (QQmlPropertyMap &amp;object, const QMap&lt; QString, <a class="el" href="classqml__components_1_1ThemeFamily.html">qml_components::ThemeFamily</a> &gt; &amp;themes)</td></tr>
 <tr class="separator:afd50ac873ffb6f3786d8bc1853f5d53c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afcc204ad2b4759be4eecb62ce03c9a14" id="r_afcc204ad2b4759be4eecb62ce03c9a14"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceresource__managers.html#afcc204ad2b4759be4eecb62ce03c9a14">readJsonConfig</a> (const std::filesystem::path &amp;<a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QJsonObject</td></tr>
@@ -1098,8 +1098,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a413db7d6d3f42126711d2e430a4fe086" name="a413db7d6d3f42126711d2e430a4fe086"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a413db7d6d3f42126711d2e430a4fe086">&#9670;&#160;</a></span>scanThemes()</h2>
+<a id="ab508fb10f79b853e3606272b9c8d009a" name="ab508fb10f79b853e3606272b9c8d009a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab508fb10f79b853e3606272b9c8d009a">&#9670;&#160;</a></span>scanThemes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1107,9 +1107,19 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">auto resource_managers::scanThemes </td>
           <td>(</td>
-          <td class="paramtype">std::filesystem::path&#160;</td>
-          <td class="paramname"><em>themesFolder</em></td><td>)</td>
-          <td> -&gt; QMap&lt;QString, <a class="el" href="classqml__components_1_1ThemeFamily.html">qml_components::ThemeFamily</a>&gt;</td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>themesFolder</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>userThemesFolder</em> = <code>{}</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt; QMap&lt;QString, <a class="el" href="classqml__components_1_1ThemeFamily.html">qml_components::ThemeFamily</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1137,8 +1147,7 @@ Variables</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td> -&gt; QList&lt;<a class="el" href="classgameplay__logic_1_1rules_1_1BmsGauge.html">gameplay_logic::rules::BmsGauge</a>*&gt;
-</td>
+          <td></td><td> -&gt;  QList&lt; <a class="el" href="classgameplay__logic_1_1rules_1_1BmsGauge.html">gameplay_logic::rules::BmsGauge</a> * &gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">

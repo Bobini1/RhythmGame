@@ -1,0 +1,11 @@
+<map id="src/gameplay_logic/lr2_skin/PomyuCharacter.h" name="src/gameplay_logic/lr2_skin/PomyuCharacter.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="73,5,273,45"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,93,71,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="142,48,71,89,68,84,139,43"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="95,93,157,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="164,47,142,83,138,80,159,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="181,93,260,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="187,44,209,80,204,83,182,47"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="285,93,341,119"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="207,43,281,84,279,89,205,48"/>
+</map>

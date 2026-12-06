@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.3</span>
+   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.4</span>
    </div>
   </td>
  </tr>
@@ -86,6 +86,8 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgameplay__logic_1_1lr2__skin_1_1Lr2Element.html">Lr2Element</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgameplay__logic_1_1lr2__skin_1_1Lr2PlayOptions.html">Lr2PlayOptions</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgameplay__logic_1_1lr2__skin_1_1Lr2SkinData.html">Lr2SkinData</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1lr2__skin_1_1Lr2SkinDefinition.html">Lr2SkinDefinition</a></td></tr>
@@ -118,9 +120,13 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgameplay__logic_1_1lr2__skin_1_1Lr2SrcTimingVisualizer.html">Lr2SrcTimingVisualizer</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1lr2__skin_1_1PomyuCharacter.html">PomyuCharacter</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a758a4249daa7f0feac6e60750bc773f2" id="r_a758a4249daa7f0feac6e60750bc773f2"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacegameplay__logic_1_1lr2__skin.html#a758a4249daa7f0feac6e60750bc773f2">popnSkinCommands</a> (const QByteArray &amp;bytes, bool headerOnly=false) -&gt; std::vector&lt; QStringList &gt;</td></tr>
+<tr class="separator:a758a4249daa7f0feac6e60750bc773f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9bc1da6bb08144bc5faf78eefa620332" id="r_a9bc1da6bb08144bc5faf78eefa620332"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacegameplay__logic_1_1lr2__skin.html#a9bc1da6bb08144bc5faf78eefa620332">isBeatorajaHeaderCommand</a> (QStringView command)</td></tr>
 <tr class="separator:a9bc1da6bb08144bc5faf78eefa620332"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26565a5f5a63df357b75ce731e960568" id="r_a26565a5f5a63df357b75ce731e960568"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacegameplay__logic_1_1lr2__skin.html#a26565a5f5a63df357b75ce731e960568">resolvePath</a> (const QString &amp;<a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QString</td></tr>
@@ -142,6 +148,43 @@ Functions</h2></td></tr>
           <td class="paramtype">QStringView&#160;</td>
           <td class="paramname"><em>command</em></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a758a4249daa7f0feac6e60750bc773f2" name="a758a4249daa7f0feac6e60750bc773f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a758a4249daa7f0feac6e60750bc773f2">&#9670;&#160;</a></span>popnSkinCommands()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto gameplay_logic::lr2_skin::popnSkinCommands </td>
+          <td>(</td>
+          <td class="paramtype">const QByteArray &amp;&#160;</td>
+          <td class="paramname"><em>bytes</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>headerOnly</em> = <code>false</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt; std::vector&lt;QStringList&gt;
+</td>
         </tr>
       </table>
   </td>

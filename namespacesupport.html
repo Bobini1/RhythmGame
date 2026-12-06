@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.3</span>
+   <div id="projectname">RhythmGame<span id="projectnumber">&#160;1.4.4</span>
    </div>
   </td>
  </tr>
@@ -207,6 +207,8 @@ Functions</h2></td></tr>
 <tr class="separator:a48fb4eb9566724c91178b6eb8bef90a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5660389da61224b7825f138adc8f2f9b" id="r_a5660389da61224b7825f138adc8f2f9b"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a5660389da61224b7825f138adc8f2f9b">generateLr2LanePermutation</a> (std::span&lt; std::vector&lt; <a class="el" href="namespacesupport.html#aaeaf39fc221d8cf253e6b02cecf439fb">Note</a> &gt; &gt; notes, <a class="el" href="namespaceresource__managers_1_1note__order__algorithm.html#ac185a2ae792679199f885982df647691">resource_managers::NoteOrderAlgorithm</a> algorithm, <a class="el" href="classsupport_1_1Lr2Random.html">Lr2Random</a> &amp;rng) -&gt; <a class="el" href="structsupport_1_1ShuffleResult.html">ShuffleResult</a></td></tr>
 <tr class="separator:a5660389da61224b7825f138adc8f2f9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adeffa4f2b51c56ae60b81a05709fc2b3" id="r_adeffa4f2b51c56ae60b81a05709fc2b3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#adeffa4f2b51c56ae60b81a05709fc2b3">shufflePopn</a> (std::array&lt; std::vector&lt; <a class="el" href="structcharts_1_1BmsNotesData_1_1Note.html">charts::BmsNotesData::Note</a> &gt;, <a class="el" href="structcharts_1_1BmsNotesData.html#ae769bf1c0278f6b6e658f112e5f0e522">charts::BmsNotesData::columnNumber</a> &gt; &amp;notes, <a class="el" href="namespaceresource__managers_1_1note__order__algorithm.html#ac185a2ae792679199f885982df647691">resource_managers::NoteOrderAlgorithm</a> algorithm, uint64_t seed, <a class="el" href="classsupport_1_1Lr2Random.html">Lr2Random</a> *lr2) -&gt; <a class="el" href="structsupport_1_1ShuffleResult.html">ShuffleResult</a></td></tr>
+<tr class="separator:adeffa4f2b51c56ae60b81a05709fc2b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afc09726282da3c0382224ed3c962f5b3" id="r_afc09726282da3c0382224ed3c962f5b3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#afc09726282da3c0382224ed3c962f5b3">generateBeatorajaLanePermutation</a> (std::span&lt; std::vector&lt; <a class="el" href="namespacesupport.html#aaeaf39fc221d8cf253e6b02cecf439fb">Note</a> &gt; &gt; notes, <a class="el" href="namespaceresource__managers_1_1note__order__algorithm.html#ac185a2ae792679199f885982df647691">resource_managers::NoteOrderAlgorithm</a> algorithm, int64_t seed) -&gt; <a class="el" href="structsupport_1_1ShuffleResult.html">ShuffleResult</a></td></tr>
 <tr class="separator:afc09726282da3c0382224ed3c962f5b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba1e2d51f841535e0e51a7d5352f4e1e" id="r_aba1e2d51f841535e0e51a7d5352f4e1e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#aba1e2d51f841535e0e51a7d5352f4e1e">mergePermutationMap</a> (const std::unordered_map&lt; int, int &gt; &amp;randomMap, const std::unordered_map&lt; int, int &gt; &amp;lnActive) -&gt; std::unordered_map&lt; int, int &gt;</td></tr>
@@ -1599,6 +1601,46 @@ template&lt;typename Random &gt; </div>
           <td></td>
           <td>)</td>
           <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adeffa4f2b51c56ae60b81a05709fc2b3" name="adeffa4f2b51c56ae60b81a05709fc2b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adeffa4f2b51c56ae60b81a05709fc2b3">&#9670;&#160;</a></span>shufflePopn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto support::shufflePopn </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; std::vector&lt; <a class="el" href="structcharts_1_1BmsNotesData_1_1Note.html">charts::BmsNotesData::Note</a> &gt;, <a class="el" href="structcharts_1_1BmsNotesData.html#ae769bf1c0278f6b6e658f112e5f0e522">charts::BmsNotesData::columnNumber</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>notes</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceresource__managers_1_1note__order__algorithm.html#ac185a2ae792679199f885982df647691">resource_managers::NoteOrderAlgorithm</a>&#160;</td>
+          <td class="paramname"><em>algorithm</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t&#160;</td>
+          <td class="paramname"><em>seed</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classsupport_1_1Lr2Random.html">Lr2Random</a> *&#160;</td>
+          <td class="paramname"><em>lr2</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt;  <a class="el" href="structsupport_1_1ShuffleResult.html">ShuffleResult</a></td>
         </tr>
       </table>
 </div><div class="memdoc">

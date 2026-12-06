@@ -1,0 +1,17 @@
+<map id="src/gameplay_logic/lr2_skin/BeatorajaPopnSkin.h" name="src/gameplay_logic/lr2_skin/BeatorajaPopnSkin.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="307,5,523,45"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,93,71,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="315,48,85,95,84,90,314,43"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="95,93,189,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="351,48,196,92,194,87,349,43"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="213,93,340,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="383,48,310,89,308,84,381,43"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="365,93,466,119"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="418,46,418,79,413,79,413,46"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="490,93,583,119"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="446,43,509,84,506,88,443,48"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="607,93,693,119"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="472,43,604,87,602,92,471,48"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="717,93,780,119"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="500,43,704,91,703,96,498,48"/>
+</map>
