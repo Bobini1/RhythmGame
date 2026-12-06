@@ -28,10 +28,8 @@ SOFTWARE.
 
 ### Light Pop 3.00
 
-The Default theme includes optional PMS notes, long notes and gauge segments
-from KOZiRO's [Light Pop](http://overactive.nobody.jp/) skin. RhythmGame adds
-four gauge colors and the bright frames. Section 4 of the skin's readme permits
-modification and redistribution of KOZiRO's artwork and requests credit.
+The Default theme includes PMS notes, long notes and life gauges
+from KOZiRO's [Light Pop](http://overactive.nobody.jp/) skin.
 
 ### GenericTheme
 
