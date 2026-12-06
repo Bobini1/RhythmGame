@@ -163,7 +163,9 @@ AudioEngine::setDeviceImpl(const QString& deviceName)
 
     auto result = ma_device_init(context.get(), &deviceConfig, device.get());
     if (result != MA_SUCCESS) {
-        throw std::runtime_error("Failed to initialize audio device.");
+        throw std::runtime_error(
+          std::string("Failed to initialize audio device: ") +
+          ma_result_description(result));
     }
 
     if (ma_device_start(device.get()) != MA_SUCCESS) {
@@ -279,7 +281,18 @@ AudioEngine::AudioEngine()
         throw std::runtime_error("Failed to initialize audio engine.");
     }
     try {
-        setBackendImpl(backends);
+        try {
+            setBackendImpl(backends);
+        } catch (const std::runtime_error& e) {
+            // A backend can initialize even when it has no playback device.
+            // Keep the mixer clock running without changing the user's choice.
+            if (currentBackend == ma_get_backend_name(ma_backend_null))
+                throw;
+            spdlog::warn("Audio startup failed ({}). Continuing without sound.",
+                         e.what());
+            constexpr ma_backend silent = ma_backend_null;
+            setBackendImpl({ &silent, 1 });
+        }
     } catch (...) {
         ma_engine_uninit(engine.get());
         ma_resource_manager_uninit(resourceManager.get());

@@ -12,6 +12,8 @@
 #include <QThreadPool>
 #include <QtQuick>
 #include <QQuickStyle>
+#include <SDL_error.h>
+#include <SDL_messagebox.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include "qml_components/Logger.h"
@@ -84,6 +86,18 @@ Q_IMPORT_PLUGIN(CimPlugin)
 Q_IMPORT_PLUGIN(DdsPlugin)
 
 namespace {
+
+void
+showFatalError(const char* message)
+{
+    spdlog::critical("Fatal: {}", message);
+    if (SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
+                                 "RhythmGame - Fatal error",
+                                 message,
+                                 nullptr) != 0) {
+        spdlog::error("Failed to show fatal error dialog: {}", SDL_GetError());
+    }
+}
 
 #ifdef Q_OS_WIN
 void
@@ -264,6 +278,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
     spdlog::set_level(spdlog::level::info);
 #endif
     set_default_logger(logger);
+    spdlog::flush_on(spdlog::level::critical);
 
     if (!qEnvironmentVariableIsSet("QSG_NO_VSYNC")) {
         qputenv("QSG_NO_VSYNC", QByteArray("1"));
@@ -741,10 +756,9 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
 
         return app.exec();
     } catch (const std::exception& e) {
-        spdlog::critical("Fatal: {}", e.what());
-        return 1;
+        showFatalError(e.what());
     } catch (...) {
-        spdlog::critical("Fatal: Unknown exception");
-        return 1;
+        showFatalError("Unknown exception");
     }
+    return 1;
 }
