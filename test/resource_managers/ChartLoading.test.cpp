@@ -3,9 +3,15 @@
 #include "resource_managers/DefineDb.h"
 #include "qml_components/ChartLoader.h"
 #include "gameplay_logic/CourseRunner.h"
+#include "gameplay_logic/BmsGameReferee.h"
+#include "gameplay_logic/BmsLiveScore.h"
 #include "sounds/AudioEngine.h"
 #include "gameplay_logic/rules/Lr2TimingWindows.h"
 #include "support/QStringToPath.h"
+#include "support/TimingWindowsFromHash.h"
+#include "support/GeneratePermutation.h"
+#include "gameplay_logic/rules/Lr2Gauge.h"
+#include "gameplay_logic/rules/Lr2HitValues.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <QCoreApplication>
@@ -105,6 +111,50 @@ TEST_CASE("Chart loading reaches ready with image BGA and both players",
           gameplay_logic::ChartRunner::Ready);
     CHECK(runner->getPlayer2()->getStatus() ==
           gameplay_logic::ChartRunner::Ready);
+}
+
+TEST_CASE("Keys held across chart start release without scoring",
+          "[ChartLoading]")
+{
+    using gameplay_logic::ChartRunner;
+    using enum ChartRunner::EventType;
+    ensureApplication();
+    qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+    sounds::AudioEngine engine;
+    resource_managers::SongAssetStore assets;
+    resource_managers::ChartFactory factory(&engine, nullptr, &assets);
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const auto runner =
+      factory.createChart(chart(support::qStringToPath(directory.path())),
+                          playerData(),
+                          std::nullopt,
+                          2.0);
+    auto* player = runner->getPlayer1();
+    const auto columns = player->getState()->getColumnStates();
+    runner->passKey(input::BmsKey::Col11, KeyPress, 0);
+    waitUntilReady(*runner);
+    runner->passKey(input::BmsKey::Col12, KeyPress, 0);
+    runner->start();
+    REQUIRE(runner->getStatus() == ChartRunner::Running);
+    REQUIRE(columns[0]->isPressed());
+    REQUIRE(columns[1]->isPressed());
+
+    runner->passKey(input::BmsKey::Col11, KeyRelease, 0);
+    CHECK_FALSE(columns[0]->isPressed());
+    CHECK(columns[1]->isPressed());
+    runner->passKey(input::BmsKey::Col12, KeyRelease, 0);
+    CHECK_FALSE(columns[1]->isPressed());
+    CHECK(player->getScore()->getReplayData()->getHitEvents().isEmpty());
+
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                       .count();
+    runner->passKey(input::BmsKey::Col11, KeyPress, now);
+    CHECK(columns[0]->isPressed());
+    runner->passKey(input::BmsKey::Col11, KeyRelease, now + 1);
+    CHECK_FALSE(columns[0]->isPressed());
+    CHECK(player->getScore()->getReplayData()->getHitEvents().size() == 2);
 }
 
 TEST_CASE("Cancelling chart loading does not wait for GUI callbacks",
@@ -360,6 +410,52 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
         bga.setVideoSink(&second);
         CHECK(second.videoFrame().size() == QSize(8, 8));
     }
+    SECTION("Multiple destinations share the current and subsequent frames")
+    {
+        QVideoFrame a(
+          QVideoFrameFormat(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888));
+        QVideoFrame b(
+          QVideoFrameFormat(QSize(16, 16), QVideoFrameFormat::Format_RGBA8888));
+        qml_components::Bga bga({},
+                                { { std::chrono::nanoseconds(0), &a },
+                                  { std::chrono::nanoseconds(10), &b } });
+        bga.addVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(1));
+        bga.addVideoSink(&second);
+        CHECK(second.videoFrame().size() == a.size());
+        bga.removeVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(11));
+        CHECK(first.videoFrame().size() == a.size());
+        CHECK(second.videoFrame().size() == b.size());
+        bga.removeVideoSink(&second);
+        CHECK_FALSE(bga.getVideoSink());
+        {
+            QVideoSink temporary;
+            bga.addVideoSink(&temporary);
+            CHECK(temporary.videoFrame().size() == b.size());
+        }
+        CHECK_FALSE(bga.getVideoSink());
+    }
+    SECTION("Movie playback keeps one decoder output while panels change")
+    {
+        QMediaPlayer movie;
+        qml_components::Bga bga({ { std::chrono::nanoseconds(0), &movie } },
+                                {});
+        bga.addVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(1));
+        auto* source = movie.videoSink();
+        REQUIRE(source);
+        bga.addVideoSink(&second);
+        QVideoFrame frame(
+          QVideoFrameFormat(QSize(12, 12), QVideoFrameFormat::Format_RGBA8888));
+        source->setVideoFrame(frame);
+        CHECK(first.videoFrame().size() == frame.size());
+        CHECK(second.videoFrame().size() == frame.size());
+        bga.removeVideoSink(&first);
+        CHECK(movie.videoSink() == source);
+        bga.removeVideoSink(&second);
+        CHECK_FALSE(movie.videoSink());
+    }
     SECTION("Current movie")
     {
         QMediaPlayer movie;
@@ -411,4 +507,490 @@ TEST_CASE("Chart metadata lookup accepts MD5 and SHA256 identifiers together",
       loader.loadChartData(QUrl::fromLocalFile(path).toString()));
     REQUIRE(byFile);
     CHECK(byFile->getMd5() == md5);
+}
+
+TEST_CASE("PMS maps nine buttons without a scratch, including sparse charts",
+          "[pms]")
+{
+    using namespace gameplay_logic;
+    auto load = [](auto bytes, auto path) {
+        return resource_managers::ChartDataFactory{}.loadChartData(
+          bytes, path, [](auto) { return 1; });
+    };
+    auto chart =
+      load("#BPM 120\n#RANK 2\n#00111:01\n#00112:02\n#00113:03\n#00114:04\n"
+           "#00115:05\n#00122:06\n#00123:07\n#00124:08\n#00125:09\n#00265:01\n#"
+           "00365:01\n"
+           "#004E4:02\n#00542:01\n#00616:01\n",
+           "chart.PMS");
+    CHECK(chart.chartData->getKeymode() == ChartData::Keymode::K9);
+    CHECK(chart.chartData->getNormalNoteCount() == 9);
+    CHECK(chart.chartData->getLnCount() == 1);
+    CHECK(chart.chartData->getScratchCount() == 0);
+    CHECK(chart.chartData->getMineCount() == 1);
+    CHECK(chart.chartData->getTotal() == 260);
+    auto& lanes = chart.notesData.notes;
+    for (int i = 0; i < 9; ++i) {
+        auto col = i < 7 ? i : i + 1;
+        REQUIRE_FALSE(lanes[col].empty());
+        CHECK(lanes[col].front().sound == i + 1);
+    }
+    CHECK(lanes[5].size() == 2);
+    auto mirror = support::shufflePopn(
+      lanes, resource_managers::NoteOrderAlgorithm::Mirror, 0, nullptr);
+    CHECK(mirror.columns == QList<int>{ 8, 7, 6, 5, 4, 3, 2, 1, 0 });
+    CHECK(lanes[0].size() == 3);
+    CHECK(lanes[7].empty());
+    auto sparse = load("#BPM 120\n#RANK 4\n#00113:01\n", "sparse.pms");
+    CHECK(sparse.chartData->getKeymode() == ChartData::Keymode::K9);
+    CHECK(sparse.chartData->getRank() == 133);
+    auto bmson = load(
+      R"({"version":"1.0.0","info":{"mode_hint":"popn-9k","init_bpm":120,"resolution":240},"sound_channels":[{"name":"a.wav","notes":[{"x":8,"y":0,"l":0},{"x":9,"y":240,"l":0}]}]})",
+      "chart.bmson");
+    CHECK(bmson.chartData->getKeymode() == ChartData::Keymode::K9);
+    CHECK(bmson.notesData.notes[8].size() == 1);
+    CHECK(bmson.notesData.notes[9].size() == 1);
+}
+
+TEST_CASE("PMS tap and release boundaries match beatoraja at every BMS rank",
+          "[pms]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    using rules::HitRules;
+    // JudgeProperty.PMS.getJudgeWindow at 100% window rates, in microseconds.
+    struct Windows
+    {
+        int great, good, endGreat, endGood;
+    };
+    constexpr Windows expected[] = { { 20000, 38610, 120000, 120000 },
+                                     { 25000, 58500, 120000, 120000 },
+                                     { 35000, 81900, 120000, 151900 },
+                                     { 50000, 117000, 150000, 217000 },
+                                     { 66500, 155610, 199500, 283000 } };
+    for (int rank = 0; rank < 5; ++rank) {
+        CAPTURE(rank);
+        const auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+          "#BPM 120\n#RANK " + std::to_string(rank) + "\n#00111:01\n",
+          "a.pms",
+          [](auto) { return 1; });
+        auto windows = support::timingWindowsFromHash(
+          chart.chartData->getTimingWindowsHash());
+        const auto [great, good, endGreat, endGood] = expected[rank];
+        for (auto sign : { -1, 1 }) {
+            for (auto us :
+                 { 20000, 20001, great, great + 1, good, good + 1, 183000 }) {
+                auto it = windows.find(sign * us * 1us);
+                REQUIRE(it != windows.end());
+                CHECK(it->second == (us <= 20000   ? Judgement::Perfect
+                                     : us <= great ? Judgement::Great
+                                     : us <= good  ? Judgement::Good
+                                                   : Judgement::Bad));
+            }
+        }
+        for (auto us :
+             { 120000, 120001, endGreat, endGreat + 1, endGood, endGood + 1 }) {
+            HitRules judge(windows,
+                           rules::lr2_hit_values::getLr2HitValue,
+                           chart.chartData->getRank());
+            std::vector<HitRules::Note> notes{
+                { nullptr, 1s, HitRules::NoteType::LnBegin, 0 },
+                { nullptr, 2s, HitRules::NoteType::LnEnd, 1 }
+            };
+            judge.press(notes, 0, 1s);
+            auto released = judge.release(notes, 0, 2s - us * 1us);
+            auto end = judge.processMisses(notes, 0, 2001ms);
+            if (us <= endGood) {
+                CHECK(end.empty());
+                CHECK(released.getJudgement() ==
+                      int(us <= 120000     ? Judgement::Perfect
+                          : us <= endGreat ? Judgement::Great
+                                           : Judgement::Good));
+            } else {
+                CHECK_FALSE(released.getPointsOptional());
+                REQUIRE(end.size() == 1);
+                CHECK(end.front().getJudgement() ==
+                      int(us < 200000 ? Judgement::Perfect : Judgement::Bad));
+            }
+        }
+    }
+}
+
+TEST_CASE("DEFEXRANK accepts full-width spaces in Shift-JIS and UTF-8", "[pms]")
+{
+    for (const auto separator : { " ", "\x81\x40", "\xe3\x80\x80" }) {
+        const auto bytes = std::string("#BPM 120\n#RANK 3\n#DEFEXRANK") +
+                           separator + "115\n#00111:01\n";
+        auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+          bytes, "a.pms", [](auto) { return 1; });
+        CHECK(chart.chartData->getRank() == 80);
+    }
+}
+
+TEST_CASE("OpenLR2 mines require a fresh press strictly inside GREAT",
+          "[mines]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    using rules::HitRules;
+    constexpr auto great = std::array{ 24ms, 30ms, 40ms, 60ms };
+    for (int rank = 0; rank < 4; ++rank) {
+        CAPTURE(rank);
+        const auto bytes = std::string("#BPM 120\n#RANK ") +
+                           std::to_string(rank) + "\n#00111:01\n";
+        auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+          bytes, "a.bms", [](auto) { return 1; });
+        HitRules judge(support::timingWindowsFromHash(
+                         chart.chartData->getTimingWindowsHash()),
+                       rules::lr2_hit_values::getLr2HitValue);
+        std::vector<HitRules::Mine> mines{ { -0.03, 1s, 0 }, { -0.01, 2s, 2 } };
+        std::vector<HitRules::Note> notes{
+            { nullptr, 1001ms, HitRules::NoteType::Normal, 1 }
+        };
+        const auto press = [&](auto time) {
+            return judge.press(notes, 0, time, input::BmsKey::Col11, mines)
+              .front();
+        };
+        CHECK_FALSE(press(1s - great[rank]).getPointsOptional());
+        CHECK(
+          judge.processMines(mines, 0, 1s - great[rank], true, nullptr, notes)
+            .empty());
+        judge.release(notes, 0, 1s - great[rank] + 1us);
+        const auto hit = press(1s - great[rank] + 2us);
+        CHECK(hit.getJudgement() == int(Judgement::MineHit));
+        CHECK(hit.getAction() == HitEvent::Action::Press);
+        CHECK_FALSE(notes.front().hit);
+        judge.release(notes, 0, 999ms);
+        CHECK(
+          judge.processMines(mines, 0, 1s + 1us, true, nullptr, notes).empty());
+        CHECK(press(1001ms).getJudgement() == int(Judgement::Perfect));
+        judge.release(notes, 0, 1010ms);
+        judge.processMisses(notes, 0, 1100ms);
+        CHECK(press(2s).getJudgement() == int(Judgement::MineHit));
+    }
+}
+
+TEST_CASE("BMS mines resolve once and deduct raw points without breaking combo",
+          "[mines]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+      "#BPM 120\n#00011:0001\n#001D1:03\n#002D1:01\n#003D1:02\n"
+      "#004D1:04\n#005D1:ZZ\n",
+      "a.bms",
+      [](auto) { return 1; });
+    REQUIRE(chart.chartData->getMineCount() == 5);
+    auto gauges = rules::Lr2Gauge::getGauges(200, 100);
+    auto* normal = gauges[3].release();
+    auto* hard = gauges[2].release();
+    BmsLiveScore score(1,
+                       0,
+                       0,
+                       0,
+                       5,
+                       1,
+                       2,
+                       { normal, hard },
+                       {},
+                       {},
+                       {},
+                       {},
+                       {},
+                       0,
+                       0,
+                       {},
+                       {},
+                       chart.chartData->getKeymode(),
+                       0);
+    BmsGameReferee referee(
+      chart.notesData.notes,
+      {},
+      {},
+      {},
+      nullptr,
+      &score,
+      {},
+      rules::HitRules(
+        support::timingWindowsFromHash(chart.chartData->getTimingWindowsHash()),
+        rules::lr2_hit_values::getLr2HitValue));
+    constexpr auto key = input::BmsKey::Col11;
+    referee.passPressed(1s, key);
+    referee.passReleased(1010ms, key);
+    CHECK(normal->getGauge() == 22);
+    referee.passPressed(1850ms, key);
+    referee.update(1950ms);
+    referee.passReleased(1990ms, key);
+    referee.passPressed(2010ms, key);
+    referee.passReleased(2020ms, key);
+    CHECK(score.getMineHits() == 0);
+    referee.passPressed(3990ms, key);
+    CHECK(normal->getGauge() == 21);
+    referee.update(4050ms);
+    referee.passReleased(4100ms, key);
+    CHECK(score.getMineHits() == 1);
+    referee.passPressed(5700ms, key);
+    referee.update(5999ms);
+    CHECK(normal->getGauge() == 21);
+    referee.passReleased(6001ms, key);
+    CHECK(normal->getGauge() == 19);
+    referee.passPressed(8s, key);
+    CHECK(normal->getGauge() == 15);
+    referee.update(10001ms);
+    CHECK(normal->getGauge() == 2);
+    CHECK(hard->getGauge() == 0);
+    CHECK(score.getMineHits() == 4);
+    CHECK(score.judgementCount(int(Judgement::EmptyPoor)) == 4);
+    CHECK(score.getCombo() == 1);
+    CHECK(score.getPoints() == 2);
+}
+
+TEST_CASE("PMS mines sample the lane at passage and deduct raw damage", "[pms]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+      "#BPM 120\n#001D1:03\n#002D1:01\n#003D1:02\n#004D1:04\n#00512:01\n",
+      "a.pms",
+      [](auto) { return 1; });
+    REQUIRE(chart.chartData->getMineCount() == 4);
+    auto gauges = rules::Lr2Gauge::getPopnGauges(260, 1);
+    auto* normal = gauges[3].release();
+    BmsLiveScore score(1,
+                       0,
+                       0,
+                       0,
+                       4,
+                       1,
+                       2,
+                       { normal },
+                       {},
+                       {},
+                       {},
+                       {},
+                       {},
+                       0,
+                       0,
+                       {},
+                       {},
+                       ChartData::Keymode::K9,
+                       0);
+    BmsGameReferee referee(
+      chart.notesData.notes,
+      {},
+      {},
+      {},
+      nullptr,
+      &score,
+      {},
+      rules::HitRules(
+        support::timingWindowsFromHash(chart.chartData->getTimingWindowsHash()),
+        rules::lr2_hit_values::getLr2HitValue,
+        chart.chartData->getRank()));
+    constexpr auto key = input::BmsKey::Col11;
+    referee.passPressed(1990ms, key);
+    referee.passReleased(2010ms, key);
+    CHECK(normal->getGauge() == 27);
+    referee.update(4s);
+    referee.passPressed(4s, key);
+    referee.passReleased(4001ms, key);
+    CHECK(normal->getGauge() == 26);
+    referee.passPressed(5990ms, key);
+    referee.update(6s);
+    referee.passReleased(6s, key);
+    referee.passPressed(8001ms, key);
+    referee.update(8100ms);
+    CHECK(normal->getGauge() == 26);
+    CHECK(score.getMineHits() == 2);
+    CHECK(score.judgementCount(int(Judgement::EmptyPoor)) == 0);
+}
+
+TEST_CASE("PMS scores an active LN independently of an earlier missed tap",
+          "[pms]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+      "#BPM 120\n#00111:01\n#00251:01\n#00351:01\n", "a.pms", [](auto) {
+          return 1;
+      });
+    auto& lane = chart.notesData.notes[0];
+    REQUIRE(lane.size() == 3);
+    lane[0].time.timestamp = 1s;
+    lane[1].time.timestamp = 1100ms;
+    auto gauges = rules::Lr2Gauge::getPopnGauges(260, 100);
+    auto* normal = gauges[3].release();
+    BmsLiveScore score(1,
+                       0,
+                       1,
+                       0,
+                       0,
+                       2,
+                       2,
+                       { normal },
+                       {},
+                       {},
+                       {},
+                       {},
+                       {},
+                       0,
+                       0,
+                       {},
+                       {},
+                       ChartData::Keymode::K9,
+                       0);
+    auto start = [&](std::chrono::nanoseconds tail) {
+        lane[2].time.timestamp = tail;
+        BmsGameReferee referee(
+          chart.notesData.notes,
+          {},
+          {},
+          {},
+          nullptr,
+          &score,
+          {},
+          rules::HitRules(support::timingWindowsFromHash(
+                            chart.chartData->getTimingWindowsHash()),
+                          rules::lr2_hit_values::getLr2HitValue,
+                          chart.chartData->getRank()));
+        referee.passPressed(1100ms, input::BmsKey::Col11);
+        CHECK(score.getPoints() == 0);
+        CHECK(score.getCombo() == 0);
+        CHECK(score.getMaxPointsNow() == 0);
+        CHECK(normal->getGauge() == 30);
+        return referee;
+    };
+    SECTION("dropping the hold before the tap times out still costs BAD")
+    {
+        auto referee = start(2100ms);
+        referee.passReleased(1101ms, input::BmsKey::Col11);
+        referee.update(1300ms);
+        CHECK(normal->getGauge() == 24);
+        referee.update(1301ms);
+        CHECK(normal->getGauge() == 22);
+        referee.update(2200ms);
+        CHECK(score.getPoints() == 0);
+        CHECK(score.getMaxPointsNow() == 4);
+    }
+    SECTION("a short hold resolves while the earlier tap is still pending")
+    {
+        auto referee = start(1150ms);
+        referee.update(1151ms);
+        CHECK(score.getPoints() == 2);
+        CHECK(score.getCombo() == 1);
+        CHECK(normal->getGauge() == 32.6);
+        referee.update(1200ms);
+        CHECK(score.getCombo() == 0);
+        CHECK(score.getMaxPointsNow() == 4);
+    }
+    SECTION("a valid early release scores GOOD immediately in 0.8.9")
+    {
+        auto referee = start(2100ms);
+        referee.update(1200ms);
+        referee.passReleased(1960ms, input::BmsKey::Col11);
+        CHECK(score.getCombo() == 1);
+        CHECK(score.getMaxPointsNow() == 4);
+        CHECK(normal->getGauge() == 25.3);
+        referee.passPressed(1990ms, input::BmsKey::Col11);
+        referee.update(2101ms);
+        CHECK(score.getPoints() == 0);
+        CHECK(score.getCombo() == 1);
+    }
+    SECTION("0.8.9 retains the head if the tail beats the BAD deadline")
+    {
+        auto referee = start(2100ms);
+        referee.update(1200ms);
+        referee.passReleased(1930ms, input::BmsKey::Col11);
+        CHECK(score.getCombo() == 0);
+        referee.update(2101ms);
+        CHECK(score.getPoints() == 2);
+        CHECK(score.getCombo() == 1);
+        CHECK(normal->getGauge() == 26.6);
+    }
+    SECTION("batched judgements apply the miss before the later tail")
+    {
+        auto referee = start(1200ms);
+        referee.update(1210ms);
+        CHECK(score.getPoints() == 2);
+        CHECK(score.getCombo() == 1);
+        CHECK(score.getMaxPointsNow() == 4);
+    }
+}
+
+TEST_CASE("PMS judgements permit recovery from one penalty and LN regrabs",
+          "[pms]")
+{
+    using namespace gameplay_logic;
+    using namespace std::chrono_literals;
+    using rules::HitRules;
+    auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+      "#BPM 120\n#RANK 2\n#00111:01\n", "a.pms", [](auto) { return 1; });
+    auto windows = chart.chartData->getTimingWindowsHash();
+    CHECK(windows[Judgement::Perfect].second == 20000000);
+    CHECK(windows[Judgement::Great].second == 35000000);
+    CHECK(windows[Judgement::Good].second == 81900000);
+    HitRules judge(support::timingWindowsFromHash(windows),
+                   rules::lr2_hit_values::getLr2HitValue,
+                   70);
+    std::vector<HitRules::Note> notes{
+        { nullptr, 1s, HitRules::NoteType::Normal, 0 },
+        { nullptr, 2s, HitRules::NoteType::Normal, 1 },
+        { nullptr, 3s, HitRules::NoteType::LnBegin, 2 },
+        { nullptr, 4s, HitRules::NoteType::LnEnd, 3 }
+    };
+    auto press = [&](auto t) { return judge.press(notes, 0, t).front(); };
+    CHECK_FALSE(press(500ms).getPointsOptional());
+    CHECK(press(500ms + 1us).getJudgement() == int(Judgement::EmptyPoor));
+    CHECK_FALSE(press(900ms).getPointsOptional());
+    CHECK(press(980ms).getJudgement() == int(Judgement::Perfect));
+    CHECK_FALSE(press(1s).getPointsOptional());
+    auto bad = press(1900ms);
+    CHECK(bad.getJudgement() == int(Judgement::Bad));
+    CHECK_FALSE(bad.getNoteRemoved());
+    auto missed = judge.processMisses(notes, 0, 2200ms);
+    REQUIRE(missed.size() == 1);
+    CHECK_FALSE(missed.front().getPointsOptional());
+    CHECK(press(3s).getJudgement() == int(Judgement::LnBeginHit));
+    judge.release(notes, 0, 3500ms);
+    CHECK(judge.processMisses(notes, 0, 3650ms).empty());
+    press(3650ms);
+    auto end = judge.release(notes, 0, 3860ms);
+    CHECK(end.getJudgement() == int(Judgement::Good));
+    CHECK(judge.processMisses(notes, 0, 4001ms).empty());
+    notes.push_back({ nullptr, 5s, HitRules::NoteType::Normal, 4 });
+    notes.push_back({ nullptr, 5050ms, HitRules::NoteType::Normal, 5 });
+    CHECK(press(5150ms).getNoteIndex() == 5);
+    judge.processMisses(notes, 0, 5300ms);
+    notes.push_back({ nullptr, 6s, HitRules::NoteType::LnBegin, 6 });
+    notes.push_back({ nullptr, 7s, HitRules::NoteType::LnEnd, 7 });
+    press(6030ms);
+    auto released = judge.release(notes, 0, 6990ms);
+    REQUIRE(released.getPointsOptional());
+    CHECK(released.getJudgement() == int(Judgement::Great));
+    CHECK(released.getPointsOptional()->getDeviation() == 30000000);
+    notes.push_back({ nullptr, 8s, HitRules::NoteType::LnBegin, 8 });
+    notes.push_back({ nullptr, 9s, HitRules::NoteType::LnEnd, 9 });
+    press(7970ms);
+    auto held = judge.processMisses(notes, 0, 9001ms);
+    REQUIRE(held.size() == 1);
+    REQUIRE(held.front().getPointsOptional());
+    CHECK(held.front().getPointsOptional()->getDeviation() == -30000000);
+    notes.push_back({ nullptr, 10s, HitRules::NoteType::LnBegin, 10 });
+    notes.push_back({ nullptr, 10040ms, HitRules::NoteType::LnEnd, 11 });
+    auto late = judge.press(notes, 0, 10080ms);
+    REQUIRE(late.size() == 2);
+    CHECK(late.front().getJudgement() == int(Judgement::LnBeginHit));
+    CHECK(late.back().getJudgement() == int(Judgement::Good));
+    CHECK(late.back().getOffsetFromStart() == late.front().getOffsetFromStart());
+    CHECK(late.back().getPointsOptional()->getDeviation() == 80000000);
+    CHECK_FALSE(judge.release(notes, 0, 10081ms).getPointsOptional());
+    CHECK(judge.processMisses(notes, 0, 11s).empty());
+    auto gauges = rules::Lr2Gauge::getPopnGauges(260, 100);
+    auto& normal = gauges.at(3);
+    CHECK(normal->getGaugeMax() == 120);
+    CHECK(normal->getThreshold() == 85);
+    normal->addHit(1s, 0ns, Judgement::EmptyPoor);
+    CHECK(normal->getGauge() == 24);
+    normal->addHit(2s, 0ns, Judgement::Great);
+    CHECK(normal->getGauge() == 26.6);
 }

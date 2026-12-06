@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import RhythmGameQml
 import "Lr2SkinUtils.js" as Lr2SkinUtils
@@ -190,14 +192,19 @@ Item {
         }
         return root.srcData.zeropadding;
     }
-    readonly property int displayKeta: root.srcData ? root.srcData.keta || 0 : 0
+    // JSON reserves space for the sign inside the specified field width.
+    readonly property bool signWithinDigits: root.hasSignedFrames && !!root.srcData?.signWithinDigits
+    readonly property bool showSign: root.hasSignedFrames && (!root.signWithinDigits
+        || root.zeroPaddingMode > 0 || root.decimalDigitCount < root.srcData.keta)
+    readonly property int displayKeta: root.srcData
+        ? Math.max(0, (root.srcData.keta || 0) - (root.signWithinDigits && root.showSign ? 1 : 0)) : 0
     readonly property double absoluteRoundedValue: isFinite(root.value)
         ? Math.abs(Math.round(root.value))
         : 0
     readonly property int decimalDigitCount: root.absoluteRoundedValue < 10
         ? 1
         : Math.floor(Math.log(root.absoluteRoundedValue) / Math.LN10 + 1e-10) + 1
-    readonly property int signSlotCount: root.hasSignedFrames ? 1 : 0
+    readonly property int signSlotCount: root.showSign ? 1 : 0
     readonly property int digitSlotCount: root.displayKeta > 0
         ? root.displayKeta
         : root.decimalDigitCount
@@ -210,12 +217,12 @@ Item {
     readonly property real textW: root.displayLength * digitW
     readonly property color tintColor: drawState.tintColor
     readonly property int centeredMissingDigits: srcData && srcData.align === 2 && srcData.keta > 0
-        ? Math.max(0, srcData.keta - root.decimalDigitCount)
+        ? Math.max(0, root.displayKeta - root.decimalDigitCount)
         : 0
     readonly property real alignOffset: centeredMissingDigits * digitW * 0.5
     readonly property bool isNowCombo: srcData
-        && (srcData.nowCombo
-            || (srcData.num === 104 || srcData.num === 124))
+        && !(srcData.nowCombo && root.screenRoot?.lr2SkinUsesBeatorajaSemantics)
+        && (srcData.nowCombo || srcData.num === 104 || srcData.num === 124)
         && (srcData.timer === 46 || srcData.timer === 47)
     readonly property real nowComboOffset: isNowCombo ? -root.decimalDigitCount * digitW * 0.5 : 0
 
@@ -249,12 +256,14 @@ Item {
 
             Item {
                 id: digitRoot
-                x: index * root.digitW
+                required property int index
+                x: digitRoot.index * root.digitW
                 width: root.digitW
                 height: root.digitH
 
-                readonly property bool signSlot: root.hasSignedFrames && index === 0
-                readonly property int digitSlot: index - root.signSlotCount
+                readonly property bool signSlot: root.showSign && digitRoot.index === (root.signWithinDigits
+                    && digitRoot.rightAligned && root.zeroPaddingMode === 0 ? root.displayPaddingCount : 0)
+                readonly property int digitSlot: digitRoot.index - root.signSlotCount
                 readonly property bool rightAligned: !!root.srcData && root.srcData.align === 0
                 readonly property int sourceDigitIndex: {
                     if (digitRoot.signSlot) {
@@ -296,6 +305,8 @@ Item {
                         return 0;
                     }
                     if (root.frameGroupSize === 24) {
+                        if (root.signWithinDigits && root.zeroPaddingMode === 0)
+                            return -1;
                         return root.isNegativeValue ? 22 : 10;
                     }
                     return root.frameGroupSize === 11 ? 10 : -1;

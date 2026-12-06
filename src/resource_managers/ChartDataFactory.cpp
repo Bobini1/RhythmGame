@@ -425,6 +425,8 @@ ChartDataFactory::loadChartData(std::string_view chart,
         .stageFile = QString::fromUtf8(parsedChart.tags.stageFile.value_or("")),
         .banner = QString::fromUtf8(parsedChart.tags.banner.value_or("")),
         .backBmp = QString::fromUtf8(parsedChart.tags.backBmp.value_or("")),
+        .popn = support::pathToQString(virtualChartPath.extension())
+                  .compare(".pms", Qt::CaseInsensitive) == 0,
         .rank = parsedChart.tags.rank.value_or(75.0),
         .total = parsedChart.tags.total.value_or(-1.0),
         .playLevel = parsedChart.tags.playLevel.value_or(1),
@@ -457,6 +459,18 @@ ChartDataFactory::loadChartData(std::string_view chart,
 
     auto calculatedNotesData =
       charts::BmsNotesData::fromParsedChart(parsedChart);
+    if (metadata.popn) {
+        metadata.rank = parsedChart.tags.pmsRank;
+        // PMS channels 11-15 and 22-25. Keep scratch slots 7 and 15 unused.
+        auto& lanes = calculatedNotesData.notes;
+        lanes[5] = std::move(lanes[9]);
+        lanes[6] = std::move(lanes[10]);
+        lanes[7].clear();
+        lanes[8] = std::move(lanes[11]);
+        lanes[9] = std::move(lanes[12]);
+        for (size_t i = 10; i < lanes.size(); ++i)
+            lanes[i].clear();
+    }
 
     return buildChartComponents(std::move(calculatedNotesData),
                                 std::move(metadata),
@@ -512,6 +526,7 @@ ChartDataFactory::loadBmsonChartData(
         .stageFile = info["eyecatch_image"].toString(),
         .banner = info["banner_image"].toString(),
         .backBmp = info["back_image"].toString(),
+        .popn = info["mode_hint"].toString() == "popn-9k",
         .rank = info["judge_rank"].toDouble(100),
         .total = info["total"].toDouble(100),
         .playLevel = info["level"].toInt(1),
@@ -679,7 +694,17 @@ ChartDataFactory::buildChartComponents(
     }
     auto totalNotes = normalNotes + lnNotes + bssNotes + scratchNotes;
     auto total = metadata.total;
-    if (!bmson) {
+    if (metadata.popn) {
+        keymode = gameplay_logic::ChartData::Keymode::K9;
+        const auto baseTotal =
+          std::max(260.0, 7.605 * totalNotes / (0.01 * totalNotes + 6.5));
+        if (total <= 0)
+            total = baseTotal;
+        else if (bmson)
+            total *= baseTotal / 100;
+        if (bmson && metadata.rank <= 0)
+            metadata.rank = 100;
+    } else if (!bmson) {
         if (total < 0.0) {
             total =
               (totalNotes + std::clamp(totalNotes - 400, 0, 200)) * 0.16 + 160;

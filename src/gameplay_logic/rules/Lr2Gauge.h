@@ -32,6 +32,10 @@ class Lr2Gauge : public BmsGauge
     void addMineHit(std::chrono::nanoseconds offsetFromStart,
                     double penalty) override;
 
+    static auto getPopnGauges(double total,
+                              int noteCount,
+                              const QHash<QString, double>* course = nullptr)
+      -> std::vector<std::unique_ptr<BmsGauge>>;
     static auto getGauges(double total, int noteCount)
       -> std::vector<std::unique_ptr<BmsGauge>>;
 

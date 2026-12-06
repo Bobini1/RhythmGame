@@ -42,6 +42,14 @@ class HitRules
     std::array<BmsPoints, charts::BmsNotesData::columnNumber> lnBeginPoints{};
     std::array<std::optional<input::BmsKey>, charts::BmsNotesData::columnNumber>
       lnPressedKeys{};
+    std::optional<double> popnRank;
+    struct Release
+    {
+        std::chrono::nanoseconds time;
+        BmsPoints points;
+    };
+    std::array<std::optional<Release>, charts::BmsNotesData::columnNumber>
+      releases{};
     bool soundDisabled = false;
 
   public:
@@ -59,6 +67,7 @@ class HitRules
         NoteType type;
         int index;
         bool hit = false;
+        bool penalized = false;
     };
     struct Mine
     {
@@ -70,12 +79,15 @@ class HitRules
     explicit HitRules(
       TimingWindows timingWindows,
       std::function<double(std::chrono::nanoseconds, Judgement judgement)>
-        hitValueFactory);
+        hitValueFactory,
+      std::optional<double> popnRank = std::nullopt);
     void disableSound();
     auto press(std::span<Note> notes,
                int column,
                std::chrono::nanoseconds hitOffset,
-               std::optional<input::BmsKey> key = std::nullopt)
+               std::optional<input::BmsKey> key = std::nullopt,
+               std::span<Mine> mines = {},
+               sounds::Sound* mineHitSound = nullptr)
       -> QList<HitEvent>;
 
     auto processMisses(std::span<Note> notes,
@@ -87,7 +99,8 @@ class HitRules
                       int column,
                       std::chrono::nanoseconds offsetFromStart,
                       bool pressed,
-                      sounds::Sound* mineHitSound)
+                      sounds::Sound* mineHitSound,
+                      std::span<const Note> notes = {})
       -> std::vector<HitEvent>;
     auto release(std::span<Note> notes,
                  int column,

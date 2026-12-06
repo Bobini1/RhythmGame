@@ -683,7 +683,7 @@ int Lr2SkinTimerState::gameplayTimerValue(int timer) const {
 QHash<int, int> Lr2SkinTimerState::initialGameplayTimerValues() const {
     QHash<int, int> result;
     result.insert(0, 0);
-    for (int timer = 120; timer <= 127; ++timer) {
+    for (int timer = 120; timer <= 129; ++timer) {
         result.insert(timer, 0);
     }
     for (int timer = 130; timer <= 137; ++timer) {

@@ -38,6 +38,7 @@ GameplayPopup {
             id: gauge
 
             propertyId: "gauge"
+            dirName: root.screen === "k9" ? "gauge9" : "gauge"
             src: popup.themeVars
             label: qsTr("Gauge")
         }

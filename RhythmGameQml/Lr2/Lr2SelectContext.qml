@@ -326,8 +326,8 @@ Item {
     readonly property int lr2ScrollDown: 2
     readonly property var lr2SortOrder: [0, 1, 2, 3, 4]
     readonly property var beatorajaSortOrder: [2, 5, 6, 7, 1, 3, 4, 8]
-    readonly property var lr2KeyFilterOrder: [0, 1, 2, 3, 4, 5, 6]
-    readonly property var beatorajaKeyFilterOrder: [0, 1, 2, 3, 4]
+    readonly property var lr2KeyFilterOrder: [0, 1, 2, 3, 4, 5, 6, 7]
+    readonly property var beatorajaKeyFilterOrder: [0, 1, 2, 3, 4, 5]
     readonly property var clearTypePriorities: ["NOPLAY", "FAILED", "AEASY", "EASY", "NORMAL", "HARD", "EXHARD", "FC", "PERFECT", "MAX"]
 
     readonly property int count: selectItemModel.count
@@ -1188,6 +1188,7 @@ Item {
             case SelectKeymodeFilter.K7: return 2;
             case SelectKeymodeFilter.K10: return 3;
             case SelectKeymodeFilter.K14: return 4;
+            case SelectKeymodeFilter.K9: return 5;
             default: return -1;
             }
         }
@@ -1199,6 +1200,7 @@ Item {
         case SelectKeymodeFilter.Double: return 4;
         case SelectKeymodeFilter.K14: return 5;
         case SelectKeymodeFilter.K10: return 6;
+        case SelectKeymodeFilter.K9: return 7;
         default: return -1;
         }
     }
@@ -1210,6 +1212,7 @@ Item {
             case 2: return SelectKeymodeFilter.K7;
             case 3: return SelectKeymodeFilter.K10;
             case 4: return SelectKeymodeFilter.K14;
+            case 5: return SelectKeymodeFilter.K9;
             default: return SelectKeymodeFilter.All;
             }
         }
@@ -1220,6 +1223,7 @@ Item {
         case 4: return SelectKeymodeFilter.Double;
         case 5: return SelectKeymodeFilter.K14;
         case 6: return SelectKeymodeFilter.K10;
+        case 7: return SelectKeymodeFilter.K9;
         default: return SelectKeymodeFilter.All;
         }
     }
@@ -1965,6 +1969,7 @@ Item {
         case SelectKeymodeFilter.K7: return "7KEYS";
         case SelectKeymodeFilter.K10: return "10KEYS";
         case SelectKeymodeFilter.K14: return "14KEYS";
+        case SelectKeymodeFilter.K9: return "9KEYS";
         default: return "ALL";
         }
     }
@@ -3652,7 +3657,7 @@ Item {
         if (!isFinite(rank)) {
             return 0;
         }
-        return root.useBeatorajaSelectOptions
+        return root.useBeatorajaSelectOptions || chart?.keymode === 9
             ? root.beatorajaJudgeOption(rank)
             : root.lr2JudgeOption(rank);
     }

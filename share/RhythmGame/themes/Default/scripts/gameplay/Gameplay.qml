@@ -66,20 +66,6 @@ Rectangle {
         closeActivePopup();
     }
 
-    function getColumnSizes(vars) {
-        let sizes = [];
-        for (let i = 0; i < 16; i++) {
-            if (root.player1.isScratchColumn(i)) {
-                sizes.push(vars.scratchWidth);
-            } else if (i % 2 === 0)
-                sizes.push(vars.whiteWidth);
-            else {
-                sizes.push(vars.blackWidth);
-            }
-        }
-        return sizes;
-    }
-
     color: "black"
 
     Connections {
@@ -537,6 +523,8 @@ Rectangle {
             bestPoints: scoreTarget.bestPoints
             targetFinalPoints: scoreTarget.finalPoints
             columns: {
+                if (root.screen === "k9")
+                    return root.player1.columns;
                 if (root.isDp) {
                     return [7, 0, 1, 2, 3, 4, 5, 6];
                 } else {

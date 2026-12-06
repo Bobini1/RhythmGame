@@ -43,7 +43,7 @@ ColumnLayout {
 
                     property var orderedScreens: {
                         let configKeys = Rg.profileList.mainProfile.themeConfig.keys();
-                        let order = ["k7", "k7battle", "k5", "k5battle", "k10", "k14", "main", "multiplayer", "settings", "select", "decide", "result", "courseResult"];
+                        let order = ["k7", "k7battle", "k5", "k5battle", "k9", "k10", "k14", "main", "multiplayer", "settings", "select", "decide", "result", "courseResult"];
                         return configKeys.sort((a, b) => {
                             let indexA = order.indexOf(a);
                             let indexB = order.indexOf(b);
@@ -59,6 +59,7 @@ ColumnLayout {
                             "k5battle": QT_TR_NOOP("5k Battle"),
                             "k10": QT_TR_NOOP("10k"),
                             "k7": QT_TR_NOOP("7k"),
+                            "k9": QT_TR_NOOP("9k"),
                             "k7battle": QT_TR_NOOP("7k Battle"),
                             "k14": QT_TR_NOOP("14k"),
                             "main": QT_TR_NOOP("Main Menu"),
@@ -155,15 +156,6 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.maximumWidth: 420
 
-                                function themeDisplayName(name) {
-                                    const text = String(name);
-                                    if (!text.toLowerCase().endsWith(".lr2skin)")) {
-                                        return text;
-                                    }
-                                    const filenameStart = text.lastIndexOf(" (");
-                                    return filenameStart === -1 ? text : text.slice(0, filenameStart);
-                                }
-
                                 function baseScreenForAlias(screen) {
                                     if (screen === "k5") {
                                         return "k7";
@@ -208,14 +200,19 @@ ColumnLayout {
                                 }
 
                                 property var themeChoices: {
-                                    let themeFamilies = Rg.themes.availableThemeFamilies;
-                                    let choices = [];
-                                    for (let [name, family] of Object.entries(themeFamilies)) {
+                                    const themeFamilies = Rg.themes.availableThemeFamilies;
+                                    const choices = [];
+                                    const counts = new Map();
+                                    for (const [name, family] of Object.entries(themeFamilies)) {
                                         if (shouldShowTheme(themeFamilies, family, modelData)) {
-                                            choices.push({
-                                                label: themeDisplayName(name),
-                                                name: name
-                                            });
+                                            const label = family.displayName || name;
+                                            counts.set(label, (counts.get(label) || 0) + 1);
+                                            choices.push({ label: label, name: name });
+                                        }
+                                    }
+                                    for (const choice of choices) {
+                                        if (counts.get(choice.label) > 1) {
+                                            choice.label = choice.name;
                                         }
                                     }
                                     return choices;

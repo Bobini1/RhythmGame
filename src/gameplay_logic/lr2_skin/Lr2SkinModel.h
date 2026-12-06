@@ -18,6 +18,13 @@ class Lr2SkinModel : public QAbstractListModel {
     Q_PROPERTY(int loadEnd READ loadEnd NOTIFY skinMetadataChanged)
     Q_PROPERTY(int playStart READ playStart NOTIFY skinMetadataChanged)
     Q_PROPERTY(int fadeOut READ fadeOut NOTIFY skinMetadataChanged)
+    Q_PROPERTY(QVariantList pomyuCycles READ pomyuCycles NOTIFY skinMetadataChanged)
+    Q_PROPERTY(int judgeRegions READ judgeRegions NOTIFY skinMetadataChanged)
+    Q_PROPERTY(int judgeTimer READ judgeTimer NOTIFY skinMetadataChanged)
+    Q_PROPERTY(int noteExpansionWidth READ noteExpansionWidth NOTIFY skinMetadataChanged)
+    Q_PROPERTY(int noteExpansionHeight READ noteExpansionHeight NOTIFY skinMetadataChanged)
+    Q_PROPERTY(int missedNoteY READ missedNoteY NOTIFY skinMetadataChanged)
+    Q_PROPERTY(bool maxJudge3 READ maxJudge3 NOTIFY skinMetadataChanged)
     Q_PROPERTY(int finishMargin READ finishMargin NOTIFY skinMetadataChanged)
     Q_PROPERTY(int skip READ skip NOTIFY skinMetadataChanged)
     Q_PROPERTY(int skinWidth READ skinWidth NOTIFY skinMetadataChanged)
@@ -92,6 +99,13 @@ public:
     int loadEnd() const;
     int playStart() const;
     int fadeOut() const;
+    QVariantList pomyuCycles() const { return m_playOptions.pomyuCycles; }
+    int judgeRegions() const { return m_playOptions.judgeRegions; }
+    int judgeTimer() const { return m_playOptions.judgeTimer; }
+    int noteExpansionWidth() const { return m_playOptions.noteExpansionWidth; }
+    int noteExpansionHeight() const { return m_playOptions.noteExpansionHeight; }
+    int missedNoteY() const { return m_playOptions.missedNoteY; }
+    bool maxJudge3() const { return m_playOptions.maxJudge3; }
     int finishMargin() const;
     int skip() const;
     int skinWidth() const;
@@ -191,6 +205,7 @@ private:
     int m_loadEnd = 0;
     int m_playStart = 2000;
     int m_fadeOut = 0;
+    Lr2PlayOptions m_playOptions;
     int m_finishMargin = 0;
     int m_skip = 0;
     int m_skinWidth = 640;

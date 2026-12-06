@@ -69,6 +69,7 @@ struct ParsedBmsChart
         std::optional<double> bpm;
         std::optional<double> total;
         std::optional<double> rank;
+        int pmsRank = 70;
         std::optional<int> playLevel;
         std::optional<int> difficulty;
         std::optional<uint16_t> lnObj;

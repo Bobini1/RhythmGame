@@ -199,7 +199,10 @@ ChartRunner::passKey(input::BmsKey key,
     auto mapped =
       restoreScratchDirection(static_cast<input::BmsKey>(mappedIndex), key);
     const auto index = playerIndexFromKey(mapped);
-    const auto doublePlay = isDp(keymode);
+    const bool popn = keymode == ChartData::Keymode::K9;
+    if (popn && (mappedIndex == 7 || mappedIndex > 9))
+        return;
+    const auto doublePlay = isDp(keymode) || popn;
     // key pressed for a player side that is not present
     if (!doublePlay && index == 1 && player2 == nullptr) {
         return;
@@ -212,10 +215,17 @@ ChartRunner::passKey(input::BmsKey key,
     if (physicalKeyIndex >= pressedInputKeys.size()) {
         return;
     }
-    if (status != Finished) {
-        pressedInputKeys[physicalKeyIndex] = eventType == EventType::KeyPress;
+    auto& keyState = pressedInputKeys[physicalKeyIndex];
+    // The referee never saw presses made before playback started.
+    const bool visualOnly = status != Running ||
+                            (eventType == EventType::KeyRelease &&
+                             keyState == KeyState::VisualOnly);
+    if (eventType == EventType::KeyRelease) {
+        keyState = KeyState::Released;
+    } else if (status != Finished) {
+        keyState = visualOnly ? KeyState::VisualOnly : KeyState::Gameplay;
     }
-    if (status != Running) {
+    if (visualOnly) {
         constexpr auto visualOffset = std::chrono::nanoseconds{ 0 };
         const auto logicalColumn = logicalColumnFor(mapped);
         if (eventType == ChartRunner::EventType::KeyPress) {
@@ -246,7 +256,7 @@ ChartRunner::passKey(input::BmsKey key,
 void
 ChartRunner::clearPressedInputKeys()
 {
-    pressedInputKeys.fill(false);
+    pressedInputKeys.fill(KeyState::Released);
 }
 
 auto
@@ -265,7 +275,7 @@ ChartRunner::setInputSuppressed(bool suppressed)
         auto pressedKeys = QList<input::BmsKey>{};
         pressedKeys.reserve(static_cast<qsizetype>(pressedInputKeys.size()));
         for (std::size_t index = 0; index < pressedInputKeys.size(); ++index) {
-            if (pressedInputKeys[index]) {
+            if (pressedInputKeys[index] != KeyState::Released) {
                 pressedKeys.push_back(static_cast<input::BmsKey>(index));
             }
         }
@@ -604,6 +614,8 @@ Player::getColumns() const -> QList<int>
     const auto keymode = score->getKeymode();
     const auto fiveKeys =
       keymode == ChartData::Keymode::K5 || keymode == ChartData::Keymode::K10;
+    if (keymode == ChartData::Keymode::K9)
+        return { 0, 1, 2, 3, 4, 5, 6, 8, 9 };
     auto columns = fiveKeys ? QList<int>{ 7, 0, 1, 2, 3, 4 }
                             : QList<int>{ 7, 0, 1, 2, 3, 4, 5, 6 };
     if (keymode == ChartData::Keymode::K10)

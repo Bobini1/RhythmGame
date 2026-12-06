@@ -955,3 +955,27 @@ TEST_CASE("RootSongFolders rejects non-ZIP archives from settings")
       QUrl::fromLocalFile(support::pathToQString(archivePath)).toString()));
     CHECK(folders.rowCount() == 0);
 }
+
+TEST_CASE("Song scanning includes loose and archived PMS", "[pms][Database]")
+{
+    QTemporaryDir dir;
+    REQUIRE(dir.isValid());
+    const auto root = support::qStringToPath(dir.path());
+    std::filesystem::create_directory(root / "loose");
+    QFile chart(dir.filePath("loose/chart.PMS"));
+    REQUIRE(chart.open(QIODevice::WriteOnly));
+    chart.write("#TITLE Loose\n#BPM 120\n#00125:01\n");
+    chart.close();
+    writeZip(root / "songs.zip",
+             { { "song/chart.pms",
+                 QByteArray("#TITLE Archived\n#BPM 120\n#00124:01\n") } });
+    db::SqliteCppDb database(root / "songs.sqlite");
+    resource_managers::defineDb(database);
+    resource_managers::SongAssetStore store;
+    resource_managers::SongDbScanner scanner(&database, &store);
+    std::atomic_bool stop{ false };
+    scanner.scanDirectory(root, [](const QString&) {}, &stop);
+    CHECK(
+      database.createStatement("SELECT count(*) FROM charts WHERE keymode=9")
+        .executeAndGet<int>() == 2);
+}

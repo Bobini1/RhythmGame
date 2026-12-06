@@ -46,6 +46,70 @@ gameplay_logic::rules::Lr2Gauge::Lr2Gauge(
 {
 }
 auto
+gameplay_logic::rules::Lr2Gauge::getPopnGauges(
+  double total,
+  int noteCount,
+  const QHash<QString, double>* course)
+  -> std::vector<std::unique_ptr<BmsGauge>>
+{
+    std::vector<std::unique_ptr<BmsGauge>> gauges;
+    const auto add = [&](QString name,
+                         int border,
+                         double perfect,
+                         double great,
+                         double good,
+                         double bad,
+                         double poor,
+                         int step = 0) {
+        gauges.push_back(std::make_unique<Lr2Gauge>(
+          name,
+          border ? 120 : 100,
+          course   ? course->value(name, 100)
+          : border ? 30
+                   : 100,
+          border,
+          border == 0,
+          course != nullptr,
+          [=](double value, Judgement j) {
+              const auto damageScale =
+                step && value < 5 * step
+                  ? 0.4 + 0.1 * static_cast<int>(value / step)
+                  : 1.0;
+              switch (j) {
+                  case Judgement::Perfect:
+                      return perfect;
+                  case Judgement::Great:
+                      return great;
+                  case Judgement::Good:
+                      return good;
+                  case Judgement::Bad:
+                      return bad * damageScale;
+                  case Judgement::Poor:
+                  case Judgement::EmptyPoor:
+                      return poor * damageScale;
+                  default:
+                      return 0.0;
+              }
+          }));
+    };
+    if (course) {
+        add("EXHARDDAN", 0, .15, .06, 0, -5, -10);
+        add("EXDAN", 0, .15, .12, .03, -3, -6);
+        add("DAN", 0, .15, .12, .06, -1.5, -3, 5);
+    } else {
+        auto gain = total / std::max(1, noteCount);
+        auto hardGain =
+          std::clamp((2 * total - 320) / std::max(1, noteCount), 0.0, 0.15);
+        add("FC", 0, .15, .06, 0, -100, -100);
+        add("EXHARD", 0, hardGain, .4 * hardGain, 0, -10, -15);
+        add("HARD", 0, hardGain, .8 * hardGain, .2 * hardGain, -5, -10, 10);
+        add("NORMAL", 85, gain, gain, gain * .5, -2, -6);
+        add("EASY", 85, gain, gain, gain * .5, -1, -3);
+        add("AEASY", 65, gain, gain, gain * .5, -1, -2);
+    }
+    return gauges;
+}
+auto
 gameplay_logic::rules::Lr2Gauge::getGauges(double total, int noteCount)
   -> std::vector<std::unique_ptr<BmsGauge>>
 {
@@ -314,8 +378,9 @@ gameplay_logic::rules::Lr2Gauge::addMineHit(
         (currentGauge == 0 || currentGauge < getThreshold())) {
         return;
     }
-    auto newGauge =
-      std::clamp(currentGauge + penalty * 100, 0.0, getGaugeMax());
+    auto newGauge = std::clamp(currentGauge + penalty * 100,
+                               permanentDeath ? 0.0 : 2.0,
+                               getGaugeMax());
     if (newGauge != currentGauge) {
         addGaugeHistoryEntry({ offsetFromStart.count(), newGauge });
     }

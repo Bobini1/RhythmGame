@@ -128,7 +128,8 @@ chartAssetSourceUsageForElements(const QList<Lr2Element>& elements)
 bool
 isFirstUseGameplayTimer(const int timer)
 {
-    return (timer >= 42 && timer <= 137) || timer == 446 || timer == 447;
+    return (timer >= 42 && timer <= 137) || timer == 247 ||
+           (timer >= 446 && timer <= 448);
 }
 
 bool
@@ -979,6 +980,7 @@ Lr2SkinModel::loadSkin()
           !m_barRows.isEmpty() || !m_barBodyTypes.isEmpty() ||
           !m_barTitleTypes.isEmpty() || m_startInput != 0 || m_sceneTime != 0 ||
           m_loadStart != 0 || m_loadEnd != 0 || m_playStart != 2000 ||
+          m_playOptions != Lr2PlayOptions{} ||
           m_fadeOut != 0 || m_finishMargin != 0 || m_skip != 0 ||
           m_skinWidth != 640 || m_skinHeight != 480 || !m_helpFiles.isEmpty() ||
           !m_mouseCursor.isEmpty() || m_hasMouseHover ||
@@ -1027,6 +1029,7 @@ Lr2SkinModel::loadSkin()
         m_loadEnd = 0;
         m_playStart = 2000;
         m_fadeOut = 0;
+        m_playOptions = {};
         m_finishMargin = 0;
         m_skip = 0;
         m_skinWidth = 640;
@@ -1136,6 +1139,7 @@ Lr2SkinModel::applySkinData(Lr2SkinData skinData)
       m_sceneTime != skinData.sceneTime || m_loadStart != skinData.loadStart ||
       m_loadEnd != skinData.loadEnd || m_playStart != skinData.playStart ||
       m_fadeOut != skinData.fadeOut ||
+      m_playOptions != skinData.playOptions ||
       m_finishMargin != skinData.finishMargin || m_skip != skinData.skip ||
       m_skinWidth != skinData.skinWidth ||
       m_skinHeight != skinData.skinHeight ||
@@ -1187,6 +1191,7 @@ Lr2SkinModel::applySkinData(Lr2SkinData skinData)
     m_loadEnd = skinData.loadEnd;
     m_playStart = skinData.playStart;
     m_fadeOut = skinData.fadeOut;
+    m_playOptions = skinData.playOptions;
     m_finishMargin = skinData.finishMargin;
     m_skip = skinData.skip;
     m_skinWidth = skinData.skinWidth;

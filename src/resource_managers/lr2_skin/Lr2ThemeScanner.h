@@ -8,5 +8,5 @@
 namespace resource_managers::lr2_skin {
 auto
 scanThemeDirectory(const std::filesystem::path& themeDirectory)
-  -> QMap<QString, qml_components::ThemeFamily>;
+  -> QMultiMap<QString, qml_components::ThemeFamily>;
 }

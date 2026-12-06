@@ -82,6 +82,7 @@ class ChartDataFactory
         QString stageFile;
         QString banner;
         QString backBmp;
+        bool popn = false;
         double rank = 75.0;
         double total = -1.0; // negative means "use default"
         int playLevel = 1;

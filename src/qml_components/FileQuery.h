@@ -10,6 +10,7 @@
 #include <QString>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 namespace resource_managers {
 class SongAssetStore;
 }
@@ -29,6 +30,9 @@ class FileQuery : public QObject
      * legacy chart readmes can request CP932 explicitly. */
     Q_INVOKABLE QString readTextFile(const QString& path,
                                      const QString& encoding = "UTF-8") const;
+    /** Returns the direct keys of a local INI section, or an empty map if absent. */
+    Q_INVOKABLE QVariantMap readIniSection(const QString& path,
+                                          const QString& section) const;
     /**
      * @brief Get a list of all files in a directory EXCLUDING ini files.
      * @param directory The directory to search.

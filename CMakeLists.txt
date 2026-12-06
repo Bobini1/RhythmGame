@@ -372,6 +372,8 @@ qt_add_library(RhythmGame_lib OBJECT
         src/resource_managers/lr2_skin/Lr2ThemeScanner.h
         src/gameplay_logic/lr2_skin/Lr2SkinParser.h
         src/gameplay_logic/lr2_skin/Lr2SkinParser.cpp
+        src/gameplay_logic/lr2_skin/PomyuCharacter.h
+        src/gameplay_logic/lr2_skin/PomyuCharacter.cpp
         src/gameplay_logic/lr2_skin/Lr2SkinModel.h
         src/gameplay_logic/lr2_skin/Lr2SkinModel.cpp
         src/support/FrameRateLimiter.cpp

@@ -12,6 +12,8 @@
 #include <QDir>
 #include "gameplay_logic/CourseRunner.h"
 #include "support/TimingWindowsFromHash.h"
+#include "resource_managers/GaugeFactory.h"
+#include "gameplay_logic/rules/Lr2Gauge.h"
 
 #include <ranges>
 #include <stdexcept>
@@ -34,7 +36,10 @@ ChartLoader::createChart(
   const resource_managers::ChartPlayConfig* playConfig) const
   -> std::unique_ptr<gameplay_logic::ChartRunner>
 {
-    if (isDp(chartComponents.chartData->getKeymode()) && player2) {
+    if ((isDp(chartComponents.chartData->getKeymode()) ||
+         chartComponents.chartData->getKeymode() ==
+           gameplay_logic::ChartData::Keymode::K9) &&
+        player2) {
         player2 = nullptr;
         player2AutoPlay = false;
         player2Replay = false;
@@ -42,6 +47,11 @@ ChartLoader::createChart(
     }
     auto hitRules =
       std::vector<std::unique_ptr<gameplay_logic::rules::HitRules>>{};
+    const auto popnRank =
+      chartComponents.chartData->getKeymode() ==
+          gameplay_logic::ChartData::Keymode::K9
+        ? std::optional{ chartComponents.chartData->getRank() }
+        : std::nullopt;
     auto timingWindows = support::timingWindowsFromHash(
       chartComponents.chartData->getTimingWindowsHash());
     auto maxHitValue = hitValueFactory(std::chrono::nanoseconds{ 0 },
@@ -136,14 +146,22 @@ ChartLoader::createChart(
                   chartComponents.chartData->getScratchCount()) *
                  multiplier;
       };
+    if (popnRank)
+        p1DpOptions = resource_managers::DpOptions::Off;
     const auto player1GaugeNoteCount = getStandardGaugeNoteCount(p1DpOptions);
 
     auto player1data = resource_managers::ChartFactory::PlayerSpecificData{
         player1,
-        gaugeFactory(player1,
-                     chartComponents.chartData->getTotal(),
-                     player1GaugeNoteCount),
-        gameplay_logic::rules::HitRules(timingWindows, hitValueFactory),
+        popnRank
+          ? resource_managers::selectGauges(
+              player1,
+              gameplay_logic::rules::Lr2Gauge::getPopnGauges(
+                chartComponents.chartData->getTotal(), player1GaugeNoteCount))
+          : gaugeFactory(player1,
+                         chartComponents.chartData->getTotal(),
+                         player1GaugeNoteCount),
+        gameplay_logic::rules::HitRules(
+          timingWindows, hitValueFactory, popnRank),
         player1Replay ? replayedScore1 : nullptr,
         p1NoteOrderAlgorithm,
         p1NoteOrderAlgorithmP2,
@@ -535,6 +553,9 @@ ChartLoader::loadCourse(const resource_managers::Course& course,
         spdlog::error("Can't launch DP for two players");
         return nullptr;
     }
+    if (chartComponents[0].chartData->getKeymode() ==
+        gameplay_logic::ChartData::Keymode::K9)
+        player2 = nullptr;
     // check if keymode is the same for all charts
     const auto keymode = chartComponents[0].chartData->getKeymode();
     for (const auto& chartComponent : chartComponents) {
@@ -656,7 +677,13 @@ ChartLoader::loadCourse(const resource_managers::Course& course,
         for (const auto& gauge : previous1) {
             previous1Vals[gauge->getName()] = gauge->getGauge();
         }
-        auto gauges1 = gaugeFactoryCourse(player1, previous1Vals);
+        auto popn = chartComponents[index].chartData->getKeymode() ==
+                    gameplay_logic::ChartData::Keymode::K9;
+        auto gauges1 = popn ? resource_managers::selectGauges(
+                                player1,
+                                gameplay_logic::rules::Lr2Gauge::getPopnGauges(
+                                  0, 0, &previous1Vals))
+                            : gaugeFactoryCourse(player1, previous1Vals);
         auto gauges2 = QList<gameplay_logic::rules::BmsGauge*>{};
         if (player2) {
             auto previous2Vals = QHash<QString, double>{};
@@ -836,6 +863,11 @@ ChartLoader::loadCourseChart(
     auto hitRules =
       std::vector<std::unique_ptr<gameplay_logic::rules::HitRules>>{};
     // Use ChartData's timing windows (new scheme) and convert to TimingWindows
+    const auto popnRank =
+      chartComponents.chartData->getKeymode() ==
+          gameplay_logic::ChartData::Keymode::K9
+        ? std::optional{ chartComponents.chartData->getRank() }
+        : std::nullopt;
     auto timingWindows = support::timingWindowsFromHash(
       chartComponents.chartData->getTimingWindowsHash());
     auto maxHitValue = hitValueFactory(std::chrono::nanoseconds{ 0 },
@@ -854,7 +886,8 @@ ChartLoader::loadCourseChart(
     auto player1data = resource_managers::ChartFactory::PlayerSpecificData{
         player1,
         std::move(gauges1),
-        gameplay_logic::rules::HitRules(timingWindows, hitValueFactory),
+        gameplay_logic::rules::HitRules(
+          timingWindows, hitValueFactory, popnRank),
         score1,
         p1NoteOrderAlgorithm,
         p1NoteOrderAlgorithmP2,

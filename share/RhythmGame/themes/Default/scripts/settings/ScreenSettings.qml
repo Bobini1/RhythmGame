@@ -31,6 +31,7 @@ Loader {
     property var displayNames: {
         return {
             "k7": QT_TR_NOOP("7k Settings"),
+            "k9": QT_TR_NOOP("9k Settings"),
             "k7battle": QT_TR_NOOP("7k Battle Settings"),
             "k14": QT_TR_NOOP("14k Settings"),
             "main": QT_TR_NOOP("Main Menu Settings"),

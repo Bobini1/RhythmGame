@@ -12,7 +12,8 @@
 
 namespace resource_managers {
 auto
-scanThemes(std::filesystem::path themesFolder)
+scanThemes(const std::filesystem::path& themesFolder,
+           const std::filesystem::path& userThemesFolder = {})
   -> QMap<QString, qml_components::ThemeFamily>;
 void
 fillWithDefaults(QQmlPropertyMap& object,

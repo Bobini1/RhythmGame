@@ -115,6 +115,8 @@ set(LR2_SKIN_QML_FILES
         Lr2/Lr2SelectContext.qml
         Lr2/Lr2PlayContext.qml
         Lr2/Lr2PlayNoteField.qml
+        Lr2/Lr2PomyuLayer.qml
+        Lr2/Lr2PomyuTimers.qml
         Lr2/Lr2GrooveGaugeRenderer.qml
         Lr2/Lr2NumberRenderer.qml
         Lr2/Lr2BarSpriteRenderer.qml

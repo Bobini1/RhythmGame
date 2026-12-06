@@ -69,11 +69,11 @@ GameplayPopup {
         }
         PopupSectionHeader {
             text: qsTr("Covers and modifiers")
-            description: qsTr("Lane cover, lift, hidden, and scratch behavior.")
+            description: root.screen === "k9" ? "" : qsTr("Lane cover, lift, hidden, and scratch behavior.")
         }
         Loader {
             width: ListView.view ? ListView.view.width : 414
-            active: !popup.dp
+            active: !popup.dp && root.screen !== "k9"
             sourceComponent: Component {
                 BooleanOption {
                     src: popup.themeVars
@@ -146,7 +146,7 @@ GameplayPopup {
         }
         ImageSelection {
             src: popup.themeVars
-            propertyId: "notes"
+            propertyId: root.screen === "k9" ? "notes9" : "notes"
             label: qsTr("Notes")
         }
         ImageSelection {

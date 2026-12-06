@@ -12,6 +12,7 @@ Item {
     required property Player player
     required property string color
     required property string noteImage
+    required property int noteFrame
     required property string mineImage
     required property var notes
     required property real heightMultiplier
@@ -20,13 +21,21 @@ Item {
     required property real liftRatio
     required property bool flashing
 
-    readonly property url lnBodyInactive: root.iniImagesUrl + "notes/" + column.noteImage + "/ln_body_inactive_" + column.color;
-    readonly property url lnBodyActive: root.iniImagesUrl + "notes/" + column.noteImage + "/ln_body_active_" + column.color;
-    readonly property url lnBodyFlashing: root.iniImagesUrl + "notes/" + column.noteImage + "/ln_body_flash_" + column.color;
-    readonly property url normalNote: `${root.iniImagesUrl}notes/${column.noteImage}/note_${column.color}`;
-    readonly property url lnBegin: `${root.iniImagesUrl}notes/${column.noteImage}/ln_start_${column.color}`;
-    readonly property url lnEnd: `${root.iniImagesUrl}notes/${column.noteImage}/ln_end_${column.color}`;
+    required property string noteKey
+    readonly property string noteBase: root.iniImagesUrl + column.noteImage + "/"
+    readonly property url lnBodyInactive: noteBase + "ln_body_inactive_" + noteKey
+    readonly property url lnBodyActive: noteBase + "ln_body_active_" + noteKey
+    readonly property url lnBodyFlashing: noteBase + "ln_body_flash_" + noteKey
+    readonly property url normalNote: noteBase + (noteFrame ? "note_frame" + noteFrame + "_" : "note_") + noteKey
+    readonly property url lnBegin: noteBase + "ln_start_" + noteKey
+    readonly property url lnEnd: noteBase + "ln_end_" + noteKey
     readonly property url mine: `${root.iniImagesUrl}mine/${column.mineImage}/mine_${column.color}`;
+
+    // Keep the selected sprites cached between notes.
+    Image { visible: false; source: column.normalNote }
+    Image { visible: false; source: column.lnBegin }
+    Image { visible: false; source: column.lnEnd }
+    Image { visible: false; source: column.mine }
 
     Item {
         id: flickable

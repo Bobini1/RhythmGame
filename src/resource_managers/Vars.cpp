@@ -1844,6 +1844,7 @@ ensureArenaOverlayThemeVars(
             if (screenName != QStringLiteral("k5") &&
                 screenName != QStringLiteral("k7") &&
                 screenName != QStringLiteral("k10") &&
+                screenName != QStringLiteral("k9") &&
                 screenName != QStringLiteral("k14") &&
                 screenName != QStringLiteral("result") &&
                 screenName != QStringLiteral("select")) {
@@ -1857,6 +1858,8 @@ ensureArenaOverlayThemeVars(
                 if (k5 != themeFamily.getScreens().cend() && k5->isAliased()) {
                     addOverlayState(screenVars, QStringLiteral("K5"));
                 }
+            } else if (screenName == QStringLiteral("k9")) {
+                addOverlayState(screenVars, QStringLiteral("K9"));
             } else if (screenName == QStringLiteral("k14")) {
                 addOverlayState(screenVars, QStringLiteral("K14"));
                 const auto k10 =

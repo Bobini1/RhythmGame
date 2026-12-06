@@ -41,7 +41,13 @@ Item {
     readonly property int spacing: playArea.vars.spacing
     readonly property var vars: profile.vars.themeVars[root.screen][root.themeName]
     readonly property var generalVars: profile.vars.generalVars
-    readonly property list<real> columnSizes: root.getColumnSizes(vars)
+    readonly property list<real> columnSizes: Array.from({ length: 16 }, (_, i) => {
+        if (playArea.score.keymode === 9)
+            return playArea.vars.laneWidth;
+        if (playArea.player.isScratchColumn(i))
+            return playArea.vars.scratchWidth;
+        return i % 2 === 0 ? playArea.vars.whiteWidth : playArea.vars.blackWidth;
+    })
     property var pointTarget
     property bool pointTargetAvailable: true
 
@@ -95,9 +101,8 @@ Item {
             readonly property bool coverAtEnd: playArea.columns.length >= 8 &&
                                                (playArea.columns[0] === 7 || playArea.columns[0] === 15)
 
-            visible: playArea.vars.fiveKeysCoverEnabled &&
-                     (playArea.score.keymode === 5 || playArea.score.keymode === 10)
-            source: root.imagesUrl + "5keyscover/" + playArea.vars.fiveKeysCover
+            visible: (playArea.score.keymode === 5 || playArea.score.keymode === 10) && playArea.vars.fiveKeysCoverEnabled
+            source: visible ? root.imagesUrl + "5keyscover/" + playArea.vars.fiveKeysCover : ""
             height: parent.height
             fillMode: Image.Stretch
             x: {
@@ -154,7 +159,7 @@ Item {
             noteThickness: playArea.vars.thickness
             heightMultiplier: playArea.heightMultiplier
             columnSizes: playArea.columnSizes
-            noteImage: playArea.vars.notes
+            noteImage: playArea.score.keymode === 9 ? "notes9/" + playArea.vars.notes9 : "notes/" + playArea.vars.notes
             mineImage: playArea.vars.mine
             hideLnEnds: playArea.vars.hideLnEnds
             player: playArea.player
@@ -602,17 +607,5 @@ Item {
             }
         }
     }
-    Repeater {
-        id: notePreloader
-        model: ["red", "black", "white"]
-        delegate: Repeater {
-            id: colors
-            property string color: modelData
-            model: [`notes/${playArea.vars.notes}/note_`, `notes/${playArea.vars.notes}/ln_start_`, `notes/${playArea.vars.notes}/ln_end_`, `mine/${playArea.vars.mine}/mine_`]
-            delegate: Image {
-                source: root.iniImagesUrl + modelData + colors.color
-                opacity: 0
-            }
-        }
-    }
+
 }

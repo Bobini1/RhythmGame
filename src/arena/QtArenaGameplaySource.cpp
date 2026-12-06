@@ -179,7 +179,9 @@ liveGauge(const QList<gameplay_logic::rules::BmsGauge*>& gauges)
             return std::unexpected(ArenaGameplayCaptureFailure::InvalidNumber);
         }
         selected = gauge;
-        if (gauge->getGauge() > gauge->getThreshold()) {
+        if (gauge->getGauge() > gauge->getThreshold() ||
+            (gauge->getGaugeMax() == 120 &&
+             gauge->getGauge() == gauge->getThreshold())) {
             break;
         }
     }
@@ -206,7 +208,8 @@ finalGauge(const QList<gameplay_logic::BmsGaugeInfo>& gauges)
         }
         selected = &gauge;
         selectedValue = value;
-        if (value > gauge.threshold) {
+        if (value > gauge.threshold ||
+            (gauge.maxGauge == 120 && value == gauge.threshold)) {
             break;
         }
     }

@@ -85,6 +85,28 @@ TEST_CASE("LR2 gameplay judge state records primitive hit data",
     CHECK(state.judgeValueForId(1611) == 0);
 }
 
+TEST_CASE("PMS regions keep separate display timing for a single score",
+          "[lr2][gameplay]")
+{
+    Lr2GameplayJudgeState state;
+    state.record(1, 1, 5, 0, 0, true);
+    CHECK(state.timingNumber(410, 1) == 1);
+    CHECK(state.timingNumber(411, 1) == 0);
+    state.record(1, 3, 4, 20'900'000, 9, true);
+    state.record(1, 2, 3, -30'500'000, 4, true);
+    CHECK(state.lastJudgeTiming1() == 0);
+    CHECK(state.lastJudgeTiming2() == 30);
+    CHECK(state.lastJudgeTiming3() == -20);
+    CHECK(state.judgeValueForId(509) == 3);
+    CHECK(state.timingNumber(413, 1) == 1);
+    CHECK(state.timingNumber(414, 1) == 1);
+    state.record(1, 3, 0, 183'000'000, 9, true);
+    CHECK(state.lastJudgeTiming3() == -183);
+    CHECK(state.timingNumber(413, 1) == 1);
+    state.reset();
+    CHECK(state.lastJudgeTiming3() == 0);
+}
+
 TEST_CASE("LR2 custom scene-graph blending covers destination-dependent modes",
           "[lr2][skin][blend]")
 {

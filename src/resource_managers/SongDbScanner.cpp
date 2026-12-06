@@ -278,9 +278,7 @@ scanSongArchive(const std::filesystem::path& archivePath,
     updateCurrentScannedFolder(support::pathToQString(archivePath));
     assetStore.walkArchive(
       archivePath,
-      [](const std::filesystem::path& path) {
-          return isChartCandidate(path) && lowercaseExtension(path) != ".pms";
-      },
+      [](const std::filesystem::path& path) { return isChartCandidate(path); },
       [&](SongAssetStore::ArchiveEntry entry) {
           if (*stop) {
               return;
@@ -332,7 +330,7 @@ scanSongArchive(const std::filesystem::path& archivePath,
             listingDirectory = root;
         }
         const auto directoryId = addDirToParentDirs(db, root, listingDirectory);
-        if (lowercaseExtension(entry.virtualPath) != ".pms" && entry.contents) {
+        if (entry.contents) {
             loadArchivedChart(threadPool,
                               db,
                               directoryId,
@@ -473,14 +471,12 @@ scanFolder(std::filesystem::path directory,
                     isSongDirectory = true;
                 }
                 directoriesToScan.clear();
-                if (lowercaseExtension(std::filesystem::path(path)) != ".pms") {
-                    loadChart(threadPool,
-                              db,
-                              dirId,
-                              chartPath,
-                              updateCurrentScannedFolder,
-                              stop);
-                }
+                loadChart(threadPool,
+                          db,
+                          dirId,
+                          chartPath,
+                          updateCurrentScannedFolder,
+                          stop);
             } else if (SongAssetStore::isArchivePath(
                          std::filesystem::path(path)) ||
                        SongAssetStore::isSplitArchivePath(
@@ -608,14 +604,12 @@ scanFolder(const std::filesystem::path& directory,
                 isSongDirectory = true;
             }
             directoriesToScan.clear();
-            if (lowercaseExtension(std::filesystem::path(path)) != ".pms") {
-                loadChart(threadPool,
-                          db,
-                          dirId,
-                          chartPath,
-                          updateCurrentScannedFolder,
-                          stop);
-            }
+            loadChart(threadPool,
+                      db,
+                      dirId,
+                      chartPath,
+                      updateCurrentScannedFolder,
+                      stop);
         } else if (SongAssetStore::isArchivePath(path) ||
                    SongAssetStore::isSplitArchivePath(path)) {
             archivesToScan.push_back(directory / path);

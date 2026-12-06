@@ -17,6 +17,7 @@ Image {
             { text: QT_TR_NOOP("SINGLE"), value: SelectKeymodeFilter.Single },
             { text: QT_TR_NOOP("5 keys"), value: SelectKeymodeFilter.K5 },
             { text: QT_TR_NOOP("7 keys"), value: SelectKeymodeFilter.K7 },
+            { text: QT_TR_NOOP("9 keys"), value: SelectKeymodeFilter.K9 },
             { text: QT_TR_NOOP("DOUBLE"), value: SelectKeymodeFilter.Double },
             { text: QT_TR_NOOP("10 keys"), value: SelectKeymodeFilter.K10 },
             { text: QT_TR_NOOP("14 keys"), value: SelectKeymodeFilter.K14 },

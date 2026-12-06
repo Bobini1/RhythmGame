@@ -61,6 +61,15 @@ Lr2GameplayFrameState::position2() const
 }
 
 qreal
+Lr2GameplayFrameState::beatAt(int side, qint64 timestamp) const
+{
+    const auto* player =
+      side == 2 && m_player2 ? m_player2.data() : m_player1.data();
+    return player ? player->beatPositionAt(std::chrono::nanoseconds(timestamp))
+                  : 0;
+}
+
+qreal
 Lr2GameplayFrameState::positionAtRenderTime(int side) const
 {
     Player* player =
@@ -308,7 +317,9 @@ Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
         if (!gauge) {
             continue;
         }
-        if (gauge->getGauge() > gauge->getThreshold()) {
+        if (gauge->getGauge() > gauge->getThreshold() ||
+            (gauge->getGaugeMax() == 120 &&
+             gauge->getGauge() == gauge->getThreshold())) {
             selected = gauge;
             break;
         }

@@ -5,6 +5,7 @@
 #ifndef RHYTHMGAME_BGA_H
 #define RHYTHMGAME_BGA_H
 
+#include <QHash>
 #include <QVideoSink>
 #include <QMediaPlayer>
 #include <QPixmap>
@@ -43,6 +44,8 @@ class Bga : public QObject
     decltype(images)::iterator currentImage = images.begin();
     QMediaPlayer* playedVideo = nullptr;
     QVideoFrame displayedFrame;
+    QVideoSink* sharedSink = nullptr;
+    QHash<QVideoSink*, QMetaObject::Connection> outputs;
 
   public:
     explicit Bga(
@@ -53,6 +56,8 @@ class Bga : public QObject
     auto isBitmapOnly() const -> bool { return videoFiles.empty(); }
     auto getVideoSink() const -> QVideoSink*;
     void setVideoSink(QVideoSink* newVideoSink);
+    Q_INVOKABLE void addVideoSink(QVideoSink* output);
+    Q_INVOKABLE void removeVideoSink(QVideoSink* output);
     void update(std::chrono::nanoseconds offsetFromStart);
 
   signals:

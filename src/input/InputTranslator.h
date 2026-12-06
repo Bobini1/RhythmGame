@@ -187,7 +187,13 @@ class InputTranslator final : public QObject
     Q_PROPERTY(QVariant configuredButton READ getConfiguredButton WRITE
                  setConfiguredButton NOTIFY configuredButtonChanged)
     Q_PROPERTY(QList<Mapping> keyConfig READ getKeyConfig WRITE setKeyConfig
-                 NOTIFY keyConfigModified)
+                 NOTIFY keyConfigChanged)
+    Q_PROPERTY(int gameplayKeymode READ getGameplayKeymode WRITE
+                 setGameplayKeymode NOTIFY layoutChanged)
+    Q_PROPERTY(int editingKeymode READ getEditingKeymode WRITE setEditingKeymode
+                 NOTIFY layoutChanged)
+    Q_PROPERTY(
+      bool popnMenus READ getPopnMenus WRITE setPopnMenus NOTIFY layoutChanged)
     Q_PROPERTY(bool col11 READ col11 NOTIFY col11Changed)
     Q_PROPERTY(bool col12 READ col12 NOTIFY col12Changed)
     Q_PROPERTY(bool col13 READ col13 NOTIFY col13Changed)
@@ -269,6 +275,15 @@ class InputTranslator final : public QObject
     std::unordered_map<std::pair<Gamepad, uint8_t>, AnalogAxisConfig*, PairHash>
       axisConfig;
     QHash<Key, BmsKey> config;
+    QHash<Key, BmsKey> inactiveConfig;
+    int gameplayKeymode = 0;
+    int editingKeymode = 0;
+    bool popnMenus = false;
+    bool popnActive = false;
+    bool menuMapping = false;
+    void updateLayout();
+    void loadPopnConfig();
+    auto mappedButton(BmsKey button) const -> BmsKey;
     db::SqliteCppDb* db;
     std::array<ButtonState, magic_enum::enum_count<BmsKey>()> buttons;
     std::array<QTimer, magic_enum::enum_count<BmsKey>()> tickTimers;
@@ -336,6 +351,12 @@ class InputTranslator final : public QObject
     void setConfiguredButton(const QVariant& button);
     auto getConfiguredButton() const -> QVariant;
     auto isConfiguring() const -> bool;
+    int getGameplayKeymode() const { return gameplayKeymode; }
+    int getEditingKeymode() const { return editingKeymode; }
+    bool getPopnMenus() const { return popnMenus; }
+    void setGameplayKeymode(int mode);
+    void setEditingKeymode(int mode);
+    void setPopnMenus(bool enabled);
     void setKeyConfig(const QList<Mapping>& config);
     auto getKeyConfig() -> QList<Mapping>;
     void setKeyConfig(const QHash<Key, BmsKey>& config);
@@ -376,6 +397,8 @@ class InputTranslator final : public QObject
   signals:
     void buttonPressed(BmsKey button, int64_t time);
     void buttonReleased(BmsKey button, int64_t time);
+    void keyConfigChanged();
+    void layoutChanged();
     void keyConfigModified();
     void configuringChanged();
     void configuredButtonChanged();

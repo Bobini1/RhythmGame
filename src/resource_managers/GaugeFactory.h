@@ -10,6 +10,12 @@
 
 namespace resource_managers {
 
+auto
+selectGauges(
+  Profile* profile,
+  std::vector<std::unique_ptr<gameplay_logic::rules::BmsGauge>> gauges)
+  -> QList<gameplay_logic::rules::BmsGauge*>;
+
 class GaugeFactory
 {
   public:

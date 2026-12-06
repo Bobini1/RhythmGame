@@ -130,6 +130,12 @@ generateResultPermutation(ChartData::Keymode keymode,
     auto* lr2RandomGeneratorPtr =
       lr2RandomGenerator ? &*lr2RandomGenerator : nullptr;
 
+    if (keymode == ChartData::Keymode::K9) {
+        std::array<std::vector<Note>, charts::BmsNotesData::columnNumber> notes;
+        return support::shufflePopn(
+                 notes, noteOrderAlgorithm, randomSeed, lr2RandomGeneratorPtr)
+          .columns;
+    }
     auto result1 = generateSidePermutation(
       noteOrderAlgorithm, randomSeed, k5, usePre130, lr2RandomGeneratorPtr);
     if (!gameplay_logic::isDp(keymode)) {

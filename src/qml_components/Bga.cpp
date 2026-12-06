@@ -53,6 +53,44 @@ qml_components::Bga::setVideoSink(QVideoSink* newVideoSink)
         emit videoSinkChanged();
     }
 }
+// LR2 skins can draw the same layer in several destinations. Keep the
+// decoder attached to one sink while individual destinations come and go.
+void
+qml_components::Bga::addVideoSink(QVideoSink* output)
+{
+    if (!output || outputs.contains(output))
+        return;
+    if (!sharedSink)
+        sharedSink = new QVideoSink(this);
+    if (outputs.isEmpty())
+        setVideoSink(sharedSink);
+    outputs.insert(output,
+                   connect(output, &QObject::destroyed, this, [this, output] {
+                       outputs.remove(output);
+                       if (outputs.isEmpty() && videoSink == sharedSink)
+                           setVideoSink(nullptr);
+                   }));
+    connect(sharedSink,
+            &QVideoSink::videoFrameChanged,
+            output,
+            &QVideoSink::setVideoFrame);
+    output->setVideoFrame(sharedSink->videoFrame());
+}
+
+void
+qml_components::Bga::removeVideoSink(QVideoSink* output)
+{
+    if (!outputs.contains(output))
+        return;
+    disconnect(outputs.take(output));
+    disconnect(sharedSink,
+               &QVideoSink::videoFrameChanged,
+               output,
+               &QVideoSink::setVideoFrame);
+    if (outputs.isEmpty() && videoSink == sharedSink)
+        setVideoSink(nullptr);
+}
+
 void
 qml_components::Bga::update(std::chrono::nanoseconds offsetFromStart)
 {

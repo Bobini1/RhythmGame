@@ -722,7 +722,7 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
 
     auto hint = info["mode_hint"].toString();
     if (hint != "beat-5k" && hint != "beat-7k" && hint != "beat-10k" &&
-        hint != "beat-14k" && hint != "") {
+        hint != "beat-14k" && hint != "popn-9k" && hint != "") {
         throw std::runtime_error{ "Unsupported bmson mode: " +
                                   hint.toStdString() };
     }
@@ -907,12 +907,15 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
     // bmson x: 1=scratch, 2-8=keys 1-7 for P1; 9-16 for P2; 0=BGM
     // Internal columns: 0-6=keys 1-7, 7=scratch for P1
     //                   8-14=keys 1-7, 15=scratch for P2
-    auto bmsonXToColumn = [](int x) -> std::optional<int> {
+    auto bmsonXToColumn = [popn =
+                             hint == "popn-9k"](int x) -> std::optional<int> {
         if (x == 0) {
             return std::nullopt; // BGM
         }
 
-        if (x > 0 && x <= 16) {
+        if (popn && x > 0 && x <= 9)
+            return x <= 7 ? x - 1 : x;
+        if (!popn && x > 0 && x <= 16) {
             return x - 1;
         }
         throw std::runtime_error{

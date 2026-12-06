@@ -558,7 +558,7 @@ Item {
     function setKeymodeFilter(filter) {
         if (!root.enabled || ![SelectKeymodeFilter.All, SelectKeymodeFilter.Single,
                 SelectKeymodeFilter.Double, SelectKeymodeFilter.K5, SelectKeymodeFilter.K7,
-                SelectKeymodeFilter.K10, SelectKeymodeFilter.K14].includes(filter))
+                SelectKeymodeFilter.K9, SelectKeymodeFilter.K10, SelectKeymodeFilter.K14].includes(filter))
             return false;
         selectionState.generalVars.selectKeymodeFilter = filter;
         return true;

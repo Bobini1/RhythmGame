@@ -51,6 +51,7 @@ class Lr2GameplayFrameState : public QObject
     QString activeGaugeName2() const;
     int rhythmTimerSkinTime() const;
 
+    Q_INVOKABLE qreal beatAt(int side, qint64 timestamp) const;
     Q_INVOKABLE void refresh(int frameSkinTime);
     Q_INVOKABLE void reset();
 

@@ -60,7 +60,6 @@ Item {
     PlayArea {
         id: playArea
 
-        readonly property list<real> columnSizes: root.getColumnSizes(vars)
         player: side.player
         columns: side.columns
         chartData: root.chartData
@@ -90,11 +89,15 @@ Item {
                     let newLaneWidth = geometry.width - (side.columns.length - 1) * side.profileVars.spacing;
                     if (oldLaneWidth <= 0 || newLaneWidth <= 0)
                         return;
-                    let ratio = newLaneWidth / oldLaneWidth;
-                    let widths = [side.profileVars.blackWidth, side.profileVars.whiteWidth, side.profileVars.scratchWidth].map(width => width * ratio);
-                    side.profileVars.blackWidth = widths[0];
-                    side.profileVars.whiteWidth = widths[1];
-                    side.profileVars.scratchWidth = widths[2];
+                    if (side.player.score.keymode === 9) {
+                        side.profileVars.laneWidth = newLaneWidth / side.columns.length;
+                    } else {
+                        let ratio = newLaneWidth / oldLaneWidth;
+                        let widths = [side.profileVars.blackWidth, side.profileVars.whiteWidth, side.profileVars.scratchWidth].map(width => width * ratio);
+                        side.profileVars.blackWidth = widths[0];
+                        side.profileVars.whiteWidth = widths[1];
+                        side.profileVars.scratchWidth = widths[2];
+                    }
                 }
                 side.profileVars["playAreaX" + side.dpSuffix] = geometry.x;
                 side.profileVars["playAreaY" + side.dpSuffix] = geometry.y;

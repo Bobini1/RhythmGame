@@ -39,6 +39,7 @@ class ChartData : public QObject
         K5 = 5,
         K7 = 7,
         K10 = 10,
+        K9 = 9,
         K14 = 14
     };
     Q_ENUM(Keymode)
