@@ -92,12 +92,15 @@ Lr2GrooveGaugeRenderer {
     readonly property int tip: gaugeNodeIndex(hpSegments - 1, false)
     readonly property int preceding: gaugeNodeIndex(hpSegments - 2, false)
     readonly property int bright: gaugeNodeIndex(hpSegments - 1, true)
-})", QUrl());
+})",
+                      QUrl());
     INFO(component.errorString().toStdString());
     REQUIRE(component.isReady());
     std::unique_ptr<QObject> bar(component.create());
     REQUIRE(bar);
-    const auto number = [&](const char* key) { return bar->property(key).toInt(); };
+    const auto number = [&](const char* key) {
+        return bar->property(key).toInt();
+    };
     CHECK(number("hpSegments") == 17);
     CHECK(number("preceding") == 1);
     CHECK(number("tip") == 0);
@@ -166,7 +169,8 @@ Lr2NumberRenderer {
     property bool json: true
     srcData: ({div_x: 12, div_y: 2, keta: 4, align: 0, zeropadding: 0,
                signWithinDigits: json})
-})", QUrl());
+})",
+                      QUrl());
     INFO(component.errorString().toStdString());
     REQUIRE(component.isReady());
     std::unique_ptr<QObject> number(component.create());

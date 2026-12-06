@@ -100,12 +100,12 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
       [](auto) { return 1; });
     resource_managers::ChartFactory::PlayerSpecificData player{
         .profile = &profile,
-        .gauges =
-          popn
-            ? resource_managers::selectGauges(
-                &profile, gameplay_logic::rules::Lr2Gauge::getPopnGauges(260, 1))
-            : resource_managers::GaugeFactory{}.getStandardGauges(
-                &profile, 200, 1),
+        .gauges = popn
+                    ? resource_managers::selectGauges(
+                        &profile,
+                        gameplay_logic::rules::Lr2Gauge::getPopnGauges(260, 1))
+                    : resource_managers::GaugeFactory{}.getStandardGauges(
+                        &profile, 200, 1),
         .hitRules =
           gameplay_logic::rules::HitRules{
             gameplay_logic::rules::lr2_timing_windows::judgeNormal(),
@@ -124,9 +124,9 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     engine.addImageProvider("test", new EmptyImageProvider);
     resource_managers::Languages languages({}, &engine);
     qml_components::FileQuery fileQuery;
-    Rg rg{ nullptr, &input,     nullptr, nullptr, nullptr, nullptr,
-           &fileQuery, nullptr, nullptr, nullptr, nullptr, nullptr,
-           nullptr, &languages, &audio,  nullptr, &assets };
+    Rg rg{ nullptr,    &input,     nullptr, nullptr, nullptr, nullptr,
+           &fileQuery, nullptr,    nullptr, nullptr, nullptr, nullptr,
+           nullptr,    &languages, &audio,  nullptr, &assets };
     auto* previousRg = Rg::instance;
     auto* previousInput = qml_components::InputAttached::inputSignalProvider;
     Rg::instance = &rg;
@@ -239,8 +239,11 @@ Item {
           [&] { return lanes.front()->property("noteFrame").toInt() == 2; },
           1500));
         for (const auto* lane : lanes) {
-            CHECK(lane->property("normalNote").toUrl().path().endsWith(
-              "/custom.png/note_frame2_" + lane->property("noteKey").toString()));
+            CHECK(lane->property("normalNote")
+                    .toUrl()
+                    .path()
+                    .endsWith("/custom.png/note_frame2_" +
+                              lane->property("noteKey").toString()));
         }
         settings->insert(folder, originalSheet);
         CHECK(lanes.front()->property("noteFrame").toInt() == 0);
@@ -259,20 +262,25 @@ Item {
         settings->insert("verticalGauge", false);
         const auto columns = itemsWith("normalNote");
         REQUIRE(columns.size() == 9);
-        for (const auto* panel : { "judgementCountsX", "scoreGraphX",
-                                   "bpmDisplayX", "hitDistributionX" })
+        for (const auto* panel : { "judgementCountsX",
+                                   "scoreGraphX",
+                                   "bpmDisplayX",
+                                   "hitDistributionX" })
             CHECK(field->x() + field->width() <= initial.value(panel).toReal());
 
         CHECK(settings->value("notes9").toString() == "lightpop.png");
         resource_managers::IniImageProvider provider;
         CHECK(settings->value("gauge").toString() == "dotgradation.png");
-        for (const auto* sheet :
-             { "lightpop.png", "dotgradation.png", "separate.png", "simple.png" }) {
-            const auto path = themePath + "/scripts/gameplay/images/gauge9/" +
-                              sheet + "/";
+        for (const auto* sheet : { "lightpop.png",
+                                   "dotgradation.png",
+                                   "separate.png",
+                                   "simple.png" }) {
+            const auto path =
+              themePath + "/scripts/gameplay/images/gauge9/" + sheet + "/";
             for (const auto* color :
                  { "blue", "green", "purple", "red", "yellow", "orange" }) {
-                const auto base = provider.requestPixmap(path + color, nullptr, {});
+                const auto base =
+                  provider.requestPixmap(path + color, nullptr, {});
                 const auto bright =
                   provider.requestPixmap(path + color + "_bright", nullptr, {});
                 REQUIRE_FALSE(bright.isNull());
@@ -280,8 +288,10 @@ Item {
                 CHECK(bright.toImage() != base.toImage());
             }
         }
-        for (const auto* sheet :
-             { "simple-5color.png", "lightpop.png", "simple.png", "default.png" }) {
+        for (const auto* sheet : { "simple-5color.png",
+                                   "lightpop.png",
+                                   "simple.png",
+                                   "default.png" }) {
             const bool lightPop = QString(sheet) == "lightpop.png";
             settings->insert("notes9", QString::fromLatin1(sheet));
             QCoreApplication::processEvents();
@@ -290,34 +300,46 @@ Item {
                 auto* column = columns.at(i);
                 CHECK(column->property("noteKey").toString() ==
                       QString::number(i + 1));
-                for (const auto* part : { "normalNote", "lnBegin", "lnEnd",
-                                          "lnBodyInactive", "lnBodyActive",
+                for (const auto* part : { "normalNote",
+                                          "lnBegin",
+                                          "lnEnd",
+                                          "lnBodyInactive",
+                                          "lnBodyActive",
                                           "lnBodyFlashing" }) {
                     const auto path = column->property(part).toUrl().path();
                     REQUIRE(path.startsWith(QString("/notes9/%1/").arg(sheet)));
                     CHECK(path.endsWith("_" + QString::number(i + 1)));
                     const auto sprite = provider.requestPixmap(
-                      themePath + "/scripts/gameplay/images" + path, nullptr, {});
+                      themePath + "/scripts/gameplay/images" + path,
+                      nullptr,
+                      {});
                     REQUIRE_FALSE(sprite.isNull());
                     if (QStringView(u"normalNote") == QLatin1String(part)) {
                         // Light Pop has a white stripe through the center.
                         colors.insert(sprite.toImage().pixel(
-                          sprite.width() / 2, lightPop ? 1 : sprite.height() / 2));
+                          sprite.width() / 2,
+                          lightPop ? 1 : sprite.height() / 2));
                     }
                 }
             }
             CHECK(colors.size() ==
                   (lightPop || QString(sheet) == "simple-5color.png" ? 5 : 2));
             if (lightPop) {
-                REQUIRE(QTest::qWaitFor([&] {
-                    return columns.front()->property("noteFrame").toInt() != 0;
-                }, 1000));
+                REQUIRE(QTest::qWaitFor(
+                  [&] {
+                      return columns.front()->property("noteFrame").toInt() !=
+                             0;
+                  },
+                  1000));
                 for (int lane = 1; lane <= 9; ++lane) {
                     for (int frame = 1; frame < 6; ++frame) {
-                        const auto path = themePath +
-                          QString("/scripts/gameplay/images/notes9/lightpop.png/note_frame%1_%2")
-                            .arg(frame).arg(lane);
-                        CHECK_FALSE(provider.requestPixmap(path, nullptr, {}).isNull());
+                        const auto path =
+                          themePath + QString("/scripts/gameplay/images/notes9/"
+                                              "lightpop.png/note_frame%1_%2")
+                                        .arg(frame)
+                                        .arg(lane);
+                        CHECK_FALSE(
+                          provider.requestPixmap(path, nullptr, {}).isNull());
                     }
                 }
             }

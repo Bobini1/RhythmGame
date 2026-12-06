@@ -981,7 +981,8 @@ TEST_CASE("PMS judgements permit recovery from one penalty and LN regrabs",
     REQUIRE(late.size() == 2);
     CHECK(late.front().getJudgement() == int(Judgement::LnBeginHit));
     CHECK(late.back().getJudgement() == int(Judgement::Good));
-    CHECK(late.back().getOffsetFromStart() == late.front().getOffsetFromStart());
+    CHECK(late.back().getOffsetFromStart() ==
+          late.front().getOffsetFromStart());
     CHECK(late.back().getPointsOptional()->getDeviation() == 80000000);
     CHECK_FALSE(judge.release(notes, 0, 10081ms).getPointsOptional());
     CHECK(judge.processMisses(notes, 0, 11s).empty());

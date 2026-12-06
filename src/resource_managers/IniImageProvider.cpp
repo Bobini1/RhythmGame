@@ -54,7 +54,8 @@ IniImageProvider::requestPixmap(const QString& id,
         // QPixmap::fromImage
         const auto image = QImage(path);
         auto cuts = QHash<QRect, QPixmap>{};
-        // Sprite rectangles live at the root. Other sections hold theme metadata.
+        // Sprite rectangles live at the root. Other sections hold theme
+        // metadata.
         for (const auto& key : settings.childKeys()) {
             auto pixRect = settings.value(key).toRect();
             if (!pixRect.isValid() || cuts.contains(pixRect))

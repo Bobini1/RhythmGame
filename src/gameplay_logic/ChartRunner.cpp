@@ -217,9 +217,9 @@ ChartRunner::passKey(input::BmsKey key,
     }
     auto& keyState = pressedInputKeys[physicalKeyIndex];
     // The referee never saw presses made before playback started.
-    const bool visualOnly = status != Running ||
-                            (eventType == EventType::KeyRelease &&
-                             keyState == KeyState::VisualOnly);
+    const bool visualOnly =
+      status != Running ||
+      (eventType == EventType::KeyRelease && keyState == KeyState::VisualOnly);
     if (eventType == EventType::KeyRelease) {
         keyState = KeyState::Released;
     } else if (status != Finished) {

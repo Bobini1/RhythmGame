@@ -980,9 +980,9 @@ Lr2SkinModel::loadSkin()
           !m_barRows.isEmpty() || !m_barBodyTypes.isEmpty() ||
           !m_barTitleTypes.isEmpty() || m_startInput != 0 || m_sceneTime != 0 ||
           m_loadStart != 0 || m_loadEnd != 0 || m_playStart != 2000 ||
-          m_playOptions != Lr2PlayOptions{} ||
-          m_fadeOut != 0 || m_finishMargin != 0 || m_skip != 0 ||
-          m_skinWidth != 640 || m_skinHeight != 480 || !m_helpFiles.isEmpty() ||
+          m_playOptions != Lr2PlayOptions{} || m_fadeOut != 0 ||
+          m_finishMargin != 0 || m_skip != 0 || m_skinWidth != 640 ||
+          m_skinHeight != 480 || !m_helpFiles.isEmpty() ||
           !m_mouseCursor.isEmpty() || m_hasMouseHover ||
           m_scratchRotationSides != 0 || m_transColor != "#000000" ||
           m_hasTransColor || m_reloadBanner || m_usesStageFileSource ||
@@ -1138,8 +1138,7 @@ Lr2SkinModel::applySkinData(Lr2SkinData skinData)
       m_startInput != skinData.startInput ||
       m_sceneTime != skinData.sceneTime || m_loadStart != skinData.loadStart ||
       m_loadEnd != skinData.loadEnd || m_playStart != skinData.playStart ||
-      m_fadeOut != skinData.fadeOut ||
-      m_playOptions != skinData.playOptions ||
+      m_fadeOut != skinData.fadeOut || m_playOptions != skinData.playOptions ||
       m_finishMargin != skinData.finishMargin || m_skip != skinData.skip ||
       m_skinWidth != skinData.skinWidth ||
       m_skinHeight != skinData.skinHeight ||

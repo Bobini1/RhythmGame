@@ -727,7 +727,8 @@ TEST_CASE("Beatoraja JSON centers combos relative to the judgement and "
     CHECK(load.dsts.first().value<Lr2Dst>().h == 4);
 }
 
-TEST_CASE("PMS CSV gauge animation is independent of atlas timing", "[pms][lr2]")
+TEST_CASE("PMS CSV gauge animation is independent of atlas timing",
+          "[pms][lr2]")
 {
     QTemporaryDir dir;
     QFile file(dir.filePath("play.lr2skin"));

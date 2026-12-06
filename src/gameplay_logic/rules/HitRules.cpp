@@ -132,8 +132,8 @@ gameplay_logic::rules::HitRules::press(std::span<Note> notes,
         if (popnRank && result <= Judgement::Bad) {
             // Combo priority advances past a late BAD to another late
             // candidate, but never to an early BAD.
-            if (!note.penalized &&
-                (pendingHits.front().notePosition < 0 || hitOffset > noteTime)) {
+            if (!note.penalized && (pendingHits.front().notePosition < 0 ||
+                                    hitOffset > noteTime)) {
                 pendingHits.front() = {
                     HitEvent(
                       column,

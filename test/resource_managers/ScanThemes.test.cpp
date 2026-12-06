@@ -182,8 +182,9 @@ TEST_CASE("Imported skins with matching titles and filenames retain separate "
     CHECK(labels == expected);
 }
 
-TEST_CASE("A user PMS JSON skin overrides the bundled copy at the same relative path",
-          "[themes][lr2]")
+TEST_CASE(
+  "A user PMS JSON skin overrides the bundled copy at the same relative path",
+  "[themes][lr2]")
 {
     QTemporaryDir tempDir;
     const auto root = makeThemesRoot(tempDir);

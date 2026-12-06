@@ -91,10 +91,9 @@ void
 showFatalError(const char* message)
 {
     spdlog::critical("Fatal: {}", message);
-    if (SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
-                                 "RhythmGame - Fatal error",
-                                 message,
-                                 nullptr) != 0) {
+    if (SDL_ShowSimpleMessageBox(
+          SDL_MESSAGEBOX_ERROR, "RhythmGame - Fatal error", message, nullptr) !=
+        0) {
         spdlog::error("Failed to show fatal error dialog: {}", SDL_GetError());
     }
 }
