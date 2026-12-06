@@ -215,6 +215,7 @@ struct Lr2SrcNumber
     Q_PROPERTY(int align MEMBER align)
     Q_PROPERTY(int keta MEMBER keta)
     Q_PROPERTY(int zeropadding MEMBER zeropadding)
+    Q_PROPERTY(bool signWithinDigits MEMBER signWithinDigits)
     Q_PROPERTY(bool nowCombo MEMBER nowCombo)
     Q_PROPERTY(int side MEMBER side)
     Q_PROPERTY(int judgementIndex MEMBER judgementIndex)
@@ -233,6 +234,7 @@ struct Lr2SrcNumber
     int align = 0;
     int keta = 0;
     int zeropadding = -1;
+    bool signWithinDigits = false;
     bool nowCombo = false;
     int side = 0;
     int judgementIndex = -1;
@@ -534,7 +536,7 @@ struct Lr2Element
     // 5=bar number, 6=bargraph, 7=BGA, 8=play notes, 9=groove gauge,
     // 10=result gauge/score chart, 11=note chart, 12=BPM chart,
     // 13=select bar folder distribution graph, 14=timing distribution chart,
-    // 15=timing visualizer
+    // 15=timing visualizer, 16=POMYU character layer
     int type = -1;
     QVariant src;
     QVariantList dsts;
@@ -542,8 +544,22 @@ struct Lr2Element
     bool operator==(const Lr2Element&) const = default;
 };
 
+struct Lr2PlayOptions
+{
+    int judgeRegions = 1;
+    int judgeTimer = -1;
+    int noteExpansionWidth = 100;
+    int noteExpansionHeight = 100;
+    int missedNoteY = -1;
+    bool maxJudge3 = false;
+    QVariantList pomyuCycles;
+
+    bool operator==(const Lr2PlayOptions&) const = default;
+};
+
 struct Lr2SkinData
 {
+    Lr2PlayOptions playOptions;
     QList<Lr2Element> elements;
     int skinWidth = 640;
     int skinHeight = 480;

@@ -481,7 +481,7 @@ Filter::setRows(int first, int end)
     }
 }
 void
-Filter::setVisibleRange(double bottom, double top)
+Filter::setVisibleRange(double bottom, double top, double trailingSpan)
 {
     top = std::max(bottom, top);
     const auto bottomChanged = bottomPosition != bottom;
@@ -500,6 +500,16 @@ Filter::setVisibleRange(double bottom, double top)
       });
     const auto newBottomRow = static_cast<int>(lower - notes.begin());
     auto first = newBottomRow;
+    if (trailingSpan > 0) {
+        const auto trailing =
+          std::lower_bound(notes.begin(),
+                           lower,
+                           bottom - trailingSpan,
+                           [](const auto& note, double value) {
+                               return note.note.time.position < value;
+                           });
+        first = static_cast<int>(trailing - notes.begin());
+    }
     auto end = static_cast<int>(upper - notes.begin());
     // A body may enter the view from either edge, depending on scroll
     // direction.
@@ -635,15 +645,19 @@ GameplayState::setPosition(double value)
     updateVisibleRanges();
 }
 void
-GameplayState::setVisiblePositionSpans(double noteSpan, double barLineSpan)
+GameplayState::setVisiblePositionSpans(double noteSpan,
+                                       double barLineSpan,
+                                       double trailingSpan)
 {
     if (std::isnan(noteSpan) || std::isnan(barLineSpan)) {
         return;
     }
     if (noteVisiblePositionSpan == noteSpan &&
-        barLineVisiblePositionSpan == barLineSpan) {
+        barLineVisiblePositionSpan == barLineSpan &&
+        trailingNoteSpan == trailingSpan) {
         return;
     }
+    trailingNoteSpan = trailingSpan;
     noteVisiblePositionSpan = noteSpan;
     barLineVisiblePositionSpan = barLineSpan;
     updateVisibleRanges();
@@ -664,7 +678,7 @@ GameplayState::updateVisibleRanges()
     };
     const auto [noteBottom, noteTop] = range(*noteVisiblePositionSpan);
     for (auto* const filter : columnFilters) {
-        filter->setVisibleRange(noteBottom, noteTop);
+        filter->setVisibleRange(noteBottom, noteTop, trailingNoteSpan);
     }
     const auto [barBottom, barTop] = range(*barLineVisiblePositionSpan);
     barLineFilter->setVisibleRange(barBottom, barTop);

@@ -365,14 +365,9 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         qRegisterMetaType<gameplay_logic::BmsPoints>(
           "gameplay_logic::BmsPoints");
 
-        auto availableThemes =
-          resource_managers::scanThemes(installationDataFolder / "themes");
-
-        if (!isPortable) {
-            auto userThemes =
-              resource_managers::scanThemes(dataFolder / "themes");
-            availableThemes.insert(userThemes);
-        }
+        auto availableThemes = resource_managers::scanThemes(
+          installationDataFolder / "themes",
+          isPortable ? std::filesystem::path{} : dataFolder / "themes");
         if (availableThemes.empty()) {
             throw std::runtime_error("No themes available");
         }

@@ -438,13 +438,45 @@ Item {
         return span;
     }
 
+    readonly property bool showMissedNotes: !!skinModel && skinModel.missedNoteY >= 0
+    // LaneRenderer uses the late edge of PMS window 4 for DST_NOTE2.
+    readonly property int missedNoteDelayNs: 175000000
+
+    function trailingNoteSpan(player: var) : real {
+        if (!showMissedNotes)
+            return 0;
+        let span = 0;
+        for (let index of laneIndexes) {
+            if (playerForLr2Index(index) !== player)
+                continue;
+            const dst = noteDstState(index);
+            if (!dst)
+                continue;
+            const side = sideForLr2Index(index);
+            const height = laneVisibleTravelHeight(side, dst, false);
+            if (height > 0)
+                span = Math.max(span, 4 * (skinModel.missedNoteY - laneBottom(side, dst)) / height);
+        }
+        return span + missedNoteDelayNs * bpmFor(player) / 60000000000;
+    }
+
+    function notePulse(player: var) : real {
+        if (!player || !skinModel || (skinModel.noteExpansionWidth === 100
+                && skinModel.noteExpansionHeight === 100))
+            return 0;
+        const beat = player.beatPosition;
+        const ms = (beat - Math.floor(beat)) * 60000 / Math.max(1, player.bpm);
+        return ms < 9 ? ms / 9 : Math.max(0, (159 - ms) / 150);
+    }
+
     function syncPlayerViewport(player: var) : void {
         if (!player || !player.state || !player.state.setVisiblePositionSpans) {
             return;
         }
         let noteSpan = noteVisiblePositionSpan(player);
         let barLineSpan = barLineVisiblePositionSpan(player);
-        player.state.setVisiblePositionSpans(noteSpan, barLineSpan !== 0 ? barLineSpan : noteSpan);
+        player.state.setVisiblePositionSpans(noteSpan, barLineSpan !== 0 ? barLineSpan : noteSpan,
+                                             trailingNoteSpan(player));
     }
 
     function linePosition(display: var) : var {
@@ -616,6 +648,11 @@ Item {
                 player,
                 root.sideSpeedHeight(side, dstState))
             readonly property real laneBottomPosition: root.laneBottom(side, dstState)
+            readonly property real pulse: root.notePulse(player)
+            readonly property real extraWidth: pulse && dstState
+                ? dstState.w * (root.skinModel.noteExpansionWidth / 100 - 1) * pulse : 0
+            readonly property real extraHeight: pulse && dstState
+                ? dstState.h * (root.skinModel.noteExpansionHeight / 100 - 1) * pulse : 0
             readonly property bool lr2ClipEnabled: !!root.screenRoot
                 && !root.screenRoot.lr2SkinUsesBeatorajaSemantics
             property bool clipActive: lr2ClipEnabled
@@ -691,6 +728,8 @@ Item {
                             required property real notePosition
                             required property real longNoteEndPosition
                             required property bool visibleNote
+                            required property bool belowBottom
+                            required property var display
                             required property bool heldLongNote
                             required property bool staticLongNoteCandidate
                             required property int index
@@ -700,13 +739,28 @@ Item {
                                 : 0
                             readonly property bool staticLongNote: staticLongNoteCandidate
                                 && longNoteEndPosition > staticPlayerPosition
-                            readonly property real localY: (staticLongNote
+                            readonly property bool pastTap: root.showMissedNotes && belowBottom
+                                && noteType === note.Type.Normal
+                            readonly property bool missed: root.showMissedNotes && noteType === note.Type.Normal
+                                && (visibleNote || display.hitData?.judgement === Judgement.Poor
+                                    || display.hitData?.judgement === Judgement.Bad)
+                            readonly property real dropBeat: pastTap && root.gameplayFrameState
+                                ? root.gameplayFrameState.beatAt(lane.side, display.note.time.timestamp + root.missedNoteDelayNs)
+                                : 0
+                            readonly property real drop: pastTap
+                                ? Math.max(0, lane.player.beatPosition - dropBeat) * lane.travelHeight / 4 : 0
+                            readonly property real localY: pastTap
+                                ? drop - root.visualPosition(lane.player, lane.side) * lane.multiplier
+                                : (staticLongNote
                                 ? -staticPlayerPosition
                                 : -notePosition) * lane.multiplier
                             readonly property var noteSource: lane.sourceForType(noteType)
                             readonly property int noteSourceTimerFire: root.sourceTimerFireFor(noteSource)
 
-                            visible: visibleNote && !!noteSource && !!lane.dstState
+                            visible: !!noteSource && !!lane.dstState && (belowBottom && root.showMissedNotes
+                                ? (pastTap && missed && lane.laneBottomPosition + drop <= root.skinModel.missedNoteY)
+                                    || (staticLongNote && visibleNote)
+                                : visibleNote || missed)
                             width: parent.width
                             height: parent.height
                             z: -index
@@ -763,7 +817,10 @@ Item {
                                 asynchronousLoading: !!root.screenRoot
                                     && root.screenRoot.customizeMode === true
                                 stateData: lane.dstState
-                                stateYOverride: noteItem.localY
+                                stateXOverride: lane.extraWidth ? lane.dstState.x - lane.extraWidth / 2 : NaN
+                                stateWidthOverride: lane.extraWidth ? lane.dstState.w + lane.extraWidth : NaN
+                                stateHeightOverride: lane.extraHeight ? lane.dstState.h + lane.extraHeight : NaN
+                                stateYOverride: noteItem.localY - lane.extraHeight / 2
                                 skinTime: root.sourceSkinTimeFor(
                                     noteItem.noteSource,
                                     noteItem.noteSourceTimerFire)

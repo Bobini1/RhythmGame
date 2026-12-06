@@ -168,7 +168,9 @@ class Filter : public QAbstractProxyModel
     void setTopPosition(double value);
     auto getBottomPosition() const -> double { return bottomPosition; }
     void setBottomPosition(double value);
-    Q_INVOKABLE void setVisibleRange(double bottom, double top);
+    Q_INVOKABLE void setVisibleRange(double bottom,
+                                     double top,
+                                     double trailingSpan = 0);
     auto isPressed() const -> bool { return pressed; }
     auto isHoldingLongNote() const -> bool { return holdingLongNote; }
     auto index(int row,
@@ -258,6 +260,7 @@ class GameplayState final : public QObject
     QList<Filter*> columnFilters;
     double position = 0.0;
     std::optional<double> noteVisiblePositionSpan;
+    double trailingNoteSpan = 0;
     std::optional<double> barLineVisiblePositionSpan;
 
     void updateVisibleRanges();
@@ -277,7 +280,8 @@ class GameplayState final : public QObject
      * spans show the entire chart when `#SPEED` collapses it onto the line.
      */
     Q_INVOKABLE void setVisiblePositionSpans(double noteSpan,
-                                             double barLineSpan);
+                                             double barLineSpan,
+                                             double trailingSpan = 0);
 };
 
 } // namespace gameplay_logic

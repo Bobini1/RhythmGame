@@ -11,6 +11,7 @@
 #include "support/PathToQString.h"
 #include "support/QStringToPath.h"
 
+#include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -18,14 +19,20 @@
 #include <QVariant>
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
 #include <exception>
 #include <utility>
 
-auto
-resource_managers::scanThemes(std::filesystem::path themesFolder)
-  -> QMap<QString, qml_components::ThemeFamily>
+namespace {
+using Families = QMap<QString, qml_components::ThemeFamily>;
+using Imports = QMap<QString, Families>;
+
+void
+scanFolder(const std::filesystem::path& themesFolder,
+           Families& themeFamilies,
+           Imports& imports)
 {
-    auto themeFamilies = QMap<QString, qml_components::ThemeFamily>{};
+    const QDir root(support::pathToQString(themesFolder));
     for (const auto& entry :
          std::filesystem::directory_iterator(themesFolder)) {
         if (!entry.is_directory()) {
@@ -34,7 +41,14 @@ resource_managers::scanThemes(std::filesystem::path themesFolder)
         const auto& path = entry.path();
         auto configPath = path / "theme.json";
         if (!exists(configPath)) {
-            themeFamilies.insert(lr2_skin::scanThemeDirectory(path));
+            const auto skins =
+              resource_managers::lr2_skin::scanThemeDirectory(path);
+            for (const auto& [key, skin] : skins.asKeyValueRange()) {
+                // A user skin at the same relative location overrides the
+                // bundled copy.
+                imports[key].insert(root.relativeFilePath(skin.getPath()),
+                                    skin);
+            }
             continue;
         }
 
@@ -75,7 +89,7 @@ resource_managers::scanThemes(std::filesystem::path themesFolder)
                     : QUrl("");
 
                 if (!settingsUrl.isEmpty()) {
-                    validateThemeSettings(
+                    resource_managers::validateThemeSettings(
                       path, support::qStringToPath(settingsUrl.toLocalFile()));
                 }
 
@@ -115,7 +129,8 @@ resource_managers::scanThemes(std::filesystem::path themesFolder)
                       path / support::qStringToPath(fileName);
                     if (fileName.isEmpty() || exists(translationPath)) {
                         const auto canonicalLanguage =
-                          Languages::canonicalLanguageTag(language);
+                          resource_managers::Languages::canonicalLanguageTag(
+                            language);
                         if (canonicalLanguage.isEmpty()) {
                             spdlog::warn(
                               "Ignoring invalid translation locale {} in "
@@ -157,7 +172,71 @@ resource_managers::scanThemes(std::filesystem::path themesFolder)
               "Failed to load theme {}: {}", path.string(), e.what());
         }
     }
-    return themeFamilies;
+}
+
+auto
+directoryLabel(const Families& copies, const QString& path) -> QString
+{
+    for (int depth = 1;; ++depth) {
+        const auto suffix = path.section('/', -depth);
+        if (suffix == path ||
+            std::ranges::none_of(copies.keys(), [&](const QString& other) {
+                return other != path &&
+                       (other == suffix || other.endsWith("/" + suffix));
+            })) {
+            return suffix;
+        }
+    }
+}
+} // namespace
+
+auto
+resource_managers::scanThemes(const std::filesystem::path& themesFolder,
+                              const std::filesystem::path& userThemesFolder)
+  -> Families
+{
+    Families families;
+    Imports imports;
+    scanFolder(themesFolder, families, imports);
+    if (!userThemesFolder.empty())
+        scanFolder(userThemesFolder, families, imports);
+
+    // Preserve the old key for one copy, preferring the user's installation.
+    // Sorting paths also makes the choice independent of directory iteration.
+    const auto userRoot =
+      QDir(support::pathToQString(userThemesFolder)).absolutePath() + "/";
+    for (auto&& [name, copies] : imports.asKeyValueRange()) {
+        auto preferred = copies.begin();
+        if (!userThemesFolder.empty()) {
+            const auto user =
+              std::find_if(copies.begin(), copies.end(), [&](const auto& skin) {
+                  return QDir::fromNativeSeparators(skin.getPath())
+                    .startsWith(userRoot);
+              });
+            if (user != copies.end())
+                preferred = user;
+        }
+        const bool reserved = families.contains(name);
+        for (auto it = copies.begin(); it != copies.end(); ++it) {
+            auto key = name;
+            if (copies.size() > 1 || reserved) {
+                const auto folder = directoryLabel(copies, it.key());
+                it->displayName += " (" + folder + ")";
+                if (it != preferred || reserved) {
+                    // Profile settings are stored in files named after the key.
+                    const auto base =
+                      name + " [" + QString(folder).replace("/", " - ") + "]";
+                    key = base;
+                    for (int n = 2;
+                         families.contains(key) || imports.contains(key);
+                         ++n)
+                        key = base + " " + QString::number(n);
+                }
+            }
+            families.insert(key, *it);
+        }
+    }
+    return families;
 }
 
 void

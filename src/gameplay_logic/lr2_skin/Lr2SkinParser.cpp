@@ -1,6 +1,7 @@
 #include "Lr2SkinParser.h"
 
 #include "Lr2SkinDialect.h"
+#include "PomyuCharacter.h"
 #include "BeatorajaPopnSkin.h"
 #include "support/PathToQString.h"
 #include "support/PathToUtfString.h"
@@ -8,6 +9,7 @@
 
 #include <QFile>
 #include <QHash>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStringDecoder>
@@ -38,6 +40,7 @@ struct Lr2SkinDefinition::Data
 {
     std::filesystem::path rootPath;
     bool beatoraja = false;
+    bool popn = false;
     QHash<QString, std::shared_ptr<const std::vector<QStringList>>> files;
 };
 
@@ -95,6 +98,8 @@ struct FontDefinition
 
 struct ParseState
 {
+    Lr2PlayOptions playOptions;
+    QHash<QString, PomyuCharacter> characters;
     QList<Lr2Element> elements;
     QStringList images;
     QList<Lr2SrcImage> imageSets;
@@ -131,8 +136,10 @@ struct ParseState
     QMap<int, QVariantList> noteDsts;
     QMap<int, Lr2SrcImage> lineSources;
     QMap<int, QVariantList> lineDsts;
+    int judgeRegionMask = 0;
     QMap<int, QList<Lr2Dst>> nowJudgeDsts;
     QMap<int, int> nowComboDstCounts;
+    QMap<int, bool> stationaryJudges;
     bool hasNoteElement = false;
     QVariantList helpFiles;
     QString transColor = "#000000";
@@ -159,6 +166,7 @@ struct ParseState
     int skinWidth = 640;
     int skinHeight = 480;
     bool hasSkinResolution = false;
+    bool jsonSkin = false;
     int sortId = 0;
     QString laneCoverSource;
     SettingsIdState settingsIdState;
@@ -610,23 +618,26 @@ lr2NowCommandIndex(const QStringList& tokens) -> int
 }
 
 auto
+lr2NowSide(const QString& command) -> int
+{
+    if (command.endsWith(QStringLiteral("_3P")))
+        return 3;
+    return command.endsWith(QStringLiteral("_2P")) ? 2 : 1;
+}
+
+auto
 lr2NowDisplayTimer(const QString& command) -> int
 {
-    return command.endsWith(QStringLiteral("_2P")) ? 47 : 46;
+    const auto side = lr2NowSide(command);
+    return side == 3 ? 247 : 45 + side;
 }
 
 auto
 lr2NowComboDisplayTimer(const QString& command, const int requestedTimer) -> int
 {
-    const int comboTimer = command.endsWith(QStringLiteral("_2P")) ? 447 : 446;
+    const int comboTimer = 445 + lr2NowSide(command);
     return requestedTimer == comboTimer ? comboTimer
                                         : lr2NowDisplayTimer(command);
-}
-
-auto
-lr2NowSide(const QString& command) -> int
-{
-    return command.endsWith(QStringLiteral("_2P")) ? 2 : 1;
 }
 
 auto
@@ -756,7 +767,10 @@ resolveWildcardPath(const std::filesystem::path& absolutePattern,
         const auto customWildcard =
           stripLr2WildcardMarkers(customFile.wildcard);
         if (customFile.directory.lexically_normal() == normalizedDirectory &&
-            customWildcard.compare(wildcard, Qt::CaseInsensitive) == 0) {
+            customWildcard.compare(wildcard, Qt::CaseInsensitive) == 0 &&
+            (!rawWildcard.contains('|') ||
+             customFile.wildcard.compare(rawWildcard, Qt::CaseInsensitive) ==
+               0)) {
             auto selected =
               state.settingValues.value(customFile.settingId).toString();
             if (selected.trimmed().isEmpty()) {
@@ -957,11 +971,41 @@ resolvePath(const std::filesystem::path& currentDir,
             const QString& token,
             const ParseState& state) -> QString
 {
-    const auto abs = resolveRawPath(currentDir, token);
+    auto abs = resolveRawPath(currentDir, token);
     if (abs.empty()) {
         return {};
     }
 
+    // The wildcard may select a folder, as in frame/*/main.png.
+    // Keep player markers distinct when two selectors share a directory.
+    const bool selector = support::pathToQString(abs.filename()).contains('*');
+    const auto pattern = selector ? abs : abs.parent_path();
+    const auto wildcard = support::pathToQString(pattern.filename());
+    if (wildcard.contains('*')) {
+        const auto directory = pattern.parent_path();
+        for (const auto& custom : state.customFiles) {
+            if (custom.directory != directory ||
+                custom.wildcard.compare(wildcard, Qt::CaseInsensitive) != 0)
+                continue;
+            auto selected =
+              state.settingValues.value(custom.settingId).toString();
+            if (selected.isEmpty())
+                selected = custom.defaultSelection;
+            const auto folder = support::qStringToPath(selected);
+            if (selector) {
+                std::error_code ec;
+                if (!folder.empty() && !folder.has_parent_path() &&
+                    folder != ".." &&
+                    std::filesystem::is_directory(directory / folder, ec))
+                    return support::pathToQString(directory / folder);
+                break;
+            }
+            if (folder.empty() || folder.has_parent_path() || folder == "..")
+                return {};
+            abs = directory / folder / abs.filename();
+            break;
+        }
+    }
     const auto normalizedString = support::pathToQString(abs);
     if (normalizedString.contains('*')) {
         return resolveWildcardPath(abs, state);
@@ -1360,6 +1404,8 @@ parseNumberSource(const QStringList& tokens,
         src.keta = tokens[grIndex + 11].toInt();
     if (tokens.size() > grIndex + 12 && !tokens[grIndex + 12].isEmpty())
         src.zeropadding = tokens[grIndex + 12].toInt();
+    src.signWithinDigits =
+      state.jsonSkin && (qint64(src.div_x) * src.div_y) % 24 == 0;
 
     const auto [specialType, source] = sourceForGr(src.gr, src.w, src.h, state);
     if (specialType == Lr2SrcImage::None) {
@@ -1762,6 +1808,103 @@ appendBarNumberDst(ParseState& state,
 }
 
 void
+parsePomyu(const QString& command,
+           const QStringList& tokens,
+           ParseState& state,
+           const std::filesystem::path& currentDir)
+{
+    if (command == "#DST_PM_CHARA_IMAGE") {
+        if (state.hasCurrentElement && state.currentElement.type == 16)
+            parseDst(tokens, state, state.currentElement);
+        return;
+    }
+    flushCurrentElement(state);
+    const bool image = command == "#SRC_PM_CHARA_IMAGE";
+    const bool explicitMotion = command == "#DST_PM_CHARA_ANIMATION";
+    const auto path = resolvePath(currentDir,
+                                  tokens.value(image            ? 3
+                                               : explicitMotion ? 12
+                                                                : 7),
+                                  state);
+    if (path.isEmpty())
+        return;
+    auto character = state.characters.constFind(path);
+    if (character == state.characters.cend())
+        character =
+          state.characters.insert(path, PomyuCharacter(path, decodeSkinText));
+    if (image) {
+        const auto src =
+          character->image(tokens.value(2).toInt(), tokens.value(1).toInt());
+        if (!src.isEmpty()) {
+            state.currentElement = Lr2Element{ 16, src, {} };
+            state.hasCurrentElement = true;
+        }
+        return;
+    }
+
+    Lr2Dst dst;
+    dst.sortId = state.sortId;
+    dst.x = tokens.value(1).toInt();
+    dst.y = tokens.value(2).toInt();
+    dst.w = tokens.value(3).toInt();
+    dst.h = tokens.value(4).toInt();
+    if (dst.w < 0) {
+        dst.x += dst.w;
+        dst.w = -dst.w;
+    }
+    if (dst.h < 0) {
+        dst.y += dst.h;
+        dst.h = -dst.h;
+    }
+    const auto color = tokens.value(5).toInt();
+    const int offset = tokens.value(explicitMotion ? 11 : 6).toInt();
+    if (offset)
+        dst.offsets.append(offset);
+    const auto add =
+      [&](int motion, int timer, int op1 = 0, int op2 = 0, int op3 = 0) {
+          dst.timer = timer;
+          dst.op1 = op1;
+          dst.op2 = op2;
+          dst.op3 = op3;
+          for (const auto& layer : character->layers(motion, color)) {
+              auto& cycles = state.playOptions.pomyuCycles;
+              if (cycles.isEmpty() && timer >= 900 && timer <= 909)
+                  cycles = QVariantList(8, QVariant(1));
+              if (!explicitMotion && timer >= 900 && timer < 908)
+                  cycles[timer - 900] = layer.value("duration");
+              recordDstOptions(state, dst, true);
+              state.elements.append(
+                Lr2Element{ 16, layer, { QVariant::fromValue(dst) } });
+          }
+      };
+    if (explicitMotion) {
+        constexpr int motions[] = { 1, 6, 7, 8, 10, 17, 15, 16, 3, 14 };
+        const auto index = tokens.value(6).toInt();
+        if (index >= 0 && index < 10)
+            add(motions[index],
+                tokens.value(7).toInt(),
+                tokens.value(8).toInt(),
+                tokens.value(9).toInt(),
+                tokens.value(10).toInt());
+    } else if (command == "#DST_PM_CHARA_1P") {
+        add(1, 900);
+        add(6, 901);
+        add(7, 902);
+        add(8, 903);
+        add(10, 904);
+        add(15, 908, 1240, -240);
+        add(16, 908, -1240);
+        add(17, 908, 240);
+    } else {
+        add(1, 905);
+        add(7, 906);
+        add(10, 907);
+        add(15, 908, -1240);
+        add(16, 908, 1240);
+    }
+}
+
+void
 processCommand(const QStringList& tokens,
                ParseState& state,
                const std::filesystem::path& currentDir)
@@ -1771,7 +1914,11 @@ processCommand(const QStringList& tokens,
     }
 
     const auto command = normalizeCommand(tokens[0]);
-    if (command == "#STARTINPUT") {
+    if (command == "#SRC_PM_CHARA_IMAGE" || command == "#DST_PM_CHARA_IMAGE" ||
+        command == "#DST_PM_CHARA_1P" || command == "#DST_PM_CHARA_2P" ||
+        command == "#DST_PM_CHARA_ANIMATION") {
+        parsePomyu(command, tokens, state, currentDir);
+    } else if (command == "#STARTINPUT") {
         if (tokens.size() > 1) {
             state.startInput = tokens[1].trimmed().toInt();
         }
@@ -1795,6 +1942,13 @@ processCommand(const QStringList& tokens,
         if (tokens.size() > 1) {
             state.fadeOut = tokens[1].trimmed().toInt();
         }
+    } else if (command == "#JUDGETIMER") {
+        state.playOptions.judgeTimer = tokens.value(1).toInt();
+    } else if (command == "#DST_NOTE_EXPANSION_RATE") {
+        state.playOptions.noteExpansionWidth = tokens.value(1).toInt();
+        state.playOptions.noteExpansionHeight = tokens.value(2).toInt();
+    } else if (command == "#DST_NOTE2") {
+        state.playOptions.missedNoteY = tokens.value(1).toInt();
     } else if (command == "#FINISHMARGIN") {
         if (tokens.size() > 1) {
             state.finishMargin = tokens[1].trimmed().toInt();
@@ -1804,6 +1958,7 @@ processCommand(const QStringList& tokens,
             state.skip = tokens[1].trimmed().toInt();
         }
     } else if (command == "#JSONSIZE" && tokens.size() == 3) {
+        state.jsonSkin = true;
         state.skinWidth = std::max(1, tokens[1].toInt());
         state.skinHeight = std::max(1, tokens[2].toInt());
         state.hasSkinResolution = true;
@@ -1889,6 +2044,16 @@ processCommand(const QStringList& tokens,
           .defaultSelection =
             tokens.size() > 3 ? tokens[3].trimmed() : QString{},
         });
+        const auto& custom = state.customFiles.last();
+        if (stripLr2WildcardMarkers(custom.wildcard) == "*" &&
+            state.settingValues.value(custom.settingId).toString() ==
+              "Random") {
+            const auto names =
+              PomyuCharacter::choices(support::pathToQString(custom.directory));
+            if (!names.empty())
+                state.settingValues[custom.settingId] = names.at(
+                  QRandomGenerator::global()->bounded(int(names.size())));
+        }
     } else if (command == "#SETOPTION") {
         if (tokens.size() < 3) {
             return;
@@ -1912,7 +2077,8 @@ processCommand(const QStringList& tokens,
         }
         const auto includePath =
           resolvePath(currentDir, tokens[1].trimmed(), state);
-        if (!includePath.isEmpty()) {
+        if (!includePath.isEmpty() &&
+            (!tokens[1].contains('*') || QFile::exists(includePath))) {
             parseFileIntoState(support::qStringToPath(includePath), state);
         }
     } else if (command == "#HELPFILE") {
@@ -2126,7 +2292,8 @@ processCommand(const QStringList& tokens,
         if (state.hasCurrentElement && state.currentElement.type == 1) {
             parseDst(tokens, state, state.currentElement);
         }
-    } else if (command == "#SRC_NOWJUDGE_1P" || command == "#SRC_NOWJUDGE_2P") {
+    } else if (command == "#SRC_NOWJUDGE_1P" || command == "#SRC_NOWJUDGE_2P" ||
+               command == "#SRC_NOWJUDGE_3P") {
         flushCurrentElement(state);
         state.currentElement = Lr2Element{};
         state.currentElement.type = 0;
@@ -2137,28 +2304,37 @@ processCommand(const QStringList& tokens,
         src.side = lr2NowSide(command);
         src.judgementIndex = lr2NowCommandIndex(tokens);
         src.timer = lr2NowDisplayTimer(command);
+        state.stationaryJudges[lr2NowStateKey(src.side, src.judgementIndex)] =
+          src.op1 != 0;
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_NOWJUDGE_1P" || command == "#DST_NOWJUDGE_2P") {
+    } else if (command == "#DST_NOWJUDGE_1P" || command == "#DST_NOWJUDGE_2P" ||
+               command == "#DST_NOWJUDGE_3P") {
         if (state.hasCurrentElement && state.currentElement.type == 0) {
             auto dst = parseDstValue(tokens, state.sortId);
             const int side = lr2NowSide(command);
             const int index = lr2NowCommandIndex(tokens);
             state.nowJudgeDsts[lr2NowStateKey(side, index)].append(dst);
+            state.judgeRegionMask |= 1 << (side - 1);
+            if (side == 3 && index == 6)
+                state.playOptions.maxJudge3 = true;
             dst.timer = lr2NowDisplayTimer(command);
             recordDstOptions(state, dst, true);
             state.currentElement.dsts.append(QVariant::fromValue(dst));
         }
-    } else if (command == "#SRC_NOWCOMBO_1P" || command == "#SRC_NOWCOMBO_2P") {
+    } else if (command == "#SRC_NOWCOMBO_1P" || command == "#SRC_NOWCOMBO_2P" ||
+               command == "#SRC_NOWCOMBO_3P") {
         flushCurrentElement(state);
         state.currentElement = Lr2Element{};
         state.currentElement.type = 1;
         state.hasCurrentElement = true;
 
-        auto src = parseNowComboSource(
-          tokens, state, command.endsWith(QStringLiteral("_2P")) ? 2 : 1);
+        auto src = parseNowComboSource(tokens, state, lr2NowSide(command));
         src.timer = lr2NowComboDisplayTimer(command, src.timer);
+        if (state.definition && state.definition->beatoraja && src.align == 1)
+            src.align = 2;
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_NOWCOMBO_1P" || command == "#DST_NOWCOMBO_2P") {
+    } else if (command == "#DST_NOWCOMBO_1P" || command == "#DST_NOWCOMBO_2P" ||
+               command == "#DST_NOWCOMBO_3P") {
         if (state.hasCurrentElement && state.currentElement.type == 1) {
             auto dst = parseDstValue(tokens, state.sortId);
             const int side = lr2NowSide(command);
@@ -2171,7 +2347,23 @@ processCommand(const QStringList& tokens,
                 const auto& judgeDst = judgeDsts.at(
                   (std::min)(dstIndex, static_cast<int>(judgeDsts.size() - 1)));
                 dst.x += judgeDst.x;
-                dst.y = judgeDst.y - dst.y;
+                if (state.definition && state.definition->beatoraja) {
+                    // Beatoraja anchors the number to the judgement's bottom
+                    // edge. JSON has already inverted its local coordinates.
+                    const auto src =
+                      state.currentElement.src.value<Lr2SrcNumber>();
+                    if (src.align == 2)
+                        dst.x -= dst.w * src.keta / 2;
+                    const int y = state.jsonSkin ? dst.y : -dst.y - dst.h;
+                    dst.y = judgeDst.y + judgeDst.h + y;
+                } else {
+                    // OpenLR2 centers a stationary judge's combo on the first
+                    // digit's midpoint, not its left edge.
+                    if (state.definition && state.definition->popn &&
+                        state.stationaryJudges.value(key))
+                        dst.x += dst.w / 2;
+                    dst.y = judgeDst.y - dst.y;
+                }
             }
             ensureDstOffset(dst, 3);
             dst.timer = lr2NowComboDisplayTimer(command, dst.timer);
@@ -2874,7 +3066,12 @@ parseFile(const std::filesystem::path& filePath,
         barRows.append(rowData);
     }
 
+    // In nine-button skins 1P, 2P and 3P can be three regions of one field.
+    auto playOptions = state.playOptions;
+    if (state.judgeRegionMask == 7)
+        playOptions.judgeRegions = 3;
     return Lr2SkinData{
+        .playOptions = playOptions,
         .elements = state.elements,
         .skinWidth = state.skinWidth,
         .skinHeight = state.skinHeight,
@@ -2957,6 +3154,8 @@ compileFileGraph(const std::filesystem::path& filePath,
             continue;
         }
         const auto command = normalizeCommand(tokens[0]);
+        if (rootFile && command == "#INFORMATION")
+            definition.popn = tokens.value(1).toInt() == 4;
         if (rootFile && isBeatorajaHeaderCommand(command)) {
             definition.beatoraja = true;
         }
@@ -2966,6 +3165,22 @@ compileFileGraph(const std::filesystem::path& filePath,
 
         const auto rawPath = resolveRawPath(currentDir, tokens[1].trimmed());
         if (rawPath.empty()) {
+            continue;
+        }
+        const auto parentPattern = rawPath.parent_path();
+        const auto folder = support::pathToQString(parentPattern.filename());
+        if (folder.contains('*')) {
+            const auto match = globToRegex(stripLr2WildcardMarkers(folder));
+            std::error_code ec;
+            for (const auto& entry : std::filesystem::directory_iterator(
+                   parentPattern.parent_path(), ec)) {
+                const auto include = entry.path() / rawPath.filename();
+                if (entry.is_directory(ec) &&
+                    match.match(support::pathToQString(entry.path().filename()))
+                      .hasMatch() &&
+                    std::filesystem::is_regular_file(include, ec))
+                    compileFileGraph(include, definition);
+            }
             continue;
         }
         const auto filename = support::pathToQString(rawPath.filename());

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtMultimedia
 import QtQuick
 import RhythmGameQml
@@ -58,7 +59,8 @@ Item {
                                              videoLayer2.sourceRect.height,
                                              videoPoor.sourceRect.height,
                                              256)
-    property var attachedBga: null
+    readonly property bool attachOutputs: mediaActive && hasRenderableState
+        && !!chart && chart.status !== ChartRunner.Finished
 
     function sourceFlag(name: string) : bool {
         if (!srcData) {
@@ -68,15 +70,6 @@ Item {
         return value !== undefined && value !== null && Number(value) !== 0;
     }
 
-    function clearOutput() : void {
-        if ("clearOutput" in videoBase) {
-            videoBase.clearOutput();
-            videoLayer.clearOutput();
-            videoLayer2.clearOutput();
-            videoPoor.clearOutput();
-        }
-    }
-
     function bgaLayer(container: var, index: var) : var {
         if (!container || !container.layers || container.layers.length <= index) {
             return null;
@@ -84,96 +77,35 @@ Item {
         return container.layers[index];
     }
 
-    function detachAttachedBga() : var {
-        let container = attachedBga;
-        if (!container) {
+    component LayerOutput: BgaLayerOutput {
+        required property bool requested
+        property Bga attachedLayer: null
+        property var attachedSink: null
+        readonly property Bga targetLayer: root.attachOutputs && requested ? bgaLayer : null
+
+        function detach(): void {
+            if (attachedLayer && attachedSink)
+                attachedLayer.removeVideoSink(attachedSink);
+            attachedLayer = null;
+            attachedSink = null;
             clearOutput();
-            return;
         }
 
-        let base = bgaLayer(container, 0);
-        let layer = bgaLayer(container, 1);
-        let layer2 = bgaLayer(container, 2);
-        let poor = bgaLayer(container, 3);
-
-        if (base && videoBase.ownsSink(base.videoSink)) base.videoSink = null;
-        if (layer && videoLayer.ownsSink(layer.videoSink)) layer.videoSink = null;
-        if (layer2 && videoLayer2.ownsSink(layer2.videoSink)) layer2.videoSink = null;
-        if (poor && videoPoor.ownsSink(poor.videoSink)) poor.videoSink = null;
-
-        attachedBga = null;
-        clearOutput();
-    }
-
-    function attachBga() : var {
-        if (!mediaActive || !bgaContainer || !hasRenderableState) {
-            detachAttachedBga();
-            return;
+        function syncOutput(): void {
+            if (targetLayer === attachedLayer && videoSink === attachedSink)
+                return;
+            detach();
+            if (targetLayer && videoSink) {
+                attachedLayer = targetLayer;
+                attachedSink = videoSink;
+                attachedLayer.addVideoSink(attachedSink);
+            }
         }
 
-        if (chart && chart.status === ChartRunner.Finished) {
-            detachAttachedBga();
-            return;
-        }
-
-        if (attachedBga && attachedBga !== bgaContainer) {
-            detachAttachedBga();
-        }
-
-        let base = bgaLayer(bgaContainer, 0);
-        let layer = bgaLayer(bgaContainer, 1);
-        let layer2 = bgaLayer(bgaContainer, 2);
-        let poor = bgaLayer(bgaContainer, 3);
-
-        if (base && drawBaseLayer) {
-            base.videoSink = baseSink;
-        } else if (base && videoBase.ownsSink(base.videoSink)) {
-            base.videoSink = null;
-        }
-        if (layer && drawAdditionalLayers) {
-            layer.videoSink = layerSink;
-        } else if (layer && videoLayer.ownsSink(layer.videoSink)) {
-            layer.videoSink = null;
-        }
-        if (layer2 && drawAdditionalLayers) {
-            layer2.videoSink = layer2Sink;
-        } else if (layer2 && videoLayer2.ownsSink(layer2.videoSink)) {
-            layer2.videoSink = null;
-        }
-        if (poor && drawPoorLayer) {
-            poor.videoSink = poorSink;
-        } else if (poor && videoPoor.ownsSink(poor.videoSink)) {
-            poor.videoSink = null;
-        }
-
-        attachedBga = bgaContainer;
-    }
-
-    onBgaContainerChanged: Qt.callLater(attachBga)
-    onMediaActiveChanged: Qt.callLater(attachBga)
-    onChartChanged: Qt.callLater(attachBga)
-    onHasRenderableStateChanged: Qt.callLater(attachBga)
-    onDrawBaseLayerChanged: Qt.callLater(attachBga)
-    onDrawAdditionalLayersChanged: Qt.callLater(attachBga)
-    onDrawPoorLayerChanged: Qt.callLater(attachBga)
-    Component.onCompleted: Qt.callLater(attachBga)
-    Component.onDestruction: detachAttachedBga()
-
-    Connections {
-        target: root.chart
-        ignoreUnknownSignals: true
-
-        function onBgaLoaded() : void {
-            Qt.callLater(root.attachBga);
-        }
-
-        function onBgaChanged() : void {
-            Qt.callLater(root.attachBga);
-        }
-
-        function onStatusChanged() : void {
-            Qt.callLater(root.attachBga);
-        }
+        onTargetLayerChanged: Qt.callLater(syncOutput)
+        onVideoSinkChanged: Qt.callLater(syncOutput)
+        Component.onCompleted: Qt.callLater(syncOutput)
+        Component.onDestruction: detach()
     }
 
     Item {
@@ -197,32 +129,35 @@ Item {
             angle: root.currentState ? root.currentState.angle : 0
         }
 
-        BgaLayerOutput {
+        LayerOutput {
             id: videoBase
             fillMode: VideoOutput.Stretch
             bgaLayer: root.bgaLayer(root.bgaContainer, 0)
 
             anchors.fill: parent
-            visible: root.drawBaseLayer
+            requested: root.drawBaseLayer
+            visible: requested
         }
 
-        BgaLayerOutput {
+        LayerOutput {
             id: videoLayer
             fillMode: VideoOutput.Stretch
             bgaLayer: root.bgaLayer(root.bgaContainer, 1)
 
             anchors.fill: parent
-            visible: root.drawAdditionalLayers
+            requested: root.drawAdditionalLayers
+            visible: requested
             z: 1
         }
 
-        BgaLayerOutput {
+        LayerOutput {
             id: videoLayer2
             fillMode: VideoOutput.Stretch
             bgaLayer: root.bgaLayer(root.bgaContainer, 2)
 
             anchors.fill: parent
-            visible: root.drawAdditionalLayers
+            requested: root.drawAdditionalLayers
+            visible: requested
             z: 2
         }
 
@@ -252,13 +187,14 @@ Item {
             }
         }
 
-        BgaLayerOutput {
+        LayerOutput {
             id: videoPoor
             fillMode: VideoOutput.Stretch
             bgaLayer: root.bgaLayer(root.bgaContainer, 3)
 
             anchors.fill: parent
-            visible: root.drawPoorLayer && root.poorVisible
+            requested: root.drawPoorLayer
+            visible: requested && root.poorVisible
             z: 3
         }
     }

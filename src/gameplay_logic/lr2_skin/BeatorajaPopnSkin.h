@@ -31,6 +31,7 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
         { "#INFORMATION", "4", skin.value("name").toString() },
         { "#CUSTOMOPTION_ADDITION_SETTING" },
         { "#JSONSIZE", field(skin, "w", 1280), n(height) },
+        { "#JUDGETIMER", field(skin, "judgetimer", 1) },
         { "#PLAYSTART", field(skin, "playstart") },
         { "#STARTINPUT", field(skin, "input") },
         { "#SCENETIME", field(skin, "scene", 3600000) },
@@ -58,11 +59,20 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
     }
     if (headerOnly)
         return out;
+    if (note.contains("dst2"))
+        out.push_back({ "#DST_NOTE2", n(height - note.value("dst2").toInt()) });
+    const auto expansion = note.value("expansionrate").toArray();
+    if (expansion.size() >= 2)
+        out.push_back({ "#DST_NOTE_EXPANSION_RATE",
+                        n(expansion.at(0).toInt(100)),
+                        n(expansion.at(1).toInt(100)) });
     QHash<QString, int> files;
+    QHash<QString, QString> paths;
     int index = 0;
     for (auto v : skin.value("source").toArray()) {
         auto o = v.toObject();
         files.insert(id(o.value("id")), index++);
+        paths.insert(id(o.value("id")), o.value("path").toString());
         out.push_back({ "#IMAGE", o.value("path").toString() });
     }
     QHash<QString, QJsonObject> objects;
@@ -70,10 +80,12 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                        "value",
                        "text",
                        "imageset",
+                       "pmchara",
                        "judge",
                        "slider",
                        "graph",
-                       "hiddenCover" }) {
+                       "hiddenCover",
+                       "liftCover" }) {
         for (auto v : skin.value(type).toArray()) {
             auto o = v.toObject();
             o.insert("kind", QString::fromLatin1(type));
@@ -92,33 +104,47 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                          field(o, "divy", 1),
                          field(o, "cycle"),
                          field(o, "timer") };
-        if (kind == "NUMBER" || kind == "NOWCOMBO_1P")
+        if (kind == "NUMBER" || kind.startsWith("NOWCOMBO_")) {
+            const auto frames =
+              qint64(o.value("divx").toInt(1)) * o.value("divy").toInt(1);
             row << field(o, "ref") << field(o, "align") << field(o, "digit")
-                << field(o, "padding");
+                << (frames % 24 == 0   ? field(o, "zeropadding")
+                    : frames % 11 == 0 ? n(2)
+                                       : field(o, "padding"));
+        }
         if (kind == "SLIDER")
             row << field(o, "angle") << field(o, "range") << field(o, "type");
         if (kind == "BARGRAPH")
-            row << field(o, "type") << field(o, "angle");
-        if (kind == "HIDDEN")
-            row << field(o, "disapearLine");
+            row << field(o, "type") << field(o, "angle", 1);
+        if (kind == "HIDDEN" || kind == "LIFT") {
+            const int line = o.value("disapearLine").toInt(-1);
+            row << n(line < 0 ? -1 : height - line)
+                << n(o.value("isDisapearLineLinkLift").toBool(kind == "HIDDEN"));
+        }
         out.push_back(row);
     };
-    auto destination = [&](QString kind, int lane, const QJsonObject& dest) {
+    auto destination = [&](QString kind,
+                           int lane,
+                           const QJsonObject& dest,
+                           bool verticalGraph = false) {
         auto ops = dest.value("op").toArray();
         QJsonObject frame;
         for (auto v : dest.value("dst").toArray()) {
             const auto changes = v.toObject();
             for (auto it = changes.begin(); it != changes.end(); ++it)
                 frame.insert(it.key(), it.value());
-            const int top = (kind == "NOWCOMBO_1P" ? 0 : height) -
-                            frame.value("y").toInt() - frame.value("h").toInt();
+            // LR2 graphs grow upward from their bottom edge with a negative
+            // height.
+            const int h = frame.value("h").toInt();
+            const int top = (kind.startsWith("NOWCOMBO_") ? 0 : height) -
+                            frame.value("y").toInt() - (verticalGraph ? 0 : h);
             QStringList row{ "#DST_" + kind,
                              n(lane),
                              field(frame, "time"),
                              field(frame, "x"),
                              n(top),
                              field(frame, "w"),
-                             field(frame, "h"),
+                             n(verticalGraph ? -h : h),
                              field(frame, "acc"),
                              field(frame, "a", 255),
                              field(frame, "r", 255),
@@ -173,6 +199,31 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                 source("LINE", 0, objects.value(id(line.value("id"))));
                 destination("LINE", 0, line);
             }
+        } else if (type == "pmchara") {
+            const auto path = paths.value(id(o.value("src")));
+            const int kind = o.value("type").toInt();
+            const auto color = field(o,"color",1);
+            const auto frames = dest.value("dst").toArray();
+            if (frames.isEmpty() || path.isEmpty() || kind < 0 || kind > 15)
+                continue;
+            if (kind >= 1 && kind <= 5) {
+                out.push_back({"#SRC_PM_CHARA_IMAGE",color,n(kind-1),path});
+                destination("PM_CHARA_IMAGE",0,dest);
+                continue;
+            }
+            const auto frame = frames.first().toObject();
+            const auto top = height - frame.value("y").toInt() - frame.value("h").toInt();
+            QStringList row{kind ? "#DST_PM_CHARA_ANIMATION" :
+                o.value("side").toInt() == 2 ? "#DST_PM_CHARA_2P" : "#DST_PM_CHARA_1P",
+                field(frame,"x"),n(top),field(frame,"w"),field(frame,"h"),color};
+            if (kind) {
+                row << n(kind-6) << field(dest,"timer");
+                const auto ops = dest.value("op").toArray();
+                for(int i=0;i<3;++i)
+                    row << n(ops.at(i).toInt());
+            }
+            row << field(dest,"offset") << path;
+            out.push_back(row);
         } else if (type == "imageset") {
             auto images = o.value("images").toArray();
             QStringList row{
@@ -185,18 +236,28 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
             out.push_back(row);
             destination("IMAGE", 0, dest);
         } else if (type == "judge") {
-            // The shared renderer has one judgement display per player.
-            if (o.value("index").toInt() != 0)
+            const int region = o.value("index").toInt();
+            if (region < 0 || region > 2)
                 continue;
             for (auto name : { "images", "numbers" }) {
                 auto entries = o.value(name).toArray();
                 QString kind = QString::fromLatin1(name) == "images"
-                                 ? "NOWJUDGE_1P"
-                                 : "NOWCOMBO_1P";
+                                 ? "NOWJUDGE_"
+                                 : "NOWCOMBO_";
+                kind += n(region + 1) + "P";
                 for (int i = 0; i < entries.size() && i < 7; ++i) {
                     auto entry = entries.at(i).toObject();
                     int judge = i == 6 ? 6 : 5 - i;
-                    source(kind, judge, objects.value(id(entry.value("id"))));
+                    auto sprite = objects.value(id(entry.value("id")));
+                    if (kind.startsWith("NOWCOMBO_")) {
+                        // JSON judge numbers are centered, regardless of the
+                        // alignment used by the same value elsewhere.
+                        sprite.insert("align", 2);
+                        sprite.insert("timer", 446 + region);
+                    }
+                    source(kind, judge, sprite);
+                    if (kind.startsWith("NOWJUDGE_"))
+                        out.back() << n(o.value("shift").toBool() ? 0 : 1);
                     destination(kind, judge, entry);
                 }
             }
@@ -229,9 +290,11 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                            : type == "slider"      ? "SLIDER"
                            : type == "graph"       ? "BARGRAPH"
                            : type == "hiddenCover" ? "HIDDEN"
+                           : type == "liftCover"   ? "LIFT"
                                                    : "IMAGE";
             source(kind, 0, o);
-            destination(kind, 0, dest);
+            destination(
+              kind, 0, dest, type == "graph" && o.value("angle").toInt(1) == 1);
         }
     }
     return out;

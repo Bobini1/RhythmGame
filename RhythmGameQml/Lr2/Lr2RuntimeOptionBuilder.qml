@@ -967,6 +967,30 @@ QtObject {
         }
     }
 
+    function appendJudgeOptions(options: var, side: int): void {
+        let usedOptions = root.runtimeUsedOptions;
+        let judgementFirst = side === 3 ? 361 : side === 2 ? 261 : 241;
+        let judgementOption = -1;
+        if (root.runtimeOptionRangeUsed(usedOptions, judgementFirst, judgementFirst + 5)) {
+            judgementOption = host.gameplayJudgementOption(side, judgementFirst);
+            if (judgementOption >= 0) {
+                root.addOption(options, judgementOption);
+            }
+        }
+        let timingEarlyOption = side === 3 ? 1362 : side === 2 ? 1262 : 1242;
+        let timingLateOption = timingEarlyOption + 1;
+        if (root.runtimeOptionUsed(usedOptions, timingEarlyOption)
+                || root.runtimeOptionUsed(usedOptions, timingLateOption)) {
+            if (judgementOption < 0) {
+                judgementOption = host.gameplayJudgementOption(side, judgementFirst);
+            }
+            let timing = side === 3 ? host.gameplayLastJudgeTiming3 : side === 2 ? host.gameplayLastJudgeTiming2 : host.gameplayLastJudgeTiming1;
+            if (timing !== 0 && judgementOption >= 0 && judgementOption !== judgementFirst) {
+                root.addOption(options, timing > 0 ? timingEarlyOption : timingLateOption);
+            }
+        }
+    }
+
     function appendGameplaySideOptions(options: var, side: var) : void {
         let score = host.gameplayScore(side);
         let usedOptions = root.runtimeUsedOptions;
@@ -1024,26 +1048,7 @@ QtObject {
         if (side === 1 && root.runtimeOptionUsed(usedOptions, 1240) && host.gameplayGaugeQualified(score)) {
             root.addOption(options, 1240);
         }
-        let judgementFirst = side === 2 ? 261 : 241;
-        let judgementOption = -1;
-        if (root.runtimeOptionRangeUsed(usedOptions, judgementFirst, judgementFirst + 5)) {
-            judgementOption = host.gameplayJudgementOption(side, judgementFirst);
-            if (judgementOption >= 0) {
-                root.addOption(options, judgementOption);
-            }
-        }
-        let timingEarlyOption = side === 2 ? 1262 : 1242;
-        let timingLateOption = timingEarlyOption + 1;
-        if (root.runtimeOptionUsed(usedOptions, timingEarlyOption)
-                || root.runtimeOptionUsed(usedOptions, timingLateOption)) {
-            if (judgementOption < 0) {
-                judgementOption = host.gameplayJudgementOption(side, judgementFirst);
-            }
-            let timing = side === 2 ? host.gameplayLastJudgeTiming2 : host.gameplayLastJudgeTiming1;
-            if (timing !== 0 && judgementOption >= 0 && judgementOption !== judgementFirst) {
-                root.addOption(options, timing > 0 ? timingEarlyOption : timingLateOption);
-            }
-        }
+        root.appendJudgeOptions(options, side);
         let poorBgaOption = side === 2 ? host.gameplayPoorBgaOption2 : host.gameplayPoorBgaOption1;
         if (root.runtimeOptionUsed(usedOptions, poorBgaOption)) {
             root.addOption(options, poorBgaOption);
@@ -1057,7 +1062,10 @@ QtObject {
         root.appendSelectedChartModeOptions(options, chartData);
         root.appendChartOptions(options, chartData);
         root.appendGameplaySideOptions(options, 1);
-        if (host.gameplayLanePlayer(2)) {
+        if (host.splitPopnJudges) {
+            root.appendJudgeOptions(options, 2);
+            root.appendJudgeOptions(options, 3);
+        } else if (host.gameplayLanePlayer(2)) {
             root.appendGameplaySideOptions(options, 2);
         }
         root.appendJudgementExistOptions(options, host.gameplayScore(1));

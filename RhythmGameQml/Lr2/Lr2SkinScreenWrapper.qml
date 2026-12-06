@@ -143,10 +143,13 @@ Item {
     property int gameplayGaugeMaxSkinTime2: -1
     property int gameplayJudgeSkinTime1: -1
     property int gameplayJudgeSkinTime2: -1
+    property int gameplayJudgeSkinTime3: -1
     property int gameplayLastJudgement1: -1
     property int gameplayLastJudgement2: -1
+    property int gameplayLastJudgement3: -1
     property int gameplayJudgeCombo1: 0
     property int gameplayJudgeCombo2: 0
+    property int gameplayJudgeCombo3: 0
     property var gameplayHitEvents1: []
     property var gameplayHitEvents2: []
     property int gameplayHitEventsRevision1: 0
@@ -178,6 +181,7 @@ Item {
 
     readonly property alias gameplayLastJudgeTiming1: gameplayJudgeState.lastJudgeTiming1
     readonly property alias gameplayLastJudgeTiming2: gameplayJudgeState.lastJudgeTiming2
+    readonly property alias gameplayLastJudgeTiming3: gameplayJudgeState.lastJudgeTiming3
     property int gameplayLastMissSkinTime1: -1
     property int gameplayLastMissSkinTime2: -1
     readonly property bool gameplayPoorBgaVisible1: root.gameplayLastMissSkinTime1 >= 0
@@ -214,6 +218,13 @@ Item {
     property var gameplayHitTimerStarts: ({})
     property var gameplayLongNoteTimerStarts: ({})
     property bool gameplayFinishTransitionPending: false
+    readonly property bool usesPomyu: gameplayScreenActive && skinModel.pomyuCycles.length > 0
+    Lr2PomyuTimers {
+        id: pomyu
+        host: root
+        cycles: skinModel.pomyuCycles
+    }
+    property int gameplayMusicEndSkinTime: -1
     property int gameplayFadeoutSkinTime: -1
     readonly property int gameplayFinishMarginMillis: Math.max(0, skinModel.finishMargin || 0)
     readonly property int gameplayFadeOutMillis: Math.max(0, skinModel.fadeOut || 0)
@@ -2471,6 +2482,10 @@ Item {
 
     function scheduleGameplayFinishedTransition() : void {
         root.gameplayFinishTransitionPending = true;
+        pomyu.stop();
+        root.clearGameplayTimerValue(909);
+        root.gameplayMusicEndSkinTime = root.renderSkinTime;
+        root.setGameplayTimerValue(908, root.gameplayMusicEndSkinTime);
         if (root.gameplayFinishMarginMillis <= 0) {
             Qt.callLater(root.startGameplayFadeoutTransition);
         } else {
@@ -3477,9 +3492,7 @@ Item {
     }
 
     function addGameplayGaugeRangeOption(options: var, score: var, baseOption: var) : void {
-        let gauge = Math.floor(root.gameplayGaugeValue(score));
-        let bucket = gauge >= 100 ? 10 : Math.max(0, Math.floor(gauge / 10));
-        root.addOption(options, baseOption + bucket);
+        root.addOption(options, baseOption + root.gameplayGaugeBucketOptionValue(root.gameplayGaugeValue(score), score));
     }
 
     function gameplayGaugeQualified(score: var) : var {
@@ -3558,8 +3571,20 @@ Item {
         return 134;
     }
 
+    readonly property bool splitPopnJudges: skinModel.judgeRegions === 3 && root.gameplayKeymode() === 9
+
+    function gameplayRegionJudgement(side: int): int {
+        return side === 3 ? root.gameplayLastJudgement3
+            : side === 2 ? root.gameplayLastJudgement2 : root.gameplayLastJudgement1;
+    }
+
+    function gameplayRegionCombo(side: int): int {
+        return side === 3 ? root.gameplayJudgeCombo3
+            : side === 2 ? root.gameplayJudgeCombo2 : root.gameplayJudgeCombo1;
+    }
+
     function gameplayJudgementOption(side: var, baseOption: var) : var {
-        let judgement = side === 2 ? root.gameplayLastJudgement2 : root.gameplayLastJudgement1;
+        let judgement = root.gameplayRegionJudgement(side);
         return judgement >= 0 && judgement <= 5 ? baseOption + (5 - judgement) : -1;
     }
 
@@ -3567,14 +3592,11 @@ Item {
         if (index < 0 || index > 6) {
             return false;
         }
-        let scoreSide = side === 2 ? 2 : 1;
-        let judgement = scoreSide === 2
-            ? root.gameplayLastJudgement2
-            : root.gameplayLastJudgement1;
-        let score = root.gameplayScore(scoreSide);
+        let judgement = root.gameplayRegionJudgement(side);
+        let score = root.gameplayScore(root.splitPopnJudges ? 1 : side);
         let maximum = score?.keymode === 9 ? root.gameplayActiveGauge(score)?.gaugeMax : 100;
         let maxGauge = root.gameplayGaugeValue(score) >= maximum;
-        let hasMaxGaugeVariant = scoreSide === 2
+        let hasMaxGaugeVariant = side === 3 ? skinModel.maxJudge3 : side === 2
             ? skinModel.hasNowJudgeMaxGaugeVariant2
             : skinModel.hasNowJudgeMaxGaugeVariant1;
         if (index === 6) {
@@ -3632,7 +3654,7 @@ Item {
         }
         let key;
         if (src.nowCombo) {
-            const side = (src.side || (src.timer === 47 ? 2 : 1)) === 2 ? 2 : 1;
+            const side = src.side || (src.timer === 47 ? 2 : 1);
             key = 4096 + side;
         } else {
             const numberId = Math.floor(src.num || 0);
@@ -3840,10 +3862,13 @@ Item {
         root.gameplayGaugeMaxSkinTime2 = -1;
         root.gameplayJudgeSkinTime1 = -1;
         root.gameplayJudgeSkinTime2 = -1;
+        root.gameplayJudgeSkinTime3 = -1;
         root.gameplayLastJudgement1 = -1;
         root.gameplayLastJudgement2 = -1;
+        root.gameplayLastJudgement3 = -1;
         root.gameplayJudgeCombo1 = 0;
         root.gameplayJudgeCombo2 = 0;
+        root.gameplayJudgeCombo3 = 0;
         root.gameplayNumberDirtyMaskPending = 0;
         gameplayJudgeState.reset();
         root.refreshGameplayNumbers(
@@ -3853,6 +3878,8 @@ Item {
         root.gameplayLastMissSkinTime2 = -1;
         root.gameplayFullComboSkinTime1 = -1;
         root.gameplayFullComboSkinTime2 = -1;
+        pomyu.reset();
+        root.gameplayMusicEndSkinTime = -1;
         root.gameplayFadeoutSkinTime = -1;
         root.resetGameplayTimerValues();
         root.resetGameplayGaugeTimerBaseline(1);
@@ -3891,7 +3918,12 @@ Item {
             }
             root.gameplayStartSkinTime = root.renderSkinTime;
             root.setGameplayTimerValue(41, root.gameplayStartSkinTime);
+            if (root.usesPomyu)
+                root.setGameplayTimerValue(909, root.gameplayStartSkinTime);
         }
+        if (root.usesPomyu && root.gameplayReadySkinTime >= 0 && !pomyu.players.length
+                && root.gameplayMusicEndSkinTime < 0)
+            pomyu.start(root.gameplayReadySkinTime);
         if (optionsChanged) {
             root.refreshGameplayRuntimeActiveOptions();
         }
@@ -3921,6 +3953,10 @@ Item {
     function gameplayHitDisplaySide(scoreSide: var, column: var) : var {
         if (scoreSide === 2) {
             return 2;
+        }
+        if (root.splitPopnJudges) {
+            const lane = root.gameplayLr2LaneForColumn(1, column);
+            return lane > 0 ? Math.ceil(lane / 3) : 1;
         }
         if (column >= 8 && root.gameplayKeymode() !== 9) {
             return 2;
@@ -3963,6 +3999,9 @@ Item {
             return;
         }
 
+        const bombLimit = skinModel.judgeTimer >= 0 ? skinModel.judgeTimer : 1;
+        const triggerBomb = root.gameplayKeymode() !== 9 || !root.lr2SkinUsesBeatorajaSemantics
+            || (judgement <= Judgement.Perfect && judgement >= Judgement.Perfect - bombLimit);
         let hitTimer = 50 + lane;
         let longNoteTimer = 70 + lane;
 
@@ -3970,13 +4009,15 @@ Item {
             if (noteType === note.Type.LongNoteBegin) {
                 root.gameplayLongNoteTimerStarts[longNoteTimer] = root.renderSkinTime;
                 root.setGameplayTimerValue(longNoteTimer, root.renderSkinTime);
-            } else {
+            } else if (triggerBomb) {
                 root.gameplayHitTimerStarts[hitTimer] = root.renderSkinTime;
                 root.setGameplayTimerValue(hitTimer, root.renderSkinTime);
             }
         } else if (noteType === note.Type.LongNoteEnd) {
             delete root.gameplayLongNoteTimerStarts[longNoteTimer];
             root.clearGameplayTimerValue(longNoteTimer);
+            if (!triggerBomb)
+                return;
             root.gameplayHitTimerStarts[hitTimer] = root.renderSkinTime;
             root.setGameplayTimerValue(hitTimer, root.renderSkinTime);
         }
@@ -3998,18 +4039,23 @@ Item {
         return Math.max(0, Math.min(100, Math.floor(Math.max(0, gauge || 0)) & ~1));
     }
 
-    function gameplayGaugeBucketOptionValue(gauge: var) : var {
-        let gaugeValue = Math.floor(Math.max(0, gauge || 0));
-        return gaugeValue >= 100 ? 10 : Math.max(0, Math.floor(gaugeValue / 10));
+    function gameplayGaugeBucketOptionValue(gauge: var, score: var) : int {
+        const maximum = score?.keymode === 9 ? (root.gameplayActiveGauge(score)?.gaugeMax || 100) : 100;
+        return Math.min(10, Math.floor(Math.max(0, gauge || 0) * 10 / maximum));
     }
 
     function gameplayJudgementRuntimeOptionsUsed(side: var) : var {
-        let judgementFirst = side === 2 ? 261 : 241;
-        let timingFirst = side === 2 ? 1262 : 1242;
+        let judgementFirst = side === 3 ? 361 : side === 2 ? 261 : 241;
+        let timingFirst = side === 3 ? 1362 : side === 2 ? 1262 : 1242;
         return root.skinUsesRuntimeOptionRange(judgementFirst, judgementFirst + 5)
             || root.skinUsesRuntimeOptionRange(timingFirst, timingFirst + 1)
             || root.skinUsesRuntimeOptionRange(side === 2 ? 267 : 247, side === 2 ? 268 : 248);
     }
+
+    readonly property bool gameplayRankOptionsUsed1: root.skinUsesRuntimeOptionRange(200, 207)
+        || root.skinUsesRuntimeOptionRange(220, 227) || root.skinUsesRuntimeOptionRange(300, 308)
+    readonly property bool gameplayRankOptionsUsed2: root.skinUsesRuntimeOptionRange(210, 217)
+        || root.skinUsesRuntimeOptionRange(310, 318)
 
     function gameplayGaugeRuntimeOptionsUsed(side: var) : var {
         return root.skinUsesRuntimeOptionRange(118, 123)
@@ -4094,15 +4140,18 @@ Item {
         if (!score) {
             return false;
         }
-        let lane = root.gameplayLr2LaneForColumn(displaySide, column);
-        let noteType = root.gameplayNoteTypeForHit(displaySide, column, noteIndex);
+        const laneSide = root.splitPopnJudges ? scoreSide : displaySide;
+        let lane = root.gameplayLr2LaneForColumn(laneSide, column);
+        let noteType = root.gameplayNoteTypeForHit(laneSide, column, noteIndex);
         root.updateGameplayHitEffectTimers(
             action,
             noteRemoved,
             noteType,
             judgement,
             lane);
-        gameplayJudgeState.record(scoreSide, displaySide, judgement, deviationNanos, lane);
+        gameplayJudgeState.record(scoreSide, displaySide, judgement, deviationNanos, lane,
+                                  root.splitPopnJudges || (root.gameplayKeymode() === 9
+                                      && root.lr2SkinUsesBeatorajaSemantics));
 
         let currentGauge = root.lr2TimerGaugeValue(root.gameplayGaugeValue(score));
         let currentGaugeName = scoreSide2
@@ -4114,12 +4163,12 @@ Item {
         let previousGaugeName = scoreSide2
             ? root.gameplayPreviousGaugeName2
             : root.gameplayPreviousGaugeName1;
-        let runtimeOptionsChanged = previousGaugeName !== currentGaugeName
-            && root.gameplayGaugeRuntimeOptionsUsed(scoreSide);
+        let runtimeOptionsChanged = (noteRemoved && (scoreSide2 ? root.gameplayRankOptionsUsed2 : root.gameplayRankOptionsUsed1))
+            || (previousGaugeName !== currentGaugeName && root.gameplayGaugeRuntimeOptionsUsed(scoreSide));
         if (!runtimeOptionsChanged
                 && root.skinUsesRuntimeOptionRange(scoreSide === 2 ? 250 : 230, scoreSide === 2 ? 260 : 240)
-                && root.gameplayGaugeBucketOptionValue(previousGauge)
-                    !== root.gameplayGaugeBucketOptionValue(currentGauge)) {
+                && root.gameplayGaugeBucketOptionValue(previousGauge, score)
+                    !== root.gameplayGaugeBucketOptionValue(currentGauge, score)) {
             runtimeOptionsChanged = true;
         }
         if (previousGaugeName !== currentGaugeName) {
@@ -4157,8 +4206,30 @@ Item {
         }
 
         if (judgement >= 0 && judgement <= Judgement.Perfect) {
+            if (root.usesPomyu)
+                pomyu.hit(judgement, noteRemoved);
             let displayCombo = root.gameplayJudgeComboForHit(scoreSide, judgement);
-            if (displaySide === 2) {
+            // In split PMS each region keeps its judgement, but only the
+            // most recent region shows the player's running combo.
+            if (root.splitPopnJudges) {
+                if (displaySide !== 1) root.gameplayJudgeCombo1 = 0;
+                if (displaySide !== 2) root.gameplayJudgeCombo2 = 0;
+                if (displaySide !== 3) root.gameplayJudgeCombo3 = 0;
+                for (let region = 1; region <= 3; ++region) {
+                    if (region !== displaySide || !displayCombo)
+                        root.clearGameplayTimerValue(445 + region);
+                }
+                root.markGameplayNumberDependencyRefresh(
+                    root.gameplayNumberJudge1Dependency | root.gameplayNumberJudge2Dependency);
+            }
+            if (displaySide === 3) {
+                root.gameplayJudgeSkinTime3 = root.renderSkinTime;
+                root.setGameplayTimerValue(247, root.gameplayJudgeSkinTime3);
+                if (displayCombo > 0)
+                    root.setGameplayTimerValue(448, root.gameplayJudgeSkinTime3);
+                root.gameplayLastJudgement3 = judgement;
+                root.gameplayJudgeCombo3 = displayCombo;
+            } else if (displaySide === 2) {
                 root.gameplayJudgeSkinTime2 = root.renderSkinTime;
                 root.setGameplayTimerValue(47, root.gameplayJudgeSkinTime2);
                 if (displayCombo > 0) {
@@ -4182,7 +4253,7 @@ Item {
             }
         }
         if (judgement >= 0 && judgement <= Judgement.Bad) {
-            if (displaySide === 2) {
+            if (laneSide === 2) {
                 root.gameplayLastMissSkinTime2 = root.renderSkinTime;
             } else {
                 root.gameplayLastMissSkinTime1 = root.renderSkinTime;
@@ -4249,8 +4320,18 @@ Item {
         if (root.gameplayJudgeCombo2 > 0) {
             root.addGameplayTimer(result, 447, root.gameplayJudgeSkinTime2);
         }
+        if (root.splitPopnJudges) {
+            root.addGameplayTimer(result, 247, root.gameplayJudgeSkinTime3);
+            if (root.gameplayJudgeCombo3 > 0)
+                root.addGameplayTimer(result, 448, root.gameplayJudgeSkinTime3);
+        }
         root.addGameplayTimer(result, 48, root.gameplayFullComboSkinTime1);
         root.addGameplayTimer(result, 49, root.gameplayFullComboSkinTime2);
+        if (root.usesPomyu && root.gameplayMusicEndSkinTime < 0) {
+            pomyu.addTimers(result);
+            root.addGameplayTimer(result, 909, root.gameplayStartSkinTime);
+        }
+        root.addGameplayTimer(result, 908, root.gameplayMusicEndSkinTime);
         root.addGameplayTimer(result, 2, root.gameplayFadeoutSkinTime);
         root.addGameplayTimer(result, 140, root.gameplayRhythmTimerSkinTime);
         root.addGameplayKeyTimers(result);
@@ -4822,6 +4903,25 @@ Item {
         }
     }
 
+    function appendJudgeOptionState(parts: var, side: int): void {
+        let judgementFirst = side === 3 ? 361 : side === 2 ? 261 : 241;
+        let judgementOption = -1;
+        if (root.skinUsesRuntimeOptionRange(judgementFirst, judgementFirst + 5)) {
+            judgementOption = root.gameplayJudgementOption(side, judgementFirst);
+            parts.push(judgementOption);
+        }
+        let timingFirst = side === 3 ? 1362 : side === 2 ? 1262 : 1242;
+        if (root.skinUsesRuntimeOptionRange(timingFirst, timingFirst + 1)) {
+            if (judgementOption < 0) {
+                judgementOption = root.gameplayJudgementOption(side, judgementFirst);
+            }
+            let timing = side === 3 ? root.gameplayLastJudgeTiming3 : side === 2 ? root.gameplayLastJudgeTiming2 : root.gameplayLastJudgeTiming1;
+            parts.push(timing !== 0 && judgementOption >= 0 && judgementOption !== judgementFirst
+                ? (timing > 0 ? 1 : -1)
+                : 0);
+        }
+    }
+
     function appendGameplayRuntimeOptionSideState(parts: var, side: var) : void {
         let score = root.gameplayScore(side);
         parts.push(side);
@@ -4857,25 +4957,9 @@ Item {
             parts.push(root.gameplayGaugeQualified(score) ? 1 : 0);
         }
         if (root.skinUsesRuntimeOptionRange(side === 2 ? 250 : 230, side === 2 ? 260 : 240)) {
-            let gaugeValue = Math.floor(root.gameplayGaugeValue(score));
-            parts.push(gaugeValue >= 100 ? 10 : Math.max(0, Math.floor(gaugeValue / 10)));
+            parts.push(root.gameplayGaugeBucketOptionValue(root.gameplayGaugeValue(score), score));
         }
-        let judgementFirst = side === 2 ? 261 : 241;
-        let judgementOption = -1;
-        if (root.skinUsesRuntimeOptionRange(judgementFirst, judgementFirst + 5)) {
-            judgementOption = root.gameplayJudgementOption(side, judgementFirst);
-            parts.push(judgementOption);
-        }
-        let timingFirst = side === 2 ? 1262 : 1242;
-        if (root.skinUsesRuntimeOptionRange(timingFirst, timingFirst + 1)) {
-            if (judgementOption < 0) {
-                judgementOption = root.gameplayJudgementOption(side, judgementFirst);
-            }
-            let timing = side === 2 ? root.gameplayLastJudgeTiming2 : root.gameplayLastJudgeTiming1;
-            parts.push(timing !== 0 && judgementOption >= 0 && judgementOption !== judgementFirst
-                ? (timing > 0 ? 1 : -1)
-                : 0);
-        }
+        root.appendJudgeOptionState(parts, side);
         if (root.skinUsesRuntimeOptionRange(side === 2 ? 267 : 247, side === 2 ? 268 : 248)) {
             parts.push(side === 2 ? root.gameplayPoorBgaOption2 : root.gameplayPoorBgaOption1);
         }
@@ -4942,7 +5026,10 @@ Item {
         }
 
         root.appendGameplayRuntimeOptionSideState(parts, 1);
-        if (root.gameplayLanePlayer(2)) {
+        if (root.splitPopnJudges) {
+            root.appendJudgeOptionState(parts, 2);
+            root.appendJudgeOptionState(parts, 3);
+        } else if (root.gameplayLanePlayer(2)) {
             root.appendGameplayRuntimeOptionSideState(parts, 2);
         }
 
@@ -5560,6 +5647,8 @@ Item {
         : root.zeroTimers
 
     onRenderSkinTimeChanged: {
+        if (root.usesPomyu && root.gameplayStartSkinTime >= 0 && root.gameplayMusicEndSkinTime < 0)
+            pomyu.advance(root.renderSkinTime);
         if (root.effectiveScreenKey === "select"
                 && selectHoverState.hasPoint
                 && root.globalSkinTime < root.selectAnimationLimit) {

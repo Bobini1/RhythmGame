@@ -410,6 +410,52 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
         bga.setVideoSink(&second);
         CHECK(second.videoFrame().size() == QSize(8, 8));
     }
+    SECTION("Multiple destinations share the current and subsequent frames")
+    {
+        QVideoFrame a(
+          QVideoFrameFormat(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888));
+        QVideoFrame b(
+          QVideoFrameFormat(QSize(16, 16), QVideoFrameFormat::Format_RGBA8888));
+        qml_components::Bga bga({},
+                                { { std::chrono::nanoseconds(0), &a },
+                                  { std::chrono::nanoseconds(10), &b } });
+        bga.addVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(1));
+        bga.addVideoSink(&second);
+        CHECK(second.videoFrame().size() == a.size());
+        bga.removeVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(11));
+        CHECK(first.videoFrame().size() == a.size());
+        CHECK(second.videoFrame().size() == b.size());
+        bga.removeVideoSink(&second);
+        CHECK_FALSE(bga.getVideoSink());
+        {
+            QVideoSink temporary;
+            bga.addVideoSink(&temporary);
+            CHECK(temporary.videoFrame().size() == b.size());
+        }
+        CHECK_FALSE(bga.getVideoSink());
+    }
+    SECTION("Movie playback keeps one decoder output while panels change")
+    {
+        QMediaPlayer movie;
+        qml_components::Bga bga({ { std::chrono::nanoseconds(0), &movie } },
+                                {});
+        bga.addVideoSink(&first);
+        bga.update(std::chrono::nanoseconds(1));
+        auto* source = movie.videoSink();
+        REQUIRE(source);
+        bga.addVideoSink(&second);
+        QVideoFrame frame(
+          QVideoFrameFormat(QSize(12, 12), QVideoFrameFormat::Format_RGBA8888));
+        source->setVideoFrame(frame);
+        CHECK(first.videoFrame().size() == frame.size());
+        CHECK(second.videoFrame().size() == frame.size());
+        bga.removeVideoSink(&first);
+        CHECK(movie.videoSink() == source);
+        bga.removeVideoSink(&second);
+        CHECK_FALSE(movie.videoSink());
+    }
     SECTION("Current movie")
     {
         QMediaPlayer movie;

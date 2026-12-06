@@ -15,6 +15,8 @@ class Lr2GameplayJudgeState : public QObject
     Q_PROPERTY(
       int lastJudgeTiming2 READ lastJudgeTiming2 NOTIFY lastJudgeTiming2Changed)
     Q_PROPERTY(
+      int lastJudgeTiming3 READ lastJudgeTiming3 NOTIFY lastJudgeTiming3Changed)
+    Q_PROPERTY(
       int judgeNowValue1 READ judgeNowValue1 NOTIFY judgeNowValue1Changed)
     Q_PROPERTY(
       int judgeNowValue2 READ judgeNowValue2 NOTIFY judgeNowValue2Changed)
@@ -24,6 +26,7 @@ class Lr2GameplayJudgeState : public QObject
 
     int lastJudgeTiming1() const;
     int lastJudgeTiming2() const;
+    int lastJudgeTiming3() const;
     int judgeNowValue1() const;
     int judgeNowValue2() const;
 
@@ -31,7 +34,8 @@ class Lr2GameplayJudgeState : public QObject
                             int displaySide,
                             int judgement,
                             qint64 deviationNanos,
-                            int lane);
+                            int lane,
+                            bool beatoraja = false);
     Q_INVOKABLE void reset();
     Q_INVOKABLE int judgeValueForId(int numberId) const;
     Q_INVOKABLE int timingNumber(int numberId, int scoreSide) const;
@@ -41,6 +45,7 @@ class Lr2GameplayJudgeState : public QObject
   signals:
     void lastJudgeTiming1Changed();
     void lastJudgeTiming2Changed();
+    void lastJudgeTiming3Changed();
     void judgeNowValue1Changed();
     void judgeNowValue2Changed();
 
@@ -67,5 +72,5 @@ class Lr2GameplayJudgeState : public QObject
     void setJudgeNowValue(std::size_t side, int value);
 
     std::array<SideState, 2> m_sides;
-    std::array<int, 2> m_lastJudgeTimingByDisplaySide{};
+    std::array<int, 3> m_lastJudgeTimingByDisplaySide{};
 };

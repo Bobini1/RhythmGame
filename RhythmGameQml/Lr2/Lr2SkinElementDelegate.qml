@@ -78,9 +78,9 @@ Loader {
     readonly property bool prewarmFirstGameplayUse: !!elemLoader.screenRoot
         && elemLoader.screenRoot.gameplayScreenActive
         && (((elemLoader.dstTimer >= 42 && elemLoader.dstTimer <= 137)
-             || elemLoader.dstTimer === 446 || elemLoader.dstTimer === 447)
+             || elemLoader.dstTimer === 247 || (elemLoader.dstTimer >= 446 && elemLoader.dstTimer <= 448))
             || ((elemLoader.srcTimer >= 42 && elemLoader.srcTimer <= 137)
-                || elemLoader.srcTimer === 446 || elemLoader.srcTimer === 447))
+                || elemLoader.srcTimer === 247 || (elemLoader.srcTimer >= 446 && elemLoader.srcTimer <= 448)))
     readonly property int spriteStateOverrideKind: elementState.spriteStateOverrideKind
     readonly property bool usesSpriteStateOverride: elementState.usesSpriteStateOverride
     readonly property bool usesSpriteForceHidden: elementState.usesSpriteForceHidden
@@ -142,6 +142,7 @@ Loader {
     readonly property int elementTypeBarDistributionGraph: 13
     readonly property int elementTypeTimingChart: 14
     readonly property int elementTypeTimingVisualizer: 15
+    readonly property int elementTypePomyu: 16
     readonly property bool selectSearchInputElement: elemLoader.elementData.type === elemLoader.elementTypeText
         && elemLoader.selectSearchState
         && elemLoader.selectSearchState.isText(elemLoader.elementData.src)
@@ -262,6 +263,8 @@ Loader {
             return barDistributionGraphComponent;
         case elemLoader.elementTypeTimingChart:
             return timingChartComponent;
+        case elemLoader.elementTypePomyu:
+            return pomyuComponent;
         case elemLoader.elementTypeTimingVisualizer:
             return timingVisualizerComponent;
         default:
@@ -307,6 +310,20 @@ Loader {
     sourceComponent: componentForElement()
 
     Component {
+        id: pomyuComponent
+        Item {
+            Lr2PomyuLayer {
+                host: elemLoader.screenRoot
+                track: elemLoader.src
+                dsts: elemLoader.dsts
+                timerFire: elemLoader.dstTimerFire
+                skinScale: elemLoader.skinScale
+                options: elemLoader.elementActiveOptionsState
+            }
+        }
+    }
+
+    Component {
         id: imageComponent
         Item {
             id: imageComponentRoot
@@ -322,9 +339,7 @@ Loader {
                     nowJudgeSource.side,
                     nowJudgeSource.judgementIndex)
             readonly property int nowJudgeCombo: nowJudgeSprite
-                ? (nowJudgeSource.timer === 47
-                    ? elemLoader.screenRoot.gameplayJudgeCombo2
-                    : elemLoader.screenRoot.gameplayJudgeCombo1)
+                ? elemLoader.screenRoot.gameplayRegionCombo(nowJudgeSource.side)
                 : 0
             readonly property var nowJudgeDst: elemLoader.elementData.dsts && elemLoader.elementData.dsts.length > 0
                 ? elemLoader.elementData.dsts[0]

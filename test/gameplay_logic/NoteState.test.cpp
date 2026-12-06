@@ -158,6 +158,29 @@ TEST_CASE("SPEED viewport spans can reverse and collapse the playfield",
     CHECK(notes->rowCount({}) == 2);
 }
 
+TEST_CASE(
+  "A trailing note span retains past taps without moving the judgement line",
+  "[NoteState]")
+{
+    auto state =
+      gameplay_logic::GameplayState{ { makeColumn({ 0, 1, 2, 3, 4 }) },
+                                     makeBarLines({ 0, 1, 2, 3, 4 }) };
+    state.setPosition(2);
+    state.setVisiblePositionSpans(1, 1, 1.5);
+    auto* notes = state.getColumnFilters().front();
+    CHECK(notes->rowCount({}) == 3);
+    CHECK(notes->getBottomPosition() == 2);
+    CHECK(
+      notes->data(notes->index(0), gameplay_logic::ColumnState::BelowBottomRole)
+        .toBool());
+    CHECK_FALSE(
+      notes->data(notes->index(1), gameplay_logic::ColumnState::BelowBottomRole)
+        .toBool());
+    CHECK(state.getBarLineFilter()->rowCount({}) == 2);
+    state.setVisiblePositionSpans(1, 1);
+    CHECK(notes->rowCount({}) == 2);
+}
+
 TEST_CASE("belowBottom follows the viewport through the proxy model")
 {
     auto column =

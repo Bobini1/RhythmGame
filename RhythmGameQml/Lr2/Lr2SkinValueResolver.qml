@@ -948,6 +948,7 @@ QtObject {
             return root.laneEffectBottomNumber(2);
         case 100:
             return root.gameplayDisplayedScorePrint(1);
+        case 71:
         case 101:
             return root.gameplayExScore(s1);
         case 102:
@@ -961,7 +962,7 @@ QtObject {
         case 106:
             return root.gameplayTotalNotes(s1);
         case 107:
-            return Math.floor(Math.max(0, Math.min(100, root.gameplayGaugeValue(s1))));
+            return Math.floor(Math.max(0, root.gameplayGaugeValue(s1)));
         case 407:
             if (resolver.useLr2OolNumberSemantics()) {
                 return resolver.gameplayJudgePercentage(
@@ -1131,7 +1132,7 @@ QtObject {
         case 526:
             return root.gameplayLastJudgeTiming2;
         case 527:
-            return root.gameplayLastJudgeTiming1;
+            return root.gameplayLastJudgeTiming3;
         case 500:
         case 501:
         case 502:
@@ -2163,9 +2164,7 @@ QtObject {
 
     function numberValue(src: var) : var {
         if (src && src.nowCombo) {
-            return (src.side || (src.timer === 47 ? 2 : 1)) === 2
-                ? root.gameplayJudgeCombo2
-                : root.gameplayJudgeCombo1;
+            return root.gameplayRegionCombo(src.side || (src.timer === 47 ? 2 : 1));
         }
         let num = src ? (src.num || 0) : 0;
         return resolver.resolveNumber(num);

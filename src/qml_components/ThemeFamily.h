@@ -43,10 +43,12 @@ class ThemeFamily
 {
     Q_GADGET
     Q_PROPERTY(QString path READ getPath CONSTANT)
+    Q_PROPERTY(QString displayName MEMBER displayName CONSTANT)
     Q_PROPERTY(QVariantMap screens READ getScreensVariant CONSTANT)
     Q_PROPERTY(QMap<QString, QUrl> translations READ getTranslations CONSTANT)
 
   public:
+    QString displayName;
     auto getPath() const -> QString;
     auto getScreensVariant() const -> QVariantMap;
     auto getScreens() const -> const QMap<QString, Screen>&;

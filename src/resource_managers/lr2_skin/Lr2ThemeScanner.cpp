@@ -1,5 +1,6 @@
 #include "Lr2ThemeScanner.h"
 #include "gameplay_logic/lr2_skin/BeatorajaPopnSkin.h"
+#include "gameplay_logic/lr2_skin/PomyuCharacter.h"
 
 #include "gameplay_logic/lr2_skin/Lr2SkinDialect.h"
 #include "support/PathToQString.h"
@@ -306,7 +307,7 @@ customFileDefault(const std::filesystem::path& directory,
         }
 
         const auto& fileEntry = *iterator;
-        if (!fileEntry.is_regular_file()) {
+        if (!fileEntry.is_regular_file() && !fileEntry.is_directory()) {
             continue;
         }
 
@@ -531,6 +532,26 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
             if (defaultFile.isEmpty()) {
                 defaultFile = customFileDefault(absoluteDir, wildcard, {});
             }
+            if (typeId == 4 && wildcard == "*") {
+                const auto packs =
+                  gameplay_logic::lr2_skin::PomyuCharacter::choices(
+                    support::pathToQString(absoluteDir));
+                if (!packs.empty()) {
+                    // A POMYU selection is a pack name or Random. Preserve the
+                    // custom-file id so old per-skin settings still work.
+                    QJsonArray choices;
+                    auto names = packs;
+                    names.append("Random");
+                    for (const auto& value : names)
+                        choices.append(QJsonObject{
+                          { "value", value },
+                          { "name", QJsonObject{ { "en", value } } } });
+                    item["type"] = "choice";
+                    item["choices"] = choices;
+                    if (!packs.contains(defaultFile))
+                        defaultFile = packs.first();
+                }
+            }
             if (!defaultFile.isEmpty()) {
                 item["default"] = defaultFile;
             }
@@ -585,9 +606,9 @@ makeLr2Screen(const QUrl& wrapperUrl,
 
 auto
 scanThemeDirectory(const std::filesystem::path& themeDirectory)
-  -> QMap<QString, qml_components::ThemeFamily>
+  -> QMultiMap<QString, qml_components::ThemeFamily>
 {
-    auto themeFamilies = QMap<QString, qml_components::ThemeFamily>{};
+    auto themeFamilies = QMultiMap<QString, qml_components::ThemeFamily>{};
     try {
         for (const auto& lr2Entry :
              std::filesystem::recursive_directory_iterator(
@@ -655,6 +676,7 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory)
                 std::move(themeMap),
                 QMap<QString, QUrl>()
             };
+            themeFamily.displayName = title;
             themeFamilies.insert(familyName, themeFamily);
         }
     } catch (const std::exception& e) {

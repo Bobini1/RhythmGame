@@ -156,15 +156,6 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.maximumWidth: 420
 
-                                function themeDisplayName(name) {
-                                    const text = String(name);
-                                    if (!text.toLowerCase().endsWith(".lr2skin)")) {
-                                        return text;
-                                    }
-                                    const filenameStart = text.lastIndexOf(" (");
-                                    return filenameStart === -1 ? text : text.slice(0, filenameStart);
-                                }
-
                                 function baseScreenForAlias(screen) {
                                     if (screen === "k5") {
                                         return "k7";
@@ -209,14 +200,19 @@ ColumnLayout {
                                 }
 
                                 property var themeChoices: {
-                                    let themeFamilies = Rg.themes.availableThemeFamilies;
-                                    let choices = [];
-                                    for (let [name, family] of Object.entries(themeFamilies)) {
+                                    const themeFamilies = Rg.themes.availableThemeFamilies;
+                                    const choices = [];
+                                    const counts = new Map();
+                                    for (const [name, family] of Object.entries(themeFamilies)) {
                                         if (shouldShowTheme(themeFamilies, family, modelData)) {
-                                            choices.push({
-                                                label: themeDisplayName(name),
-                                                name: name
-                                            });
+                                            const label = family.displayName || name;
+                                            counts.set(label, (counts.get(label) || 0) + 1);
+                                            choices.push({ label: label, name: name });
+                                        }
+                                    }
+                                    for (const choice of choices) {
+                                        if (counts.get(choice.label) > 1) {
+                                            choice.label = choice.name;
                                         }
                                     }
                                     return choices;

@@ -11,6 +11,8 @@
 #include "resource_managers/GaugeFactory.h"
 #include "gameplay_logic/rules/Lr2Gauge.h"
 #include <QQmlExpression>
+#include <QVideoSink>
+#include <QQmlPropertyMap>
 #include "resource_managers/lr2_skin/Lr2ThemeScanner.h"
 #include "support/TimingWindowsFromHash.h"
 #include "sounds/AudioPlayer.h"
@@ -23,6 +25,10 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <QFile>
 #include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMap>
 #include <QEventLoop>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -145,6 +151,46 @@ Lr2GrooveGaugeRenderer {
     bar->setProperty("skinTime", 7505);
     CHECK(number("animationStep") >= 0);
     CHECK(number("animationStep") <= 3);
+}
+
+TEST_CASE("Beatoraja signed timing fits the declared digit count",
+          "[qml][LegacyGameplay][pms]")
+{
+    registerLegacySkinTypes();
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(R"(
+import QtQuick
+import RhythmGameQml.Lr2
+Lr2NumberRenderer {
+    property bool json: true
+    srcData: ({div_x: 12, div_y: 2, keta: 4, align: 0, zeropadding: 0,
+               signWithinDigits: json})
+})", QUrl());
+    INFO(component.errorString().toStdString());
+    REQUIRE(component.isReady());
+    std::unique_ptr<QObject> number(component.create());
+    REQUIRE(number);
+    const auto frames = [&](int value) {
+        number->setProperty("value", value);
+        QMap<int, int> digits;
+        auto children = qobject_cast<QQuickItem*>(number.get())->childItems();
+        for (int i = 0; i < children.size(); ++i) {
+            auto* child = children.at(i);
+            children.append(child->childItems());
+            if (child->property("signSlot").isValid()) {
+                digits.insert(child->property("digitSlot").toInt(),
+                              child->property("frameIndex").toInt());
+            }
+        }
+        return digits.values();
+    };
+    CHECK(frames(7) == QList<int>{ -1, -1, 11, 7 });
+    CHECK(frames(-20) == QList<int>{ -1, 23, 2, 0 });
+    CHECK(frames(123) == QList<int>{ 11, 1, 2, 3 });
+    CHECK(frames(1234) == QList<int>{ 1, 2, 3, 4 });
+    number->setProperty("json", false);
+    CHECK(frames(-20) == QList<int>{ 23, 22, 22, 2, 0 });
 }
 
 TEST_CASE("Legacy sprites keep image crops stable during hits",
@@ -272,6 +318,9 @@ checkLegacyGameplay(bool autoplay, bool popn)
                                              directory.path());
     const auto external =
       popn ? qEnvironmentVariable("RHYTHMGAME_TEST_POPN_SKIN") : QString{};
+    const auto character = popn && !external.isEmpty()
+                             ? qEnvironmentVariable("RHYTHMGAME_TEST_POMYU")
+                             : QString{};
     const auto skinPath =
       external.isEmpty() ? directory.filePath("play.lr2skin") : external;
     qml_components::Screen legacyScreen(
@@ -295,6 +344,73 @@ checkLegacyGameplay(bool autoplay, bool popn)
             }
         }
         REQUIRE(matched);
+        if (!autoplay && external.endsWith("/P-Play/play_9.lr2skin")) {
+            using gameplay_logic::lr2_skin::Lr2SkinParser;
+            const auto items =
+              QJsonDocument::fromJson(legacyScreen.getSettingsData().toUtf8())
+                .object()["items"]
+                .toArray();
+            REQUIRE(items.size() == 28);
+            const auto definition = Lr2SkinParser::compile(external);
+            const auto skinDir = QFileInfo(external).dir();
+            QFile header(external);
+            REQUIRE(header.open(QIODevice::ReadOnly));
+            int index = 0;
+            while (!header.atEnd()) {
+                const auto row = header.readLine().trimmed().split(',');
+                if (row.first() != "#CUSTOMOPTION" &&
+                    row.first() != "#CUSTOMFILE")
+                    continue;
+                REQUIRE(index < items.size());
+                const auto item = items.at(index++).toObject();
+                const auto id = item["id"].toString();
+                CAPTURE(id);
+                if (row.first() == "#CUSTOMFILE") {
+                    const auto folder =
+                      skinDir.filePath(item["path"].toString());
+                    const auto selected = item["default"].toString();
+                    REQUIRE_FALSE(selected.isEmpty());
+                    CHECK(QFileInfo::exists(QDir(folder).filePath(selected)));
+                    continue;
+                }
+                const auto choices = item["choices"].toArray();
+                for (int i = 0; i < choices.size(); ++i) {
+                    const auto value =
+                      choices.at(i).toObject()["value"].toString();
+                    CAPTURE(value);
+                    const auto skin =
+                      Lr2SkinParser::materialize(definition, { { id, value } });
+                    CHECK(skin.activeOptions.contains(row.at(2).toInt() + i));
+                    CHECK(skin.playOptions.judgeRegions == 3);
+                    CHECK(skin.finishMargin == 0);
+                    CHECK(skin.playOptions.noteExpansionWidth ==
+                          (id == "sequence" && value == "BM" ? 100 : 115));
+                    CHECK(skin.playOptions.judgeTimer ==
+                          (id == "lost" && value == "ON" ? -1 : 2));
+                }
+            }
+            CHECK(index == items.size());
+            const auto selected =
+              Lr2SkinParser::materialize(definition,
+                                         { { "character_1p", "Aoi-S-1P.png" },
+                                           { "character_2p", "Aoi-S-2P.png" },
+                                           { "use_stage_file", "OFF" },
+                                           { "back_ground", "Rain-S.png" } });
+            const auto usesImage = [&](int group, const QString& file) {
+                for (const auto& element : selected.elements) {
+                    const auto src =
+                      element.src
+                        .value<gameplay_logic::lr2_skin::Lr2SrcImage>();
+                    if (src.gr == group && src.source.endsWith(file))
+                        return true;
+                }
+                return false;
+            };
+            CHECK((usesImage(1, "main.png") || usesImage(1, "main2.png")));
+            CHECK(usesImage(11, "Rain-S.png"));
+            CHECK(usesImage(13, "Aoi-S-1P.png"));
+            CHECK(usesImage(14, "Aoi-S-2P.png"));
+        }
     }
     const QMap<QString, qml_components::ThemeFamily> families{
         { "Default",
@@ -315,6 +431,21 @@ checkLegacyGameplay(bool autoplay, bool popn)
                                          &assets);
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile);
+    if (!character.isEmpty()) {
+        auto* screens = profile->getVars()
+                          ->getThemeVars()
+                          ->value("k9")
+                          .value<QQmlPropertyMap*>();
+        REQUIRE(screens);
+        auto* vars = screens->value("Default").value<QQmlPropertyMap*>();
+        REQUIRE(vars);
+        const QString prefix =
+          external.endsWith(".json") ? "pomyu_chara_" : "character_pomyu_";
+        REQUIRE(vars->contains(prefix + "1p"));
+        REQUIRE(vars->contains(prefix + "2p"));
+        vars->insert(prefix + "1p", character);
+        vars->insert(prefix + "2p", "Muni");
+    }
     if (popn) {
         profile->getVars()->getGeneralVars()->setGaugeMode(
           resource_managers::GaugeMode::Exclusive);
@@ -328,9 +459,19 @@ checkLegacyGameplay(bool autoplay, bool popn)
                               &scheduler,
                               QUrl("wss://arena.example.test"),
                               "test");
+    const bool lightPop = external.endsWith("/OA_LP/play_9.lr2skin");
+    if (popn) {
+        QImage frame(256, 256, QImage::Format_RGB32);
+        frame.fill(QColor("#285690"));
+        REQUIRE(frame.save(directory.filePath("panel.png")));
+        profile->getVars()->getGeneralVars()->setBgaSize(autoplay ? 1 : 0);
+        if (lightPop)
+            profile->getVars()->getGeneralVars()->setScoreGraphEnabled(false);
+    }
     resource_managers::ChartFactory factory(&audio, &input, &assets);
     auto components = resource_managers::ChartDataFactory{}.loadChartData(
-      popn ? "#TITLE PMS\n#BPM 120\n#00024:0001\n#00025:0001\n#00111:01\n"
+      popn ? "#TITLE PMS\n#BPM 120\n#BMP01 "
+             "panel.png\n#00004:01\n#00024:0001\n#00025:0001\n#00111:01\n"
            : "#TITLE Legacy scoring\n#BPM 120\n#00011:0001\n#00118:01\n"
              "#00251:01\n#00351:01\n"
              "#00252:01\n#00352:01\n#00253:01\n#00353:01\n",
@@ -388,10 +529,46 @@ checkLegacyGameplay(bool autoplay, bool popn)
     QFile skin(directory.filePath("play.lr2skin"));
     REQUIRE(skin.open(QIODevice::WriteOnly));
     if (popn) {
-        skin.write("#INFORMATION,4,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n#IMAGE,"
-                   "atlas.png\n"
-                   "#SRC_GROOVEGAUGE,0,0,0,0,60,10,6,1,0,0,0,0,24,3,0,1500\n"
-                   "#DST_GROOVEGAUGE,0,0,10,430,240,10,0,128,255,255,255,1,0,0,0\n");
+        skin.write(
+          "#INFORMATION,4,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n#IMAGE,"
+          "atlas.png\n"
+          "#SRC_GROOVEGAUGE,0,0,0,0,60,10,6,1,0,0,0,0,24,3,0,1500\n"
+          "#DST_GROOVEGAUGE,0,0,10,430,240,10,0,128,255,255,255,1,0,0,0\n");
+        skin.write(
+          "#SRC_BGA,0,0,0,0,0,0,0,0,0,0,0,0,0\n"
+          "#DST_BGA,0,0,0,100,64,64,0,255,255,255,255,0,0,0,0,0,0,0,0,0\n"
+          "#SRC_BGA,0,0,0,0,0,0,0,0,0,0,0,0,0\n"
+          "#DST_BGA,0,0,540,100,64,64,0,255,255,255,255,0,0,0,0,0,0,0,0,0\n"
+          "#SRC_IMAGE,0,0,0,0,10,10,1,1,0,0,0,0,0\n"
+          "#DST_IMAGE,0,0,508,77,104,26,0,255,255,255,255,1,0,0,0,0,0,200,0,"
+          "0\n");
+        QFile chp(directory.filePath("test.chp"));
+        REQUIRE(chp.open(QIODevice::WriteOnly));
+        chp.write("#CharBMP\tatlas.png\n#Size\t10\t10\n#Anime\t100\n"
+                  "#01\t0\t0\t10\t10\n#02\t10\t0\t10\t10\n"
+                  "#Patern\t01\t0102\n#Pattern\t06\t0201\n"
+                  "#Pattern\t07\t0102\n#Pattern\t10\t0102\n"
+                  "#Pattern\t14\t0102\n#Pattern\t17\t0102\n");
+        chp.close();
+        skin.write(
+          "#DST_PM_CHARA_1P,420,100,60,60,1,0,test.chp\n"
+          "#DST_PM_CHARA_2P,500,100,60,60,1,0,test.chp\n"
+          "#DST_PM_CHARA_ANIMATION,420,200,60,60,1,9,909,0,0,0,0,test.chp\n"
+          "#SRC_PM_CHARA_IMAGE,1,0,test.chp\n"
+          "#DST_PM_CHARA_IMAGE,0,0,500,200,60,60,0,255,255,255,255,1,0,0,0\n");
+        for (int region = 1; region <= 3; ++region) {
+            skin.write(
+              QString("#SRC_NOWJUDGE_%1P,5,0,0,0,10,10,1,1,0,%2,1\n"
+                      "#DST_NOWJUDGE_%1P,5,0,30,200,10,10,0,255,255,255,255,1,"
+                      "0,0,0,-1,%2\n"
+                      "#SRC_NOWCOMBO_%1P,5,0,0,0,100,10,10,1,0,%3,0,1,7\n"
+                      "#DST_NOWCOMBO_%1P,5,0,0,10,10,10,0,255,255,255,255,1,0,"
+                      "0,0,-1,%3\n")
+                .arg(region)
+                .arg(region == 3 ? 247 : 45 + region)
+                .arg(445 + region)
+                .toUtf8());
+        }
         for (int lane = 1; lane <= 9; ++lane)
             skin.write(QString("#SRC_NOTE,%1,0,0,0,10,10,1,1,0,0\n#DST_NOTE,%1,"
                                "0,%2,400,30,10,0,255,255,255,255,1,0,0,0\n")
@@ -427,6 +604,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
     skin.close();
     QImage atlas(100, 10, QImage::Format_RGBA8888);
     atlas.fill(Qt::white);
+    atlas.setPixelColor(99, 9, Qt::magenta);
     REQUIRE(atlas.save(directory.filePath("atlas.png")));
     QStringList warnings;
     QObject::connect(
@@ -522,15 +700,133 @@ Item {
             REQUIRE_FALSE(expression.hasError());
             return value.toInt();
         };
-        CHECK(eval("skinModelRef.noteDsts.filter(x => x && x.length).length") ==
-              9);
-        CHECK(eval("gameplayEngineColumnForLr2Lane(9)") == 9);
+        // LR2 STANDARD's wide layouts also declare an unused scratch lane.
+        CHECK(eval("gameplayEngineColumnForLr2Lane(0)") == -1);
         CHECK(eval("gameplayKeyOnTimerForKey(8)") == 108);
-        CHECK(eval("gameplayHitDisplaySide(1,9)") == 1);
+        const bool ec = external.endsWith("/P-Play/play_9.lr2skin");
+        if (lightPop || external.isEmpty()) {
+            REQUIRE(QTest::qWaitFor(
+              [&] { return eval("runtimeActiveOptions.includes(200)"); }, 200));
+            auto children = qobject_cast<QQuickItem*>(screen)->childItems();
+            int activePanels = 0;
+            for (int i = 0; i < children.size(); ++i) {
+                auto* child = children.at(i);
+                children.append(child->childItems());
+                auto* sink = child->property("baseSink").value<QVideoSink*>();
+                if (!sink || !child->property("hasRenderableState").toBool())
+                    continue;
+                ++activePanels;
+                CHECK(sink->videoFrame().isValid());
+            }
+            CHECK(activePanels == (lightPop && !autoplay ? 4 : 2));
+        }
+        if (external.isEmpty() || !character.isEmpty()) {
+            CHECK(eval("skinModelRef.pomyuCycles.length") == 8);
+            CHECK(eval("skinModelRef.pomyuCycles[0]") > 1);
+            CHECK(eval("skinModelRef.pomyuCycles[5]") > 1);
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(909) >= 0"));
+            auto visibleLayers = [&] {
+                auto children = qobject_cast<QQuickItem*>(screen)->childItems();
+                int count = 0;
+                for (int i = 0; i < children.size(); ++i) {
+                    auto* child = children.at(i);
+                    children.append(child->childItems());
+                    if (child->isVisible() && child->width() > 0 &&
+                        child->property("placement").isValid() &&
+                        child->property("frameIndex").isValid())
+                        ++count;
+                }
+                return count;
+            };
+            CHECK(QTest::qWaitFor([&] { return visibleLayers() >= 2; }, 200));
+            if (external.isEmpty()) {
+                CHECK(QTest::qWaitFor(
+                  [&] {
+                      return eval(
+                        "skinTimerStateRef.gameplayTimerFireTime(901) >= 0 && "
+                        "skinTimerStateRef.gameplayTimerFireTime(907) >= 0");
+                  },
+                  350));
+            }
+        }
+        const int regions = eval("skinModelRef.judgeRegions");
+        if (external.isEmpty() || ec || external.endsWith("/play9.json"))
+            CHECK(regions == 3);
+        for (int lane = 1; lane <= 9; ++lane) {
+            const int column = lane <= 7 ? lane - 1 : lane;
+            CAPTURE(lane, column);
+            CHECK(
+              eval(QString("skinModelRef.noteDsts[%1].length > 0").arg(lane)));
+            CHECK(
+              eval(QString("gameplayEngineColumnForLr2Lane(%1)").arg(lane)) ==
+              column);
+            CHECK(eval(QString("gameplayHitDisplaySide(1,%1)").arg(column)) ==
+                  (regions == 3 ? (lane - 1) / 3 + 1 : 1));
+        }
+        if (regions == 3) {
+            CHECK(eval("gameplayJudgeCombo3") == 2);
+            CHECK(eval("gameplayLastJudgement3") == 5);
+            CHECK(eval("gameplayJudgeSkinTime3 >= 0"));
+            CHECK(eval("gameplayJudgeCombo1") == 0);
+            CHECK(eval("gameplayJudgeCombo2") == 0);
+            CHECK(
+              eval("(() => { const t = {}; addGameplayTimers(t); "
+                   "return t[247] >= 0 && t[448] >= 0 && !(446 in t); })()"));
+            if (ec || external.endsWith("/play9.json")) {
+                const auto hasRightCombo = [&] {
+                    auto children =
+                      qobject_cast<QQuickItem*>(screen)->childItems();
+                    for (int i = 0; i < children.size(); ++i) {
+                        auto* child = children.at(i);
+                        children.append(child->childItems());
+                        if (child->property("nowComboSide").toInt() == 3 &&
+                            !child->property("hiddenByNowCombo").toBool() &&
+                            child->property("currentNumberValue").toInt() ==
+                              2 &&
+                            child->isVisible())
+                            return true;
+                    }
+                    return false;
+                };
+                CHECK(QTest::qWaitFor(hasRightCombo, 250));
+            }
+            // A separate centre hit moves only the combo, leaving the
+            // independent right-hand judgement and timing intact.
+            eval("updateGameplayHitTimers(2,1,4,-1,0,false,4,-20000000)");
+            CHECK(eval("gameplayJudgeCombo2") == 2);
+            CHECK(eval("gameplayJudgeCombo3") == 0);
+            CHECK(eval("gameplayLastJudgement3") == 5);
+            CHECK(eval("gameplayLastJudgeTiming2") == 20);
+            CHECK(
+              eval("(() => { const t = {}; addGameplayTimers(t); "
+                   "return t[247] >= 0 && t[447] >= 0 && !(448 in t); })()"));
+        }
+        if (external.endsWith("/beatoraja-default/play9.json")) {
+            CHECK(eval("skinModelRef.noteExpansionWidth") == 115);
+            CHECK(eval("skinModelRef.noteExpansionHeight") == 112);
+            CHECK(eval("skinModelRef.missedNoteY") == 636);
+            CHECK(eval("resolveGameplayNumberValue({num:71})") == 4);
+            CHECK(eval("resolveGameplayNumberValue({num:107})") == 120);
+        }
+        if (ec) {
+            CHECK(eval("gameplayNowJudgeSourceMatches(3,6)"));
+            CHECK_FALSE(eval("gameplayNowJudgeSourceMatches(3,5)"));
+            CHECK(eval("skinModelRef.finishMargin") ==
+                  (character.isEmpty() ? 0 : 5000));
+            CHECK(eval("skinModelRef.judgeTimer") == 2);
+            CHECK(eval("skinModelRef.noteExpansionWidth") == 115);
+            CHECK(eval("skinModelRef.noteExpansionHeight") == 112);
+            eval("updateGameplayHitTimers(3,1,9,-1,0,false,4,30000000)");
+            eval("refreshGameplayRuntimeActiveOptions()");
+            CHECK(eval("runtimeActiveOptions.includes(1262)"));
+            CHECK(eval("runtimeActiveOptions.includes(1363)"));
+            CHECK_FALSE(eval("runtimeActiveOptions.includes(1243)"));
+        }
         CHECK(eval("gameplayLr2LaneForHitTimer(59)") == 9);
         CHECK(eval("gameplayLr2LaneForLongNoteTimer(78)") == 8);
         CHECK(eval("gameplayParseKeymodeOption(9,165)") == 169);
-        if (external.isEmpty() || external.endsWith("/default/play9.json")) {
+        if (external.isEmpty() || external.endsWith("/default/play9.json") ||
+            external.endsWith("/beatoraja-default/play9.json")) {
             auto children = qobject_cast<QQuickItem*>(screen)->childItems();
             QQuickItem* gauge = nullptr;
             QQuickItem* tip = nullptr;
@@ -579,7 +875,18 @@ Item {
             tapAt(2000);
             REQUIRE(QTest::qWaitFor([&] { return score->getPoints() == 6; }));
             CHECK(score->getCombo() == 1);
+            CHECK(eval("gameplayJudgeCombo1") == 1);
+            CHECK(eval("gameplayJudgeCombo2") == 0);
+            CHECK(eval("gameplayJudgeCombo3") == 0);
             CHECK(score->getResult()->getClearType() == "NORMAL");
+        }
+        if (ec && !character.isEmpty() && autoplay) {
+            eval("scheduleGameplayFinishedTransition()");
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(908) >= 0"));
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(909) < 0"));
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(900) < 0"));
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(905) < 0"));
+            eval("cancelGameplayFinishedTransition()");
         }
         for (auto size : { QSize(1280, 720), QSize(800, 600) }) {
             window.resize(size);

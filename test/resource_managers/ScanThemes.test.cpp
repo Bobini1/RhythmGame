@@ -137,6 +137,74 @@ TEST_CASE("Theme discovery isolates invalid settings", "[themes]")
     CHECK(themes.size() == 1);
 }
 
+TEST_CASE("Imported skins with matching titles and filenames retain separate "
+          "selections",
+          "[themes][lr2]")
+{
+    QTemporaryDir tempDir;
+    const auto root = makeThemesRoot(tempDir);
+    const auto installed = root / "installed";
+    const auto user = root / "user";
+    writeLr2Skin(
+      installed / "Classic" / "Blue" / "Play" / "game.lr2skin", 4, "Nine");
+    writeLr2Skin(
+      installed / "Classic" / "Red" / "Play" / "game.lr2skin", 4, "Nine");
+    writeLr2Skin(user / "Gold" / "game.lr2skin", 4, "Nine");
+    writeLr2Skin(user / "Silver" / "game.lr2skin", 4, "Nine");
+
+    const auto themes = resource_managers::scanThemes(installed, user);
+    REQUIRE(themes.size() == 4);
+    const QString oldKey = "Nine (game.lr2skin)";
+    REQUIRE(themes.contains(oldKey));
+    CHECK(themes[oldKey].displayName == "Nine (Gold)");
+    QStringList labels;
+    const auto configPath = root / "profile.json";
+    for (const auto& [key, family] : themes.asKeyValueRange()) {
+        labels.append(family.displayName);
+        CHECK_FALSE(key.contains('/'));
+        CHECK_FALSE(key.contains('\\'));
+        auto config =
+          std::unique_ptr<QQmlPropertyMap>(support::createQmlPropertyMap());
+        config->insert("k9", key);
+        resource_managers::writeConfig(configPath, *config);
+        const auto rescanned = resource_managers::scanThemes(installed, user);
+        config->insert("k9", "Default");
+        resource_managers::readConfig(configPath, *config, rescanned);
+        const auto restored = config->value("k9").toString();
+        REQUIRE(restored == key);
+        CHECK(rescanned[restored].getScreens()["k9"].getCsvPath() ==
+              family.getScreens()["k9"].getCsvPath());
+    }
+    labels.sort();
+    const QStringList expected{
+        "Nine (Blue/Play)", "Nine (Gold)", "Nine (Red/Play)", "Nine (Silver)"
+    };
+    CHECK(labels == expected);
+}
+
+TEST_CASE("A user PMS JSON skin overrides the bundled copy at the same relative path",
+          "[themes][lr2]")
+{
+    QTemporaryDir tempDir;
+    const auto root = makeThemesRoot(tempDir);
+    const auto json =
+      R"({"type":4,"name":"beatoraja default","note":{"dst":[{},{},{},{},{},{},{},{},{}],"note":[0,1,2,3,4,5,6,7,8]}})";
+    for (const auto* origin : { "bundled", "user" })
+        writeLr2SkinBytes(root / origin / "Default9" / "play9.json", json);
+
+    const auto single = resource_managers::scanThemes(root / "bundled");
+    const QString key = "beatoraja default (play9.json)";
+    REQUIRE(single.contains(key));
+    CHECK(single[key].displayName == "beatoraja default");
+    const auto themes =
+      resource_managers::scanThemes(root / "bundled", root / "user");
+    REQUIRE(themes.size() == 1);
+    REQUIRE(themes.contains(key));
+    CHECK(themes[key].displayName == "beatoraja default");
+    CHECK(support::qStringToPath(themes[key].getScreens()["k9"].getCsvPath()) ==
+          root / "user" / "Default9" / "play9.json");
+}
+
 TEST_CASE("LR2 skin scanner skips unsupported beatoraja keymodes",
           "[themes][lr2]")
 {
