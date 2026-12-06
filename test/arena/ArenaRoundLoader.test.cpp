@@ -19,7 +19,9 @@ namespace {
 auto
 makeChart(QString sha256 = QString(64, QChar(u'a')),
           QString md5 = QString(32, QChar(u'b')),
-          QList<qint64> randomSequence = { 2, 1, 7 })
+          QList<qint64> randomSequence = { 2, 1, 7 },
+          gameplay_logic::ChartData::Keymode mode =
+            gameplay_logic::ChartData::Keymode::K7)
   -> std::unique_ptr<gameplay_logic::ChartData>
 {
     return std::make_unique<gameplay_logic::ChartData>(
@@ -55,7 +57,7 @@ makeChart(QString sha256 = QString(64, QChar(u'a')),
       0,
       std::move(sha256),
       std::move(md5),
-      gameplay_logic::ChartData::Keymode::K7,
+      mode,
       QList<QList<qint64>>{},
       QList<gameplay_logic::BpmChange>{},
       0);
@@ -189,6 +191,17 @@ TEST_CASE("ArenaRoundLoader builds the immutable chart snapshot",
     CHECK(result->randomSequence == QVector<qint64>{ 3, 1, 4 });
     CHECK(result->laneSeed == QStringLiteral("0123456789abcdef"));
     CHECK(result->randomizationVersion == 1);
+}
+
+TEST_CASE("ArenaRoundLoader preserves PMS key mode",
+          "[arena][ArenaRoundLoader]")
+{
+    auto loader = testLoader([] { return defaultConfig(); });
+    auto chart = makeChart(
+      QString(64, QChar(u'a')), {}, {}, gameplay_logic::ChartData::Keymode::K9);
+    const auto result = loader->buildSelection(chart.get());
+    REQUIRE(result.has_value());
+    CHECK(result->keyMode == 9);
 }
 
 TEST_CASE("ArenaRoundLoader rejects invalid selection inputs",

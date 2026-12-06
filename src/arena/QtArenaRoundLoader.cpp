@@ -315,7 +315,7 @@ QtArenaRoundLoader::buildSelection(gameplay_logic::ChartData* chart)
         return std::unexpected(ArenaSelectionBuildFailure::InvalidChart);
     }
     const auto keyMode = static_cast<int>(chart->getKeymode());
-    if (keyMode != 5 && keyMode != 7 && keyMode != 10 && keyMode != 14) {
+    if (!isSupportedKeyMode(keyMode)) {
         return std::unexpected(ArenaSelectionBuildFailure::InvalidChart);
     }
     const auto& sequence = chart->getRandomSequence();

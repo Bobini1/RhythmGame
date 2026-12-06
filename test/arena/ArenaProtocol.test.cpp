@@ -927,6 +927,19 @@ TEST_CASE("ArenaProtocol consumes every canonical Phase 2 text golden",
               ProtocolFailureCode::MalformedMessage);
     }
     CHECK(strictServerTypes == serverTypes);
+
+    auto changed = serverGoldens.value(QStringLiteral("selection_changed"));
+    auto data = changed.value(QStringLiteral("data")).toObject();
+    auto selection = data.value(QStringLiteral("selection")).toObject();
+    selection.insert(QStringLiteral("keyMode"), 9);
+    selection.insert(QStringLiteral("dpMode"), QStringLiteral("off"));
+    data.insert(QStringLiteral("selection"), selection);
+    changed.insert(QStringLiteral("data"), data);
+    const auto decoded = decodeServerMessage(compact(changed));
+    const auto* pms = messageAs<SelectionChanged>(decoded);
+    REQUIRE(pms != nullptr);
+    REQUIRE(pms->selection.has_value());
+    CHECK(pms->selection->keyMode == 9);
 }
 
 TEST_CASE("ArenaProtocol consumes every canonical Phase 3 text golden",
@@ -1096,6 +1109,12 @@ TEST_CASE("ArenaProtocol validates deterministic selection and result unions",
     };
     CHECK(std::holds_alternative<QString>(encodeClientMessage(command)));
 
+    command.selection.keyMode = 9;
+    CHECK(std::holds_alternative<QString>(encodeClientMessage(command)));
+    command.selection.keyMode = 8;
+    CHECK(encodeFailureCode(encodeClientMessage(command)) ==
+          ProtocolFailureCode::MalformedMessage);
+    command.selection = validSelection();
     command.selection.randomSequence.fill(1, MaxRandomSequenceEntries + 1);
     CHECK(encodeFailureCode(encodeClientMessage(command)) ==
           ProtocolFailureCode::MalformedMessage);

@@ -807,7 +807,7 @@ parseSelection(const QJsonObject& object) -> SelectionSnapshot
         fail();
     }
     const auto keyMode = requiredSafeInteger(object, "keyMode", true);
-    if (keyMode != 5 && keyMode != 7 && keyMode != 10 && keyMode != 14) {
+    if (!isSupportedKeyMode(keyMode)) {
         fail();
     }
     result.keyMode = static_cast<int>(keyMode);
@@ -841,8 +841,7 @@ encodeSelection(const SelectionSnapshot& selection) -> QJsonObject
                                            MaxSelectionMetadataCodePoints) ||
         !validPossiblyEmptyCodePointString(selection.artist,
                                            MaxSelectionMetadataCodePoints) ||
-        (selection.keyMode != 5 && selection.keyMode != 7 &&
-         selection.keyMode != 10 && selection.keyMode != 14) ||
+        !isSupportedKeyMode(selection.keyMode) ||
         selection.randomSequence.size() > MaxRandomSequenceEntries ||
         !isLowerHex(selection.laneSeed, LaneSeedCharacters) ||
         selection.randomizationVersion != 1) {

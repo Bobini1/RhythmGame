@@ -266,6 +266,12 @@ enum class FatalErrorCode
     MalformedInventory,
 };
 
+constexpr auto
+isSupportedKeyMode(qint64 mode) -> bool
+{
+    return mode == 5 || mode == 7 || mode == 9 || mode == 10 || mode == 14;
+}
+
 struct SelectionSnapshot
 {
     QString sha256;

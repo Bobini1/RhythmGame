@@ -323,6 +323,21 @@ TEST_CASE("ArenaGameplaySource samples bounded P1 runner state",
     CHECK(sampled->gauge.valueMilli == 81'000);
 }
 
+TEST_CASE("ArenaGameplaySource normalizes PMS at the exact clear threshold",
+          "[arena][ArenaGameplaySource]")
+{
+    auto fixture = makeRunner({
+      new FixedGauge(QStringLiteral("NORMAL"), 120.0, 85.0, 85.0),
+      new FixedGauge(QStringLiteral("EASY"), 120.0, 90.0, 85.0),
+    });
+    arena::QtArenaGameplaySource source;
+    REQUIRE(source.attach(fixture.runner.get()).has_value());
+    const auto sampled = source.sample(1);
+    REQUIRE(sampled.has_value());
+    CHECK(sampled->gauge.type == arena::GaugeType::Normal);
+    CHECK(sampled->gauge.valueMilli == 70'833);
+}
+
 TEST_CASE("ArenaGameplaySource maps every public gauge and progress edge",
           "[arena][ArenaGameplaySource]")
 {
