@@ -12,7 +12,7 @@ var searchData=
   ['scratchalgorithmclassic_9',['ScratchAlgorithmClassic',['../classinput_1_1AnalogAxisConfig.html#a531d303c03fc0e20819caa30ab2849c2ac3ad1e5561c56cbf0aea47b1c069c27f',1,'input::AnalogAxisConfig']]],
   ['select1_10',['Select1',['../namespaceinput.html#a89dbd5c89689deb9b22511daf93d97b1a75b57f54c33ba3b05706cd9552ad95ce',1,'input']]],
   ['select2_11',['Select2',['../namespaceinput.html#a89dbd5c89689deb9b22511daf93d97b1ab07d35fe7bfcd47ab069247c6fd0f900',1,'input']]],
-  ['selectinfoclock_12',['selectinfoclock',['../classLr2TimelineState.html#af6b0f396292eb6a9c861bee3329d0ce9af83f252d7162c68db9f3ddcbd6a77a39',1,'Lr2TimelineState::SelectInfoClock'],['../namespacelr2skin_1_1runtime.html#a05647d294875cca35ca54a58510fcc71a796e01960f165401a6d2cdfec14ddea2',1,'lr2skin::runtime::SelectInfoClock']]],
+  ['selectinfoclock_12',['selectinfoclock',['../namespacelr2skin_1_1runtime.html#a05647d294875cca35ca54a58510fcc71a796e01960f165401a6d2cdfec14ddea2',1,'lr2skin::runtime::SelectInfoClock'],['../classLr2TimelineState.html#af6b0f396292eb6a9c861bee3329d0ce9af83f252d7162c68db9f3ddcbd6a77a39',1,'Lr2TimelineState::SelectInfoClock']]],
   ['selecting_13',['Selecting',['../namespacearena.html#ac95a2e5414fb5d6eb5a0ba5cbfb86432a7df03dec0845db7d2b8df32c4d3532cb',1,'arena']]],
   ['selectionnotcommon_14',['SelectionNotCommon',['../namespacearena.html#a15055e86288adba1f2093fadfbd4efbda1b20556f17f5f1a706df4cb0657105eb',1,'arena']]],
   ['selectionstale_15',['SelectionStale',['../namespacearena.html#a15055e86288adba1f2093fadfbd4efbdac91af21db07e47206ae76a8996b16634',1,'arena']]],
@@ -37,10 +37,11 @@ var searchData=
   ['start_34',['Start',['../namespaceresource__managers_1_1hi__speed__fix.html#ac715382b9422d7bab66ac00314eb3e7eaa6122a65eaa676f700ae68d393054a37',1,'resource_managers::hi_speed_fix']]],
   ['start1_35',['Start1',['../namespaceinput.html#a89dbd5c89689deb9b22511daf93d97b1a0671fc9271064f54ba99fb7af287a55c',1,'input']]],
   ['start2_36',['Start2',['../namespaceinput.html#a89dbd5c89689deb9b22511daf93d97b1a171aaabd2a163a8e5cbcda2c2b23c64f',1,'input']]],
-  ['staticlongnotecandidaterole_37',['StaticLongNoteCandidateRole',['../classgameplay__logic_1_1ColumnState.html#a3412f4a915ceff6aa5db4d864c4b0f4aac7dcd260bceb977b2f65cfd8009abac2',1,'gameplay_logic::ColumnState']]],
-  ['subartistrole_38',['SubartistRole',['../classLr2SelectItemModel.html#a1846b901a9b01848a923c1a878412167af741e1114dc00235a8ccfcc1cc33fd7c',1,'Lr2SelectItemModel']]],
-  ['submitted_39',['Submitted',['../classgameplay__logic_1_1BmsScore.html#a884ea7325dac70efb1ae5d5ddd9f028ea5c835c22429f25992b4371691ecde1a4',1,'gameplay_logic::BmsScore']]],
-  ['submitting_40',['Submitting',['../classgameplay__logic_1_1BmsScore.html#a884ea7325dac70efb1ae5d5ddd9f028ea37096d4c09162577c84ef58296a375f8',1,'gameplay_logic::BmsScore']]],
-  ['subtitlerole_41',['SubtitleRole',['../classLr2SelectItemModel.html#a1846b901a9b01848a923c1a878412167af3d69f9074c75267b05fdc02599b1b7d',1,'Lr2SelectItemModel']]],
-  ['syncing_42',['syncing',['../namespacearena.html#a5028a009e3ee6025c249dcfb627be28aa7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::Syncing'],['../classarena_1_1ArenaAvailabilityIndex.html#a29b9ccb104543dd36ac8684682ca8f00a7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::ArenaAvailabilityIndex::Syncing'],['../classarena_1_1ArenaAvailabilityIndex.html#a16288bfbe8f074fbd3db099c67b1a282a7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::ArenaAvailabilityIndex::Syncing']]]
+  ['startup_37',['Startup',['../structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056a13e685964c2548aa748f7ea263bad4e5',1,'sounds::AudioEngine::OutputControl']]],
+  ['staticlongnotecandidaterole_38',['StaticLongNoteCandidateRole',['../classgameplay__logic_1_1ColumnState.html#a3412f4a915ceff6aa5db4d864c4b0f4aac7dcd260bceb977b2f65cfd8009abac2',1,'gameplay_logic::ColumnState']]],
+  ['subartistrole_39',['SubartistRole',['../classLr2SelectItemModel.html#a1846b901a9b01848a923c1a878412167af741e1114dc00235a8ccfcc1cc33fd7c',1,'Lr2SelectItemModel']]],
+  ['submitted_40',['Submitted',['../classgameplay__logic_1_1BmsScore.html#a884ea7325dac70efb1ae5d5ddd9f028ea5c835c22429f25992b4371691ecde1a4',1,'gameplay_logic::BmsScore']]],
+  ['submitting_41',['Submitting',['../classgameplay__logic_1_1BmsScore.html#a884ea7325dac70efb1ae5d5ddd9f028ea37096d4c09162577c84ef58296a375f8',1,'gameplay_logic::BmsScore']]],
+  ['subtitlerole_42',['SubtitleRole',['../classLr2SelectItemModel.html#a1846b901a9b01848a923c1a878412167af3d69f9074c75267b05fdc02599b1b7d',1,'Lr2SelectItemModel']]],
+  ['syncing_43',['syncing',['../namespacearena.html#a5028a009e3ee6025c249dcfb627be28aa7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::Syncing'],['../classarena_1_1ArenaAvailabilityIndex.html#a29b9ccb104543dd36ac8684682ca8f00a7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::ArenaAvailabilityIndex::Syncing'],['../classarena_1_1ArenaAvailabilityIndex.html#a16288bfbe8f074fbd3db099c67b1a282a7e1907b268e3b1261c98c5bf7a368fe5',1,'arena::ArenaAvailabilityIndex::Syncing']]]
 ];

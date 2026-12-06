@@ -74,6 +74,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#namespaces">Namespaces</a>  </div>
   <div class="headertitle"><div class="title">AudioEngine.cpp File Reference</div></div>
 </div><!--header-->
@@ -81,60 +82,81 @@ $(function() {
 <div class="textblock"><code>#include &quot;<a class="el" href="AudioEngine_8h_source.html">AudioEngine.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Sound_8h_source.html">Sound.h</a>&quot;</code><br />
 <code>#include &lt;QByteArray&gt;</code><br />
+<code>#include &lt;QThreadPool&gt;</code><br />
 <code>#include &lt;QTimer&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
-<code>#include &lt;qsettings.h&gt;</code><br />
-<code>#include &lt;ranges&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;future&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
+<code>#include &lt;thread&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for AudioEngine.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="AudioEngine_8cpp__incl.png" border="0" usemap="#asrc_2sounds_2AudioEngine_8cpp" alt=""/></div>
 <map name="asrc_2sounds_2AudioEngine_8cpp" id="asrc_2sounds_2AudioEngine_8cpp">
-<area shape="rect" title=" " alt="" coords="853,5,1056,31"/>
-<area shape="rect" href="AudioEngine_8h.html" title=" " alt="" coords="227,79,341,104"/>
-<area shape="poly" title=" " alt="" coords="853,33,356,85,355,80,853,27"/>
-<area shape="rect" href="Sound_8h.html" title=" " alt="" coords="597,79,672,104"/>
-<area shape="poly" title=" " alt="" coords="904,33,686,81,685,76,903,28"/>
-<area shape="rect" title=" " alt="" coords="697,152,821,177"/>
-<area shape="poly" title=" " alt="" coords="875,33,792,53,758,65,738,80,732,94,733,109,745,139,740,141,728,110,727,93,734,77,756,61,790,47,874,28"/>
-<area shape="rect" title=" " alt="" coords="747,79,845,104"/>
-<area shape="poly" title=" " alt="" coords="930,33,835,75,833,71,928,28"/>
-<area shape="rect" title=" " alt="" coords="869,79,939,104"/>
-<area shape="poly" title=" " alt="" coords="948,33,922,69,918,66,944,29"/>
-<area shape="rect" title=" " alt="" coords="964,79,1049,104"/>
-<area shape="poly" title=" " alt="" coords="965,29,992,66,988,69,961,33"/>
-<area shape="rect" title=" " alt="" coords="1074,79,1169,104"/>
-<area shape="poly" title=" " alt="" coords="982,28,1083,71,1081,76,980,33"/>
-<area shape="rect" title=" " alt="" coords="1193,79,1260,104"/>
-<area shape="poly" title=" " alt="" coords="999,28,1180,75,1179,80,998,33"/>
-<area shape="rect" title=" " alt="" coords="1285,79,1371,104"/>
-<area shape="poly" title=" " alt="" coords="1018,28,1271,76,1271,81,1017,33"/>
-<area shape="rect" title=" " alt="" coords="1395,79,1458,104"/>
-<area shape="poly" title=" " alt="" coords="1057,27,1207,46,1382,76,1381,81,1206,52,1056,32"/>
-<area shape="rect" href="MiniaudioBackend_8h.html" title=" " alt="" coords="419,152,573,177"/>
-<area shape="poly" title=" " alt="" coords="319,101,450,145,448,150,317,107"/>
+<area shape="rect" title=" " alt="" coords="1220,5,1423,31"/>
+<area shape="rect" href="AudioEngine_8h.html" title=" " alt="" coords="303,79,417,104"/>
+<area shape="poly" title=" " alt="" coords="1220,29,431,87,431,82,1220,24"/>
+<area shape="rect" href="Sound_8h.html" title=" " alt="" coords="733,79,808,104"/>
+<area shape="poly" title=" " alt="" coords="1220,32,1037,52,827,81,823,82,822,77,826,76,1036,47,1219,26"/>
+<area shape="rect" title=" " alt="" coords="833,152,957,177"/>
+<area shape="poly" title=" " alt="" coords="1220,28,1008,49,919,63,889,72,874,80,868,93,868,108,880,139,876,141,863,109,863,92,870,77,887,67,918,58,1007,43,1219,23"/>
+<area shape="rect" title=" " alt="" coords="883,79,981,104"/>
+<area shape="poly" title=" " alt="" coords="1258,33,995,81,994,76,1257,28"/>
+<area shape="rect" title=" " alt="" coords="1005,79,1110,104"/>
+<area shape="poly" title=" " alt="" coords="1280,33,1114,78,1113,72,1278,28"/>
+<area shape="rect" title=" " alt="" coords="1134,79,1205,104"/>
+<area shape="poly" title=" " alt="" coords="1298,33,1207,75,1205,70,1296,28"/>
+<area shape="rect" title=" " alt="" coords="1229,79,1315,104"/>
+<area shape="poly" title=" " alt="" coords="1315,33,1290,69,1286,66,1311,29"/>
+<area shape="rect" title=" " alt="" coords="1339,79,1405,104"/>
+<area shape="poly" title=" " alt="" coords="1332,29,1358,66,1354,69,1328,33"/>
+<area shape="rect" title=" " alt="" coords="1429,79,1491,104"/>
+<area shape="poly" title=" " alt="" coords="1345,28,1426,70,1424,75,1342,33"/>
+<area shape="rect" title=" " alt="" coords="1515,79,1589,104"/>
+<area shape="poly" title=" " alt="" coords="1359,28,1503,72,1501,77,1358,33"/>
+<area shape="rect" title=" " alt="" coords="1614,79,1701,104"/>
+<area shape="poly" title=" " alt="" coords="1376,28,1601,75,1600,81,1375,33"/>
+<area shape="rect" title=" " alt="" coords="1725,79,1789,104"/>
+<area shape="poly" title=" " alt="" coords="1415,28,1551,48,1712,76,1711,81,1551,53,1414,33"/>
+<area shape="rect" title=" " alt="" coords="1814,79,1874,104"/>
+<area shape="poly" title=" " alt="" coords="1423,25,1596,44,1801,76,1800,81,1595,49,1423,30"/>
+<area shape="rect" title=" " alt="" coords="1898,79,1961,104"/>
+<area shape="poly" title=" " alt="" coords="1423,23,1632,41,1757,56,1885,76,1884,81,1756,61,1632,46,1423,28"/>
+<area shape="rect" href="MiniaudioBackend_8h.html" title=" " alt="" coords="555,152,709,177"/>
+<area shape="poly" title=" " alt="" coords="404,101,576,146,574,151,403,107"/>
 <area shape="rect" title=" " alt="" coords="5,152,91,177"/>
-<area shape="poly" title=" " alt="" coords="247,107,100,151,99,145,245,101"/>
-<area shape="rect" title=" " alt="" coords="115,152,179,177"/>
-<area shape="poly" title=" " alt="" coords="263,106,182,148,180,143,261,102"/>
-<area shape="rect" title=" " alt="" coords="203,152,256,177"/>
-<area shape="poly" title=" " alt="" coords="277,106,249,143,244,140,273,103"/>
-<area shape="rect" title=" " alt="" coords="280,152,395,177"/>
-<area shape="poly" title=" " alt="" coords="295,103,323,140,318,143,291,106"/>
-<area shape="rect" title=" " alt="" coords="383,225,483,251"/>
-<area shape="poly" title=" " alt="" coords="488,179,455,217,451,213,484,176"/>
-<area shape="rect" title=" " alt="" coords="508,225,607,251"/>
-<area shape="poly" title=" " alt="" coords="508,176,540,213,536,217,504,179"/>
-<area shape="poly" title=" " alt="" coords="614,106,532,148,530,143,611,102"/>
-<area shape="rect" title=" " alt="" coords="597,152,672,177"/>
-<area shape="poly" title=" " alt="" coords="637,104,637,138,632,138,632,104"/>
-<area shape="poly" title=" " alt="" coords="656,102,728,143,725,147,653,106"/>
+<area shape="poly" title=" " alt="" coords="310,107,105,153,103,148,309,101"/>
+<area shape="rect" title=" " alt="" coords="115,152,202,177"/>
+<area shape="poly" title=" " alt="" coords="329,107,205,150,203,145,327,102"/>
+<area shape="rect" title=" " alt="" coords="227,152,304,177"/>
+<area shape="poly" title=" " alt="" coords="346,106,293,146,290,141,343,102"/>
+<area shape="rect" title=" " alt="" coords="328,152,392,177"/>
+<area shape="poly" title=" " alt="" coords="363,104,363,138,357,138,357,104"/>
+<area shape="rect" title=" " alt="" coords="416,152,531,177"/>
+<area shape="poly" title=" " alt="" coords="380,102,445,142,442,147,377,106"/>
+<area shape="rect" title=" " alt="" coords="519,225,619,251"/>
+<area shape="poly" title=" " alt="" coords="624,179,591,217,587,213,620,176"/>
+<area shape="rect" title=" " alt="" coords="644,225,743,251"/>
+<area shape="poly" title=" " alt="" coords="644,176,676,213,672,217,640,179"/>
+<area shape="poly" title=" " alt="" coords="750,106,668,148,666,143,747,102"/>
+<area shape="rect" title=" " alt="" coords="733,152,808,177"/>
+<area shape="poly" title=" " alt="" coords="773,104,773,138,768,138,768,104"/>
+<area shape="poly" title=" " alt="" coords="792,102,864,143,861,147,789,106"/>
 </map>
 </div>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1Output.html">sounds::AudioEngine::Output</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html">sounds::AudioEngine::OutputControl</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacesounds" id="r_namespacesounds"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesounds.html">sounds</a></td></tr>
