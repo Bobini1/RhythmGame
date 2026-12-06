@@ -23,6 +23,9 @@
 #include <QThread>
 #include <QTimer>
 #include <QVideoFrameFormat>
+#include <QUuid>
+#include <QTest>
+#include <atomic>
 
 namespace resource_managers {
 auto
@@ -85,6 +88,197 @@ waitUntilReady(Runner& runner)
     }
     REQUIRE(runner.getStatus() == gameplay_logic::ChartRunner::Ready);
 }
+}
+
+namespace sounds {
+struct AudioEngineTest
+{
+    static auto create(AudioEngine::InitContext init) -> AudioEngine
+    {
+        return AudioEngine(std::move(init));
+    }
+};
+} // namespace sounds
+
+TEST_CASE("Audio selection keeps preferences and recovers during a chart",
+          "[AudioEngine][ChartLoading]")
+{
+    ensureApplication();
+    const auto organization = QCoreApplication::organizationName();
+    const auto previous = qgetenv("RHYTHMGAME_AUDIO_BACKEND");
+    QCoreApplication::setOrganizationName(QUuid::createUuid().toString());
+    qunsetenv("RHYTHMGAME_AUDIO_BACKEND");
+    const auto restore = qScopeGuard([&] {
+        QSettings().clear();
+        QCoreApplication::setOrganizationName(organization);
+        if (previous.isNull())
+            qunsetenv("RHYTHMGAME_AUDIO_BACKEND");
+        else
+            qputenv("RHYTHMGAME_AUDIO_BACKEND", previous);
+    });
+
+    ma_backend enabled[MA_BACKEND_COUNT]{};
+    size_t count{};
+    REQUIRE(ma_get_enabled_backends(enabled, MA_BACKEND_COUNT, &count) ==
+            MA_SUCCESS);
+    std::vector<ma_backend> physical;
+    for (size_t i = 0; i < count; ++i)
+        if (enabled[i] != ma_backend_null && enabled[i] != ma_backend_custom)
+            physical.push_back(enabled[i]);
+    if (physical.empty())
+        SKIP("No physical audio backend compiled in");
+    const auto preferred = physical.back();
+    const auto name = QString::fromUtf8(ma_get_backend_name(preferred));
+    const auto key = "audio/" + name + "/device";
+    QSettings settings;
+    settings.setValue("audio/backend", name);
+    settings.setValue(key, "NULL Playback Device");
+
+    // Use real miniaudio callbacks and clocks without needing host hardware.
+    std::atomic_bool available = false;
+    std::atomic_int attempts = 0;
+    struct Device
+    {
+        decltype(ma_context::callbacks.onDeviceInit) initialize{};
+        int namedAttempts = 0;
+    } fake;
+    bool rejectNamed = false;
+    bool allowOthers = false;
+    auto init = [&](const ma_backend* backend,
+                    ma_uint32,
+                    const ma_context_config* config,
+                    ma_context* context) -> ma_result {
+        constexpr auto silent = ma_backend_null;
+        if (*backend != silent) {
+            ++attempts;
+            if (*backend != preferred && !allowOthers)
+                return MA_NO_DEVICE;
+        }
+        auto result = ma_context_init(&silent, 1, config, context);
+        if (result == MA_SUCCESS && *backend == preferred) {
+            if (!available) {
+                context->callbacks.onDeviceInit = [](ma_device*,
+                                                     const ma_device_config*,
+                                                     ma_device_descriptor*,
+                                                     ma_device_descriptor*) {
+                    return MA_NO_DEVICE;
+                };
+            } else if (rejectNamed) {
+                fake.initialize = context->callbacks.onDeviceInit;
+                context->pUserData = &fake;
+                context->callbacks.onDeviceInit =
+                  [](ma_device* device,
+                     const ma_device_config* cfg,
+                     ma_device_descriptor* playback,
+                     ma_device_descriptor* capture) {
+                      auto* state =
+                        static_cast<Device*>(device->pContext->pUserData);
+                      if (cfg->playback.pDeviceID) {
+                          ++state->namedAttempts;
+                          return MA_NO_DEVICE;
+                      }
+                      return state->initialize(device, cfg, playback, capture);
+                  };
+            }
+        }
+        return result;
+    };
+
+    SECTION("A rejected named device falls back to the same backend's default")
+    {
+        available = true;
+        rejectNamed = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        CHECK(audio.getBackend() == name);
+        CHECK(audio.getDevice().isEmpty());
+        CHECK(attempts.load() == 1);
+        CHECK(fake.namedAttempts == 1);
+    }
+    SECTION("A working lower priority backend wins over silent playback")
+    {
+        if (physical.size() < 2)
+            SKIP("Only one physical backend compiled in");
+        allowOthers = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        CHECK(audio.getBackend() == ma_get_backend_name(physical.front()));
+        CHECK(attempts.load() == 2);
+    }
+    SECTION("A missing saved device stays saved")
+    {
+        settings.setValue(key, "Disconnected");
+        available = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        CHECK(audio.getBackend() == name);
+        CHECK(audio.getDevice().isEmpty());
+        CHECK(settings.value(key).toString() == "Disconnected");
+        audio.setDevice("");
+        CHECK(settings.value(key).toString().isEmpty());
+        return;
+    }
+    SECTION("Selecting Null cancels automatic recovery")
+    {
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getBackend() == "Null");
+        audio.setBackend("Null");
+        const auto before = attempts.load();
+        available = true;
+        QTest::qWait(1250);
+        CHECK(attempts.load() == before);
+        CHECK(audio.getBackend() == "Null");
+        CHECK(settings.value("audio/backend").toString() == "Null");
+        return;
+    }
+    SECTION(
+      "Playback recovers after a failed retry without restarting the chart")
+    {
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getBackend() == "Null");
+        auto* mixer = audio.getEngine();
+        const auto config = ma_waveform_config_init(ma_format_f32,
+                                                    2,
+                                                    audio.getSampleRate(),
+                                                    ma_waveform_type_sine,
+                                                    0,
+                                                    440);
+        ma_waveform wave{};
+        REQUIRE(ma_waveform_init(&config, &wave) == MA_SUCCESS);
+        const auto freeWave = qScopeGuard([&] { ma_waveform_uninit(&wave); });
+        ma_sound sound{};
+        REQUIRE(ma_sound_init_from_data_source(
+                  mixer, &wave, 0, nullptr, &sound) == MA_SUCCESS);
+        const auto freeSound = qScopeGuard([&] { ma_sound_uninit(&sound); });
+        REQUIRE(ma_sound_start(&sound) == MA_SUCCESS);
+        resource_managers::SongAssetStore assets;
+        resource_managers::ChartFactory factory(&audio, nullptr, &assets);
+        QTemporaryDir directory;
+        REQUIRE(directory.isValid());
+        const auto runner =
+          factory.createChart(chart(support::qStringToPath(directory.path())),
+                              playerData(),
+                              std::nullopt,
+                              2.0);
+        waitUntilReady(*runner);
+        runner->start();
+        const auto before = attempts.load();
+        REQUIRE(
+          QTest::qWaitFor([&] { return attempts.load() >= before * 2; }, 3000));
+        CHECK(audio.getBackend() == "Null");
+        const auto cursor = ma_engine_get_time_in_pcm_frames(mixer);
+        REQUIRE(cursor > 0);
+        available = true;
+        REQUIRE(
+          QTest::qWaitFor([&] { return audio.getBackend() == name; }, 3000));
+        CHECK(audio.getDevice() == settings.value(key).toString());
+        CHECK(audio.getEngine() == mixer);
+        CHECK(ma_engine_get_time_in_pcm_frames(mixer) > cursor);
+        const auto recovered = ma_engine_get_time_in_pcm_frames(mixer);
+        CHECK(QTest::qWaitFor(
+          [&] { return ma_engine_get_time_in_pcm_frames(mixer) > recovered; },
+          1000));
+        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Running);
+    }
+    CHECK(settings.value("audio/backend").toString() == name);
+    CHECK(settings.value(key).toString() == "NULL Playback Device");
 }
 
 TEST_CASE("Chart loading reaches ready with image BGA and both players",

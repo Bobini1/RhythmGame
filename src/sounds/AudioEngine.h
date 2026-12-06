@@ -6,8 +6,9 @@
 #define RHYTHMGAME_AUDIOENGINE_H
 #include "MiniaudioBackend.h"
 #include <QSettings>
+#include <functional>
+#include <memory>
 #include <mutex>
-#include <span>
 #include <unordered_set>
 namespace sounds {
 class Sound;
@@ -64,17 +65,25 @@ class AudioEngine : public QObject
     std::mutex chartSoundsMutex;
     std::unordered_set<ma_sound*> attachedChartSounds;
     bool chartSoundCleanupPending = false;
-    void setDeviceImpl(const QString& deviceName);
-    void setBackendImpl(std::span<const ma_backend> backends);
+
+    friend struct AudioEngineTest;
+    using InitContext = std::function<decltype(ma_context_init)>;
+    explicit AudioEngine(InitContext initContext);
+    struct Output;
+    struct OutputControl;
+    struct Selection
+    {
+        QString backend;
+        QString device;
+        QStringList devices;
+    };
+    void publish(Selection selection);
+    void scheduleRecovery();
+    std::unique_ptr<OutputControl> control;
+    unsigned recoveryGeneration = 0;
     QSettings settings;
-    QString currentBackend;
-    QString currentDevice;
+    Selection current;
     QStringList backendNames;
-    QStringList deviceNames;
-    QList<ma_device_id> deviceIds;
-    ma_log log{};
-    std::unique_ptr<ma_context> context = std::make_unique<ma_context>();
-    std::unique_ptr<ma_device> device = std::make_unique<ma_device>();
     std::unique_ptr<ma_resource_manager> resourceManager =
       std::make_unique<ma_resource_manager>();
     std::unique_ptr<ma_engine> engine = std::make_unique<ma_engine>();
