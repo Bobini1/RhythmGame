@@ -742,6 +742,7 @@ TEST_CASE("PMS maps nine buttons without a scratch, including sparse charts",
       R"({"version":"1.0.0","info":{"mode_hint":"popn-9k","init_bpm":120,"resolution":240},"sound_channels":[{"name":"a.wav","notes":[{"x":8,"y":0,"l":0},{"x":9,"y":240,"l":0}]}]})",
       "chart.bmson");
     CHECK(bmson.chartData->getKeymode() == ChartData::Keymode::K9);
+    CHECK(bmson.chartData->getRank() == 100);
     CHECK(bmson.notesData.notes[8].size() == 1);
     CHECK(bmson.notesData.notes[9].size() == 1);
 }
@@ -808,6 +809,60 @@ TEST_CASE("PMS tap and release boundaries match beatoraja at every BMS rank",
             }
         }
     }
+}
+
+TEST_CASE("PMS uses the last valid rank tag and scales DEFEXRANK from Normal",
+          "[pms]")
+{
+    const auto load = [](std::string tags, const char* path = "a.pms") {
+        return resource_managers::ChartDataFactory{}.loadChartData(
+          "#BPM 120\n" + tags + "\n#00111:01\n", path, [](auto) { return 1; });
+    };
+    CHECK(load("").chartData->getRank() == 70);
+    CHECK(load("#DEFEXRANK 100").chartData->getRank() == 70);
+    CHECK(load("#DEFEXRANK 115\n#RANK 3").chartData->getRank() == 100);
+    CHECK(load("#RANK 3\n#DEFEXRANK 115").chartData->getRank() == 80);
+    CHECK(load("#DEFEXRANK 1").chartData->getRank() == 0);
+    for (auto invalid : { "#RANK 5",
+                          "#RANK 2.5",
+                          "#DEFEXRANK 0",
+                          "#DEFEXRANK -1",
+                          "#DEFEXRANK 115.5",
+                          "#DEFEXRANK 100.0",
+                          "#DEFEXRANK 115x" }) {
+        CAPTURE(invalid);
+        CHECK(load(std::string("#RANK 4\n") + invalid).chartData->getRank() ==
+              133);
+    }
+    const auto chart = load("#DEFEXRANK 115");
+    const auto windows = chart.chartData->getTimingWindowsHash();
+    using gameplay_logic::Judgement;
+    CHECK(windows.value(Judgement::Great).second == 40'000'000);
+    CHECK(windows.value(Judgement::Good).second == 93'600'000);
+    CHECK(load("#DEFEXRANK 115.5", "a.bms").chartData->getRank() == 115);
+}
+
+TEST_CASE("Popn BMSON accepts legacy rank indices and direct percentages",
+          "[pms]")
+{
+    const auto rank = [](std::string value) {
+        const auto chart = resource_managers::ChartDataFactory{}.loadChartData(
+          R"({"version":"1.0.0","info":{"mode_hint":"popn-9k","judge_rank":)" +
+            value +
+            R"(,"init_bpm":120,"resolution":240},"sound_channels":[{"name":"a.wav","notes":[{"x":8,"y":0,"l":0}]}]})",
+          "a.bmson",
+          [](auto) { return 1; });
+        return chart.chartData->getRank();
+    };
+    CHECK(rank("-1") == 70);
+    CHECK(rank("0") == 33);
+    CHECK(rank("1") == 50);
+    CHECK(rank("2") == 70);
+    CHECK(rank("3") == 100);
+    CHECK(rank("4") == 133);
+    CHECK(rank("5") == 5);
+    CHECK(rank("100") == 100);
+    CHECK(rank("115.5") == 115);
 }
 
 TEST_CASE("DEFEXRANK accepts full-width spaces in Shift-JIS and UTF-8", "[pms]")

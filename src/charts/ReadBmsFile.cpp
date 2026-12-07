@@ -2,6 +2,8 @@
 // Created by bobini on 07.07.2022.
 //
 
+#include <charconv>
+#include <limits>
 #include <utility>
 #include <variant>
 #include <lexy/action/parse.hpp>
@@ -284,8 +286,8 @@ RG_STRONG_TYPEDEF(std::string, BackBmp)
 RG_STRONG_TYPEDEF(double, Total)
 struct Rank
 {
-    double beat;
-    int popn;
+    std::optional<int> beat;
+    std::optional<int> popn;
 };
 RG_STRONG_TYPEDEF(double, Bpm)
 RG_STRONG_TYPEDEF(int, PlayLevel)
@@ -413,41 +415,60 @@ struct TotalTag
       lexy::callback<Total>([](double num) { return Total{ num }; });
 };
 
+// The same headers feed two rulesets. Keep the BMS numeric-prefix behaviour,
+// but only a complete, valid integer can replace a previous PMS rank.
+auto
+parseRank(std::string_view value, bool extended) -> Rank
+{
+    value = value.substr(0, trimR(value));
+    const auto* end = value.data() + value.size();
+    auto result = Rank{};
+    int number{};
+    const auto* begin = value.data() + value.starts_with('+');
+    const auto parsed = std::from_chars(begin, end, number);
+    const auto integer = parsed.ec == std::errc{} && parsed.ptr == end;
+
+    if (extended) {
+        double beat{};
+        if (std::from_chars(value.data(), end, beat).ec == std::errc{} &&
+            beat >= std::numeric_limits<int>::min() &&
+            beat <= std::numeric_limits<int>::max()) {
+            result.beat = static_cast<int>(beat);
+        }
+        if (integer && number > 0) {
+            result.popn = static_cast<int>(static_cast<long long>(number) *
+                                           pmsRanks[2] / 100);
+        }
+    } else {
+        constexpr int beat[] = { 25, 50, 75, 100, 75 };
+        if (parsed.ec == std::errc{} && number >= 0) {
+            result.beat = number < 5 ? beat[number] : 75;
+            if (integer && number < 5) {
+                result.popn = pmsRanks[static_cast<size_t>(number)];
+            }
+        }
+    }
+    return result;
+}
+
 struct RankTag
 {
-    static constexpr auto rule = [] {
-        auto rankTag = dsl::ascii::case_folding(LEXY_LIT("#rank"));
-        return rankTag >> dsl::integer<int>(dsl::digits<>);
-    }();
-    static constexpr auto value = lexy::callback<Rank>([](int num) {
-        switch (num) {
-            case 0:
-                return Rank{ 25, 33 };
-            case 1:
-                return Rank{ 50, 50 };
-            case 2:
-                return Rank{ 75, 70 };
-            case 3:
-                return Rank{ 100, 100 };
-            case 4:
-                return Rank{ 75, 133 };
-        }
-        return Rank{ 75, 70 };
-    });
+    static constexpr auto rule =
+      dsl::ascii::case_folding(LEXY_LIT("#rank")) >>
+      (dsl::while_(LEXY_LIT("\x81\x40")) +
+       capture(until(dsl::unicode::newline).or_eof()));
+    static constexpr auto value = lexy::callback<Rank>(
+      [](auto str) { return parseRank({ str.begin(), str.size() }, false); });
 };
 
 struct DefExRankTag
 {
-    static constexpr auto rule = [] {
-        auto rankTag = dsl::ascii::case_folding(LEXY_LIT("#defexrank"));
-        // Unicode whitespace already covers UTF-8 U+3000. Shift-JIS
-        // headers are parsed as raw bytes before text fields are decoded.
-        return rankTag >>
-               (dsl::while_(LEXY_LIT("\x81\x40")) + dsl::p<FloatingPoint>);
-    }();
-    static constexpr auto value = lexy::callback<Rank>([](double num) {
-        return Rank{ num, num > 0 ? static_cast<int>(num * 70 / 100) : 70 };
-    });
+    static constexpr auto rule =
+      dsl::ascii::case_folding(LEXY_LIT("#defexrank")) >>
+      (dsl::while_(LEXY_LIT("\x81\x40")) +
+       capture(until(dsl::unicode::newline).or_eof()));
+    static constexpr auto value = lexy::callback<Rank>(
+      [](auto str) { return parseRank({ str.begin(), str.size() }, true); });
 };
 
 struct BaseTag
@@ -660,8 +681,12 @@ struct TagsSink
         }
         auto operator()(Rank&& rank) -> void
         {
-            state.rank = static_cast<int>(rank.beat);
-            state.pmsRank = rank.popn;
+            if (rank.beat) {
+                state.rank = *rank.beat;
+            }
+            if (rank.popn) {
+                state.pmsRank = rank.popn;
+            }
         }
         auto operator()(Base&& base) -> void
         {

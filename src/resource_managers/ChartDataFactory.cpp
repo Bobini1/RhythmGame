@@ -17,6 +17,7 @@ namespace llfio = LLFIO_V2_NAMESPACE;
 
 #include "charts/ReadBmsFile.h"
 
+#include <cmath>
 #include <utility>
 #include <ranges>
 #include <qfileinfo.h>
@@ -460,7 +461,7 @@ ChartDataFactory::loadChartData(std::string_view chart,
     auto calculatedNotesData =
       charts::BmsNotesData::fromParsedChart(parsedChart);
     if (metadata.popn) {
-        metadata.rank = parsedChart.tags.pmsRank;
+        metadata.rank = parsedChart.tags.pmsRank.value_or(charts::pmsRanks[2]);
         // PMS channels 11-15 and 22-25. Keep scratch slots 7 and 15 unused.
         auto& lanes = calculatedNotesData.notes;
         lanes[5] = std::move(lanes[9]);
@@ -702,8 +703,15 @@ ChartDataFactory::buildChartComponents(
             total = baseTotal;
         else if (bmson)
             total *= baseTotal / 100;
-        if (bmson && metadata.rank <= 0)
-            metadata.rank = 100;
+        if (bmson) {
+            // The 0.8.9 BMSON decoder treats 0-4 as legacy #RANK values.
+            // Larger values are already percentages, unlike #DEFEXRANK.
+            const auto rank = std::trunc(metadata.rank);
+            metadata.rank = rank < 0 ? charts::pmsRanks[2]
+                            : rank < 5
+                              ? charts::pmsRanks[static_cast<size_t>(rank)]
+                              : rank;
+        }
     } else if (!bmson) {
         if (total < 0.0) {
             total =

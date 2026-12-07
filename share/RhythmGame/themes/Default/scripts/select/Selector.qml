@@ -169,18 +169,21 @@ Image {
                     anchors.right: artistInfo.left
                     anchors.rightMargin: 8
                     source: {
-                        let rank = currentItem.rank;
-                        if (rank < 25) {
+                        const rank = selector.currentItem.rank;
+                        const pms = selector.currentItem.keymode === 9;
+                        const veryHard = pms ? 33 : 25;
+                        const normal = pms ? 70 : 75;
+                        if (rank < veryHard) {
                             return root.iniImagesUrl + "parts.png/r_over_hard";
-                        } else if (rank === 25) {
+                        } else if (rank === veryHard) {
                             return root.iniImagesUrl + "parts.png/r_very_hard";
                         } else if (rank < 50) {
                             return root.iniImagesUrl + "parts.png/r_more_hard";
                         } else if (rank === 50) {
                             return root.iniImagesUrl + "parts.png/r_hard";
-                        } else if (rank < 75) {
+                        } else if (rank < normal) {
                             return root.iniImagesUrl + "parts.png/r_little_hard";
-                        } else if (rank === 75) {
+                        } else if (rank === normal) {
                             return root.iniImagesUrl + "parts.png/r_normal";
                         } else if (rank < 100) {
                             return root.iniImagesUrl + "parts.png/r_little_easy";

@@ -41,6 +41,8 @@ charts::ParsedBmsChart::mergeTags(Tags& first, Tags second) -> void
     }
     if (second.rank.has_value()) {
         first.rank = second.rank;
+    }
+    if (second.pmsRank.has_value()) {
         first.pmsRank = second.pmsRank;
     }
     if (second.playLevel.has_value()) {

@@ -3605,15 +3605,6 @@ Item {
         return isFinite(rank) ? rank : NaN;
     }
 
-    function judgeRank(chart: var, fallbackItem: var) : var {
-        let chartData = chartDataForItem(chart) || chartDataForItem(fallbackItem);
-        let rank = chartRankValue(chartData);
-        if (!isFinite(rank) && chartData) {
-            return 75;
-        }
-        return rank;
-    }
-
     function beatorajaJudgeOption(rank: var) : var {
         let exact = Math.floor(rank);
         if (exact === rank && exact >= 0 && exact <= 4) {
@@ -3653,11 +3644,20 @@ Item {
         if (isFolderLikeForLamp(chart) || (!chart && isFolderLikeForLamp(fallbackItem))) {
             return 0;
         }
-        let rank = judgeRank(chart, fallbackItem);
-        if (!isFinite(rank)) {
+        const data = chartDataForItem(chart) || chartDataForItem(fallbackItem);
+        if (!data) {
             return 0;
         }
-        return root.useBeatorajaSelectOptions || chart?.keymode === 9
+        const pms = data.keymode === 9;
+        let rank = chartRankValue(data);
+        if (!isFinite(rank)) {
+            rank = pms ? 70 : 75;
+        }
+        // beatoraja reserves 0-4 for legacy ranks and has no judge option for 5-9.
+        if (pms && rank > 4 && rank < 10) {
+            return 0;
+        }
+        return root.useBeatorajaSelectOptions || pms
             ? root.beatorajaJudgeOption(rank)
             : root.lr2JudgeOption(rank);
     }
