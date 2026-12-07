@@ -82,7 +82,9 @@ $(function() {
   <div class="headertitle"><div class="title">ReadBmsFile.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;utility&gt;</code><br />
+<div class="textblock"><code>#include &lt;charconv&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;variant&gt;</code><br />
 <code>#include &lt;lexy/action/parse.hpp&gt;</code><br />
 <code>#include &lt;lexy/dsl.hpp&gt;</code><br />
@@ -100,49 +102,54 @@ Include dependency graph for ReadBmsFile.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="ReadBmsFile_8cpp__incl.png" border="0" usemap="#asrc_2charts_2ReadBmsFile_8cpp" alt=""/></div>
 <map name="asrc_2charts_2ReadBmsFile_8cpp" id="asrc_2charts_2ReadBmsFile_8cpp">
-<area shape="rect" title=" " alt="" coords="703,5,904,31"/>
-<area shape="rect" title=" " alt="" coords="5,79,65,104"/>
-<area shape="poly" title=" " alt="" coords="702,24,425,40,254,56,79,81,78,76,253,51,424,34,702,19"/>
-<area shape="rect" title=" " alt="" coords="89,79,157,104"/>
-<area shape="poly" title=" " alt="" coords="703,27,464,45,319,60,171,82,170,76,319,55,464,39,702,22"/>
-<area shape="rect" title=" " alt="" coords="182,79,345,104"/>
-<area shape="poly" title=" " alt="" coords="717,33,359,80,358,75,716,28"/>
-<area shape="rect" title=" " alt="" coords="369,79,470,104"/>
-<area shape="poly" title=" " alt="" coords="742,33,484,81,483,76,741,28"/>
-<area shape="rect" title=" " alt="" coords="494,79,630,104"/>
-<area shape="poly" title=" " alt="" coords="765,33,615,77,614,72,764,28"/>
-<area shape="rect" title=" " alt="" coords="892,152,979,177"/>
-<area shape="poly" title=" " alt="" coords="766,33,734,46,706,63,696,72,690,82,689,92,695,102,706,112,723,121,770,136,879,155,878,160,769,141,721,126,703,116,691,106,684,93,685,80,692,69,702,59,732,41,764,28"/>
-<area shape="rect" title=" " alt="" coords="705,79,901,104"/>
-<area shape="poly" title=" " alt="" coords="806,31,806,65,801,65,801,31"/>
-<area shape="rect" title=" " alt="" coords="925,79,1049,104"/>
-<area shape="poly" title=" " alt="" coords="834,28,945,71,943,76,832,33"/>
-<area shape="rect" title=" " alt="" coords="1073,79,1165,104"/>
-<area shape="poly" title=" " alt="" coords="855,28,1061,74,1059,79,854,33"/>
-<area shape="rect" title=" " alt="" coords="1189,79,1257,104"/>
-<area shape="poly" title=" " alt="" coords="887,28,1019,48,1177,76,1176,81,1018,53,887,33"/>
-<area shape="rect" title=" " alt="" coords="1415,152,1501,177"/>
-<area shape="poly" title=" " alt="" coords="904,15,1036,17,1184,26,1255,33,1320,44,1373,58,1413,76,1427,89,1439,105,1454,138,1449,140,1434,108,1424,93,1410,81,1372,63,1319,49,1255,39,1184,31,1036,23,904,21"/>
-<area shape="rect" href="ReadBmsFile_8h.html" title=" " alt="" coords="1281,79,1400,104"/>
-<area shape="poly" title=" " alt="" coords="899,28,1268,76,1267,81,898,33"/>
-<area shape="rect" href="Base62_8h.html" title=" " alt="" coords="1475,79,1558,104"/>
-<area shape="poly" title=" " alt="" coords="905,23,1156,42,1307,57,1457,76,1462,77,1461,82,1456,81,1306,63,1156,48,904,28"/>
-<area shape="poly" title=" " alt="" coords="1282,106,993,156,992,151,1281,100"/>
-<area shape="rect" href="ParsedBmsChart_8h.html" title=" " alt="" coords="1250,152,1391,177"/>
-<area shape="poly" title=" " alt="" coords="1340,105,1330,140,1325,138,1335,104"/>
-<area shape="rect" title=" " alt="" coords="1061,225,1111,251"/>
-<area shape="poly" title=" " alt="" coords="1284,180,1125,227,1124,222,1282,175"/>
-<area shape="rect" title=" " alt="" coords="1136,225,1260,251"/>
-<area shape="poly" title=" " alt="" coords="1302,180,1231,221,1228,216,1300,175"/>
-<area shape="rect" title=" " alt="" coords="1285,225,1357,251"/>
-<area shape="poly" title=" " alt="" coords="1323,178,1323,212,1318,212,1318,178"/>
-<area shape="rect" title=" " alt="" coords="1381,225,1455,251"/>
-<area shape="poly" title=" " alt="" coords="1338,175,1392,215,1389,219,1335,180"/>
-<area shape="rect" title=" " alt="" coords="1479,225,1535,251"/>
-<area shape="poly" title=" " alt="" coords="1352,175,1468,219,1466,224,1350,180"/>
-<area shape="poly" title=" " alt="" coords="1509,106,1478,143,1474,140,1505,103"/>
-<area shape="rect" title=" " alt="" coords="1525,152,1605,177"/>
-<area shape="poly" title=" " alt="" coords="1527,103,1552,139,1547,142,1522,106"/>
+<area shape="rect" title=" " alt="" coords="756,5,957,31"/>
+<area shape="rect" title=" " alt="" coords="5,79,87,104"/>
+<area shape="poly" title=" " alt="" coords="756,26,466,43,285,59,100,82,100,76,285,54,465,38,756,20"/>
+<area shape="rect" title=" " alt="" coords="111,79,170,104"/>
+<area shape="poly" title=" " alt="" coords="756,25,500,42,344,58,184,81,183,76,343,53,500,36,756,20"/>
+<area shape="rect" title=" " alt="" coords="195,79,255,104"/>
+<area shape="poly" title=" " alt="" coords="756,27,536,45,403,60,269,81,268,76,403,55,535,39,755,22"/>
+<area shape="rect" title=" " alt="" coords="279,79,347,104"/>
+<area shape="poly" title=" " alt="" coords="756,30,576,50,361,81,360,76,575,44,755,25"/>
+<area shape="rect" title=" " alt="" coords="371,79,534,104"/>
+<area shape="poly" title=" " alt="" coords="792,33,531,79,531,74,791,28"/>
+<area shape="rect" title=" " alt="" coords="558,79,659,104"/>
+<area shape="poly" title=" " alt="" coords="818,33,663,77,661,72,816,28"/>
+<area shape="rect" title=" " alt="" coords="683,79,819,104"/>
+<area shape="poly" title=" " alt="" coords="841,33,781,73,778,69,838,28"/>
+<area shape="rect" title=" " alt="" coords="993,152,1080,177"/>
+<area shape="poly" title=" " alt="" coords="860,30,865,66,873,85,884,102,905,120,929,134,981,152,979,157,927,139,902,125,880,106,868,88,860,67,854,31"/>
+<area shape="rect" title=" " alt="" coords="895,79,1091,104"/>
+<area shape="poly" title=" " alt="" coords="880,28,960,70,957,75,877,33"/>
+<area shape="rect" title=" " alt="" coords="1115,79,1239,104"/>
+<area shape="poly" title=" " alt="" coords="909,28,1112,73,1111,78,908,33"/>
+<area shape="rect" title=" " alt="" coords="1263,79,1355,104"/>
+<area shape="poly" title=" " alt="" coords="939,28,1250,76,1249,81,938,33"/>
+<area shape="rect" title=" " alt="" coords="1379,79,1447,104"/>
+<area shape="poly" title=" " alt="" coords="958,25,1143,44,1366,76,1365,81,1143,49,957,30"/>
+<area shape="rect" title=" " alt="" coords="1625,152,1710,177"/>
+<area shape="poly" title=" " alt="" coords="958,20,1330,40,1504,56,1566,65,1602,76,1620,89,1636,105,1658,138,1654,141,1631,108,1617,93,1600,81,1564,71,1503,61,1329,45,957,26"/>
+<area shape="rect" href="ReadBmsFile_8h.html" title=" " alt="" coords="1471,79,1589,104"/>
+<area shape="poly" title=" " alt="" coords="958,25,1182,45,1457,76,1457,81,1182,51,957,30"/>
+<area shape="rect" href="Base62_8h.html" title=" " alt="" coords="1665,79,1747,104"/>
+<area shape="poly" title=" " alt="" coords="957,21,1266,39,1456,55,1646,76,1651,77,1650,82,1646,81,1455,60,1266,44,957,26"/>
+<area shape="poly" title=" " alt="" coords="1471,105,1458,107,1094,158,1093,153,1458,101,1470,100"/>
+<area shape="rect" href="ParsedBmsChart_8h.html" title=" " alt="" coords="1459,152,1601,177"/>
+<area shape="poly" title=" " alt="" coords="1533,104,1533,138,1527,138,1527,104"/>
+<area shape="rect" title=" " alt="" coords="1326,225,1382,251"/>
+<area shape="poly" title=" " alt="" coords="1514,107,1449,154,1377,218,1374,214,1446,150,1511,102"/>
+<area shape="rect" title=" " alt="" coords="1750,225,1801,251"/>
+<area shape="poly" title=" " alt="" coords="1571,175,1737,222,1736,228,1570,180"/>
+<area shape="rect" title=" " alt="" coords="1407,225,1531,251"/>
+<area shape="poly" title=" " alt="" coords="1522,179,1490,217,1486,213,1518,176"/>
+<area shape="rect" title=" " alt="" coords="1555,225,1627,251"/>
+<area shape="poly" title=" " alt="" coords="1542,176,1574,213,1570,217,1538,179"/>
+<area shape="rect" title=" " alt="" coords="1651,225,1726,251"/>
+<area shape="poly" title=" " alt="" coords="1557,175,1651,217,1649,222,1554,180"/>
+<area shape="poly" title=" " alt="" coords="1503,180,1396,223,1394,218,1501,175"/>
+<area shape="poly" title=" " alt="" coords="1702,106,1682,141,1678,139,1697,103"/>
+<area shape="rect" title=" " alt="" coords="1734,152,1814,177"/>
+<area shape="poly" title=" " alt="" coords="1719,102,1755,140,1751,144,1715,106"/>
 </map>
 </div>
 </div><table class="memberdecls">
@@ -307,6 +314,8 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a0506d505602553ba5f372e156e052a27" id="r_a0506d505602553ba5f372e156e052a27"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a0506d505602553ba5f372e156e052a27">charts::parseRank</a> (std::string_view <a class="el" href="BmsNotesData_8cpp.html#aee90379adb0307effb138f4871edbc5c">value</a>, bool extended) -&gt; <a class="el" href="structcharts_1_1Rank.html">Rank</a></td></tr>
+<tr class="separator:a0506d505602553ba5f372e156e052a27"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50535dd5be05a8d66d715efe642110e5" id="r_a50535dd5be05a8d66d715efe642110e5"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a50535dd5be05a8d66d715efe642110e5">charts::resolveIfs</a> (<a class="el" href="structcharts_1_1ParsedBmsChart.html#a2ea2b6109130cb451fc57dee673b3d29">ParsedBmsChart::RandomRange</a> randomRange, std::vector&lt; std::variant&lt; <a class="el" href="structcharts_1_1IfData.html">IfData</a>, <a class="el" href="structcharts_1_1ParsedBmsChart_1_1Tags.html">ParsedBmsChart::Tags</a> &gt; &gt; randomContents, const ParseState &amp;parseState) -&gt; <a class="el" href="structcharts_1_1ParsedBmsChart_1_1Tags.html">ParsedBmsChart::Tags</a></td></tr>
 <tr class="separator:a50535dd5be05a8d66d715efe642110e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a968433e72c501222f956c7290b2cff01" id="r_a968433e72c501222f956c7290b2cff01"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a968433e72c501222f956c7290b2cff01">charts::getEncodingFromBom</a> (std::string_view chart) -&gt; const char *</td></tr>

@@ -72,7 +72,8 @@ $(function() {
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
-<a href="#func-members">Functions</a>  </div>
+<a href="#func-members">Functions</a> &#124;
+<a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">charts Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -243,6 +244,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a84600f8e285a9198007e6015f4d12cd6" id="r_a84600f8e285a9198007e6015f4d12cd6"><td class="memTemplParams" colspan="2">template&lt;std::integral T&gt; </td></tr>
 <tr class="memitem:a84600f8e285a9198007e6015f4d12cd6"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a84600f8e285a9198007e6015f4d12cd6">base62ToBase16</a> (T <a class="el" href="BmsNotesData_8cpp.html#aee90379adb0307effb138f4871edbc5c">value</a>)</td></tr>
 <tr class="separator:a84600f8e285a9198007e6015f4d12cd6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0506d505602553ba5f372e156e052a27" id="r_a0506d505602553ba5f372e156e052a27"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a0506d505602553ba5f372e156e052a27">parseRank</a> (std::string_view <a class="el" href="BmsNotesData_8cpp.html#aee90379adb0307effb138f4871edbc5c">value</a>, bool extended) -&gt; <a class="el" href="structcharts_1_1Rank.html">Rank</a></td></tr>
+<tr class="separator:a0506d505602553ba5f372e156e052a27"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50535dd5be05a8d66d715efe642110e5" id="r_a50535dd5be05a8d66d715efe642110e5"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a50535dd5be05a8d66d715efe642110e5">resolveIfs</a> (<a class="el" href="structcharts_1_1ParsedBmsChart.html#a2ea2b6109130cb451fc57dee673b3d29">ParsedBmsChart::RandomRange</a> randomRange, std::vector&lt; std::variant&lt; <a class="el" href="structcharts_1_1IfData.html">IfData</a>, <a class="el" href="structcharts_1_1ParsedBmsChart_1_1Tags.html">ParsedBmsChart::Tags</a> &gt; &gt; randomContents, const ParseState &amp;parseState) -&gt; <a class="el" href="structcharts_1_1ParsedBmsChart_1_1Tags.html">ParsedBmsChart::Tags</a></td></tr>
 <tr class="separator:a50535dd5be05a8d66d715efe642110e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a968433e72c501222f956c7290b2cff01" id="r_a968433e72c501222f956c7290b2cff01"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a968433e72c501222f956c7290b2cff01">getEncodingFromBom</a> (std::string_view chart) -&gt; const char *</td></tr>
@@ -270,6 +273,11 @@ Functions</h2></td></tr>
 <tr class="separator:a3e0b40bf62b7c5734858ba7c7e6a462b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9c64612ae4993c978acad885539e62cd" id="r_a9c64612ae4993c978acad885539e62cd"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a9c64612ae4993c978acad885539e62cd">loadBmsonSounds</a> (<a class="el" href="classsounds_1_1AudioEngine.html">sounds::AudioEngine</a> *engine, const <a class="el" href="namespacecharts.html#a3356effa7eb5b83f9b4ae6d7613e43d9">EncodedSounds</a> &amp;channels, const std::vector&lt; <a class="el" href="structcharts_1_1BmsNotesData_1_1BmsonSliceInfo.html">BmsNotesData::BmsonSliceInfo</a> &gt; &amp;slices, const std::unordered_map&lt; uint64_t, std::vector&lt; uint64_t &gt; &gt; &amp;fusions, const std::atomic_bool *cancellation) -&gt; std::unordered_map&lt; uint64_t, std::shared_ptr&lt; <a class="el" href="classsounds_1_1Sound.html">sounds::Sound</a> &gt; &gt;</td></tr>
 <tr class="separator:a9c64612ae4993c978acad885539e62cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a289dcc4d9226d6dea29fce189e794cd2" id="r_a289dcc4d9226d6dea29fce189e794cd2"><td class="memItemLeft" align="right" valign="top">constexpr std::array&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacecharts.html#a289dcc4d9226d6dea29fce189e794cd2">pmsRanks</a> { 33, 50, 70, 100, 133 }</td></tr>
+<tr class="separator:a289dcc4d9226d6dea29fce189e794cd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Classes and functions related to loading and calculating offsets in BMS charts. </p>
@@ -819,6 +827,35 @@ template&lt;std::integral T&gt; </div>
 
 </div>
 </div>
+<a id="a0506d505602553ba5f372e156e052a27" name="a0506d505602553ba5f372e156e052a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0506d505602553ba5f372e156e052a27">&#9670;&#160;</a></span>parseRank()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto charts::parseRank </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view&#160;</td>
+          <td class="paramname"><em>value</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>extended</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt; <a class="el" href="structcharts_1_1Rank.html">Rank</a>
+</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a91c6afd04f12affb107694b149a6a40b" name="a91c6afd04f12affb107694b149a6a40b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a91c6afd04f12affb107694b149a6a40b">&#9670;&#160;</a></span>readBmsChart()</h2>
 
@@ -897,6 +934,29 @@ template&lt;std::integral T&gt; </div>
 </td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Variable Documentation</h2>
+<a id="a289dcc4d9226d6dea29fce189e794cd2" name="a289dcc4d9226d6dea29fce189e794cd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a289dcc4d9226d6dea29fce189e794cd2">&#9670;&#160;</a></span>pmsRanks</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr std::array charts::pmsRanks { 33, 50, 70, 100, 133 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
