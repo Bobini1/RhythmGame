@@ -39,6 +39,7 @@ Image {
         case SelectKeymodeFilter.Double: return QT_TR_NOOP("DOUBLE");
         case SelectKeymodeFilter.K5: return QT_TR_NOOP("5 keys");
         case SelectKeymodeFilter.K7: return QT_TR_NOOP("7 keys");
+        case SelectKeymodeFilter.K9: return QT_TR_NOOP("9 keys");
         case SelectKeymodeFilter.K10: return QT_TR_NOOP("10 keys");
         case SelectKeymodeFilter.K14: return QT_TR_NOOP("14 keys");
         default: return QT_TR_NOOP("ALL keys");

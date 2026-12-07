@@ -2034,7 +2034,7 @@
     <name>KeymodeButton</name>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="24"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="44"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="45"/>
         <source>ALL keys</source>
         <translation>WSZYSTKIE klawisze</translation>
     </message>
@@ -2061,6 +2061,7 @@
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="20"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
         <source>9 keys</source>
         <translation>9 klawiszy</translation>
     </message>
@@ -2072,13 +2073,13 @@
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="22"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="42"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
         <source>10 keys</source>
         <translation>10 klawiszy</translation>
     </message>
     <message>
         <location filename="../scripts/select/KeymodeButton.qml" line="23"/>
-        <location filename="../scripts/select/KeymodeButton.qml" line="43"/>
+        <location filename="../scripts/select/KeymodeButton.qml" line="44"/>
         <source>14 keys</source>
         <translation>14 klawiszy</translation>
     </message>
