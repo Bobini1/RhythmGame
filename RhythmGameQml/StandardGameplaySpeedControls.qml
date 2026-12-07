@@ -10,7 +10,7 @@ import RhythmGameQml
     Use it separately only when supplying your own gameplay input handling.
     Bind \l gameplay to the current context and disable the item while inactive.
 
-    Hold Start and turn the scratch to change noteScreenTimeMillis. Hold Select
+    Hold Select and turn the scratch to change noteScreenTimeMillis. Hold Start
     and turn the scratch to adjust lane cover, lift or hidden cover. Lane cover
     takes priority when enabled. Otherwise, the enabled lift or hidden cover is
     adjusted. When both are enabled, a short Start+Select press switches between
@@ -89,9 +89,9 @@ Item {
                         && ((amount > 0 && lastDirectionUp)
                             || (amount < 0 && !lastDirectionUp)))) return;
                 const step = amount * (tick > 50 || bothScratchDirections ? 10 : 1);
-                if (start) {
+                if (select) {
                     vars.noteScreenTimeMillis = Math.max(1, vars.noteScreenTimeMillis * (1 + step / 1000));
-                } else if (select) {
+                } else if (start) {
                     const option = vars.laneCoverOn || (!vars.liftOn && !vars.hiddenOn)
                         ? "laneCoverRatio"
                         : (vars.liftOn && (!vars.hiddenOn || changeLift) ? "liftRatio" : "hiddenRatio");

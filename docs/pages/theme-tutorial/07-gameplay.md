@@ -185,14 +185,14 @@ The example only needs a label to explain the controls.
 
 \snippet 07-gameplay/Gameplay.qml speed-controls
 
-Hold START and turn the scratch to change `noteScreenTimeMillis`. Hold SELECT
-and turn the scratch to change the cover amount. Double-press START within
+Hold START and turn the scratch to change the cover amount. Hold SELECT
+and turn the scratch to change `noteScreenTimeMillis`. Double-press START within
 half a second to turn lane cover on or off. The toggle adjusts the saved travel
 time to keep the same scrolling speed, within the allowed duration limits.
 
-SELECT adjusts lane cover when it is on. Otherwise, it adjusts lift or hidden,
+START adjusts lane cover when it is on. Otherwise, it adjusts lift or hidden,
 whichever is on. When both lift and hidden are on, briefly press START+SELECT
-to switch between them. With all three off, SELECT still adjusts the saved
+to switch between them. With all three off, START still adjusts the saved
 lane-cover amount for the next time you enable it.
 
 Each battle player changes their own profile. In double play, controls on

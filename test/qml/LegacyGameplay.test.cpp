@@ -21,6 +21,7 @@
 #include "../arena/FakeArenaScheduler.h"
 #include "../arena/FakeArenaTransport.h"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <QFile>
@@ -920,6 +921,19 @@ Item {
     generalVars->setLaneCoverOn(true);
     REQUIRE(QTest::qWaitFor([&] { return laneCoverOptions().contains(274); }));
     CHECK_FALSE(laneCoverOptions().contains(275));
+    generalVars->setLaneCoverRatio(0.25);
+    const auto duration = generalVars->getNoteScreenTimeMillis();
+    input.buttonPressed(input::BmsKey::Start1, 3000);
+    input.col1sDownTicked(1, input::InputTranslator::AnalogScratchTick);
+    input.buttonReleased(input::BmsKey::Start1, 3001);
+    CHECK(generalVars->getLaneCoverRatio() == Catch::Approx(0.2505));
+    CHECK(generalVars->getNoteScreenTimeMillis() == duration);
+    input.buttonPressed(input::BmsKey::Select1, 4000);
+    input.col1sDownTicked(1, input::InputTranslator::AnalogScratchTick);
+    input.buttonReleased(input::BmsKey::Select1, 4001);
+    CHECK(generalVars->getLaneCoverRatio() == Catch::Approx(0.2505));
+    CHECK(generalVars->getNoteScreenTimeMillis() ==
+          Catch::Approx(duration * 1.001));
     generalVars->setLaneCoverOn(false);
     REQUIRE(QTest::qWaitFor([&] { return !laneCoverOptions().contains(274); }));
 

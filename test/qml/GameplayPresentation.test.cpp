@@ -152,26 +152,28 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1000));
 
     vars->setLaneCoverOn(true);
-    input.buttonPressed(BmsKey::Select1, 3000);
+    input.buttonPressed(BmsKey::Start1, 3000);
     scratchDown(0);
     CHECK(vars->getLaneCoverRatio() == Catch::Approx(0.2505));
-    input.buttonReleased(BmsKey::Select1, 3001);
+    CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1000));
+    input.buttonReleased(BmsKey::Start1, 3001);
     vars->setLaneCoverOn(false);
     vars->setLiftOn(true);
     vars->setHiddenOn(true);
     vars->setLiftRatio(0.2);
     vars->setHiddenRatio(0.3);
-    input.buttonPressed(BmsKey::Select1, 4000);
+    input.buttonPressed(BmsKey::Start1, 4000);
     scratchDown(0);
     CHECK(vars->getLiftRatio() == Catch::Approx(0.2005));
-    input.buttonPressed(BmsKey::Start1, 4001);
+    input.buttonPressed(BmsKey::Select1, 4001);
     scratchDown(0);
     CHECK(vars->getLiftRatio() == Catch::Approx(0.2005));
+    CHECK(vars->getHiddenRatio() == Catch::Approx(0.3));
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1000));
-    input.buttonReleased(BmsKey::Start1, 4002);
+    input.buttonReleased(BmsKey::Select1, 4002);
     scratchDown(0);
     CHECK(vars->getHiddenRatio() == Catch::Approx(0.3005));
-    input.buttonReleased(BmsKey::Select1, 4003);
+    input.buttonReleased(BmsKey::Start1, 4003);
 
     // A disabled screen ignores input, and a partial double press cannot carry
     // over.
@@ -179,7 +181,8 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     controls->setProperty("enabled", false);
     input.buttonPressed(BmsKey::Start1, 5100);
     scratchDown(0);
-    CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1000));
+    CHECK(vars->getLiftRatio() == Catch::Approx(0.2005));
+    CHECK(vars->getHiddenRatio() == Catch::Approx(0.3005));
     input.buttonReleased(BmsKey::Start1, 5101);
     controls->setProperty("enabled", true);
     tapStart(5200);
@@ -187,19 +190,19 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
 
     // The second side is absent in solo, shares the profile in DP, and is
     // independent in battle.
-    input.buttonPressed(BmsKey::Start2, 6000);
+    input.buttonPressed(BmsKey::Select2, 6000);
     scratchDown(1);
-    input.buttonReleased(BmsKey::Start2, 6001);
+    input.buttonReleased(BmsKey::Select2, 6001);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1000));
     controls->setProperty("gameplay", QVariant::fromValue(dp.get()));
-    input.buttonPressed(BmsKey::Start1, 7000);
+    input.buttonPressed(BmsKey::Select1, 7000);
     scratchDown(1);
-    input.buttonReleased(BmsKey::Start1, 7001);
+    input.buttonReleased(BmsKey::Select1, 7001);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1001));
     controls->setProperty("gameplay", QVariant::fromValue(battle.get()));
-    input.buttonPressed(BmsKey::Start2, 8000);
+    input.buttonPressed(BmsKey::Select2, 8000);
     scratchDown(1);
-    input.buttonReleased(BmsKey::Start2, 8001);
+    input.buttonReleased(BmsKey::Select2, 8001);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1001));
     CHECK(vars2->getNoteScreenTimeMillis() == Catch::Approx(1001));
 
@@ -209,9 +212,9 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     controls->setProperty("gameplay", QVariant::fromValue(courseStage.get()));
     tapStart(9100);
     CHECK_FALSE(vars->getLaneCoverOn());
-    input.buttonPressed(BmsKey::Start1, 10000);
+    input.buttonPressed(BmsKey::Select1, 10000);
     scratchDown(0);
-    input.buttonReleased(BmsKey::Start1, 10001);
+    input.buttonReleased(BmsKey::Select1, 10001);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1002.001));
 
     controls->setProperty(
@@ -258,17 +261,17 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
         input.buttonReleased(BmsKey::Select1, 12004);
         QCoreApplication::processEvents();
         REQUIRE_FALSE(controls->property("retryChoosing").toBool());
-        input.buttonPressed(BmsKey::Start1, 13000);
+        input.buttonPressed(BmsKey::Select1, 13000);
         tick();
         CHECK(vars->getNoteScreenTimeMillis() ==
               Catch::Approx(duration * (up ? 0.999 : 1.001)));
-        input.buttonReleased(BmsKey::Start1, 13001);
+        input.buttonReleased(BmsKey::Select1, 13001);
         vars->setLaneCoverOn(true);
         vars->setLaneCoverRatio(0.25);
-        input.buttonPressed(BmsKey::Select1, 14000);
+        input.buttonPressed(BmsKey::Start1, 14000);
         tick();
         CHECK(vars->getLaneCoverRatio() == Catch::Approx(up ? 0.2495 : 0.2505));
-        input.buttonReleased(BmsKey::Select1, 14001);
+        input.buttonReleased(BmsKey::Start1, 14001);
         input.buttonReleased(scratch, 14002);
     }
 

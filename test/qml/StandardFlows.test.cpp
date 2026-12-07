@@ -379,19 +379,19 @@ Item {
     {
         using input::BmsKey;
         auto* vars = profile->getVars()->getGeneralVars();
-        input.buttonPressed(BmsKey::Start1, 1000);
+        input.buttonPressed(BmsKey::Select1, 1000);
         input.buttonPressed(BmsKey::Col1sUp, 1001);
         input.col1sUpTicked(1, input::InputTranslator::ButtonTick);
         CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(999));
         input.buttonReleased(BmsKey::Col1sUp, 1002);
-        input.buttonReleased(BmsKey::Start1, 1003);
+        input.buttonReleased(BmsKey::Select1, 1003);
         flow->setProperty("speedControlsEnabled", false);
-        input.buttonPressed(BmsKey::Start1, 2000);
+        input.buttonPressed(BmsKey::Select1, 2000);
         input.buttonPressed(BmsKey::Col1sUp, 2001);
         input.col1sUpTicked(1, input::InputTranslator::ButtonTick);
         CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(999));
         input.buttonReleased(BmsKey::Col1sUp, 2002);
-        input.buttonReleased(BmsKey::Start1, 2003);
+        input.buttonReleased(BmsKey::Select1, 2003);
         flow->setProperty("speedControlsEnabled", true);
         vars->resetNoteScreenTimeMillis();
     }

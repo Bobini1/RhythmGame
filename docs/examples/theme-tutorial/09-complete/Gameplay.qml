@@ -114,7 +114,7 @@ Pane {
         // [speed-controls]
         Label {
             Layout.fillWidth: true
-            text: qsTr("START + scratch: note speed. SELECT + scratch: cover. Double-press START: toggle lane cover.")
+            text: qsTr("Hold START and scratch to adjust cover. Hold SELECT and scratch to change note time. Double-press START to toggle lane cover.")
             wrapMode: Text.Wrap
         }
         // [speed-controls]

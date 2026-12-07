@@ -1517,7 +1517,7 @@ QtObject {
         if (amount === 0) {
             return true;
         }
-        if (startHeld) {
+        if (selectHeld) {
             root.adjustScratchDurationNumber(controlSide, amount);
         } else {
             root.adjustScratchCoverNumber(
