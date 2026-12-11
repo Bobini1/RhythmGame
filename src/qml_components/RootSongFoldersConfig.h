@@ -130,6 +130,7 @@ class RootSongFoldersConfig final : public QObject
 
     Q_PROPERTY(RootSongFolders* folders READ getFolders CONSTANT)
     Q_PROPERTY(ScanningQueue* scanningQueue READ getScanningQueue CONSTANT)
+    Q_PROPERTY(bool backbeatSupported READ backbeatSupported CONSTANT)
     RootSongFolders* folders;
     ScanningQueue* scanningQueue;
 
@@ -139,6 +140,7 @@ class RootSongFoldersConfig final : public QObject
                                    QObject* parent = nullptr);
     auto getFolders() const -> RootSongFolders*;
     auto getScanningQueue() const -> ScanningQueue*;
+    static auto backbeatSupported() -> bool;
     /** Requests a scan of the configured root containing a local path or URL.
      */
     Q_INVOKABLE bool rescan(const QString& path);

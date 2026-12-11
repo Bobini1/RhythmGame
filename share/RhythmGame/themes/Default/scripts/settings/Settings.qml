@@ -263,7 +263,7 @@ Page {
                     settingsPage: settings
                     headerFont: settingsHeaderFont
                     selected: tabView.currentIndex === 1
-                    text: qsTr("Song directories")
+                    text: qsTr("Song sources")
                     onSelectedRequested: tabView.currentIndex = 1
                 }
                 SettingsTabButton {

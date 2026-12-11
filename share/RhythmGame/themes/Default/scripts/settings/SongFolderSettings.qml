@@ -56,7 +56,7 @@ Item {
             id: pageHeader
 
             title: qsTr("Song sources")
-            subtitle: qsTr("Manage root song folders, ZIP archives, and background scanning.")
+            subtitle: qsTr("Choose where RhythmGame finds your BMS charts.")
         }
 
         RowLayout {
@@ -68,7 +68,6 @@ Item {
                 id: songListFrame
 
                 title: qsTr("Song sources")
-                subtitle: qsTr("Folders and ZIP archives scanned for BMS charts.")
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
@@ -111,16 +110,28 @@ Item {
                     }
                 }
 
+                WorkbenchListRow {
+                    visible: Rg.rootSongFoldersConfig.backbeatSupported
+                    Layout.fillWidth: true
+                    primaryText: "Backbeat"
+                    secondaryText: qsTr("Automatically syncs installed charts")
+
+                    ActionButton {
+                        text: "backbeat.ac"
+                        tone: ActionButton.Secondary
+                        onClicked: Qt.openUrlExternally("https://backbeat.ac/")
+                    }
+                }
+
                 Item {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    Layout.minimumHeight: 220
 
                     EmptyState {
                         anchors.centerIn: parent
                         visible: folderList.count === 0
                         width: Math.min(360, parent.width - 32)
-                        title: qsTr("No song sources")
+                        title: qsTr("No folders or ZIP archives")
                         subtitle: qsTr("Add a folder or ZIP archive that contains your BMS charts.")
                     }
 
@@ -141,7 +152,13 @@ Item {
 
                             width: ListView.view ? ListView.view.width : 0
                             primaryText: songFolderSettings.folderLabel(rootFolder)
-                            secondaryText: qsTr("Root song source")
+                            secondaryText: {
+                                // Configured folders retain their trailing slash even when offline.
+                                if (folderRow.primaryText.endsWith("/")) {
+                                    return qsTr("Folder");
+                                }
+                                return folderRow.primaryText.toLowerCase().endsWith(".zip") ? qsTr("ZIP archive") : qsTr("Archive");
+                            }
 
                             ActionButton {
                                 text: qsTr("Scan")
@@ -188,7 +205,7 @@ Item {
                         visible: scanQueueList.count === 0 && !scanActivityArea.hasCurrentScan
                         width: Math.min(360, parent.width - 32)
                         title: qsTr("Scanner idle")
-                        subtitle: qsTr("Scan one source or all sources to see progress here.")
+                        subtitle: qsTr("Scan a folder or ZIP archive to see progress here.")
                     }
 
                     ListView {

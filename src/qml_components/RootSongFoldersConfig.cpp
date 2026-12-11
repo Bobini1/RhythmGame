@@ -163,6 +163,17 @@ RootSongFoldersConfig::getScanningQueue() const -> ScanningQueue*
 {
     return scanningQueue;
 }
+
+auto
+RootSongFoldersConfig::backbeatSupported() -> bool
+{
+#ifdef RHYTHMGAME_USE_BACKBEAT
+    return true;
+#else
+    return false;
+#endif
+}
+
 auto
 ScanningQueue::getCurrentScannedFolder() const -> QString
 {
