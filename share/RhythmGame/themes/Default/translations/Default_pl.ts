@@ -2928,9 +2928,13 @@
         <translation>Ustawienia gracza</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/Settings.qml" line="266"/>
         <source>Song directories</source>
-        <translation>Foldery z piosenkami</translation>
+        <translation type="vanished">Foldery z piosenkami</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/Settings.qml" line="266"/>
+        <source>Song sources</source>
+        <translation>Źródła piosenek</translation>
     </message>
     <message>
         <location filename="../scripts/settings/Settings.qml" line="274"/>
@@ -2990,51 +2994,81 @@
     </message>
     <message>
         <location filename="../scripts/settings/SongFolderSettings.qml" line="59"/>
+        <source>Choose where RhythmGame finds your BMS charts.</source>
+        <translation>Wybierz, gdzie RhythmGame ma szukać chartów BMS.</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="117"/>
+        <source>Automatically syncs installed charts</source>
+        <translation>Automatycznie synchronizuje zainstalowane charty</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="134"/>
+        <source>No folders or ZIP archives</source>
+        <translation>Brak folderów i archiwów ZIP</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="158"/>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="160"/>
+        <source>ZIP archive</source>
+        <translation>Archiwum ZIP</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="160"/>
+        <source>Archive</source>
+        <translation>Archiwum</translation>
+    </message>
+    <message>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="208"/>
+        <source>Scan a folder or ZIP archive to see progress here.</source>
+        <translation>Rozpocznij skanowanie folderu lub archiwum ZIP, aby śledzić postęp.</translation>
+    </message>
+    <message>
         <source>Manage root song folders, ZIP archives, and background scanning.</source>
-        <translation>Zarządzaj źródłami piosenek, archiwami ZIP i skanowaniem w tle.</translation>
+        <translation type="vanished">Zarządzaj źródłami piosenek, archiwami ZIP i skanowaniem w tle.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="71"/>
         <source>Folders and ZIP archives scanned for BMS charts.</source>
-        <translation>Skanowane foldery i archiwa ZIP.</translation>
+        <translation type="vanished">Skanowane foldery i archiwa ZIP.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="124"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="135"/>
         <source>Add a folder or ZIP archive that contains your BMS charts.</source>
         <translation>Dodaj folder lub archiwum ZIP zawierające charty BMS.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="123"/>
         <source>No song sources</source>
-        <translation>Brak źródeł piosenek</translation>
+        <translation type="vanished">Brak źródeł piosenek</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="144"/>
         <source>Root song source</source>
-        <translation>Źródło piosenek</translation>
+        <translation type="vanished">Źródło piosenek</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="156"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="173"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="171"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="188"/>
         <source>Scan activity</source>
         <translation>Aktywność skanowania</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="172"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="189"/>
         <source>Sources waiting for or currently undergoing scan.</source>
         <translation>Aktualnie skanowane lub oczekujące źródła piosenek.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="191"/>
         <source>Scan one source or all sources to see progress here.</source>
-        <translation>Przeskanuj jedno lub wszystkie źródła, żeby zobaczyć tu postęp.</translation>
+        <translation type="vanished">Przeskanuj jedno lub wszystkie źródła, żeby zobaczyć tu postęp.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="147"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="164"/>
         <source>Scan</source>
         <translation>Skanuj</translation>
     </message>
@@ -3051,17 +3085,17 @@
         <translation type="vanished">Foldery z plikami BMS.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="81"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="80"/>
         <source>Add folder</source>
         <translation>Dodaj folder</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="91"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="90"/>
         <source>Add ZIP archive</source>
         <translation>Dodaj archiwum ZIP</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="101"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="100"/>
         <source>Scan all</source>
         <translation>Skanuj wszystkie</translation>
     </message>
@@ -3070,7 +3104,7 @@
         <translation type="vanished">Foldery w kolejce lub właśnie skanowane.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="190"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="207"/>
         <source>Scanner idle</source>
         <translation>Skaner czeka</translation>
     </message>
@@ -3079,17 +3113,17 @@
         <translation type="vanished">Uruchom skanowanie folderu, aby zobaczyć tutaj postęp.</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="240"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="257"/>
         <source>Scanning</source>
         <translation>Skanowanie</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="240"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="257"/>
         <source>Queued</source>
         <translation>W kolejce</translation>
     </message>
     <message>
-        <location filename="../scripts/settings/SongFolderSettings.qml" line="251"/>
+        <location filename="../scripts/settings/SongFolderSettings.qml" line="268"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
