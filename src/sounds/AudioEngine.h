@@ -78,7 +78,7 @@ class AudioEngine : public QObject
         QStringList devices;
     };
     void publish(Selection selection);
-    void scheduleRecovery();
+    void checkOutput();
     std::unique_ptr<OutputControl> control;
     unsigned recoveryGeneration = 0;
     QSettings settings;

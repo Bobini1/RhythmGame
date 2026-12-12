@@ -97,6 +97,8 @@ struct AudioEngineTest
     {
         return AudioEngine(std::move(init));
     }
+
+    static void checkOutput(AudioEngine& engine) { engine.checkOutput(); }
 };
 } // namespace sounds
 
@@ -132,7 +134,7 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     const auto key = "audio/" + name + "/device";
     QSettings settings;
     settings.setValue("audio/backend", name);
-    settings.setValue(key, "NULL Playback Device");
+    settings.setValue(key, "Headphones");
 
     // Use real miniaudio callbacks and clocks without needing host hardware.
     std::atomic_bool available = false;
@@ -140,9 +142,12 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     struct Device
     {
         decltype(ma_context::callbacks.onDeviceInit) initialize{};
-        int namedAttempts = 0;
+        std::atomic_bool connected = true;
+        std::atomic_bool rejectNamed = false;
+        std::atomic_int namedAttempts = 0;
+        bool stallFirst = false;
+        ma_device* opened = nullptr;
     } fake;
-    bool rejectNamed = false;
     bool allowOthers = false;
     auto init = [&](const ma_backend* backend,
                     ma_uint32,
@@ -156,6 +161,21 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
         }
         auto result = ma_context_init(&silent, 1, config, context);
         if (result == MA_SUCCESS && *backend == preferred) {
+            context->pUserData = &fake;
+            context->callbacks.onContextEnumerateDevices =
+              [](ma_context* ctx,
+                 ma_enum_devices_callback_proc callback,
+                 void* data) {
+                  ma_device_info speakers{ .name = "Speakers",
+                                           .isDefault = MA_TRUE };
+                  speakers.id.nullbackend = 1;
+                  if (callback(ctx, ma_device_type_playback, &speakers, data) &&
+                      static_cast<Device*>(ctx->pUserData)->connected) {
+                      ma_device_info headphones{ .name = "Headphones" };
+                      callback(ctx, ma_device_type_playback, &headphones, data);
+                  }
+                  return MA_SUCCESS;
+              };
             if (!available) {
                 context->callbacks.onDeviceInit = [](ma_device*,
                                                      const ma_device_config*,
@@ -163,9 +183,8 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
                                                      ma_device_descriptor*) {
                     return MA_NO_DEVICE;
                 };
-            } else if (rejectNamed) {
+            } else {
                 fake.initialize = context->callbacks.onDeviceInit;
-                context->pUserData = &fake;
                 context->callbacks.onDeviceInit =
                   [](ma_device* device,
                      const ma_device_config* cfg,
@@ -175,8 +194,21 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
                         static_cast<Device*>(device->pContext->pUserData);
                       if (cfg->playback.pDeviceID) {
                           ++state->namedAttempts;
-                          return MA_NO_DEVICE;
+                          if (state->rejectNamed)
+                              return MA_NO_DEVICE;
                       }
+                      if (state->stallFirst && !state->opened) {
+                          device->onData = [](ma_device* output,
+                                              void* frames,
+                                              const void*,
+                                              ma_uint32 count) {
+                              ma_silence_pcm_frames(frames,
+                                                    count,
+                                                    ma_format_f32,
+                                                    output->playback.channels);
+                          };
+                      }
+                      state->opened = device;
                       return state->initialize(device, cfg, playback, capture);
                   };
             }
@@ -187,12 +219,18 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     SECTION("A rejected named device falls back to the same backend's default")
     {
         available = true;
-        rejectNamed = true;
+        fake.rejectNamed = true;
         auto audio = sounds::AudioEngineTest::create(init);
         CHECK(audio.getBackend() == name);
         CHECK(audio.getDevice().isEmpty());
         CHECK(attempts.load() == 1);
-        CHECK(fake.namedAttempts == 1);
+        CHECK(fake.namedAttempts.load() == 1);
+        REQUIRE(
+          QTest::qWaitFor([&] { return fake.namedAttempts.load() > 1; }, 3000));
+        CHECK(audio.getDevice().isEmpty());
+        fake.rejectNamed = false;
+        CHECK(QTest::qWaitFor([&] { return audio.getDevice() == "Headphones"; },
+                              3000));
     }
     SECTION("A working lower priority backend wins over silent playback")
     {
@@ -202,6 +240,104 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
         auto audio = sounds::AudioEngineTest::create(init);
         CHECK(audio.getBackend() == ma_get_backend_name(physical.front()));
         CHECK(attempts.load() == 2);
+        available = true;
+        REQUIRE(
+          QTest::qWaitFor([&] { return audio.getBackend() == name; }, 3000));
+        CHECK(audio.getDevice() == "Headphones");
+    }
+    SECTION("A named output can disconnect and return while the default works")
+    {
+        available = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getDevice() == "Headphones");
+        auto* mixer = audio.getEngine();
+        int changes = 0;
+        QObject::connect(
+          &audio, &sounds::AudioEngine::deviceNamesChanged, [&] { ++changes; });
+        fake.connected = false;
+        REQUIRE(
+          QTest::qWaitFor([&] { return audio.getDevice().isEmpty(); }, 3000));
+        CHECK(audio.getBackend() == name);
+        CHECK(audio.getDeviceNames() == QStringList{ "Speakers" });
+        CHECK(changes == 1);
+        CHECK(settings.value(key).toString() == "Headphones");
+        fake.connected = true;
+        REQUIRE(QTest::qWaitFor(
+          [&] { return audio.getDevice() == "Headphones"; }, 3000));
+        CHECK(audio.getEngine() == mixer);
+        CHECK(audio.getDeviceNames().contains(audio.getDevice()));
+        CHECK(changes == 2);
+    }
+    SECTION("A stopped device is reopened even when its name is unchanged")
+    {
+        available = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(fake.opened);
+        REQUIRE(ma_device_stop(fake.opened) == MA_SUCCESS);
+        REQUIRE(QTest::qWaitFor([&] { return fake.namedAttempts.load() >= 2; },
+                                3000));
+        CHECK(audio.getDevice() == "Headphones");
+    }
+    SECTION("A running device that stopped pulling mixer frames is replaced")
+    {
+        available = true;
+        fake.stallFirst = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getDevice() == "Headphones");
+        REQUIRE(QTest::qWaitFor([&] { return fake.namedAttempts.load() >= 2; },
+                                4000));
+        CHECK(audio.getDevice() == "Headphones");
+    }
+    SECTION("Adding an unrelated output refreshes the list without reopening")
+    {
+        available = true;
+        fake.connected = false;
+        settings.setValue(key, "");
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getDeviceNames() == QStringList{ "Speakers" });
+        fake.connected = true;
+        REQUIRE(QTest::qWaitFor(
+          [&] { return audio.getDeviceNames().contains("Headphones"); }, 3000));
+        CHECK(audio.getDevice().isEmpty());
+        CHECK(attempts.load() == 1);
+        return;
+    }
+    SECTION("A device choice takes precedence over an in-flight restoration")
+    {
+        available = true;
+        fake.connected = false;
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getDevice().isEmpty());
+        fake.connected = true;
+        sounds::AudioEngineTest::checkOutput(audio);
+        audio.setDevice("");
+        QCoreApplication::processEvents();
+        CHECK(fake.namedAttempts.load() == 1);
+        CHECK(audio.getDevice().isEmpty());
+        CHECK(settings.value(key).toString().isEmpty());
+        CHECK(audio.getDeviceNames().contains("Headphones"));
+        QTest::qWait(1250);
+        CHECK(fake.namedAttempts.load() == 1);
+        CHECK(audio.getDevice().isEmpty());
+        return;
+    }
+    SECTION("A manually enabled output can be lost and then recovered")
+    {
+        qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
+        available = true;
+        auto audio = sounds::AudioEngineTest::create(init);
+        REQUIRE(audio.getBackend() == "Null");
+        audio.setBackend(name);
+        REQUIRE(audio.getBackend() == name);
+        available = false;
+        fake.connected = false;
+        REQUIRE(
+          QTest::qWaitFor([&] { return audio.getBackend() == "Null"; }, 3000));
+        fake.connected = true;
+        available = true;
+        REQUIRE(
+          QTest::qWaitFor([&] { return audio.getBackend() == name; }, 3000));
+        CHECK(audio.getDevice() == "Headphones");
     }
     SECTION("A missing saved device stays saved")
     {
@@ -278,7 +414,7 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
         CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Running);
     }
     CHECK(settings.value("audio/backend").toString() == name);
-    CHECK(settings.value(key).toString() == "NULL Playback Device");
+    CHECK(settings.value(key).toString() == "Headphones");
 }
 
 TEST_CASE("Chart loading reaches ready with image BGA and both players",
