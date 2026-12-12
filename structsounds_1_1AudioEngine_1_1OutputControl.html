@@ -86,6 +86,7 @@ $(function() {
 Public Types</h2></td></tr>
 <tr class="memitem:a1a7434924ecfdf7ed86132765b08c056" id="r_a1a7434924ecfdf7ed86132765b08c056"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056">Request</a> { <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056a13e685964c2548aa748f7ea263bad4e5">Startup</a>
 , <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056ad8afbc541b39d23648c823057cffe3a5">Recovery</a>
+, <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056a2bd339d85ee3b33e513359ce781b60cc">Restore</a>
 , <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056ae1ba155a9f2e8c3be94020eef32a0301">Manual</a>
  }</td></tr>
 <tr class="separator:a1a7434924ecfdf7ed86132765b08c056"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -98,10 +99,16 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a0f5d7b5ecd1b7cff70d86b0973da8614"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7a18b1fd7805f194e747e1e9c1707b7e" id="r_a7a18b1fd7805f194e747e1e9c1707b7e"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a7a18b1fd7805f194e747e1e9c1707b7e">run</a> (auto operation)</td></tr>
 <tr class="separator:a7a18b1fd7805f194e747e1e9c1707b7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6563284d582831e1dfbeb872156e2fc2" id="r_a6563284d582831e1dfbeb872156e2fc2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a6563284d582831e1dfbeb872156e2fc2">scheduleCheck</a> ()</td></tr>
+<tr class="separator:a6563284d582831e1dfbeb872156e2fc2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a05bcacfbb30e6addde1b23919b67b599" id="r_a05bcacfbb30e6addde1b23919b67b599"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a05bcacfbb30e6addde1b23919b67b599">select</a> (ma_backend <a class="el" href="classsounds_1_1AudioEngine.html#a0f9141b1cf5bb8a5b5028d8b336cfa0b">backend</a>, const QString &amp;saved, <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056">Request</a> request) -&gt; bool</td></tr>
 <tr class="separator:a05bcacfbb30e6addde1b23919b67b599"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a945e78e40207f0e5706b619baec4aa56" id="r_a945e78e40207f0e5706b619baec4aa56"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a945e78e40207f0e5706b619baec4aa56">selectSaved</a> (ma_backend <a class="el" href="classsounds_1_1AudioEngine.html#a0f9141b1cf5bb8a5b5028d8b336cfa0b">backend</a>, <a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056">Request</a> request) -&gt; bool</td></tr>
+<tr class="separator:a945e78e40207f0e5706b619baec4aa56"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa0c840ffac76d06e286a1c10b646d2b3" id="r_aa0c840ffac76d06e286a1c10b646d2b3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#aa0c840ffac76d06e286a1c10b646d2b3">findOutput</a> (<a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056">Request</a> request) -&gt; std::optional&lt; Selection &gt;</td></tr>
 <tr class="separator:aa0c840ffac76d06e286a1c10b646d2b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f161cece8a2ec0adf1f4f1edd7244c1" id="r_a9f161cece8a2ec0adf1f4f1edd7244c1"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a9f161cece8a2ec0adf1f4f1edd7244c1">refresh</a> () -&gt; Selection</td></tr>
+<tr class="separator:a9f161cece8a2ec0adf1f4f1edd7244c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -113,10 +120,14 @@ Public Attributes</h2></td></tr>
 <tr class="separator:ae9d87c6e2173520774c8186447c1c291"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4ff91070120d452b84436cdad29634a2" id="r_a4ff91070120d452b84436cdad29634a2"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; <a class="el" href="structsounds_1_1AudioEngine_1_1Output.html">Output</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a4ff91070120d452b84436cdad29634a2">owner</a> { nullptr }</td></tr>
 <tr class="separator:a4ff91070120d452b84436cdad29634a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a808839a668e6d83a2e17147d7dd1351f" id="r_a808839a668e6d83a2e17147d7dd1351f"><td class="memItemLeft" align="right" valign="top">QTimer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a808839a668e6d83a2e17147d7dd1351f">deviceCheck</a></td></tr>
+<tr class="separator:a808839a668e6d83a2e17147d7dd1351f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac478542423145edff74990b4b488befe" id="r_ac478542423145edff74990b4b488befe"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="structsounds_1_1AudioEngine_1_1Output.html">Output</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#ac478542423145edff74990b4b488befe">active</a></td></tr>
 <tr class="separator:ac478542423145edff74990b4b488befe"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5818c90ec5cdbb8502fc94c592414595" id="r_a5818c90ec5cdbb8502fc94c592414595"><td class="memItemLeft" align="right" valign="top">std::vector&lt; ma_backend &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a5818c90ec5cdbb8502fc94c592414595">order</a></td></tr>
-<tr class="separator:a5818c90ec5cdbb8502fc94c592414595"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b16a6b327394b6e11727e3343cc1946" id="r_a6b16a6b327394b6e11727e3343cc1946"><td class="memItemLeft" align="right" valign="top">QList&lt; ma_backend &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a6b16a6b327394b6e11727e3343cc1946">order</a></td></tr>
+<tr class="separator:a6b16a6b327394b6e11727e3343cc1946"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a616a9c777173a018d615fe842c71bb02" id="r_a616a9c777173a018d615fe842c71bb02"><td class="memItemLeft" align="right" valign="top">std::optional&lt; ma_backend &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a616a9c777173a018d615fe842c71bb02">preferred</a></td></tr>
+<tr class="separator:a616a9c777173a018d615fe842c71bb02"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Enumeration Documentation</h2>
 <a id="a1a7434924ecfdf7ed86132765b08c056" name="a1a7434924ecfdf7ed86132765b08c056"></a>
@@ -141,6 +152,7 @@ Public Attributes</h2></td></tr>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a1a7434924ecfdf7ed86132765b08c056a13e685964c2548aa748f7ea263bad4e5" name="a1a7434924ecfdf7ed86132765b08c056a13e685964c2548aa748f7ea263bad4e5"></a>Startup&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a1a7434924ecfdf7ed86132765b08c056ad8afbc541b39d23648c823057cffe3a5" name="a1a7434924ecfdf7ed86132765b08c056ad8afbc541b39d23648c823057cffe3a5"></a>Recovery&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1a7434924ecfdf7ed86132765b08c056a2bd339d85ee3b33e513359ce781b60cc" name="a1a7434924ecfdf7ed86132765b08c056a2bd339d85ee3b33e513359ce781b60cc"></a>Restore&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a1a7434924ecfdf7ed86132765b08c056ae1ba155a9f2e8c3be94020eef32a0301" name="a1a7434924ecfdf7ed86132765b08c056ae1ba155a9f2e8c3be94020eef32a0301"></a>Manual&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
@@ -236,6 +248,32 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a9f161cece8a2ec0adf1f4f1edd7244c1" name="a9f161cece8a2ec0adf1f4f1edd7244c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f161cece8a2ec0adf1f4f1edd7244c1">&#9670;&#160;</a></span>refresh()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto sounds::AudioEngine::OutputControl::refresh </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt; Selection
+    </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7a18b1fd7805f194e747e1e9c1707b7e" name="a7a18b1fd7805f194e747e1e9c1707b7e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7a18b1fd7805f194e747e1e9c1707b7e">&#9670;&#160;</a></span>run()</h2>
 
@@ -250,6 +288,31 @@ Public Attributes</h2></td></tr>
           <td>(</td>
           <td class="paramtype">auto&#160;</td>
           <td class="paramname"><em>operation</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6563284d582831e1dfbeb872156e2fc2" name="a6563284d582831e1dfbeb872156e2fc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6563284d582831e1dfbeb872156e2fc2">&#9670;&#160;</a></span>scheduleCheck()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sounds::AudioEngine::OutputControl::scheduleCheck </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -305,6 +368,43 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a945e78e40207f0e5706b619baec4aa56" name="a945e78e40207f0e5706b619baec4aa56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a945e78e40207f0e5706b619baec4aa56">&#9670;&#160;</a></span>selectSaved()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto sounds::AudioEngine::OutputControl::selectSaved </td>
+          <td>(</td>
+          <td class="paramtype">ma_backend&#160;</td>
+          <td class="paramname"><em>backend</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structsounds_1_1AudioEngine_1_1OutputControl.html#a1a7434924ecfdf7ed86132765b08c056">Request</a>&#160;</td>
+          <td class="paramname"><em>request</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt; bool
+    </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Member Data Documentation</h2>
 <a id="ac478542423145edff74990b4b488befe" name="ac478542423145edff74990b4b488befe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac478542423145edff74990b4b488befe">&#9670;&#160;</a></span>active</h2>
@@ -314,6 +414,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::unique_ptr&lt;<a class="el" href="structsounds_1_1AudioEngine_1_1Output.html">Output</a>&gt; sounds::AudioEngine::OutputControl::active</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a808839a668e6d83a2e17147d7dd1351f" name="a808839a668e6d83a2e17147d7dd1351f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a808839a668e6d83a2e17147d7dd1351f">&#9670;&#160;</a></span>deviceCheck</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">QTimer sounds::AudioEngine::OutputControl::deviceCheck</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -348,14 +462,14 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a5818c90ec5cdbb8502fc94c592414595" name="a5818c90ec5cdbb8502fc94c592414595"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5818c90ec5cdbb8502fc94c592414595">&#9670;&#160;</a></span>order</h2>
+<a id="a6b16a6b327394b6e11727e3343cc1946" name="a6b16a6b327394b6e11727e3343cc1946"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b16a6b327394b6e11727e3343cc1946">&#9670;&#160;</a></span>order</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt;ma_backend&gt; sounds::AudioEngine::OutputControl::order</td>
+          <td class="memname">QList&lt;ma_backend&gt; sounds::AudioEngine::OutputControl::order</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -370,6 +484,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::atomic&lt;<a class="el" href="structsounds_1_1AudioEngine_1_1Output.html">Output</a>*&gt; sounds::AudioEngine::OutputControl::owner { nullptr }</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a616a9c777173a018d615fe842c71bb02" name="a616a9c777173a018d615fe842c71bb02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a616a9c777173a018d615fe842c71bb02">&#9670;&#160;</a></span>preferred</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;ma_backend&gt; sounds::AudioEngine::OutputControl::preferred</td>
         </tr>
       </table>
 </div><div class="memdoc">
