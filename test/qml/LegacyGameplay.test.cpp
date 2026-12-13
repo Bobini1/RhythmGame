@@ -30,7 +30,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
-#include <QEventLoop>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -549,7 +548,10 @@ checkLegacyGameplay(bool autoplay, bool popn)
           "0\n");
         QFile chp(directory.filePath("test.chp"));
         REQUIRE(chp.open(QIODevice::WriteOnly));
-        chp.write("#CharBMP\tatlas.png\n#Size\t10\t10\n#Anime\t100\n"
+        // A 16 ms neutral loop puts every render tick inside beatoraja's
+        // 17 ms reaction window. Keep reactions visible for a full second.
+        chp.write("#CharBMP\tatlas.png\n#Size\t10\t10\n#Anime\t500\n"
+                  "#Frame\t01\t8\n"
                   "#01\t0\t0\t10\t10\n#02\t10\t0\t10\t10\n"
                   "#Patern\t01\t0102\n#Pattern\t06\t0201\n"
                   "#Pattern\t07\t0102\n#Pattern\t10\t0102\n"
@@ -708,6 +710,17 @@ Item {
         // LR2 STANDARD's wide layouts also declare an unused scratch lane.
         CHECK(eval("gameplayEngineColumnForLr2Lane(0)") == -1);
         CHECK(eval("gameplayKeyOnTimerForKey(8)") == 108);
+        const auto advanceFrame = [&] {
+            eval("skinClockRef.advancePreciseFrame(skinClockNowMs + 16)");
+        };
+        if (external.isEmpty()) {
+            // Advance one neutral cycle after the hits, before polling the UI.
+            REQUIRE(eval("skinModelRef.pomyuCycles[0]") == 16);
+            REQUIRE(eval("skinModelRef.pomyuCycles[5]") == 16);
+            advanceFrame();
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(901) >= 0"));
+            CHECK(eval("skinTimerStateRef.gameplayTimerFireTime(907) >= 0"));
+        }
         const bool ec = external.endsWith("/P-Play/play_9.lr2skin");
         if (lightPop || external.isEmpty()) {
             REQUIRE(QTest::qWaitFor(
@@ -744,15 +757,6 @@ Item {
                 return count;
             };
             CHECK(QTest::qWaitFor([&] { return visibleLayers() >= 2; }, 200));
-            if (external.isEmpty()) {
-                CHECK(QTest::qWaitFor(
-                  [&] {
-                      return eval(
-                        "skinTimerStateRef.gameplayTimerFireTime(901) >= 0 && "
-                        "skinTimerStateRef.gameplayTimerFireTime(907) >= 0");
-                  },
-                  350));
-            }
         }
         const int regions = eval("skinModelRef.judgeRegions");
         if (external.isEmpty() || ec || external.endsWith("/play9.json"))
@@ -854,8 +858,8 @@ Item {
             CHECK(tip->width() > 0);
             CHECK(tip->property("hasRenderableTexture").toBool());
             const auto alpha = tip->parentItem()->opacity();
-            CHECK(QTest::qWaitFor(
-              [&] { return tip->parentItem()->opacity() != alpha; }, 250));
+            advanceFrame();
+            CHECK(tip->parentItem()->opacity() != alpha);
         }
         if (!autoplay) {
             const auto tapAt = [&](int ms) {
@@ -902,9 +906,8 @@ Item {
         CHECK(warnings.isEmpty());
         return;
     }
-    QEventLoop playLoop;
-    QTimer::singleShot(2300, &playLoop, &QEventLoop::quit);
-    playLoop.exec();
+    // Both opening notes must be judged, including the manual player's miss.
+    REQUIRE(QTest::qWaitFor([&] { return score->getMaxPointsNow() == 4; }));
     INFO(warnings.join('\n').toStdString());
     CHECK(chart->getPlayer1()->getElapsed() > 0);
     CHECK(score->getPoints() > 0);
@@ -1038,10 +1041,8 @@ Item {
     if (!autoplay) {
         // An early press names the upcoming LN but does not hit its head.
         const auto previousHitTimer = hitBomb->property("dstTimerFire").toInt();
-        const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
-                           std::chrono::steady_clock::now().time_since_epoch())
-                           .count();
-        input.buttonPressed(input::BmsKey::Col11, now);
+        const auto earlyPress = inputTime(std::chrono::milliseconds(3300));
+        input.buttonPressed(input::BmsKey::Col11, earlyPress);
         REQUIRE(QTest::qWaitFor([&] {
             return score->judgementCount(static_cast<int>(
                      gameplay_logic::Judgement::EmptyPoor)) == 1;
@@ -1054,7 +1055,7 @@ Item {
             .toBool());
         CHECK(hitBomb->property("dstTimerFire").toInt() == previousHitTimer);
         CHECK(longNoteBomb->property("dstTimerFire").toInt() < 0);
-        input.buttonReleased(input::BmsKey::Col11, now + 1);
+        input.buttonReleased(input::BmsKey::Col11, earlyPress + 1);
         REQUIRE(QTest::qWaitFor([&] { return !column->isPressed(); }));
         REQUIRE(QTest::qWaitFor(timersCommitted));
         CHECK_FALSE(column->isHoldingLongNote());
@@ -1100,11 +1101,8 @@ Item {
                 static_cast<int>(gameplay_logic::Judgement::Bad)) == 1);
         input.buttonReleased(input::BmsKey::Col13,
                              inputTime(std::chrono::milliseconds(4151)));
-        const auto releaseTime =
-          std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-        input.buttonReleased(input::BmsKey::Col11, releaseTime);
+        input.buttonReleased(input::BmsKey::Col11,
+                             inputTime(std::chrono::milliseconds(4200)));
     }
     REQUIRE(QTest::qWaitFor([&] { return !column->isHoldingLongNote(); }));
     REQUIRE(QTest::qWaitFor(

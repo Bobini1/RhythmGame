@@ -339,8 +339,9 @@ Item {
         QSignalSpy pending(chartRunner,
                            &gameplay_logic::ChartRunner::startPendingChanged);
         flow->setProperty("startReady", true);
+        // Run the queued startup callback without racing its 50 ms delay.
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
         CHECK_FALSE(chartRunner->startPending());
-        QTest::qWait(10);
         flowItem->parentItem()->setEnabled(false);
         CHECK_FALSE(flowItem->isEnabled());
         QTest::qWait(100);
