@@ -25,8 +25,9 @@ namespace {
 void
 logCallback(void* userData, ma_uint32 level, const char* message)
 {
-    if (static_cast<std::atomic_bool*>(userData)->load())
+    if (static_cast<std::atomic_bool*>(userData)->load()) {
         return;
+    }
     switch (level) {
         case MA_LOG_LEVEL_DEBUG:
             spdlog::debug("miniaudio: {}", message);
@@ -79,7 +80,7 @@ void
 AudioEngine::stopChartSound(ma_sound* sound)
 {
     std::scoped_lock lock(chartSoundsMutex);
-    if (attachedChartSounds.erase(sound)) {
+    if (attachedChartSounds.erase(sound) != 0u) {
         ma_sound_stop(sound);
         ma_node_detach_output_bus(sound, 0);
     }
@@ -92,16 +93,18 @@ AudioEngine::detachFinishedChartSounds()
     // thread, never in miniaudio's sound-end callback.
     std::scoped_lock lock(chartSoundsMutex);
     std::erase_if(attachedChartSounds, [](ma_sound* sound) {
-        if (ma_sound_is_playing(sound))
+        if (ma_sound_is_playing(sound)) {
             return false;
+        }
         ma_node_detach_output_bus(sound, 0);
         return true;
     });
     chartSoundCleanupPending = !attachedChartSounds.empty();
-    if (chartSoundCleanupPending)
+    if (chartSoundCleanupPending) {
         QTimer::singleShot(std::chrono::milliseconds(100),
                            this,
                            &AudioEngine::detachFinishedChartSounds);
+    }
 }
 
 struct AudioEngine::Output
@@ -125,11 +128,11 @@ struct AudioEngine::Output
     Output(bool probing,
            std::atomic<Output*>& reader,
            QTimer& check,
-           ma_engine* engine)
+           ma_engine* initialEngine)
       : quiet(probing)
       , owner(reader)
       , deviceCheck(check)
-      , mixer(engine)
+      , mixer(initialEngine)
     {
         ma_log_init(nullptr, &log);
         ma_log_register_callback(&log,
@@ -138,10 +141,12 @@ struct AudioEngine::Output
 
     ~Output()
     {
-        if (device)
+        if (device) {
             ma_device_uninit(device.get());
-        if (initialized)
+        }
+        if (initialized) {
             ma_context_uninit(&context);
+        }
         ma_log_uninit(&log);
     }
 
@@ -157,8 +162,9 @@ struct AudioEngine::Output
         config.pulse.pApplicationName = "RhythmGame";
         config.pulse.tryAutoSpawn = MA_TRUE;
         auto result = init(&backend, 1, &config, &context);
-        if (result != MA_SUCCESS)
+        if (result != MA_SUCCESS) {
             return result;
+        }
         initialized = true;
         selection.backend = ma_get_backend_name(backend);
         // Opening the default device can work even if enumeration failed.
@@ -171,15 +177,17 @@ struct AudioEngine::Output
         ma_device_info* devices{};
         ma_uint32 count{};
         if (ma_context_get_devices(
-              &context, &devices, &count, nullptr, nullptr) != MA_SUCCESS)
+              &context, &devices, &count, nullptr, nullptr) != MA_SUCCESS) {
             return;
+        }
 
         selection.devices.clear();
         ids.clear();
         defaultIndex = -1;
         for (ma_uint32 i = 0; i < count; ++i) {
-            if (devices[i].isDefault)
+            if (devices[i].isDefault != 0u) {
                 defaultIndex = i;
+            }
             selection.devices.append(QString::fromUtf8(devices[i].name));
             ids.append(devices[i].id);
         }
@@ -188,36 +196,43 @@ struct AudioEngine::Output
     auto needsRecovery() -> bool
     {
         // Some drivers stop supplying buffers without reporting a stop.
-        if (!ma_device_is_started(device.get()) ||
-            !receivedFrames.exchange(false, std::memory_order_relaxed))
+        if ((ma_device_is_started(device.get()) == 0u) ||
+            !receivedFrames.exchange(false, std::memory_order_relaxed)) {
             return true;
-        if (!openedId)
+        }
+        if (!openedId) {
             return false;
+        }
         if (!selection.device.isEmpty()) {
             const auto index = selection.devices.indexOf(selection.device);
-            return index < 0 || !ma_device_id_equal(&*openedId, &ids.at(index));
+            return index < 0 ||
+                   (ma_device_id_equal(&*openedId, &ids.at(index)) == 0u);
         }
         // WASAPI reroutes the default stream itself.
-        if (ids.isEmpty())
+        if (ids.isEmpty()) {
             return true;
+        }
         return backend != ma_backend_wasapi && defaultIndex >= 0 &&
-               !ma_device_id_equal(&*openedId, &ids.at(defaultIndex));
+               (ma_device_id_equal(&*openedId, &ids.at(defaultIndex)) == 0u);
     }
 
     static void notify(const ma_device_notification* notification)
     {
-        if (notification->type != ma_device_notification_type_stopped)
+        if (notification->type != ma_device_notification_type_stopped) {
             return;
+        }
         auto* self = static_cast<Output*>(notification->pDevice->pUserData);
-        if (self->owner.load() != self)
+        if (self->owner.load() != self) {
             return;
+        }
         // Let the driver complete a possible automatic reroute before checking.
         auto* timer = &self->deviceCheck;
         QMetaObject::invokeMethod(
           timer,
           [timer] {
-              if (timer->isActive())
+              if (timer->isActive()) {
                   timer->start(50);
+              }
           },
           Qt::QueuedConnection);
     }
@@ -244,8 +259,9 @@ struct AudioEngine::Output
     auto open(const QString& name) -> ma_result
     {
         const auto index = selection.devices.indexOf(name);
-        if (!name.isEmpty() && index < 0)
+        if (!name.isEmpty() && index < 0) {
             return MA_NO_DEVICE;
+        }
         auto config = ma_device_config_init(ma_device_type_playback);
         config.playback.format = ma_format_f32;
         config.playback.channels = ma_engine_get_channels(mixer);
@@ -263,8 +279,9 @@ struct AudioEngine::Output
 
         auto next = std::make_unique<ma_device>();
         auto result = ma_device_init(&context, &config, next.get());
-        if (result != MA_SUCCESS)
+        if (result != MA_SUCCESS) {
             return result;
+        }
         if (device) {
             result = ma_device_stop(device.get());
             if (result != MA_SUCCESS) {
@@ -275,12 +292,14 @@ struct AudioEngine::Output
         result = ma_device_start(next.get());
         if (result != MA_SUCCESS) {
             ma_device_uninit(next.get());
-            if (device)
+            if (device) {
                 ma_device_start(device.get());
+            }
             return result;
         }
-        if (device)
+        if (device) {
             ma_device_uninit(device.get());
+        }
         device = std::move(next);
         selection.device = name;
         const auto route = name.isEmpty() ? defaultIndex : index;
@@ -328,10 +347,11 @@ struct AudioEngine::OutputControl
 
     void scheduleCheck()
     {
-        if (preferred == ma_backend_null)
+        if (preferred == ma_backend_null) {
             deviceCheck.stop();
-        else
+        } else {
             deviceCheck.start(std::chrono::seconds(1));
+        }
     }
 
     enum class Request
@@ -358,14 +378,16 @@ struct AudioEngine::OutputControl
                                 candidate->selection.devices.contains(saved));
             result = candidate->open(named ? saved : QString{});
             if (named && result != MA_SUCCESS &&
-                (request == Request::Startup || request == Request::Recovery))
+                (request == Request::Startup || request == Request::Recovery)) {
                 result = candidate->open({});
+            }
         }
         if (result != MA_SUCCESS) {
-            if (!probing)
+            if (!probing) {
                 spdlog::warn("Cannot start {} playback: {}",
                              ma_get_backend_name(backend),
                              ma_result_description(result));
+            }
             return false;
         }
         // Hand off between callbacks, before waiting for the old driver to
@@ -389,18 +411,22 @@ struct AudioEngine::OutputControl
 
     auto findOutput(Request request) -> std::optional<Selection>
     {
-        if (preferred && selectSaved(*preferred, request))
+        if (preferred && selectSaved(*preferred, request)) {
             return active->selection;
-        if (preferred == ma_backend_null)
+        }
+        if (preferred == ma_backend_null) {
             return std::nullopt;
+        }
         for (auto backend : order) {
             if (backend == preferred || (backend == ma_backend_null && active &&
-                                         active->backend == ma_backend_null))
+                                         active->backend == ma_backend_null)) {
                 continue;
+            }
             if (selectSaved(backend, request)) {
                 // Remember the first working backend for this session only.
-                if (!preferred && backend != ma_backend_null)
+                if (!preferred && backend != ma_backend_null) {
                     preferred = backend;
+                }
                 return active->selection;
             }
         }
@@ -410,8 +436,9 @@ struct AudioEngine::OutputControl
     auto refresh() -> Selection
     {
         const auto silent = active->backend == ma_backend_null;
-        if (!silent)
+        if (!silent) {
             active->refreshDevices();
+        }
         if (silent || active->needsRecovery()) {
             findOutput(Request::Recovery);
         } else if (preferred && *preferred != active->backend) {
@@ -459,8 +486,8 @@ AudioEngine::AudioEngine(InitContext initContext)
     // recreated when the device or backend changes.
     auto engineConfig = ma_engine_config_init();
     engineConfig.pResourceManager = resourceManager.get();
-    engineConfig.sampleRate = sampleRate;
-    engineConfig.channels = channels;
+    engineConfig.sampleRate = static_cast<ma_uint32>(sampleRate);
+    engineConfig.channels = static_cast<ma_uint32>(channels);
     engineConfig.noDevice = MA_TRUE;
     if (ma_engine_init(&engineConfig, engine.get()) != MA_SUCCESS) {
         ma_resource_manager_uninit(resourceManager.get());
@@ -470,22 +497,25 @@ AudioEngine::AudioEngine(InitContext initContext)
         control =
           std::make_unique<OutputControl>(std::move(initContext), engine.get());
         control->order = std::move(backends);
-        if (index >= 0)
+        if (index >= 0) {
             control->preferred = control->order.at(index);
+        }
         const auto selection = control->run([this] {
             return control->findOutput(OutputControl::Request::Startup);
         });
-        if (!selection)
+        if (!selection) {
             throw std::runtime_error("Failed to initialize audio output.");
+        }
         current = *selection;
         connect(&control->deviceCheck,
                 &QTimer::timeout,
                 this,
                 &AudioEngine::checkOutput);
         if (control->preferred != ma_backend_null &&
-            current.backend == ma_get_backend_name(ma_backend_null))
+            current.backend == ma_get_backend_name(ma_backend_null)) {
             spdlog::warn(
               "No audio output available. Retrying while playing silently.");
+        }
         control->scheduleCheck();
     } catch (...) {
         control.reset();
@@ -511,15 +541,17 @@ AudioEngine::checkOutput()
         QMetaObject::invokeMethod(
           this,
           [this, generation, selected] {
-              if (generation != recoveryGeneration)
+              if (generation != recoveryGeneration) {
                   return;
+              }
               if (selected.backend != current.backend ||
-                  selected.device != current.device)
+                  selected.device != current.device) {
                   spdlog::info("Audio output switched to {} ({}).",
                                selected.backend.toStdString(),
                                selected.device.isEmpty()
                                  ? "default"
                                  : selected.device.toStdString());
+              }
               publish(selected);
           },
           Qt::QueuedConnection);
@@ -533,12 +565,15 @@ AudioEngine::publish(Selection selection)
     ++recoveryGeneration;
     control->scheduleCheck();
     const auto old = std::exchange(current, std::move(selection));
-    if (old.backend != current.backend)
+    if (old.backend != current.backend) {
         emit backendChanged();
-    if (old.devices != current.devices)
+    }
+    if (old.devices != current.devices) {
         emit deviceNamesChanged();
-    if (old.device != current.device)
+    }
+    if (old.device != current.device) {
         emit deviceChanged();
+    }
 }
 
 auto
@@ -551,13 +586,15 @@ void
 AudioEngine::setBackend(const QString& backend)
 {
     const auto index = backendNames.indexOf(backend);
-    if (index < 0)
+    if (index < 0) {
         return;
+    }
     const auto requested = control->order.at(index);
     auto selected = control->run([&]() -> std::optional<Selection> {
         if (control->active->backend != requested &&
-            !control->selectSaved(requested, OutputControl::Request::Manual))
+            !control->selectSaved(requested, OutputControl::Request::Manual)) {
             return std::nullopt;
+        }
         control->preferred = requested;
         return control->active->selection;
     });
@@ -576,15 +613,17 @@ AudioEngine::getDevice() const -> QString
 void
 AudioEngine::setDevice(const QString& name)
 {
-    if (!name.isEmpty() && !current.devices.contains(name))
+    if (!name.isEmpty() && !current.devices.contains(name)) {
         return;
+    }
     const auto backend =
       control->order.at(backendNames.indexOf(current.backend));
     const auto selected = control->run([&]() -> std::optional<Selection> {
         if (control->active->backend != backend) {
             if (!control->select(
-                  backend, name, OutputControl::Request::Restore))
+                  backend, name, OutputControl::Request::Restore)) {
                 return std::nullopt;
+            }
         } else if (control->active->selection.device != name) {
             const auto result = control->active->open(name);
             if (result != MA_SUCCESS) {

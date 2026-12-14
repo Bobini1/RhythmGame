@@ -56,9 +56,9 @@ class OnlineScores : public QObject
      * @return RankingEntry or null
      */
     Q_INVOKABLE support::PendingReply* getRankingEntryAtTimestamp(
-      QString webApiUrl,
+      const QString& webApiUrl,
       qint64 userId,
-      QString md5,
+      const QString& md5,
       qint64 timestamp = QDateTime::currentSecsSinceEpoch(),
       OnlineRankingModel::Provider provider =
         OnlineRankingModel::Provider::RhythmGame);

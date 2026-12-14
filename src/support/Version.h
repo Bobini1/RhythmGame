@@ -10,7 +10,7 @@
 namespace support {
 constexpr auto
 packVersion(const uint32_t major, const uint32_t minor, const uint32_t patch)
-  -> int64_t
+  -> uint64_t
 {
     return (static_cast<uint64_t>(major) << 40) |
            (static_cast<uint64_t>(minor) << 20) | static_cast<uint64_t>(patch);

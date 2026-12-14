@@ -7,7 +7,7 @@
 #include <utility>
 void
 gameplay::rules::Lr2Gauge::addHit(std::chrono::nanoseconds offsetFromStart,
-                                  std::chrono::nanoseconds hitOffset,
+                                  std::chrono::nanoseconds /*hitOffset*/,
                                   Judgement judgement)
 {
     auto currentGauge = getGauge();
@@ -27,21 +27,21 @@ gameplay::rules::Lr2Gauge::addHit(std::chrono::nanoseconds offsetFromStart,
 }
 gameplay::rules::Lr2Gauge::Lr2Gauge(
   QString gaugeName,
-  double gaugeMax,
+  double newGaugeMax,
   double initialValue,
-  double threshold,
-  bool permanentDeath,
-  bool courseGauge,
-  std::function<double(double, Judgement)> judgementValueFactory,
+  double newThreshold,
+  bool initialPermanentDeath,
+  bool newCourseGauge,
+  std::function<double(double, Judgement)> initialJudgementValueFactory,
   QObject* parent)
   : BmsGauge(std::move(gaugeName),
-             gaugeMax,
+             newGaugeMax,
              initialValue,
-             threshold,
-             courseGauge,
+             newThreshold,
+             newCourseGauge,
              parent)
-  , permanentDeath(permanentDeath)
-  , judgementValueFactory(std::move(judgementValueFactory))
+  , permanentDeath(initialPermanentDeath)
+  , judgementValueFactory(std::move(initialJudgementValueFactory))
 {
 }
 auto
@@ -51,7 +51,7 @@ gameplay::rules::Lr2Gauge::getPopnGauges(double total,
   -> std::vector<std::unique_ptr<BmsGauge>>
 {
     std::vector<std::unique_ptr<BmsGauge>> gauges;
-    const auto add = [&](QString name,
+    const auto add = [&](const QString& gaugeName,
                          int border,
                          double perfect,
                          double great,
@@ -60,9 +60,9 @@ gameplay::rules::Lr2Gauge::getPopnGauges(double total,
                          double poor,
                          int step = 0) {
         gauges.push_back(std::make_unique<Lr2Gauge>(
-          name,
+          gaugeName,
           border ? 120 : 100,
-          course   ? course->value(name, 100)
+          course   ? course->value(gaugeName, 100)
           : border ? 30
                    : 100,
           border,
@@ -90,7 +90,7 @@ gameplay::rules::Lr2Gauge::getPopnGauges(double total,
               }
           }));
     };
-    if (course) {
+    if (course != nullptr) {
         add("EXHARDDAN", 0, .15, .06, 0, -5, -10);
         add("EXDAN", 0, .15, .12, .03, -3, -6);
         add("DAN", 0, .15, .12, .06, -1.5, -3, 5);
@@ -121,7 +121,7 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       2,
       true,
       false,
-      [](double currentGauge, Judgement judgement) {
+      [](double /*currentGauge*/, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
               case Judgement::Great:
@@ -146,7 +146,6 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       [](double currentGauge, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return 0.1;
               case Judgement::Great:
                   return 0.1;
               case Judgement::Good:
@@ -173,7 +172,6 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       [](double currentGauge, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return 0.1;
               case Judgement::Great:
                   return 0.1;
               case Judgement::Good:
@@ -197,10 +195,9 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       80,
       false,
       false,
-      [totalRatio](double currentGauge, Judgement judgement) {
+      [totalRatio](double /*currentGauge*/, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return totalRatio;
               case Judgement::Great:
                   return totalRatio;
               case Judgement::Good:
@@ -213,6 +210,10 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
                   return -2.0;
               case Judgement::LnBeginHit:
                   return 0.0;
+              case Judgement::MineHit:
+              case Judgement::MineAvoided:
+              case Judgement::LnEndSkip:
+                  break;
           }
           throw std::runtime_error("Invalid judgement");
       });
@@ -225,10 +226,9 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       80,
       false,
       false,
-      [totalRatio](double currentGauge, Judgement judgement) {
+      [totalRatio](double /*currentGauge*/, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return totalRatio * 1.2;
               case Judgement::Great:
                   return totalRatio * 1.2;
               case Judgement::Good:
@@ -241,6 +241,10 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
                   return -1.6;
               case Judgement::LnBeginHit:
                   return 0.0;
+              case Judgement::MineHit:
+              case Judgement::MineAvoided:
+              case Judgement::LnEndSkip:
+                  break;
           }
           throw std::runtime_error("Invalid judgement");
       });
@@ -253,10 +257,9 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
       60,
       false,
       false,
-      [totalRatio](double currentGauge, Judgement judgement) {
+      [totalRatio](double /*currentGauge*/, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return totalRatio * 1.2;
               case Judgement::Great:
                   return totalRatio * 1.2;
               case Judgement::Good:
@@ -269,6 +272,10 @@ gameplay::rules::Lr2Gauge::getGauges(double total, int noteCount)
                   return -1.6;
               case Judgement::LnBeginHit:
                   return 0.0;
+              case Judgement::MineHit:
+              case Judgement::MineAvoided:
+              case Judgement::LnEndSkip:
+                  break;
           }
           throw std::runtime_error("Invalid judgement");
       });
@@ -283,58 +290,58 @@ gameplay::rules::Lr2Gauge::getDanGauges(
 {
     auto gauges = std::vector<std::unique_ptr<BmsGauge>>{};
 
-    auto exhardDanGauge =
-      std::make_unique<Lr2Gauge>("EXHARDDAN",
-                                 100,
-                                 initialValues.value("EXHARDDAN", 100),
-                                 0,
-                                 true,
-                                 true,
-                                 [](double currentGauge, Judgement judgement) {
-                                     switch (judgement) {
-                                         case Judgement::Perfect:
-                                             return 0.15;
-                                         case Judgement::Great:
-                                             return 0.08;
-                                         case Judgement::Good:
-                                             return 0.0;
-                                         case Judgement::Bad:
-                                             return -5.0;
-                                         case Judgement::Poor:
-                                             return -10.0;
-                                         case Judgement::EmptyPoor:
-                                             return -5.0;
-                                         default:
-                                             return 0.0;
-                                     }
-                                 });
+    auto exhardDanGauge = std::make_unique<Lr2Gauge>(
+      "EXHARDDAN",
+      100,
+      initialValues.value("EXHARDDAN", 100),
+      0,
+      true,
+      true,
+      [](double /*currentGauge*/, Judgement judgement) {
+          switch (judgement) {
+              case Judgement::Perfect:
+                  return 0.15;
+              case Judgement::Great:
+                  return 0.08;
+              case Judgement::Good:
+                  return 0.0;
+              case Judgement::Bad:
+                  return -5.0;
+              case Judgement::Poor:
+                  return -10.0;
+              case Judgement::EmptyPoor:
+                  return -5.0;
+              default:
+                  return 0.0;
+          }
+      });
     gauges.push_back(std::move(exhardDanGauge));
 
-    auto exdanGauge =
-      std::make_unique<Lr2Gauge>("EXDAN",
-                                 100,
-                                 initialValues.value("EXDAN", 100),
-                                 0,
-                                 true,
-                                 true,
-                                 [](double currentGauge, Judgement judgement) {
-                                     switch (judgement) {
-                                         case Judgement::Perfect:
-                                             return 0.15;
-                                         case Judgement::Great:
-                                             return 0.06;
-                                         case Judgement::Good:
-                                             return 0.0;
-                                         case Judgement::Bad:
-                                             return -3.0;
-                                         case Judgement::Poor:
-                                             return -5.0;
-                                         case Judgement::EmptyPoor:
-                                             return -3.0;
-                                         default:
-                                             return 0.0;
-                                     }
-                                 });
+    auto exdanGauge = std::make_unique<Lr2Gauge>(
+      "EXDAN",
+      100,
+      initialValues.value("EXDAN", 100),
+      0,
+      true,
+      true,
+      [](double /*currentGauge*/, Judgement judgement) {
+          switch (judgement) {
+              case Judgement::Perfect:
+                  return 0.15;
+              case Judgement::Great:
+                  return 0.06;
+              case Judgement::Good:
+                  return 0.0;
+              case Judgement::Bad:
+                  return -3.0;
+              case Judgement::Poor:
+                  return -5.0;
+              case Judgement::EmptyPoor:
+                  return -3.0;
+              default:
+                  return 0.0;
+          }
+      });
     gauges.push_back(std::move(exdanGauge));
 
     auto danGauge = std::make_unique<Lr2Gauge>(
@@ -347,7 +354,6 @@ gameplay::rules::Lr2Gauge::getDanGauges(
       [](double currentGauge, Judgement judgement) {
           switch (judgement) {
               case Judgement::Perfect:
-                  return 0.1;
               case Judgement::Great:
                   return 0.1;
               case Judgement::Good:

@@ -37,10 +37,10 @@ ensureCoreApplication()
 }
 
 auto
-compact(QJsonObject object) -> QString
+compact(const QJsonObject& object) -> QString
 {
     return QString::fromUtf8(
-      QJsonDocument(std::move(object)).toJson(QJsonDocument::Compact));
+      QJsonDocument(object).toJson(QJsonDocument::Compact));
 }
 
 auto
@@ -255,7 +255,7 @@ class NonCancellingArenaScheduler final : public arena::ArenaScheduler
 
     [[nodiscard]] auto monotonicNowMs() const -> qint64 override
     {
-        return m_nowMs;
+        return nowMs;
     }
 
     [[nodiscard]] auto scheduleOnce(qint64 delayMs,
@@ -264,12 +264,11 @@ class NonCancellingArenaScheduler final : public arena::ArenaScheduler
       -> TaskId override
     {
         if (delayMs < 0 || context == nullptr || !callback ||
-            delayMs > (std::numeric_limits<qint64>::max)() - m_nowMs) {
+            delayMs > (std::numeric_limits<qint64>::max)() - nowMs) {
             return InvalidTaskId;
         }
-        const auto id = m_nextId++;
-        m_tasks.push_back(
-          { id, m_nowMs + delayMs, context, std::move(callback) });
+        const auto id = nextId++;
+        tasks.push_back({ id, nowMs + delayMs, context, std::move(callback) });
         return id;
     }
 
@@ -281,26 +280,24 @@ class NonCancellingArenaScheduler final : public arena::ArenaScheduler
 
     void advanceTo(qint64 targetMs)
     {
-        REQUIRE(targetMs >= m_nowMs);
+        REQUIRE(targetMs >= nowMs);
         while (true) {
-            const auto next =
-              std::min_element(m_tasks.begin(),
-                               m_tasks.end(),
-                               [](const Task& lhs, const Task& rhs) {
-                                   return std::pair{ lhs.dueMs, lhs.id } <
-                                          std::pair{ rhs.dueMs, rhs.id };
-                               });
-            if (next == m_tasks.end() || next->dueMs > targetMs) {
+            const auto next = std::ranges::min_element(
+              tasks, [](const Task& lhs, const Task& rhs) {
+                  return std::pair{ lhs.dueMs, lhs.id } <
+                         std::pair{ rhs.dueMs, rhs.id };
+              });
+            if (next == tasks.end() || next->dueMs > targetMs) {
                 break;
             }
             auto task = std::move(*next);
-            m_tasks.erase(next);
-            m_nowMs = task.dueMs;
+            tasks.erase(next);
+            nowMs = task.dueMs;
             if (task.context) {
                 task.callback();
             }
         }
-        m_nowMs = targetMs;
+        nowMs = targetMs;
     }
 
   private:
@@ -312,9 +309,9 @@ class NonCancellingArenaScheduler final : public arena::ArenaScheduler
         std::function<void()> callback;
     };
 
-    qint64 m_nowMs{};
-    TaskId m_nextId{ 1 };
-    QVector<Task> m_tasks;
+    qint64 nowMs{};
+    TaskId nextId{ 1 };
+    QVector<Task> tasks;
 };
 
 template<typename Scheduler = arena::test::FakeArenaScheduler>
@@ -362,7 +359,7 @@ struct Fixture
           roomSnapshot(admission.value(QStringLiteral("requestId")).toString(),
                        roomSnapshotData(QStringLiteral("seat-token-1"),
                                         3,
-                                        generation,
+                                        static_cast<qint64>(generation),
                                         std::move(members))));
         REQUIRE(session.getState() == arena::ArenaSession::State::InRoom);
     }
@@ -531,8 +528,9 @@ TEST_CASE("ArenaSession reconnect backoff reaches eight seconds and manual "
     fixture.transport.injectConnected(resumeGeneration);
     fixture.transport.injectText(
       resumeGeneration,
-      resumeHello(
-        roomSnapshotData(QStringLiteral("manual-token"), 3, resumeGeneration)));
+      resumeHello(roomSnapshotData(QStringLiteral("manual-token"),
+                                   3,
+                                   static_cast<qint64>(resumeGeneration))));
     REQUIRE(fixture.session.getState() == arena::ArenaSession::State::InRoom);
     const auto requestsAfterResume = fixture.identity.ticketRequests.size();
     fixture.scheduler.advanceBy(8'000);
@@ -569,8 +567,10 @@ TEST_CASE("ArenaSession starts snapshot resynchronization for a higher room "
     fixture.transport.injectConnected(generation);
     fixture.transport.injectText(
       generation,
-      resumeHello(roomSnapshotData(
-        QStringLiteral("resynced-token"), 4, generation, members)));
+      resumeHello(roomSnapshotData(QStringLiteral("resynced-token"),
+                                   4,
+                                   static_cast<qint64>(generation),
+                                   members)));
     CHECK(fixture.session.getState() == arena::ArenaSession::State::InRoom);
     CHECK(fixture.session.getRoomGeneration() == 4);
     CHECK(fixture.session.getMembers()->rowCount() == 2);

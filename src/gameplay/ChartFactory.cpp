@@ -20,6 +20,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 namespace gameplay {
 
@@ -71,12 +72,13 @@ loadBmp(std::filesystem::path path) -> QImage
 auto
 loadBmp(const QByteArrayView encoded) -> QImage
 {
-    return prepareBmp(QImage::fromData(
-      reinterpret_cast<const uchar*>(encoded.data()), encoded.size()));
+    return prepareBmp(
+      QImage::fromData(reinterpret_cast<const uchar*>(encoded.data()),
+                       static_cast<int>(encoded.size())));
 }
 
 auto
-loadBmpVideo(const std::filesystem::path& path, std::stop_token stop)
+loadBmpVideo(const std::filesystem::path& path, const std::stop_token& stop)
   -> std::unique_ptr<QMediaPlayer>
 {
     if (stop.stop_requested()) {
@@ -132,7 +134,7 @@ prepareBga(std::array<BgaResources::Track, 4> tracks,
            std::unordered_map<uint64_t, std::filesystem::path> bmps,
            const std::filesystem::path& path,
            library::SongAssetStore* assetStore,
-           std::stop_token stop) -> BgaResources
+           const std::stop_token& stop) -> BgaResources
 {
     if (stop.stop_requested()) {
         return {};
@@ -183,7 +185,7 @@ prepareBga(std::array<BgaResources::Track, 4> tracks,
 }
 
 auto
-finishBga(BgaResources resources, std::stop_token stop)
+finishBga(BgaResources resources, const std::stop_token& stop)
   -> std::unique_ptr<gameplay::BgaContainer>
 {
     // Only this GUI-thread continuation constructs video players and QObjects.
@@ -231,13 +233,16 @@ finishBga(BgaResources resources, std::stop_token stop)
         layers.append(new gameplay::Bga(std::move(movies), std::move(images)));
     }
     auto videoPointers = std::vector<QMediaPlayer*>{};
+    videoPointers.reserve(videos.size());
     for (const auto& video : videos) {
         videoPointers.push_back(video.get());
     }
     auto container = std::make_unique<gameplay::BgaContainer>(
       std::move(layers), std::move(videoPointers), std::move(frames));
     for (auto& video : videos) {
-        video.release(); // Parented to the container.
+        // BgaContainer now owns each player through QObject parenting.
+        // NOLINTNEXTLINE(bugprone-unused-return-value)
+        video.release();
     }
     return container;
 }
@@ -268,9 +273,9 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   note.time.timestamp,
                   gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Press,
-                  /*noteRemoved=*/true);
+                  /*initialNoteRemoved=*/true);
 
-                auto heldTime = 50'000'000;
+                qint64 heldTime = 50'000'000;
                 auto releaseTime = note.time.timestamp + heldTime;
 
                 if (auto nextNote = std::next(column.begin(), noteIndex + 1);
@@ -289,7 +294,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                                     releaseTime,
                                     std::nullopt,
                                     gameplay::HitEvent::Action::Release,
-                                    /*noteRemoved=*/true);
+                                    /*initialNoteRemoved=*/true);
             } else if (note.type == charts::Note::Type::LongNoteBegin) {
                 events.emplace_back(
                   columnIndex,
@@ -297,7 +302,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   note.time.timestamp,
                   gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Press,
-                  /*noteRemoved=*/false);
+                  /*initialNoteRemoved=*/false);
             } else if (note.type == charts::Note::Type::LongNoteEnd) {
                 events.emplace_back(
                   columnIndex,
@@ -305,7 +310,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   note.time.timestamp,
                   gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Release,
-                  /*noteRemoved=*/true);
+                  /*initialNoteRemoved=*/true);
             }
         }
     }
@@ -409,6 +414,10 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
             case charts::ChartData::Keymode::K7:
                 keymode = charts::ChartData::Keymode::K14;
                 break;
+            case charts::ChartData::Keymode::K9:
+            case charts::ChartData::Keymode::K10:
+            case charts::ChartData::Keymode::K14:
+                break;
         }
     }
     // We used to treat 5k as 7k. Reproduce that when generating replays.
@@ -424,7 +433,8 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
     }
     if (dpOptions == profiles::DpOptions::Battle) {
         for (int i = 0; i < 7; i += 1) {
-            visibleNotes[14 - i] = visibleNotes[i];
+            visibleNotes[static_cast<std::size_t>(14 - i)] =
+              visibleNotes[static_cast<std::size_t>(i)];
         }
         visibleNotes[15] = visibleNotes[7];
     }
@@ -523,12 +533,12 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
         : scores::BmsScore::SubmissionState::NotSubmitted);
     auto notesStates = QList<gameplay::ColumnState*>{};
     for (const auto& column : notes->getNotes()) {
-        auto notes = QList<gameplay::NoteState>{};
-        notes.reserve(column.size());
+        auto columnNotes = QList<gameplay::NoteState>{};
+        columnNotes.reserve(column.size());
         for (const auto& [i, note] : std::ranges::views::enumerate(column)) {
-            notes.append({ note, i });
+            columnNotes.append({ note, i });
         }
-        notesStates.append(new gameplay::ColumnState(std::move(notes)));
+        notesStates.append(new gameplay::ColumnState(std::move(columnNotes)));
     }
     auto barLineStates = QList<gameplay::BarLineState>{};
     barLineStates.reserve(notes->getBarLines().size());
@@ -613,7 +623,7 @@ ChartFactory::createChart(
                     bmps = std::move(bmps),
                     path,
                     stop,
-                    assetStore = assetStore]() mutable {
+                    store = assetStore]() mutable {
         try {
             return prepareBga({ std::move(bgaBase),
                                 std::move(bgaLayer),
@@ -621,7 +631,7 @@ ChartFactory::createChart(
                                 std::move(bgaPoor) },
                               std::move(bmps),
                               path,
-                              assetStore,
+                              store,
                               stop);
         } catch (const std::exception& error) {
             if (!stop.stop_requested()) {
@@ -771,18 +781,18 @@ ChartFactory::createChart(
     return chart;
 }
 SoundTask::SoundTask(
-  audio::AudioEngine* engine,
-  library::SongAssetStore* assetStore,
-  std::filesystem::path path,
+  audio::AudioEngine* initialEngine,
+  library::SongAssetStore* initialAssetStore,
+  std::filesystem::path pathArg,
   std::unordered_map<uint64_t, std::filesystem::path> channelPaths,
   std::vector<charts::BmsNotesData::BmsonSliceInfo> slices,
   std::unordered_map<uint64_t, std::vector<uint64_t>> fusions,
-  std::stop_token stop)
-  : path(std::move(path))
+  std::stop_token initialStop)
+  : path(std::move(pathArg))
   , wavs(std::move(channelPaths))
-  , engine(engine)
-  , assetStore(assetStore)
-  , stop(stop)
+  , engine(initialEngine)
+  , assetStore(initialAssetStore)
+  , stop(std::move(initialStop))
   , bmsonSlices(std::move(slices))
   , bmsonFusions(std::move(fusions))
 {
@@ -827,12 +837,12 @@ SoundTask::run()
     emit soundsLoaded(std::move(sounds));
 }
 
-ChartFactory::ChartFactory(audio::AudioEngine* engine,
-                           input::InputTranslator* inputTranslator,
-                           library::SongAssetStore* assetStore)
-  : engine(engine)
-  , inputTranslator(inputTranslator)
-  , assetStore(assetStore)
+ChartFactory::ChartFactory(audio::AudioEngine* initialEngine,
+                           input::InputTranslator* initialInputTranslator,
+                           library::SongAssetStore* initialAssetStore)
+  : engine(initialEngine)
+  , inputTranslator(initialInputTranslator)
+  , assetStore(initialAssetStore)
 {
     connect(QCoreApplication::instance(),
             &QCoreApplication::aboutToQuit,

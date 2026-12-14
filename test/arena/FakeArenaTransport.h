@@ -59,13 +59,13 @@ class FakeArenaTransport final : public ArenaTransport
     {
         emit disconnected(generation);
     }
-    void injectText(Generation generation, QString message)
+    void injectText(Generation generation, const QString& message)
     {
-        emit textReceived(generation, std::move(message));
+        emit textReceived(generation, message);
     }
-    void injectBinary(Generation generation, QByteArray bytes)
+    void injectBinary(Generation generation, const QByteArray& bytes)
     {
-        emit binaryReceived(generation, std::move(bytes));
+        emit binaryReceived(generation, bytes);
     }
     void injectError(Generation generation, Error error)
     {

@@ -20,17 +20,17 @@ BmsGauge::getThreshold() const -> double
 {
     return threshold;
 }
-BmsGauge::BmsGauge(QString name,
-                   double gaugeMax,
+BmsGauge::BmsGauge(QString initialName,
+                   double initialGaugeMax,
                    double initialValue,
-                   double threshold,
-                   bool courseGauge,
+                   double initialThreshold,
+                   bool initialCourseGauge,
                    QObject* parent)
   : QObject(parent)
-  , name(std::move(name))
-  , gaugeMax(gaugeMax)
-  , threshold(threshold)
-  , courseGauge(courseGauge)
+  , name(std::move(initialName))
+  , gaugeMax(initialGaugeMax)
+  , threshold(initialThreshold)
+  , courseGauge(initialCourseGauge)
 {
     // todo: pass -1 in constructor
     addGaugeHistoryEntry({ 0, initialValue });
@@ -60,9 +60,10 @@ BmsGauge::addGaugeHistoryEntry(const GaugeHistoryEntry entry)
         emit gaugeChanged();
     }
 }
-GaugeHistoryEntry::GaugeHistoryEntry(int64_t offsetFromStart, double gauge)
-  : offsetFromStart(offsetFromStart)
-  , gauge(gauge)
+GaugeHistoryEntry::GaugeHistoryEntry(int64_t initialOffsetFromStart,
+                                     double initialGauge)
+  : offsetFromStart(initialOffsetFromStart)
+  , gauge(initialGauge)
 {
 }
 auto
@@ -84,8 +85,8 @@ operator<<(QDataStream& stream, const GaugeHistoryEntry& entry) -> QDataStream&
 auto
 operator>>(QDataStream& stream, GaugeHistoryEntry& entry) -> QDataStream&
 {
-    qint64 offsetFromStart;
-    double gauge;
+    qint64 offsetFromStart{};
+    double gauge{};
     stream >> offsetFromStart >> gauge;
     entry.offsetFromStart = offsetFromStart;
     entry.gauge = gauge;

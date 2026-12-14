@@ -140,23 +140,23 @@ signals:
     void graphRanksChanged();
 
 private:
-    int m_row = -1;
-    QVariant m_entry;
-    bool m_valid = false;
-    QString m_text;
-    int m_titleType = -1;
-    int m_bodyType = 0;
-    int m_playLevel = 0;
-    int m_difficulty = 0;
-    int m_keymode = 0;
-    bool m_ranking = false;
-    bool m_chartLike = false;
-    bool m_entryLike = false;
-    bool m_folderLike = false;
-    int m_lamp = 0;
-    int m_rank = 0;
-    int m_labelMask = 0;
-    QVariantList m_graphLamps;
-    QVariantList m_graphRanks;
+    int rowValue = -1;
+    QVariant entryValue;
+    bool validValue = false;
+    QString textValue;
+    int titleTypeValue = -1;
+    int currentBodyType = 0;
+    int playLevelValue = 0;
+    int difficultyValue = 0;
+    int keymodeValue = 0;
+    bool rankingValue = false;
+    bool chartLikeValue = false;
+    bool entryLikeValue = false;
+    bool folderLikeValue = false;
+    int lampValue = 0;
+    int rankValue = 0;
+    int labelMaskValue = 0;
+    QVariantList currentGraphLamps;
+    QVariantList currentGraphRanks;
 };
 } // namespace qml::lr2

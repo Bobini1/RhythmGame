@@ -99,8 +99,9 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     QStringList warnings;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-          for (const auto& error : errors)
+          for (const auto& error : errors) {
               warnings.append(error.toString());
+          }
       });
     QQmlComponent navigation(&engine);
     navigation.setData(
@@ -132,10 +133,11 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     const auto scratchDown = [&](int side) {
         const auto key = side == 0 ? BmsKey::Col1sDown : BmsKey::Col2sDown;
         input.buttonPressed(key, 0);
-        if (side == 0)
+        if (side == 0) {
             input.col1sDownTicked(1, input::InputTranslator::ButtonTick);
-        else
+        } else {
             input.col2sDownTicked(1, input::InputTranslator::ButtonTick);
+        }
         input.buttonReleased(key, 1);
     };
 
@@ -225,8 +227,9 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     QElapsedTimer retryTimeout;
     retryTimeout.start();
     while (!controls->property("retryChoosing").toBool() &&
-           retryTimeout.elapsed() < 1000)
+           retryTimeout.elapsed() < 1000) {
         QTest::qWait(10);
+    }
     REQUIRE(controls->property("retryChoosing").toBool());
     scratchDown(0);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1002.001));
@@ -239,18 +242,20 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     for (const auto scratch : { BmsKey::Col1sUp, BmsKey::Col1sDown }) {
         const auto up = scratch == BmsKey::Col1sUp;
         const auto tick = [&] {
-            if (up)
+            if (up) {
                 input.col1sUpTicked(1, input::InputTranslator::ButtonTick);
-            else
+            } else {
                 input.col1sDownTicked(1, input::InputTranslator::ButtonTick);
+            }
         };
         input.buttonPressed(scratch, 12000);
         input.buttonPressed(BmsKey::Start1, 12001);
         input.buttonPressed(BmsKey::Select1, 12002);
         retryTimeout.restart();
         while (!controls->property("retryChoosing").toBool() &&
-               retryTimeout.elapsed() < 1000)
+               retryTimeout.elapsed() < 1000) {
             QTest::qWait(10);
+        }
         REQUIRE(controls->property("retryChoosing").toBool());
         const auto duration = vars->getNoteScreenTimeMillis();
         tick();
@@ -286,14 +291,17 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
         bga->setProperty("gameplay", QVariant::fromValue(stage));
         QElapsedTimer timeout;
         timeout.start();
-        while (!stage->bga() && timeout.elapsed() < 5000)
+        while ((stage->bga() == nullptr) && timeout.elapsed() < 5000) {
             QTest::qWait(1);
+        }
         REQUIRE(stage->bga());
-        for (auto* layer : stage->bga()->getLayers())
+        for (auto* layer : stage->bga()->getLayers()) {
             CHECK(layer->getVideoSink());
+        }
     }
-    for (auto* layer : solo->bga()->getLayers())
+    for (auto* layer : solo->bga()->getLayers()) {
         CHECK_FALSE(layer->getVideoSink());
+    }
 
     INFO(warnings.join('\n').toStdString());
     CHECK(warnings.isEmpty());

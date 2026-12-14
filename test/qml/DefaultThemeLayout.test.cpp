@@ -48,10 +48,11 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     const auto previousStyle = qgetenv("QT_QUICK_CONTROLS_STYLE");
     qputenv("QT_QUICK_CONTROLS_STYLE", "FluentWinUI3");
     const auto restoreStyle = qScopeGuard([&] {
-        if (previousStyle.isNull())
+        if (previousStyle.isNull()) {
             qunsetenv("QT_QUICK_CONTROLS_STYLE");
-        else
+        } else {
             qputenv("QT_QUICK_CONTROLS_STYLE", previousStyle);
+        }
     });
     const bool popn = GENERATE(false, true);
     const QString key = popn ? "k9" : "k7";
@@ -87,8 +88,9 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     REQUIRE(settings);
     const auto snapshot = [&] {
         QVariantMap values;
-        for (const auto& key : settings->keys())
-            values.insert(key, settings->value(key));
+        for (const auto& itemKey : settings->keys()) {
+            values.insert(itemKey, settings->value(itemKey));
+        }
         return values;
     };
     const auto initial = snapshot();
@@ -135,8 +137,9 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     QStringList warnings;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-          for (const auto& error : errors)
+          for (const auto& error : errors) {
               warnings.append(error.toString());
+          }
       });
     QQmlComponent component(&engine);
     component.setData(
@@ -190,10 +193,12 @@ Item {
     const auto itemsWith = [sceneItem](const char* property) {
         QList<QQuickItem*> items;
         const auto visit = [&](auto&& self, QQuickItem* item) -> void {
-            if (item->property(property).isValid())
+            if (item->property(property).isValid()) {
                 items.append(item);
-            for (auto* child : item->childItems())
+            }
+            for (auto* child : item->childItems()) {
                 self(self, child);
+            }
         };
         visit(visit, sceneItem);
         return items;
@@ -262,8 +267,9 @@ Item {
         for (const auto* panel : { "judgementCountsX",
                                    "scoreGraphX",
                                    "bpmDisplayX",
-                                   "hitDistributionX" })
+                                   "hitDistributionX" }) {
             CHECK(field->x() + field->width() <= initial.value(panel).toReal());
+        }
 
         CHECK(settings->value("notes9").toString() == "lightpop.png");
         qml::providers::IniImageProvider provider;

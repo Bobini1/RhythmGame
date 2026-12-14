@@ -252,30 +252,29 @@ class GeneralVars final : public QObject
     /**
      * @brief The note order algorithm used for reordering notes in charts.
      */
-    Q_PROPERTY(profiles::note_order_algorithm::NoteOrderAlgorithm
-                 noteOrderAlgorithm READ getNoteOrderAlgorithm WRITE
-                   setNoteOrderAlgorithm NOTIFY noteOrderAlgorithmChanged RESET
-                     resetNoteOrderAlgorithm)
+    Q_PROPERTY(
+      profiles::note_order_algorithm::NoteOrderAlgorithm noteOrderAlgorithm READ
+        getNoteOrderAlgorithm WRITE setNoteOrderAlgorithm NOTIFY
+          noteOrderAlgorithmChanged RESET resetNoteOrderAlgorithm)
     /**
      * @brief The note order algorithm used for player 2 side in DP charts.
      * @see noteOrderAlgorithm
      */
-    Q_PROPERTY(profiles::note_order_algorithm::NoteOrderAlgorithm
-                 noteOrderAlgorithmP2 READ getNoteOrderAlgorithmP2 WRITE
-                   setNoteOrderAlgorithmP2 NOTIFY noteOrderAlgorithmP2Changed
-                     RESET resetNoteOrderAlgorithmP2)
+    Q_PROPERTY(
+      profiles::note_order_algorithm::NoteOrderAlgorithm noteOrderAlgorithmP2
+        READ getNoteOrderAlgorithmP2 WRITE setNoteOrderAlgorithmP2 NOTIFY
+          noteOrderAlgorithmP2Changed RESET resetNoteOrderAlgorithmP2)
     /**
      * @brief The hi-speed fix mode.
      */
     Q_PROPERTY(
-      profiles::hi_speed_fix::HiSpeedFix hiSpeedFix READ getHiSpeedFix
-        WRITE setHiSpeedFix NOTIFY hiSpeedFixChanged RESET resetHiSpeedFix)
+      profiles::hi_speed_fix::HiSpeedFix hiSpeedFix READ getHiSpeedFix WRITE
+        setHiSpeedFix NOTIFY hiSpeedFixChanged RESET resetHiSpeedFix)
     /**
      * @brief The enabled DP options.
      */
-    Q_PROPERTY(
-      profiles::dp_options::DpOptions dpOptions READ getDpOptions WRITE
-        setDpOptions NOTIFY dpOptionsChanged RESET resetDpOptions)
+    Q_PROPERTY(profiles::dp_options::DpOptions dpOptions READ getDpOptions WRITE
+                 setDpOptions NOTIFY dpOptionsChanged RESET resetDpOptions)
     /**
      * @brief The gauge type.
      * @details How it works depends on gaugeMode.
@@ -286,9 +285,8 @@ class GeneralVars final : public QObject
      * @brief The gauge mode.
      * @details Determines the set of gauges that the player will play with.
      */
-    Q_PROPERTY(
-      profiles::gauge_mode::GaugeMode gaugeMode READ getGaugeMode WRITE
-        setGaugeMode NOTIFY gaugeModeChanged RESET resetGaugeMode)
+    Q_PROPERTY(profiles::gauge_mode::GaugeMode gaugeMode READ getGaugeMode WRITE
+                 setGaugeMode NOTIFY gaugeModeChanged RESET resetGaugeMode)
     /**
      * @brief The bottom shiftable gauge type.
      * @details Only relevant if gaugeMode is SelectToUnder. Determines the
@@ -323,9 +321,9 @@ class GeneralVars final : public QObject
     /**
      * @brief The primary score target type to prefer.
      */
-    Q_PROPERTY(profiles::score_target::ScoreTarget scoreTarget READ
-                 getScoreTarget WRITE setScoreTarget NOTIFY scoreTargetChanged
-                   RESET resetScoreTarget)
+    Q_PROPERTY(
+      profiles::score_target::ScoreTarget scoreTarget READ getScoreTarget WRITE
+        setScoreTarget NOTIFY scoreTargetChanged RESET resetScoreTarget)
     /**
      * @brief The target score fraction when scoreTarget is Fraction.
      * @details A value between 0.0 and 1.0 representing the target score
@@ -347,16 +345,16 @@ class GeneralVars final : public QObject
     /**
      * @brief The shared music-select sort mode.
      */
-    Q_PROPERTY(profiles::select_sort_mode::SelectSortMode
-                 selectSortMode READ getSelectSortMode WRITE setSelectSortMode
-                   NOTIFY selectSortModeChanged RESET resetSelectSortMode)
+    Q_PROPERTY(profiles::select_sort_mode::SelectSortMode selectSortMode READ
+                 getSelectSortMode WRITE setSelectSortMode NOTIFY
+                   selectSortModeChanged RESET resetSelectSortMode)
     /**
      * @brief The shared music-select keymode filter.
      */
-    Q_PROPERTY(profiles::select_keymode_filter::SelectKeymodeFilter
-                 selectKeymodeFilter READ getSelectKeymodeFilter WRITE
-                   setSelectKeymodeFilter NOTIFY selectKeymodeFilterChanged
-                     RESET resetSelectKeymodeFilter)
+    Q_PROPERTY(
+      profiles::select_keymode_filter::SelectKeymodeFilter selectKeymodeFilter
+        READ getSelectKeymodeFilter WRITE setSelectKeymodeFilter NOTIFY
+          selectKeymodeFilterChanged RESET resetSelectKeymodeFilter)
     /**
      * @brief The folder with select, decide and main screen music
 
@@ -472,16 +470,19 @@ class GeneralVars final : public QObject
     QString websiteBaseUrl = "https://rhythmgame.eu";
     QString bgmPath;
     QString soundsetPath;
-    inline static const QString defaultTableListUrl =
-      QStringLiteral("https://rhythmgame.eu/table-list");
-    QString tableListUrl = defaultTableListUrl;
+    static auto defaultTableListUrl() -> QString
+    {
+        return QStringLiteral("https://rhythmgame.eu/table-list");
+    }
+    QString tableListUrl = defaultTableListUrl();
     online::OnlineRankingModel::Provider rankingProvider =
       online::OnlineRankingModel::Provider::RhythmGame;
 
     QList<QString> assetsPaths;
 
   public:
-    explicit GeneralVars(QList<QString> assetsPaths, QObject* parent = nullptr);
+    explicit GeneralVars(QList<QString> initialAssetsPaths,
+                         QObject* parent = nullptr);
     auto getNoteScreenTimeMillis() const -> double;
     void setNoteScreenTimeMillis(double value);
     void resetNoteScreenTimeMillis();
@@ -537,7 +538,7 @@ class GeneralVars final : public QObject
     void setDpOptions(DpOptions value);
     void resetDpOptions();
     auto getGaugeType() const -> QString;
-    void setGaugeType(QString value);
+    void setGaugeType(const QString& value);
     void resetGaugeType();
     auto getGaugeMode() const -> GaugeMode;
     void setGaugeMode(GaugeMode value);
@@ -549,10 +550,10 @@ class GeneralVars final : public QObject
     void setAvatar(QString value);
     void resetAvatar();
     auto getName() const -> QString;
-    void setName(QString value);
+    void setName(const QString& value);
     void resetName();
     auto getLanguage() const -> QString;
-    void setLanguage(QString value);
+    void setLanguage(const QString& value);
     void resetLanguage();
     auto getOffset() const -> double;
     void setOffset(double value);
@@ -581,7 +582,7 @@ class GeneralVars final : public QObject
     void resetBgm();
     auto getBgmPath() const -> QString;
     auto getSoundset() const -> QString;
-    void setSoundset(QString value);
+    void setSoundset(const QString& value);
     void resetSoundset();
     auto getSoundsetPath() const -> QString;
     Q_INVOKABLE QList<QString> getAvailableBgms() const;
@@ -589,8 +590,7 @@ class GeneralVars final : public QObject
     auto getTableListUrl() const -> QString;
     void setTableListUrl(const QString& value);
     void resetTableListUrl();
-    auto getRankingProvider() const
-      -> online::OnlineRankingModel::Provider;
+    auto getRankingProvider() const -> online::OnlineRankingModel::Provider;
     void setRankingProvider(online::OnlineRankingModel::Provider value);
     void resetRankingProvider();
 
@@ -645,8 +645,8 @@ class Vars final : public QObject
     /**
      * @brief The general variables management object of the profile.
      */
-    Q_PROPERTY(profiles::GeneralVars* generalVars READ getGeneralVars
-                 NOTIFY generalVarsChanged FINAL)
+    Q_PROPERTY(profiles::GeneralVars* generalVars READ getGeneralVars NOTIFY
+                 generalVarsChanged FINAL)
     /**
      * @brief The theme variables for all loaded themes.
      * @details This is a dynamic object that contains a map of maps of maps.
@@ -663,7 +663,7 @@ class Vars final : public QObject
     QHash<QString, QHash<QString, QHash<QString, QVariant>>> loadedThemeVars;
 
     void populateThemePropertyMap(
-      QQmlPropertyMap& themeVars,
+      QQmlPropertyMap& newThemeVars,
       QHash<QString, QHash<QString, QHash<QString, QVariant>>> themeVarsData);
     Q_SLOT void writeGeneralVars();
     QTimer saveTimer;
@@ -674,8 +674,8 @@ class Vars final : public QObject
 
   public:
     explicit Vars(
-      const Profile* profile,
-      QMap<QString, themes::ThemeFamily> availableThemeFamilies,
+      const Profile* initialProfile,
+      QMap<QString, themes::ThemeFamily> initialAvailableThemeFamilies,
       QList<QString> assetsPaths,
       QObject* parent = nullptr);
     ~Vars() override;

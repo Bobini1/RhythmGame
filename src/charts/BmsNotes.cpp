@@ -19,12 +19,12 @@ BmsNotes::getNotes() const -> const QList<QList<Note>>&
 {
     return notes;
 }
-BmsNotes::BmsNotes(QList<QList<Note>> notes,
-                   QList<Time> barLines,
+BmsNotes::BmsNotes(QList<QList<Note>> initialNotes,
+                   QList<Time> initialBarLines,
                    QObject* parent)
   : QObject(parent)
-  , notes(std::move(notes))
-  , barLines(std::move(barLines))
+  , notes(std::move(initialNotes))
+  , barLines(std::move(initialBarLines))
 {
 }
 auto
@@ -62,8 +62,7 @@ BmsNotes::save(db::SqliteCppDb& db, const support::Sha256& sha256) const -> void
       db.createStatement("INSERT OR REPLACE INTO note_data (sha256, note_data) "
                          "VALUES (:sha256, :note_data)");
     insertQuery.bind(":sha256", sha256);
-    insertQuery.bind(
-      ":note_data", serializedData.data(), serializedData.size());
+    insertQuery.bindBlob(":note_data", serializedData);
     insertQuery.execute();
     insertQuery.reset();
 }

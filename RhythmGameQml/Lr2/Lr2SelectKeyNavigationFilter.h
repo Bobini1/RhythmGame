@@ -7,14 +7,18 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SelectKeyNavigationFilter : public QObject {
+class Lr2SelectKeyNavigationFilter : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QObject* target READ target WRITE setTarget NOTIFY targetChanged)
-    Q_PROPERTY(bool selectScrollReady READ selectScrollReady WRITE setSelectScrollReady NOTIFY selectScrollReadyChanged)
-    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
+    Q_PROPERTY(bool selectScrollReady READ selectScrollReady WRITE
+                 setSelectScrollReady NOTIFY selectScrollReadyChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController
+                 READ navigationController WRITE setNavigationController NOTIFY
+                   navigationControllerChanged)
 
-public:
+  public:
     explicit Lr2SelectKeyNavigationFilter(QObject* parent = nullptr);
     ~Lr2SelectKeyNavigationFilter() override;
 
@@ -27,20 +31,20 @@ public:
     Lr2SelectNavigationController* navigationController() const;
     void setNavigationController(Lr2SelectNavigationController* controller);
 
-signals:
+  signals:
     void targetChanged();
     void selectScrollReadyChanged();
     void navigationControllerChanged();
 
-protected:
+  protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
-private:
+  private:
     void uninstallTargetFilter();
     void installTargetFilter();
 
-    QPointer<QObject> m_target;
-    QPointer<Lr2SelectNavigationController> m_navigationController;
-    bool m_selectScrollReady = false;
+    QPointer<QObject> targetValue;
+    QPointer<Lr2SelectNavigationController> navigationControllerValue;
+    bool selectScrollReadyValue = false;
 };
 } // namespace qml::lr2

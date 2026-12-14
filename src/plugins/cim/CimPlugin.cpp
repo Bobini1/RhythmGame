@@ -11,7 +11,7 @@ CimPlugin::capabilities(QIODevice* device, const QByteArray& format) const
     if (!format.isEmpty()) {
         return {};
     }
-    if (device && CimHandler::canRead(device)) {
+    if ((device != nullptr) && CimHandler::canRead(device)) {
         return CanRead;
     }
     return {};

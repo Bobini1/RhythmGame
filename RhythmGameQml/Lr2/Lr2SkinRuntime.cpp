@@ -77,11 +77,13 @@ QVariantList activeOptionsForMatchedDst(const rt::Dst& dst) {
         return {};
     }
 
-    std::sort(ids, ids + count);
+    std::ranges::sort(ids);
     QVariantList result;
     result.reserve(count);
-    for (int i = 0; i < count; ++i) {
-        result.append(ids[i]);
+    for (int id : ids) {
+        if (id != 0) {
+            result.append(id);
+        }
     }
     return result;
 }
@@ -107,44 +109,44 @@ bool selectNumberUsesFocusedState(int num) {
 Lr2SkinRuntime::Lr2SkinRuntime(QObject* parent) : QObject(parent) {}
 
 QObject* Lr2SkinRuntime::skinModel() const {
-    return m_skinModel;
+    return skinModelValue;
 }
 
 void Lr2SkinRuntime::setSkinModel(QObject* model) {
     auto* typedModel = qobject_cast<QAbstractItemModel*>(model);
-    if (m_skinModel == typedModel) {
+    if (skinModelValue == typedModel) {
         return;
     }
-    m_skinModel = typedModel;
+    skinModelValue = typedModel;
     reconnectSkinModel();
     emit skinModelChanged();
     rebuildDescriptors();
 }
 
 QList<int> Lr2SkinRuntime::runtimeActiveOptions() const {
-    return m_runtimeActiveOptions;
+    return currentRuntimeActiveOptions;
 }
 
 void Lr2SkinRuntime::setRuntimeActiveOptions(const QList<int>& value) {
-    if (m_runtimeActiveOptions == value) {
+    if (currentRuntimeActiveOptions == value) {
         return;
     }
     const QSet<int> nextActiveOptionSet = rt::activeOptionSet(value);
     QVector<int> changedOptionIds;
-    changedOptionIds.reserve(m_activeOptionSet.size() + nextActiveOptionSet.size());
-    for (int optionId : std::as_const(m_activeOptionSet)) {
+    changedOptionIds.reserve(activeOptionSetValue.size() + nextActiveOptionSet.size());
+    for (int optionId : std::as_const(activeOptionSetValue)) {
         if (!nextActiveOptionSet.contains(optionId)) {
             changedOptionIds.append(optionId);
         }
     }
     for (int optionId : nextActiveOptionSet) {
-        if (!m_activeOptionSet.contains(optionId)) {
+        if (!activeOptionSetValue.contains(optionId)) {
             changedOptionIds.append(optionId);
         }
     }
 
-    m_runtimeActiveOptions = value;
-    m_activeOptionSet = nextActiveOptionSet;
+    currentRuntimeActiveOptions = value;
+    activeOptionSetValue = nextActiveOptionSet;
     if (!changedOptionIds.isEmpty()) {
         refreshActiveOptions(changedOptionIds);
     }
@@ -152,65 +154,65 @@ void Lr2SkinRuntime::setRuntimeActiveOptions(const QList<int>& value) {
 }
 
 Lr2SkinTimerState* Lr2SkinRuntime::timerState() const {
-    return m_timerState;
+    return timerStateValue;
 }
 
 void Lr2SkinRuntime::setTimerState(Lr2SkinTimerState* value) {
-    if (m_timerState == value) {
+    if (timerStateValue == value) {
         return;
     }
-    m_timerState = value;
+    timerStateValue = value;
     reconnectTimerState();
     emit timerStateChanged();
     rebuildDescriptors();
 }
 
 QString Lr2SkinRuntime::screenKey() const {
-    return m_screenKey;
+    return screenKeyValue;
 }
 
 void Lr2SkinRuntime::setScreenKey(const QString& value) {
-    if (m_screenKey == value) {
+    if (screenKeyValue == value) {
         return;
     }
-    m_screenKey = value;
+    screenKeyValue = value;
     emit screenKeyChanged();
     rebuildDescriptors();
 }
 
 bool Lr2SkinRuntime::gameplayScreen() const {
-    return m_gameplayScreen;
+    return gameplayScreenValue;
 }
 
 void Lr2SkinRuntime::setGameplayScreen(bool value) {
-    if (m_gameplayScreen == value) {
+    if (gameplayScreenValue == value) {
         return;
     }
-    m_gameplayScreen = value;
+    gameplayScreenValue = value;
     emit gameplayScreenChanged();
     rebuildDescriptors();
 }
 
 qreal Lr2SkinRuntime::selectBarElementSortBase() const {
-    return m_selectBarElementSortBase;
+    return selectBarElementSortBaseValue;
 }
 
 void Lr2SkinRuntime::setSelectBarElementSortBase(qreal value) {
     if (!std::isfinite(value)) {
         value = 0.0;
     }
-    if (sameReal(m_selectBarElementSortBase, value)) {
+    if (sameReal(selectBarElementSortBaseValue, value)) {
         return;
     }
-    m_selectBarElementSortBase = value;
+    selectBarElementSortBaseValue = value;
     emit selectBarElementSortBaseChanged();
     updateSelectBarElementSortZ();
 }
 
 QVariantList Lr2SkinRuntime::elementDescriptors() const {
     QVariantList result;
-    result.reserve(m_descriptors.size());
-    for (const ElementDescriptor& descriptor : m_descriptors) {
+    result.reserve(descriptors.size());
+    for (const ElementDescriptor& descriptor : descriptors) {
         result.append(QVariant::fromValue(
             static_cast<const Lr2SkinElementDescriptorValue&>(descriptor)));
     }
@@ -218,50 +220,51 @@ QVariantList Lr2SkinRuntime::elementDescriptors() const {
 }
 
 int Lr2SkinRuntime::descriptorRevision() const {
-    return m_descriptorRevision;
+    return descriptorRevisionValue;
 }
 
 QVariantList Lr2SkinRuntime::elementTimerStates() const {
     QVariantList result;
-    result.reserve(m_elementTimerStates.size());
-    for (Lr2SkinElementTimerState* state : m_elementTimerStates) {
+    result.reserve(currentElementTimerStates.size());
+    for (Lr2SkinElementTimerState* state : currentElementTimerStates) {
         result.append(QVariant::fromValue(static_cast<QObject*>(state)));
     }
     return result;
 }
 
 QVariantList Lr2SkinRuntime::noteDstTimerFires() const {
-    return m_noteDstTimerFires;
+    return currentNoteDstTimerFires;
 }
 
 QVariantList Lr2SkinRuntime::lineDstTimerFires() const {
-    return m_lineDstTimerFires;
+    return currentLineDstTimerFires;
 }
 
 Lr2SkinElementDescriptorValue Lr2SkinRuntime::descriptor(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? static_cast<const Lr2SkinElementDescriptorValue&>(*descriptor)
+    return (descriptor != nullptr)
+             ? static_cast<const Lr2SkinElementDescriptorValue&>(*descriptor)
                       : Lr2SkinElementDescriptorValue {};
 }
 
 QVariantList Lr2SkinRuntime::elementActiveOptionsForElement(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? descriptor->elementActiveOptions : QVariantList {};
+    return (descriptor != nullptr) ? descriptor->elementActiveOptions : QVariantList {};
 }
 
 Lr2SkinElementActiveOptionsState* Lr2SkinRuntime::elementActiveOptionsState(int index) const {
-    return index >= 0 && index < m_elementActiveOptionsStates.size()
-        ? m_elementActiveOptionsStates.at(index)
+    return index >= 0 && index < elementActiveOptionsStates.size()
+        ? elementActiveOptionsStates.at(index)
         : nullptr;
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::staticStateForElement(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    if (!descriptor || !descriptor->staticState.valid || descriptor->dsts.isEmpty()) {
+    if ((descriptor == nullptr) || !descriptor->staticState.valid || descriptor->dsts.isEmpty()) {
         return {};
     }
     if (descriptor->dstAnalysis.usesActiveOptions
-            && !rt::allOpsMatch(descriptor->dsts.front(), m_activeOptionSet)) {
+            && !rt::allOpsMatch(descriptor->dsts.front(), activeOptionSetValue)) {
         return {};
     }
     return descriptor->staticState;
@@ -269,162 +272,163 @@ Lr2TimelineStateValue Lr2SkinRuntime::staticStateForElement(int index) const {
 
 Lr2TimelineStateValue Lr2SkinRuntime::stateForElement(int index, int skinTime) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    if (!descriptor) {
+    if (descriptor == nullptr) {
         return {};
     }
     return rt::currentState(
         descriptor->dsts,
         skinTime,
         descriptor->timers.dstTimerFire,
-        m_activeOptionSet);
+        activeOptionSetValue);
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::sliderTrackStateForElement(int index, int skinTime) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    if (!descriptor) {
+    if (descriptor == nullptr) {
         return {};
     }
     const rt::State base = rt::currentState(
         descriptor->dsts,
         skinTime,
         descriptor->timers.dstTimerFire,
-        m_activeOptionSet);
+        activeOptionSetValue);
     return rt::sliderTrackState(descriptor->source, base);
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::noteDstState(int index, int skinTime) const {
-    return stateForLane(m_noteLaneDescriptors, m_noteDstTimerFires, index, skinTime);
+    return stateForLane(noteLaneDescriptors, currentNoteDstTimerFires, index, skinTime);
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::lineDstState(int index, int skinTime) const {
-    return stateForLane(m_lineLaneDescriptors, m_lineDstTimerFires, index, skinTime);
+    return stateForLane(lineLaneDescriptors, currentLineDstTimerFires, index, skinTime);
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::noteDstStateForTimerFire(
     int index,
     int skinTime,
     int timerFire) const {
-    return stateForLaneWithTimerFire(m_noteLaneDescriptors, index, skinTime, timerFire);
+    return stateForLaneWithTimerFire(noteLaneDescriptors, index, skinTime, timerFire);
 }
 
 Lr2TimelineStateValue Lr2SkinRuntime::lineDstStateForTimerFire(
     int index,
     int skinTime,
     int timerFire) const {
-    return stateForLaneWithTimerFire(m_lineLaneDescriptors, index, skinTime, timerFire);
+    return stateForLaneWithTimerFire(lineLaneDescriptors, index, skinTime, timerFire);
 }
 
 bool Lr2SkinRuntime::noteDstStateUsesSkinTime(int index) const {
-    return laneStateUsesSkinTime(m_noteLaneDescriptors, index);
+    return laneStateUsesSkinTime(noteLaneDescriptors, index);
 }
 
 bool Lr2SkinRuntime::lineDstStateUsesSkinTime(int index) const {
-    return laneStateUsesSkinTime(m_lineLaneDescriptors, index);
+    return laneStateUsesSkinTime(lineLaneDescriptors, index);
 }
 
 int Lr2SkinRuntime::dstTimerFire(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? descriptor->timers.dstTimerFire : -1;
+    return (descriptor != nullptr) ? descriptor->timers.dstTimerFire : -1;
 }
 
 int Lr2SkinRuntime::srcTimerFire(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? descriptor->timers.srcTimerFire : -1;
+    return (descriptor != nullptr) ? descriptor->timers.srcTimerFire : -1;
 }
 
 bool Lr2SkinRuntime::dstTimerCanFire(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? descriptor->timers.dstTimerCanFire : false;
+    return (descriptor != nullptr) ? descriptor->timers.dstTimerCanFire : false;
 }
 
 bool Lr2SkinRuntime::srcTimerCanFire(int index) const {
     const ElementDescriptor* descriptor = descriptorAt(index);
-    return descriptor ? descriptor->timers.srcTimerCanFire : false;
+    return (descriptor != nullptr) ? descriptor->timers.srcTimerCanFire : false;
 }
 
 QObject* Lr2SkinRuntime::elementTimerState(int index) const {
-    return index >= 0 && index < m_elementTimerStates.size()
-        ? m_elementTimerStates.at(index)
+    return index >= 0 && index < currentElementTimerStates.size()
+        ? currentElementTimerStates.at(index)
         : nullptr;
 }
 
 Lr2SkinElementNumberState* Lr2SkinRuntime::elementNumberState(int index) const {
-    return index >= 0 && index < m_elementNumberStates.size()
-        ? m_elementNumberStates.at(index)
+    return index >= 0 && index < elementNumberStates.size()
+        ? elementNumberStates.at(index)
         : nullptr;
 }
 
 void Lr2SkinRuntime::refreshGameplayNumbers(int dirtyMask) {
     dirtyMask &= 0xff;
-    if (dirtyMask == 0 || m_elementNumberStates.isEmpty()) {
+    if (dirtyMask == 0 || elementNumberStates.isEmpty()) {
         return;
     }
 
-    if (m_numberRefreshIndexMarks.size() < m_elementNumberStates.size()) {
-        m_numberRefreshIndexMarks.fill(0, m_elementNumberStates.size());
+    if (numberRefreshIndexMarks.size() < elementNumberStates.size()) {
+        numberRefreshIndexMarks.fill(0, elementNumberStates.size());
     }
-    if (m_numberRefreshMark == std::numeric_limits<int>::max()) {
-        m_numberRefreshIndexMarks.fill(0);
-        m_numberRefreshMark = 1;
+    if (numberRefreshMark == std::numeric_limits<int>::max()) {
+        numberRefreshIndexMarks.fill(0);
+        numberRefreshMark = 1;
     } else {
-        ++m_numberRefreshMark;
+        ++numberRefreshMark;
     }
 
-    for (int bit = 0; bit < static_cast<int>(m_numberDescriptorIndexesByDependency.size()); ++bit) {
+    for (int bit = 0; bit < static_cast<int>(numberDescriptorIndexesByDependency.size()); ++bit) {
         if ((dirtyMask & (1 << bit)) == 0) {
             continue;
         }
-        for (int index : m_numberDescriptorIndexesByDependency[bit]) {
-            if (index < 0 || index >= m_elementNumberStates.size()
-                || index >= m_descriptors.size()
-                || !m_descriptors[index].elementActive
-                || m_numberRefreshIndexMarks[index] == m_numberRefreshMark) {
+        for (int index : numberDescriptorIndexesByDependency[static_cast<std::size_t>(
+               bit)]) {
+            if (index < 0 || index >= elementNumberStates.size()
+                || index >= descriptors.size()
+                || !descriptors[index].elementActive
+                || numberRefreshIndexMarks[index] == numberRefreshMark) {
                 continue;
             }
-            m_numberRefreshIndexMarks[index] = m_numberRefreshMark;
-            m_elementNumberStates[index]->refresh();
+            numberRefreshIndexMarks[index] = numberRefreshMark;
+            elementNumberStates[index]->refresh();
         }
     }
 }
 
 bool Lr2SkinRuntime::noteFieldUsesActiveOptions() const {
-    return m_noteFieldUsesActiveOptions;
+    return currentNoteFieldUsesActiveOptions;
 }
 
 bool Lr2SkinRuntime::usesGameplayHitEvents() const {
-    return m_usesGameplayHitEvents;
+    return currentUsesGameplayHitEvents;
 }
 
 void Lr2SkinRuntime::rebuildDescriptors() {
-    const bool previousNoteFieldUsesActiveOptions = m_noteFieldUsesActiveOptions;
-    const bool previousUsesGameplayHitEvents = m_usesGameplayHitEvents;
-    m_descriptors.clear();
-    m_activeOptionDescriptorIndexes.clear();
-    m_activeOptionDescriptorIndexesByOption.clear();
-    m_activeOptionRefreshIndexMarks.clear();
-    m_activeOptionRefreshMark = 0;
-    m_timerDescriptorIndexes.clear();
-    m_selectInfoTimerDescriptorIndexes.clear();
-    m_timerDescriptorIndexesByTimer.clear();
-    m_noteFieldTimerIds.clear();
-    m_noteLaneDescriptors.clear();
-    m_lineLaneDescriptors.clear();
-    m_noteFieldUsesActiveOptions = false;
-    m_usesGameplayHitEvents = false;
-    for (QVector<int>& indexes : m_numberDescriptorIndexesByDependency) {
+    const bool previousNoteFieldUsesActiveOptions = currentNoteFieldUsesActiveOptions;
+    const bool previousUsesGameplayHitEvents = currentUsesGameplayHitEvents;
+    descriptors.clear();
+    activeOptionDescriptorIndexes.clear();
+    activeOptionDescriptorIndexesByOption.clear();
+    activeOptionRefreshIndexMarks.clear();
+    activeOptionRefreshMark = 0;
+    timerDescriptorIndexes.clear();
+    selectInfoTimerDescriptorIndexes.clear();
+    timerDescriptorIndexesByTimer.clear();
+    noteFieldTimerIds.clear();
+    noteLaneDescriptors.clear();
+    lineLaneDescriptors.clear();
+    currentNoteFieldUsesActiveOptions = false;
+    currentUsesGameplayHitEvents = false;
+    for (QVector<int>& indexes : numberDescriptorIndexesByDependency) {
         indexes.clear();
     }
-    m_numberRefreshIndexMarks.clear();
-    m_numberRefreshMark = 0;
+    numberRefreshIndexMarks.clear();
+    numberRefreshMark = 0;
 
-    if (!m_skinModel) {
+    if (!skinModelValue) {
         resetElementTimerStates();
         resetElementNumberStates();
         resetElementActiveOptionsStates();
-        if (m_noteFieldUsesActiveOptions != previousNoteFieldUsesActiveOptions) {
+        if (currentNoteFieldUsesActiveOptions != previousNoteFieldUsesActiveOptions) {
             emit noteFieldUsesActiveOptionsChanged();
         }
-        if (m_usesGameplayHitEvents != previousUsesGameplayHitEvents) {
+        if (currentUsesGameplayHitEvents != previousUsesGameplayHitEvents) {
             emit usesGameplayHitEventsChanged();
         }
         notifyElementDataChanged();
@@ -434,25 +438,25 @@ void Lr2SkinRuntime::rebuildDescriptors() {
 
     const QVariantList noteDsts = modelListProperty("noteDsts");
     const QVariantList lineDsts = modelListProperty("lineDsts");
-    m_noteLaneDescriptors.reserve(noteDsts.size());
+    noteLaneDescriptors.reserve(noteDsts.size());
     for (const QVariant& dsts : noteDsts) {
         LaneDescriptor descriptor = buildLaneDescriptor(dsts);
         if (descriptor.analysis.usesDynamicTimer && descriptor.analysis.firstTimer != 0) {
-            m_noteFieldTimerIds.insert(descriptor.analysis.firstTimer);
+            noteFieldTimerIds.insert(descriptor.analysis.firstTimer);
         }
-        m_noteLaneDescriptors.append(std::move(descriptor));
+        noteLaneDescriptors.append(std::move(descriptor));
     }
-    m_lineLaneDescriptors.reserve(lineDsts.size());
+    lineLaneDescriptors.reserve(lineDsts.size());
     for (const QVariant& dsts : lineDsts) {
         LaneDescriptor descriptor = buildLaneDescriptor(dsts);
         if (descriptor.analysis.usesDynamicTimer && descriptor.analysis.firstTimer != 0) {
-            m_noteFieldTimerIds.insert(descriptor.analysis.firstTimer);
+            noteFieldTimerIds.insert(descriptor.analysis.firstTimer);
         }
-        m_lineLaneDescriptors.append(std::move(descriptor));
+        lineLaneDescriptors.append(std::move(descriptor));
     }
 
-    const int rows = m_skinModel->rowCount();
-    m_descriptors.reserve(rows);
+    const int rows = skinModelValue->rowCount();
+    descriptors.reserve(rows);
     ensureElementTimerStateCount(rows);
     ensureElementNumberStateCount(rows);
     ensureElementActiveOptionsStateCount(rows);
@@ -461,69 +465,70 @@ void Lr2SkinRuntime::rebuildDescriptors() {
         const QVariant source = modelData(row, "src");
         const QVariantList dsts = rt::readVariantList(modelData(row, "dsts"));
         ElementDescriptor descriptor = buildDescriptor(row, type, source, dsts, noteDsts);
-        const int numberDependencyMask = m_gameplayScreen && type == 1
+        const int numberDependencyMask = gameplayScreenValue && type == 1
             ? rt::gameplayNumberDependencyMask(descriptor.source)
             : 0;
-        m_elementNumberStates[row]->setDependencyMask(numberDependencyMask);
-        for (int bit = 0; bit < static_cast<int>(m_numberDescriptorIndexesByDependency.size()); ++bit) {
+        elementNumberStates[row]->setDependencyMask(numberDependencyMask);
+        for (int bit = 0; bit < static_cast<int>(numberDescriptorIndexesByDependency.size()); ++bit) {
             if ((numberDependencyMask & (1 << bit)) != 0) {
-                m_numberDescriptorIndexesByDependency[bit].append(row);
+                numberDescriptorIndexesByDependency[static_cast<std::size_t>(
+                                                      bit)].append(row);
             }
         }
-        m_usesGameplayHitEvents = m_usesGameplayHitEvents
-            || (m_gameplayScreen && rt::elementTypeUsesGameplayHitEvents(type));
+        currentUsesGameplayHitEvents = currentUsesGameplayHitEvents
+            || (gameplayScreenValue && rt::elementTypeUsesGameplayHitEvents(type));
         const bool usesGeneralTimer = (descriptor.usesDynamicDstTimer && descriptor.dstTimer != 11)
             || (descriptor.usesDynamicSrcTimer && descriptor.srcTimer != 11);
         const bool usesSelectInfoTimer = descriptor.dstTimer == 11 || descriptor.srcTimer == 11;
         if (descriptor.dstAnalysis.usesActiveOptions && !descriptor.dsts.isEmpty()) {
-            m_activeOptionDescriptorIndexes.append(row);
+            activeOptionDescriptorIndexes.append(row);
             for (int optionId : activeOptionIdsForDst(descriptor.dsts.front())) {
-                m_activeOptionDescriptorIndexesByOption[optionId].append(row);
+                activeOptionDescriptorIndexesByOption[optionId].append(row);
             }
         }
         if (usesGeneralTimer) {
-            m_timerDescriptorIndexes.append(row);
+            timerDescriptorIndexes.append(row);
             if (descriptor.usesDynamicDstTimer && descriptor.dstTimer != 11) {
-                m_timerDescriptorIndexesByTimer[descriptor.dstTimer].append(row);
+                timerDescriptorIndexesByTimer[descriptor.dstTimer].append(row);
             }
             if (descriptor.usesDynamicSrcTimer && descriptor.srcTimer != 11) {
-                m_timerDescriptorIndexesByTimer[descriptor.srcTimer].append(row);
+                timerDescriptorIndexesByTimer[descriptor.srcTimer].append(row);
             }
         }
         if (usesSelectInfoTimer) {
-            m_selectInfoTimerDescriptorIndexes.append(row);
+            selectInfoTimerDescriptorIndexes.append(row);
         }
-        m_descriptors.append(std::move(descriptor));
-        updateElementTimerState(row, m_descriptors.constLast().timers);
+        descriptors.append(std::move(descriptor));
+        updateElementTimerState(row, descriptors.constLast().timers);
         updateElementActiveOptionsState(row,
-                                        m_descriptors.constLast().elementActiveOptions,
-                                        m_descriptors.constLast().elementActive);
+                                        descriptors.constLast().elementActiveOptions,
+                                        descriptors.constLast().elementActive);
     }
-    for (int row = rows; row < m_elementTimerStates.size(); ++row) {
+    for (int row = rows; row < currentElementTimerStates.size(); ++row) {
         updateElementTimerState(row, TimerSnapshot {});
     }
-    for (int row = rows; row < m_elementNumberStates.size(); ++row) {
-        m_elementNumberStates[row]->setDependencyMask(0);
+    for (int row = rows; row < elementNumberStates.size(); ++row) {
+        elementNumberStates[row]->setDependencyMask(0);
     }
-    for (int row = rows; row < m_elementActiveOptionsStates.size(); ++row) {
+    for (int row = rows; row < elementActiveOptionsStates.size(); ++row) {
         updateElementActiveOptionsState(row, QVariantList {}, false);
     }
 
     const QVector<LaneDescriptor>* laneCollections[] = {
-        &m_noteLaneDescriptors,
-        &m_lineLaneDescriptors,
+        &noteLaneDescriptors,
+        &lineLaneDescriptors,
     };
     for (const QVector<LaneDescriptor>* collection : laneCollections) {
         for (const LaneDescriptor& descriptor : *collection) {
-            m_noteFieldUsesActiveOptions = m_noteFieldUsesActiveOptions
+            currentNoteFieldUsesActiveOptions = currentNoteFieldUsesActiveOptions
                 || descriptor.analysis.usesActiveOptions;
         }
     }
 
-    if (m_noteFieldUsesActiveOptions != previousNoteFieldUsesActiveOptions) {
+    if (currentNoteFieldUsesActiveOptions != previousNoteFieldUsesActiveOptions) {
         emit noteFieldUsesActiveOptionsChanged();
     }
-    if (m_usesGameplayHitEvents != previousUsesGameplayHitEvents) {
+    if (currentUsesGameplayHitEvents != previousUsesGameplayHitEvents) {
         emit usesGameplayHitEventsChanged();
     }
     notifyElementDataChanged();
@@ -531,18 +536,18 @@ void Lr2SkinRuntime::rebuildDescriptors() {
 }
 
 void Lr2SkinRuntime::updateTimerFires() {
-    updateTimerFiresForIndexes(m_timerDescriptorIndexes);
+    updateTimerFiresForIndexes(timerDescriptorIndexes);
     updateNoteFieldTimerFires();
 }
 
 void Lr2SkinRuntime::updateGameplayTimerFires() {
-    if (!m_timerState) {
+    if (!timerStateValue) {
         updateTimerFires();
         return;
     }
 
     bool fullRefresh = false;
-    const QSet<int> changedTimers = m_timerState->takeCommittedGameplayTimerChanges(&fullRefresh);
+    const QSet<int> changedTimers = timerStateValue->takeCommittedGameplayTimerChanges(&fullRefresh);
     if (fullRefresh || changedTimers.isEmpty()) {
         updateTimerFires();
         return;
@@ -552,8 +557,8 @@ void Lr2SkinRuntime::updateGameplayTimerFires() {
     QVector<int> indexes;
     bool noteFieldChanged = false;
     for (int timer : changedTimers) {
-        noteFieldChanged = noteFieldChanged || m_noteFieldTimerIds.contains(timer);
-        const QVector<int> timerIndexes = m_timerDescriptorIndexesByTimer.value(timer);
+        noteFieldChanged = noteFieldChanged || noteFieldTimerIds.contains(timer);
+        const QVector<int> timerIndexes = timerDescriptorIndexesByTimer.value(timer);
         for (int index : timerIndexes) {
             if (seenIndexes.contains(index)) {
                 continue;
@@ -569,18 +574,18 @@ void Lr2SkinRuntime::updateGameplayTimerFires() {
 }
 
 void Lr2SkinRuntime::updateSelectInfoTimerFires() {
-    updateTimerFiresForIndexes(m_selectInfoTimerDescriptorIndexes);
-    if (m_noteFieldTimerIds.contains(11)) {
+    updateTimerFiresForIndexes(selectInfoTimerDescriptorIndexes);
+    if (noteFieldTimerIds.contains(11)) {
         updateNoteFieldTimerFires();
     }
 }
 
 void Lr2SkinRuntime::updateTimerFiresForIndexes(const QVector<int>& indexes) {
     for (int index : indexes) {
-        if (index < 0 || index >= m_descriptors.size()) {
+        if (index < 0 || index >= descriptors.size()) {
             continue;
         }
-        ElementDescriptor& descriptor = m_descriptors[index];
+        ElementDescriptor& descriptor = descriptors[index];
         const TimerSnapshot next = timerSnapshotFor(descriptor);
         const bool dstChanged = descriptor.timers.dstTimerCanFire != next.dstTimerCanFire
             || descriptor.timers.dstTimerFire != next.dstTimerFire;
@@ -594,20 +599,20 @@ void Lr2SkinRuntime::updateTimerFiresForIndexes(const QVector<int>& indexes) {
 }
 
 void Lr2SkinRuntime::ensureElementTimerStateCount(int count) {
-    while (m_elementTimerStates.size() < count) {
-        m_elementTimerStates.append(new Lr2SkinElementTimerState(this));
+    while (currentElementTimerStates.size() < count) {
+        currentElementTimerStates.append(new Lr2SkinElementTimerState(this));
     }
 }
 
 void Lr2SkinRuntime::ensureElementNumberStateCount(int count) {
-    while (m_elementNumberStates.size() < count) {
-        m_elementNumberStates.append(new Lr2SkinElementNumberState(this));
+    while (elementNumberStates.size() < count) {
+        elementNumberStates.append(new Lr2SkinElementNumberState(this));
     }
 }
 
 void Lr2SkinRuntime::ensureElementActiveOptionsStateCount(int count) {
-    while (m_elementActiveOptionsStates.size() < count) {
-        m_elementActiveOptionsStates.append(new Lr2SkinElementActiveOptionsState(this));
+    while (elementActiveOptionsStates.size() < count) {
+        elementActiveOptionsStates.append(new Lr2SkinElementActiveOptionsState(this));
     }
 }
 
@@ -616,7 +621,7 @@ void Lr2SkinRuntime::updateElementTimerState(int index, const TimerSnapshot& sna
         return;
     }
     ensureElementTimerStateCount(index + 1);
-    m_elementTimerStates[index]->setSnapshot(
+    currentElementTimerStates[index]->setSnapshot(
         snapshot.dstTimerCanFire,
         snapshot.dstTimerFire,
         snapshot.srcTimerCanFire,
@@ -630,16 +635,16 @@ bool Lr2SkinRuntime::updateElementActiveOptionsState(int index,
         return false;
     }
     ensureElementActiveOptionsStateCount(index + 1);
-    return m_elementActiveOptionsStates[index]->setActiveOptions(activeOptions, active);
+    return elementActiveOptionsStates[index]->setActiveOptions(activeOptions, active);
 }
 
 void Lr2SkinRuntime::updateSelectBarElementSortZ() {
     bool changed = false;
-    for (ElementDescriptor& descriptor : m_descriptors) {
+    for (ElementDescriptor& descriptor : descriptors) {
         if (!rt::isSelectBarElement(descriptor.type, descriptor.source)) {
             continue;
         }
-        const qreal nextZ = m_selectBarElementSortBase
+        const qreal nextZ = selectBarElementSortBaseValue
             + rt::selectBarElementLayer(descriptor.type, descriptor.source) * 0.001
             + descriptor.index * 0.000000001;
         if (!sameReal(descriptor.z, nextZ)) {
@@ -653,35 +658,36 @@ void Lr2SkinRuntime::updateSelectBarElementSortZ() {
 }
 
 void Lr2SkinRuntime::resetElementTimerStates() {
-    for (auto* timerState : std::as_const(m_elementTimerStates)) {
-        if (timerState) {
+    for (auto* timerState : std::as_const(currentElementTimerStates)) {
+        if (timerState != nullptr) {
             timerState->setSnapshot(false, -1, false, -1);
         }
     }
 }
 
 void Lr2SkinRuntime::resetElementNumberStates() {
-    for (auto* numberState : std::as_const(m_elementNumberStates)) {
-        if (numberState) {
+    for (auto* numberState : std::as_const(elementNumberStates)) {
+        if (numberState != nullptr) {
             numberState->setDependencyMask(0);
         }
     }
 }
 
 void Lr2SkinRuntime::resetElementActiveOptionsStates() {
-    for (auto* activeOptionsState : std::as_const(m_elementActiveOptionsStates)) {
-        if (activeOptionsState) {
+    for (auto* activeOptionsState : std::as_const(elementActiveOptionsStates)) {
+        if (activeOptionsState != nullptr) {
             activeOptionsState->setActiveOptions(QVariantList {}, false);
         }
     }
 }
 
 QVariant Lr2SkinRuntime::modelData(int row, const char* roleName) const {
-    if (!m_skinModel || row < 0 || row >= m_skinModel->rowCount()) {
+    const auto* model = skinModelValue.data();
+    if (model == nullptr || row < 0 || row >= model->rowCount()) {
         return {};
     }
 
-    const QHash<int, QByteArray> roles = m_skinModel->roleNames();
+    const QHash<int, QByteArray> roles = model->roleNames();
     int role = -1;
     for (auto it = roles.constBegin(); it != roles.constEnd(); ++it) {
         if (it.value() == roleName) {
@@ -692,11 +698,11 @@ QVariant Lr2SkinRuntime::modelData(int row, const char* roleName) const {
     if (role < 0) {
         return {};
     }
-    return m_skinModel->data(m_skinModel->index(row, 0), role);
+    return model->data(model->index(row, 0), role);
 }
 
 QVariantList Lr2SkinRuntime::modelListProperty(const char* name) const {
-    return m_skinModel ? m_skinModel->property(name).toList() : QVariantList {};
+    return skinModelValue ? skinModelValue->property(name).toList() : QVariantList {};
 }
 
 Lr2SkinRuntime::LaneDescriptor Lr2SkinRuntime::buildLaneDescriptor(const QVariant& dsts) const {
@@ -724,17 +730,17 @@ Lr2SkinRuntime::ElementDescriptor Lr2SkinRuntime::buildDescriptor(
     descriptor.dstAnalysis = rt::analyzeDsts(descriptor.dsts);
     descriptor.usesActiveOptions = descriptor.dstAnalysis.usesActiveOptions;
 
-    const bool selectScreen = m_screenKey == QStringLiteral("select");
+    const bool selectScreen = screenKeyValue == QStringLiteral("select");
     const bool sourceCycles = rt::sourceCyclesContinuously(descriptor.source);
     const bool selectInfoDstTimer = selectScreen && descriptor.dstAnalysis.firstTimer == 11;
     const bool selectInfoSrcTimer = selectScreen && descriptor.source.valid && descriptor.source.timer == 11;
     const bool selectPanelTimer = (descriptor.dstAnalysis.firstTimer >= 21 && descriptor.dstAnalysis.firstTimer <= 26)
         || (descriptor.dstAnalysis.firstTimer >= 31 && descriptor.dstAnalysis.firstTimer <= 36);
-    const bool selectHeldDstTimer = selectScreen && m_timerState
-        && m_timerState->isSelectHeldButtonTimer(descriptor.dstAnalysis.firstTimer);
-    const bool selectHeldSrcTimer = selectScreen && m_timerState
+    const bool selectHeldDstTimer = selectScreen && timerStateValue
+        && timerStateValue->isSelectHeldButtonTimer(descriptor.dstAnalysis.firstTimer);
+    const bool selectHeldSrcTimer = selectScreen && timerStateValue
         && descriptor.source.valid
-        && m_timerState->isSelectHeldButtonTimer(descriptor.source.timer);
+        && timerStateValue->isSelectHeldButtonTimer(descriptor.source.timer);
     constexpr int selectIntroClockLimit = 3200;
     const bool selectDelayedPersistentDst = selectScreen
         && !descriptor.dsts.isEmpty()
@@ -747,7 +753,7 @@ Lr2SkinRuntime::ElementDescriptor Lr2SkinRuntime::buildDescriptor(
     const bool usesElementActiveOptions =
         descriptor.dstAnalysis.usesActiveOptions && !descriptor.dsts.isEmpty();
     descriptor.elementActive = !usesElementActiveOptions
-        || rt::allOpsMatch(descriptor.dsts.front(), m_activeOptionSet);
+        || rt::allOpsMatch(descriptor.dsts.front(), activeOptionSetValue);
     descriptor.elementActiveOptions = usesElementActiveOptions && descriptor.elementActive
         ? activeOptionsForMatchedDst(descriptor.dsts.front())
         : QVariantList {};
@@ -806,18 +812,18 @@ Lr2SkinRuntime::ElementDescriptor Lr2SkinRuntime::buildDescriptor(
         ? sourceClockMode
         : rt::ManualClock;
     descriptor.spriteStateOverrideKind = rt::spriteStateOverrideKind(
-        m_screenKey,
-        m_gameplayScreen,
+        screenKeyValue,
+        gameplayScreenValue,
         descriptor.source);
     descriptor.usesSpriteStateOverride = descriptor.spriteStateOverrideKind != rt::NoSpriteStateOverride;
     descriptor.usesSpriteForceHidden = descriptor.source.onMouse;
     const bool gameplayGaugeButton =
-      m_gameplayScreen &&
+      gameplayScreenValue &&
       (descriptor.source.buttonId == 40 || descriptor.source.buttonId == 41);
     descriptor.usesButtonFrameOverride =
       descriptor.source.button && (selectScreen || gameplayGaugeButton);
     descriptor.sourceMouseCursor = descriptor.source.mouseCursor;
-    descriptor.dstOffsetsEnabled = m_gameplayScreen
+    descriptor.dstOffsetsEnabled = gameplayScreenValue
         && !descriptor.dsts.isEmpty()
         && !descriptor.dsts.front().offsets.isEmpty();
     descriptor.dstOffsetSide = descriptor.source.side == 2 ? 2 : 1;
@@ -836,7 +842,7 @@ Lr2SkinRuntime::ElementDescriptor Lr2SkinRuntime::buildDescriptor(
     descriptor.numberUsesFocusedSelectState = selectNumberUsesFocusedState(descriptor.source.num);
 
     if (rt::isSelectBarElement(type, descriptor.source)) {
-        descriptor.z = m_selectBarElementSortBase
+        descriptor.z = selectBarElementSortBaseValue
             + rt::selectBarElementLayer(type, descriptor.source) * 0.001
             + index * 0.000000001;
     } else if (type == 8) {
@@ -852,14 +858,14 @@ Lr2SkinRuntime::ElementDescriptor Lr2SkinRuntime::buildDescriptor(
 Lr2SkinRuntime::TimerSnapshot Lr2SkinRuntime::timerSnapshotFor(
     const ElementDescriptor& descriptor) const {
     TimerSnapshot snapshot;
-    if (!m_timerState) {
+    if (!timerStateValue) {
         snapshot.dstTimerFire = descriptor.dstTimer == 0 ? 0 : -1;
         snapshot.srcTimerFire = descriptor.srcTimer == 0 ? 0 : -1;
         return snapshot;
     }
 
-    snapshot.dstTimerCanFire = m_timerState->skinTimerCanFire(descriptor.dstTimer);
-    snapshot.srcTimerCanFire = m_timerState->skinTimerCanFire(descriptor.srcTimer);
+    snapshot.dstTimerCanFire = timerStateValue->skinTimerCanFire(descriptor.dstTimer);
+    snapshot.srcTimerCanFire = timerStateValue->skinTimerCanFire(descriptor.srcTimer);
     const bool dstUsesSelectInfoClock = descriptor.dstTimer == 11
         && (descriptor.elementSkinClockMode == rt::SelectInfoClock
             || descriptor.spriteSkinClockMode == rt::SelectInfoClock);
@@ -871,7 +877,7 @@ Lr2SkinRuntime::TimerSnapshot Lr2SkinRuntime::timerSnapshotFor(
         snapshot.dstTimerFire = 0;
     } else {
         snapshot.dstTimerFire = snapshot.dstTimerCanFire
-            ? m_timerState->skinTimerFireTime(descriptor.dstTimer, descriptor.usesLiveDstClock)
+            ? timerStateValue->skinTimerFireTime(descriptor.dstTimer, descriptor.usesLiveDstClock)
             : -1;
     }
 
@@ -879,7 +885,7 @@ Lr2SkinRuntime::TimerSnapshot Lr2SkinRuntime::timerSnapshotFor(
         snapshot.srcTimerFire = 0;
     } else {
         snapshot.srcTimerFire = snapshot.srcTimerCanFire
-            ? m_timerState->skinTimerFireTime(descriptor.srcTimer, descriptor.usesLiveSourceClock)
+            ? timerStateValue->skinTimerFireTime(descriptor.srcTimer, descriptor.usesLiveSourceClock)
             : -1;
     }
     return snapshot;
@@ -906,7 +912,7 @@ Lr2TimelineStateValue Lr2SkinRuntime::stateForLaneWithTimerFire(
 
     const LaneDescriptor& lane = lanes.at(index);
     if (lane.staticState.valid
-            && (!lane.analysis.usesActiveOptions || rt::allOpsMatch(lane.dsts.front(), m_activeOptionSet))) {
+            && (!lane.analysis.usesActiveOptions || rt::allOpsMatch(lane.dsts.front(), activeOptionSetValue))) {
         return lane.staticState;
     }
 
@@ -918,7 +924,7 @@ Lr2TimelineStateValue Lr2SkinRuntime::stateForLaneWithTimerFire(
         lane.dsts,
         skinTime,
         timerFire,
-        m_activeOptionSet);
+        activeOptionSetValue);
 }
 
 bool Lr2SkinRuntime::laneStateUsesSkinTime(const QVector<LaneDescriptor>& lanes, int index) const {
@@ -928,7 +934,7 @@ bool Lr2SkinRuntime::laneStateUsesSkinTime(const QVector<LaneDescriptor>& lanes,
 
     const LaneDescriptor& lane = lanes.at(index);
     return !(lane.staticState.valid
-        && (!lane.analysis.usesActiveOptions || rt::allOpsMatch(lane.dsts.front(), m_activeOptionSet)));
+        && (!lane.analysis.usesActiveOptions || rt::allOpsMatch(lane.dsts.front(), activeOptionSetValue)));
 }
 
 int Lr2SkinRuntime::laneTimerFire(const LaneDescriptor& lane) const {
@@ -936,10 +942,10 @@ int Lr2SkinRuntime::laneTimerFire(const LaneDescriptor& lane) const {
     if (timer == 0) {
         return 0;
     }
-    if (!m_timerState || !m_timerState->skinTimerCanFire(timer)) {
+    if (!timerStateValue || !timerStateValue->skinTimerCanFire(timer)) {
         return -1;
     }
-    return m_timerState->skinTimerFireTime(timer, false);
+    return timerStateValue->skinTimerFireTime(timer, false);
 }
 
 QVariantList Lr2SkinRuntime::timerFiresForLanes(const QVector<LaneDescriptor>& lanes) const {
@@ -952,94 +958,94 @@ QVariantList Lr2SkinRuntime::timerFiresForLanes(const QVector<LaneDescriptor>& l
 }
 
 void Lr2SkinRuntime::updateNoteFieldTimerFires() {
-    const QVariantList nextNoteTimerFires = timerFiresForLanes(m_noteLaneDescriptors);
-    if (m_noteDstTimerFires != nextNoteTimerFires) {
-        m_noteDstTimerFires = nextNoteTimerFires;
+    const QVariantList nextNoteTimerFires = timerFiresForLanes(noteLaneDescriptors);
+    if (currentNoteDstTimerFires != nextNoteTimerFires) {
+        currentNoteDstTimerFires = nextNoteTimerFires;
         emit noteDstTimerFiresChanged();
     }
 
-    const QVariantList nextLineTimerFires = timerFiresForLanes(m_lineLaneDescriptors);
-    if (m_lineDstTimerFires != nextLineTimerFires) {
-        m_lineDstTimerFires = nextLineTimerFires;
+    const QVariantList nextLineTimerFires = timerFiresForLanes(lineLaneDescriptors);
+    if (currentLineDstTimerFires != nextLineTimerFires) {
+        currentLineDstTimerFires = nextLineTimerFires;
         emit lineDstTimerFiresChanged();
     }
 }
 
 const Lr2SkinRuntime::ElementDescriptor* Lr2SkinRuntime::descriptorAt(int index) const {
-    if (index < 0 || index >= m_descriptors.size()) {
+    if (index < 0 || index >= descriptors.size()) {
         return nullptr;
     }
-    const ElementDescriptor& descriptor = m_descriptors.at(index);
+    const ElementDescriptor& descriptor = descriptors.at(index);
     return descriptor.index == index ? &descriptor : nullptr;
 }
 
 void Lr2SkinRuntime::reconnectSkinModel() {
-    for (const QMetaObject::Connection& connection : m_skinModelConnections) {
+    for (const QMetaObject::Connection& connection : skinModelConnections) {
         QObject::disconnect(connection);
     }
-    m_skinModelConnections.clear();
+    skinModelConnections.clear();
 
-    if (!m_skinModel) {
+    if (!skinModelValue) {
         return;
     }
 
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         &QAbstractItemModel::modelReset,
         this,
         &Lr2SkinRuntime::rebuildDescriptors));
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         &QAbstractItemModel::rowsInserted,
         this,
         &Lr2SkinRuntime::rebuildDescriptors));
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         &QAbstractItemModel::rowsRemoved,
         this,
         &Lr2SkinRuntime::rebuildDescriptors));
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         &QAbstractItemModel::dataChanged,
         this,
         &Lr2SkinRuntime::rebuildDescriptors));
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         SIGNAL(skinMetadataChanged()),
         this,
         SLOT(rebuildDescriptors())));
-    m_skinModelConnections.append(QObject::connect(
-        m_skinModel,
+    skinModelConnections.append(QObject::connect(
+        skinModelValue,
         &QObject::destroyed,
         this,
         [this]() {
-            m_skinModel = nullptr;
+            skinModelValue = nullptr;
             rebuildDescriptors();
         }));
 }
 
 void Lr2SkinRuntime::reconnectTimerState() {
-    for (const QMetaObject::Connection& connection : m_timerStateConnections) {
+    for (const QMetaObject::Connection& connection : timerStateConnections) {
         QObject::disconnect(connection);
     }
-    m_timerStateConnections.clear();
+    timerStateConnections.clear();
 
-    if (!m_timerState) {
+    if (!timerStateValue) {
         return;
     }
 
-    m_timerStateConnections.append(QObject::connect(
-        m_timerState,
+    timerStateConnections.append(QObject::connect(
+        timerStateValue,
         &Lr2SkinTimerState::timerFireTimesChanged,
         this,
         &Lr2SkinRuntime::updateTimerFires));
-    m_timerStateConnections.append(QObject::connect(
-        m_timerState,
+    timerStateConnections.append(QObject::connect(
+        timerStateValue,
         &Lr2SkinTimerState::gameplayTimerValuesCommitted,
         this,
         &Lr2SkinRuntime::updateGameplayTimerFires));
-    m_timerStateConnections.append(QObject::connect(
-        m_timerState,
+    timerStateConnections.append(QObject::connect(
+        timerStateValue,
         &Lr2SkinTimerState::selectInfoTimerFireTimesChanged,
         this,
         &Lr2SkinRuntime::updateSelectInfoTimerFires));
@@ -1049,41 +1055,41 @@ void Lr2SkinRuntime::refreshActiveOptions(const QVector<int>& changedOptionIds) 
     bool anyChanged = false;
     QVector<int> indexes;
     if (changedOptionIds.isEmpty()) {
-        indexes = m_activeOptionDescriptorIndexes;
+        indexes = activeOptionDescriptorIndexes;
     } else {
-        if (m_activeOptionRefreshIndexMarks.size() < m_descriptors.size()) {
-            m_activeOptionRefreshIndexMarks.fill(0, m_descriptors.size());
+        if (activeOptionRefreshIndexMarks.size() < descriptors.size()) {
+            activeOptionRefreshIndexMarks.fill(0, descriptors.size());
         }
-        if (m_activeOptionRefreshMark == std::numeric_limits<int>::max()) {
-            m_activeOptionRefreshIndexMarks.fill(0);
-            m_activeOptionRefreshMark = 0;
+        if (activeOptionRefreshMark == std::numeric_limits<int>::max()) {
+            activeOptionRefreshIndexMarks.fill(0);
+            activeOptionRefreshMark = 0;
         }
-        ++m_activeOptionRefreshMark;
+        ++activeOptionRefreshMark;
         for (int optionId : changedOptionIds) {
-            const auto optionIt = m_activeOptionDescriptorIndexesByOption.constFind(optionId);
-            if (optionIt == m_activeOptionDescriptorIndexesByOption.constEnd()) {
+            const auto optionIt = activeOptionDescriptorIndexesByOption.constFind(optionId);
+            if (optionIt == activeOptionDescriptorIndexesByOption.constEnd()) {
                 continue;
             }
             for (int index : *optionIt) {
-                if (index < 0 || index >= m_activeOptionRefreshIndexMarks.size()
-                        || m_activeOptionRefreshIndexMarks[index] == m_activeOptionRefreshMark) {
+                if (index < 0 || index >= activeOptionRefreshIndexMarks.size()
+                        || activeOptionRefreshIndexMarks[index] == activeOptionRefreshMark) {
                     continue;
                 }
-                m_activeOptionRefreshIndexMarks[index] = m_activeOptionRefreshMark;
+                activeOptionRefreshIndexMarks[index] = activeOptionRefreshMark;
                 indexes.append(index);
             }
         }
     }
 
     for (int index : std::as_const(indexes)) {
-        if (index < 0 || index >= m_descriptors.size()) {
+        if (index < 0 || index >= descriptors.size()) {
             continue;
         }
-        ElementDescriptor& descriptor = m_descriptors[index];
+        ElementDescriptor& descriptor = descriptors[index];
         const bool usesElementActiveOptions =
             descriptor.dstAnalysis.usesActiveOptions && !descriptor.dsts.isEmpty();
         const bool nextElementActive = !usesElementActiveOptions
-            || rt::allOpsMatch(descriptor.dsts.front(), m_activeOptionSet);
+            || rt::allOpsMatch(descriptor.dsts.front(), activeOptionSetValue);
         if (!changedOptionIds.isEmpty() && descriptor.elementActive == nextElementActive) {
             continue;
         }
@@ -1097,9 +1103,9 @@ void Lr2SkinRuntime::refreshActiveOptions(const QVector<int>& changedOptionIds) 
                                                     descriptor.elementActive)
             || anyChanged;
         if (becameActive && descriptor.index >= 0
-            && descriptor.index < m_elementNumberStates.size()
-            && m_elementNumberStates[descriptor.index]->dependencyMask() != 0) {
-            m_elementNumberStates[descriptor.index]->refresh();
+            && descriptor.index < elementNumberStates.size()
+            && elementNumberStates[descriptor.index]->dependencyMask() != 0) {
+            elementNumberStates[descriptor.index]->refresh();
         }
     }
     if (!anyChanged) {
@@ -1108,7 +1114,7 @@ void Lr2SkinRuntime::refreshActiveOptions(const QVector<int>& changedOptionIds) 
 }
 
 void Lr2SkinRuntime::notifyElementDataChanged() {
-    ++m_descriptorRevision;
+    ++descriptorRevisionValue;
     emit elementDescriptorsChanged();
     emit elementTimerStatesChanged();
 }

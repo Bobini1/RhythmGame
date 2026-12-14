@@ -1,154 +1,121 @@
 ---
-# Enable ALL the things! Except not really
-# misc-non-private-member-variables-in-classes: the options don't do anything
-Checks: "*,\
-  -google-readability-todo,\
-  -altera-*,\
-  -fuchsia-*,\
-  fuchsia-multiple-inheritance,\
-  -llvm-header-guard,\
-  -llvm-include-order,\
-  -llvm-prefer-static-over-anonymous-namespace,\
-  -llvmlibc-*,\
-  -modernize-use-nodiscard,\
-  -bugprone-unchecked-optional-access,\
-  -misc-non-private-member-variables-in-classes,\
-  -google-readability-namespace-comment,\
-  -*-include-cleaner"
+# Tested with clang-tidy 22.1.3.
+# Limit routine runs to hand-written C++ under src, RhythmGameQml and test.
+# Review ranges suggestions manually. Comparators may need a projection.
+# Use a separate run for clang-analyzer-* and broader code audits.
+HeaderFilterRegex: '(^|[/\\])(src|RhythmGameQml|test)[/\\]'
+ExcludeHeaderFilterRegex: '(^|[/\\])[^/\\]+_autogen[/\\]'
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-unchecked-optional-access,
+  concurrency-*,
+  performance-*,
+  -performance-enum-size,
+  cppcoreguidelines-avoid-capturing-lambda-coroutines,
+  cppcoreguidelines-avoid-reference-coroutine-parameters,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-missing-std-forward,
+  cppcoreguidelines-no-suspend-with-lock,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-rvalue-reference-param-not-moved,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-special-member-functions,
+  misc-anonymous-namespace-in-header,
+  misc-confusable-identifiers,
+  misc-coroutine-hostile-raii,
+  misc-definitions-in-headers,
+  misc-misleading-bidirectional,
+  misc-misplaced-const,
+  misc-new-delete-overloads,
+  misc-non-copyable-objects,
+  misc-redundant-expression,
+  misc-throw-by-value-catch-by-reference,
+  misc-uniqueptr-reset-release,
+  misc-unused-alias-decls,
+  misc-unused-parameters,
+  misc-unused-using-decls,
+  modernize-avoid-c-style-cast,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-ranges,
+  readability-braces-around-statements,
+  readability-container-size-empty,
+  readability-identifier-naming,
+  readability-implicit-bool-conversion,
+  readability-inconsistent-declaration-parameter-name,
+  readability-misleading-indentation,
+  readability-reference-to-constructed-temporary,
+  readability-suspicious-call-argument
 WarningsAsErrors: ''
 CheckOptions:
-  - key: 'bugprone-argument-comment.StrictMode'
-    value: 'true'
-  # Prefer using enum classes with 2 values for parameters instead of bools
-  - key: 'bugprone-argument-comment.CommentBoolLiterals'
-    value: 'true'
-  - key: 'bugprone-misplaced-widening-cast.CheckImplicitCasts'
-    value: 'true'
-  - key: 'bugprone-sizeof-expression.WarnOnSizeOfIntegerExpression'
-    value: 'true'
-  - key: 'bugprone-suspicious-string-compare.WarnOnLogicalNotComparison'
-    value: 'true'
-  - key: 'readability-simplify-boolean-expr.ChainedConditionalReturn'
-    value: 'true'
-  - key: 'readability-simplify-boolean-expr.ChainedConditionalAssignment'
-    value: 'true'
-  - key: 'readability-uniqueptr-delete-release.PreferResetCall'
-    value: 'true'
-  - key: 'cppcoreguidelines-init-variables.MathHeader'
-    value: '<cmath>'
-  - key: 'cppcoreguidelines-narrowing-conversions.PedanticMode'
-    value: 'true'
-  - key: 'readability-else-after-return.WarnOnUnfixable'
-    value: 'true'
-  - key: 'readability-else-after-return.WarnOnConditionVariables'
-    value: 'true'
-  - key: 'readability-inconsistent-declaration-parameter-name.Strict'
-    value: 'true'
-  - key: 'readability-qualified-auto.AddConstToQualified'
-    value: 'true'
-  - key: 'readability-redundant-access-specifiers.CheckFirstDeclaration'
-    value: 'true'
-  # These seem to be the most common identifier styles
-  - key: 'readability-identifier-naming.AbstractClassCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.ClassCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.ClassConstantCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ClassMemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ClassMethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstantCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstantMemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstantParameterCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstantPointerParameterCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstexprFunctionCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstexprMethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ConstexprVariableCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.EnumCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.EnumConstantCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.FunctionCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.GlobalConstantCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.GlobalConstantPointerCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.GlobalFunctionCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.GlobalPointerCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.GlobalVariableCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.InlineNamespaceCase'
-    value: 'lower_case'
-  - key: 'readability-identifier-naming.LocalConstantCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.LocalConstantPointerCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.LocalPointerCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.LocalVariableCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.MacroDefinitionCase'
-    value: 'UPPER_CASE'
-  - key: 'readability-identifier-naming.MemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.MethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.NamespaceCase'
-    value: 'lower_case'
-  - key: 'readability-identifier-naming.ParameterCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ParameterPackCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.PointerParameterCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.PrivateMemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.PrivateMethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ProtectedMemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ProtectedMethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.PublicMemberCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.PublicMethodCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.ScopedEnumConstantCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.StaticConstantCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.StaticVariableCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.StructCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.TemplateParameterCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.TemplateTemplateParameterCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.TypeAliasCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.TypedefCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.TypeTemplateParameterCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.UnionCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.ValueTemplateParameterCase'
-    value: 'CamelCase'
-  - key: 'readability-identifier-naming.VariableCase'
-    value: 'camelBack'
-  - key: 'readability-identifier-naming.VirtualMethodCase'
-    value: 'camelBack'
+  # Validate existing argument annotations without requiring one for every bool.
+  bugprone-argument-comment.StrictMode: 'true'
+  bugprone-argument-comment.CommentBoolLiterals: 'false'
+  # MSVC's container moves reach a size overflow guard even for a single sentinel.
+  bugprone-exception-escape.IgnoredExceptions: 'bad_array_new_length'
+  bugprone-misplaced-widening-cast.CheckImplicitCasts: 'false'
+  bugprone-narrowing-conversions.PedanticMode: 'false'
+  bugprone-sizeof-expression.WarnOnSizeOfIntegerExpression: 'true'
+  bugprone-suspicious-string-compare.WarnOnLogicalNotComparison: 'true'
+  cppcoreguidelines-init-variables.MathHeader: '<cmath>'
+  # Avoid demanding boilerplate for classes already made noncopyable by a base.
+  cppcoreguidelines-special-member-functions.AllowImplicitlyDeletedCopyOrMove: 'true'
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: 'true'
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: 'true'
+  readability-inconsistent-declaration-parameter-name.Strict: 'true'
+  # Require unprefixed camelCase members. Also accept PascalCase constexpr variables.
+  readability-identifier-naming.ConstexprVariableIgnoredRegexp: '^[A-Z][a-zA-Z0-9]*$'
+  readability-identifier-naming.AbstractClassCase: 'CamelCase'
+  readability-identifier-naming.ClassCase: 'CamelCase'
+  readability-identifier-naming.ClassConstantCase: 'camelBack'
+  readability-identifier-naming.ClassMemberCase: 'camelBack'
+  readability-identifier-naming.ClassMethodCase: 'camelBack'
+  readability-identifier-naming.ConstantCase: 'camelBack'
+  readability-identifier-naming.ConstantMemberCase: 'camelBack'
+  readability-identifier-naming.ConstantParameterCase: 'camelBack'
+  readability-identifier-naming.ConstantPointerParameterCase: 'camelBack'
+  readability-identifier-naming.ConstexprFunctionCase: 'camelBack'
+  readability-identifier-naming.ConstexprMethodCase: 'camelBack'
+  readability-identifier-naming.ConstexprVariableCase: 'camelBack'
+  readability-identifier-naming.EnumCase: 'CamelCase'
+  readability-identifier-naming.EnumConstantCase: 'CamelCase'
+  readability-identifier-naming.FunctionCase: 'camelBack'
+  readability-identifier-naming.GlobalConstantCase: 'camelBack'
+  readability-identifier-naming.GlobalConstantPointerCase: 'camelBack'
+  readability-identifier-naming.GlobalFunctionCase: 'camelBack'
+  readability-identifier-naming.GlobalPointerCase: 'camelBack'
+  readability-identifier-naming.GlobalVariableCase: 'camelBack'
+  readability-identifier-naming.InlineNamespaceCase: 'lower_case'
+  readability-identifier-naming.LocalConstantCase: 'camelBack'
+  readability-identifier-naming.LocalConstantPointerCase: 'camelBack'
+  readability-identifier-naming.LocalPointerCase: 'camelBack'
+  readability-identifier-naming.LocalVariableCase: 'camelBack'
+  readability-identifier-naming.MacroDefinitionCase: 'UPPER_CASE'
+  readability-identifier-naming.MemberCase: 'camelBack'
+  readability-identifier-naming.MethodCase: 'camelBack'
+  readability-identifier-naming.NamespaceCase: 'lower_case'
+  readability-identifier-naming.ParameterCase: 'camelBack'
+  readability-identifier-naming.ParameterPackCase: 'camelBack'
+  readability-identifier-naming.PointerParameterCase: 'camelBack'
+  readability-identifier-naming.PrivateMemberCase: 'camelBack'
+  readability-identifier-naming.PrivateMethodCase: 'camelBack'
+  readability-identifier-naming.ProtectedMemberCase: 'camelBack'
+  readability-identifier-naming.ProtectedMethodCase: 'camelBack'
+  readability-identifier-naming.PublicMemberCase: 'camelBack'
+  readability-identifier-naming.PublicMethodCase: 'camelBack'
+  readability-identifier-naming.ScopedEnumConstantCase: 'CamelCase'
+  readability-identifier-naming.StaticConstantCase: 'camelBack'
+  readability-identifier-naming.StaticVariableCase: 'camelBack'
+  readability-identifier-naming.StructCase: 'CamelCase'
+  readability-identifier-naming.TemplateParameterCase: 'CamelCase'
+  readability-identifier-naming.TemplateTemplateParameterCase: 'CamelCase'
+  readability-identifier-naming.TypeAliasCase: 'CamelCase'
+  readability-identifier-naming.TypedefCase: 'CamelCase'
+  readability-identifier-naming.TypeTemplateParameterCase: 'CamelCase'
+  readability-identifier-naming.UnionCase: 'CamelCase'
+  readability-identifier-naming.ValueTemplateParameterCase: 'CamelCase'
+  readability-identifier-naming.VariableCase: 'camelBack'
+  readability-identifier-naming.VirtualMethodCase: 'camelBack'
 ...

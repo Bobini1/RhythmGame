@@ -8,19 +8,19 @@ Lr2ResolvedText::~Lr2ResolvedText() {
 }
 
 Lr2ResolvedTextRegistry* Lr2ResolvedText::registry() const {
-    return m_registry;
+    return registryValue;
 }
 
 void Lr2ResolvedText::setRegistry(Lr2ResolvedTextRegistry* value) {
-    if (m_registry == value) {
+    if (registryValue == value) {
         return;
     }
 
     unregisterTextId();
-    if (m_registry) {
-        QObject::disconnect(m_registryDestroyedConnection);
+    if (registryValue) {
+        QObject::disconnect(registryDestroyedConnection);
     }
-    m_registry = value;
+    registryValue = value;
     reconnectRegistry();
     registerTextId();
     syncFallbackText();
@@ -28,116 +28,116 @@ void Lr2ResolvedText::setRegistry(Lr2ResolvedTextRegistry* value) {
 }
 
 int Lr2ResolvedText::sourceTextId() const {
-    return m_sourceTextId;
+    return sourceTextIdValue;
 }
 
 void Lr2ResolvedText::setSourceTextId(int value) {
-    if (m_sourceTextId == value) {
+    if (sourceTextIdValue == value) {
         return;
     }
 
     unregisterTextId();
-    m_sourceTextId = value;
+    sourceTextIdValue = value;
     registerTextId();
     syncFallbackText();
     emit sourceTextIdChanged();
 }
 
 bool Lr2ResolvedText::isSearchText() const {
-    return m_searchText;
+    return searchText;
 }
 
 void Lr2ResolvedText::setSearchText(bool value) {
-    if (m_searchText == value) {
+    if (searchText == value) {
         return;
     }
 
-    m_searchText = value;
+    searchText = value;
     updateText();
     emit searchTextChanged();
 }
 
 QString Lr2ResolvedText::editingText() const {
-    return m_editingText;
+    return editingTextValue;
 }
 
 void Lr2ResolvedText::setEditingText(const QString& value) {
-    if (m_editingText == value) {
+    if (editingTextValue == value) {
         return;
     }
 
-    m_editingText = value;
+    editingTextValue = value;
     updateText();
     emit editingTextChanged();
 }
 
 QString Lr2ResolvedText::text() const {
-    return m_text;
+    return textValue;
 }
 
 void Lr2ResolvedText::registerTextId() {
-    if (!m_registry || m_sourceTextId < 0 || m_registeredTextId == m_sourceTextId) {
+    if (!registryValue || sourceTextIdValue < 0 || registeredTextId == sourceTextIdValue) {
         return;
     }
 
-    m_registry->retainTextId(m_sourceTextId, this);
-    m_registeredTextId = m_sourceTextId;
+    registryValue->retainTextId(sourceTextIdValue, this);
+    registeredTextId = sourceTextIdValue;
 }
 
 void Lr2ResolvedText::unregisterTextId() {
-    if (!m_registry || m_registeredTextId < 0) {
-        m_registeredTextId = -1;
+    if (!registryValue || registeredTextId < 0) {
+        registeredTextId = -1;
         return;
     }
 
-    m_registry->releaseTextId(m_registeredTextId, this);
-    m_registeredTextId = -1;
+    registryValue->releaseTextId(registeredTextId, this);
+    registeredTextId = -1;
 }
 
 void Lr2ResolvedText::reconnectRegistry() {
-    if (!m_registry) {
-        m_fallbackText.clear();
+    if (!registryValue) {
+        fallbackText.clear();
         updateText();
         return;
     }
 
-    m_registryDestroyedConnection = QObject::connect(
-        m_registry,
+    registryDestroyedConnection = QObject::connect(
+        registryValue,
         &QObject::destroyed,
         this,
         [this]() {
-            m_registry = nullptr;
-            m_registeredTextId = -1;
-            m_fallbackText.clear();
+            registryValue = nullptr;
+            registeredTextId = -1;
+            fallbackText.clear();
             updateText();
             emit registryChanged();
         });
 }
 
 void Lr2ResolvedText::syncFallbackText() {
-    const QString nextText = m_registry && m_sourceTextId >= 0
-        ? m_registry->textFor(m_sourceTextId)
+    const QString nextText = registryValue && sourceTextIdValue >= 0
+        ? registryValue->textFor(sourceTextIdValue)
         : QString();
     setRegistryFallbackText(nextText);
 }
 
 void Lr2ResolvedText::setRegistryFallbackText(const QString& text) {
-    if (m_fallbackText == text) {
+    if (fallbackText == text) {
         return;
     }
-    m_fallbackText = text;
+    fallbackText = text;
     updateText();
 }
 
 void Lr2ResolvedText::updateText() {
-    const QString nextText = m_searchText && !m_editingText.isEmpty()
-        ? m_editingText
-        : m_fallbackText;
-    if (m_text == nextText) {
+    const QString nextText = searchText && !editingTextValue.isEmpty()
+        ? editingTextValue
+        : fallbackText;
+    if (textValue == nextText) {
         return;
     }
 
-    m_text = nextText;
+    textValue = nextText;
     emit textChanged();
 }
 } // namespace qml::lr2

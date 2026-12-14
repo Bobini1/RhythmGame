@@ -101,7 +101,7 @@ fisherYatesShuffle(std::span<T> arr, Random& randomGenerator, bool usePre130)
         // we shouldn't need to support more than 256 columns
         auto distribution = std::uniform_int_distribution(0, max);
         const auto j = distribution(randomGenerator);
-        std::swap(arr[i], arr[j]);
+        std::swap(arr[i], arr[static_cast<std::size_t>(j)]);
     }
 }
 
@@ -125,8 +125,8 @@ getNextNote(
 {
     auto nextNote =
       std::optional<std::vector<charts::BmsNotesData::Note>::const_iterator>{};
-    auto selectedColumn = 0;
-    for (auto i = 0; i < noteIters.size(); ++i) {
+    std::size_t selectedColumn = 0;
+    for (std::size_t i = 0; i < noteIters.size(); ++i) {
         if (noteIters[i] == arr[i].cend()) {
             continue;
         }
@@ -167,7 +167,8 @@ tryPushingNoteWithDistance(
   const std::chrono::nanoseconds preferredNoteDistance) -> bool
 {
     for (const auto& proposedColumn : columnsIota) {
-        auto& proposedColumnNotes = newColumns[proposedColumn];
+        auto& proposedColumnNotes =
+          newColumns[static_cast<std::size_t>(proposedColumn)];
         if (proposedColumnNotes.empty()) {
             pushProposedNote(proposedColumnNotes, noteIt);
             return true;
@@ -192,7 +193,8 @@ pushNoteWithMaxDistance(
     auto bestPick = -1;
     auto bestDistance = 0ns;
     for (const auto& proposedColumn : columnsIota) {
-        auto& proposedColumnNotes = newColumns[proposedColumn];
+        auto& proposedColumnNotes =
+          newColumns[static_cast<std::size_t>(proposedColumn)];
         const auto& lastNote = proposedColumnNotes.back();
         const auto proposedTime = lastNote.time.timestamp;
         if (noteIt->time.timestamp - proposedTime > bestDistance) {
@@ -201,10 +203,12 @@ pushNoteWithMaxDistance(
         }
     }
     if (bestPick != -1) {
-        pushProposedNote(newColumns[bestPick], noteIt);
+        pushProposedNote(newColumns[static_cast<std::size_t>(bestPick)],
+                         noteIt);
         return;
     }
-    pushProposedNote(newColumns[columnsIota[0]], noteIt);
+    pushProposedNote(newColumns[static_cast<std::size_t>(columnsIota[0])],
+                     noteIt);
 }
 
 template<typename Random>
@@ -219,14 +223,14 @@ shuffleAllNotes(std::span<std::vector<charts::BmsNotesData::Note>> arr,
     auto noteIters =
       std::vector<std::vector<charts::BmsNotesData::Note>::const_iterator>{};
     noteIters.resize(arr.size());
-    for (auto i = 0; i < arr.size(); ++i) {
+    for (std::size_t i = 0; i < arr.size(); ++i) {
         noteIters[i] = arr[i].cbegin();
     }
 
     while (auto noteIt = getNextNote(arr, noteIters)) {
         // first, we generate a list of proposed positions, ordered by
         // preference
-        auto columnsIota = getColumsIota(arr.size());
+        auto columnsIota = getColumsIota(static_cast<int>(arr.size()));
         fisherYatesShuffle(std::span(columnsIota), randomGenerator, usePre130);
         //  check where there is enough space for the note
         const auto spotFound = tryPushingNoteWithDistance(
@@ -236,7 +240,7 @@ shuffleAllNotes(std::span<std::vector<charts::BmsNotesData::Note>> arr,
         }
         pushNoteWithMaxDistance(*noteIt, columnsIota, newColumns);
     }
-    for (auto i = 0; i < arr.size(); ++i) {
+    for (std::size_t i = 0; i < arr.size(); ++i) {
         arr[i] = newColumns[i];
     }
 }
@@ -274,7 +278,7 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         notes = notes.subspan(0, 6);
     }
     const int scratches = notes.size() == 9 ? 0 : 1;
-    auto columns = getColumsIota(notes.size());
+    auto columns = getColumsIota(static_cast<int>(notes.size()));
     switch (algorithm) {
         case profiles::NoteOrderAlgorithm::Normal: {
             convertColumnsToK7(columns);
@@ -295,7 +299,8 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         case profiles::NoteOrderAlgorithm::RRandom: {
             auto randomGenerator = RandomGenerator{ randomSeed };
             const auto shift = std::uniform_int_distribution<>(
-              0, notes.size() - 1 - scratches)(randomGenerator);
+              0,
+              static_cast<int>(notes.size()) - 1 - scratches)(randomGenerator);
             // rotate all but last column
             std::rotate(columns.begin(),
                         columns.begin() + shift,
@@ -316,12 +321,14 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
         case profiles::NoteOrderAlgorithm::Random: {
             auto randomGenerator = RandomGenerator{ randomSeed };
             fisherYatesShuffle(
-              std::span(columns).subspan(0, columns.size() - scratches),
+              std::span(columns).subspan(
+                0, static_cast<std::size_t>(columns.size() - scratches)),
               randomGenerator,
               usePre130);
             randomGenerator.seed(randomSeed);
             fisherYatesShuffle(
-              std::span(notes).subspan(0, notes.size() - scratches),
+              std::span(notes).subspan(
+                0, notes.size() - static_cast<std::size_t>(scratches)),
               randomGenerator,
               usePre130);
             convertColumnsToK7(columns);
@@ -345,7 +352,8 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
             auto randomGenerator = RandomGenerator{ randomSeed };
             static constexpr auto preferredNoteDistance = 40ms;
             shuffleAllNotes(
-              std::span(notes).subspan(0, notes.size() - scratches),
+              std::span(notes).subspan(
+                0, notes.size() - static_cast<std::size_t>(scratches)),
               preferredNoteDistance,
               randomGenerator,
               usePre130);
@@ -378,6 +386,9 @@ generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
             }
             return { randomSeed, result.columns };
         }
+        case profiles::NoteOrderAlgorithm::BeatorajaRandom:
+        case profiles::NoteOrderAlgorithm::BeatorajaRandomEx:
+            break;
     }
     spdlog::error("Unknown note order algorithm");
     return {};
@@ -423,8 +434,8 @@ struct JavaRandom
             return static_cast<int>(
               static_cast<int64_t>(bound) * static_cast<int64_t>(bits) >> 31);
         }
-        int32_t bits;
-        int val;
+        int32_t bits{};
+        int val{};
         do {
             seed = (seed * 0x5DEECE66DLL + 0xBLL) & 0x0000'FFFF'FFFF'FFFFLL;
             bits = static_cast<int32_t>(seed >> 17); // next(31), always >= 0
@@ -460,8 +471,7 @@ struct TimelinePermutation
 auto
 eraseFirst(std::vector<int>& lanes, const int value) -> void
 {
-    if (const auto it = std::find(lanes.begin(), lanes.end(), value);
-        it != lanes.end()) {
+    if (const auto it = std::ranges::find(lanes, value); it != lanes.end()) {
         lanes.erase(it);
     }
 }
@@ -479,11 +489,10 @@ makeSourceForDest(const int numCols,
   -> TimelinePermutation
 {
     auto permutation = TimelinePermutation{};
-    permutation.sourceForDest.resize(numCols);
-    std::iota(
-      permutation.sourceForDest.begin(), permutation.sourceForDest.end(), 0);
+    permutation.sourceForDest.resize(static_cast<std::size_t>(numCols));
+    std::ranges::iota(permutation.sourceForDest, 0);
     for (const auto& [src, dest] : permutationMap) {
-        permutation.sourceForDest[dest] = src;
+        permutation.sourceForDest[static_cast<std::size_t>(dest)] = src;
     }
     return permutation;
 }
@@ -520,11 +529,12 @@ struct BeatorajaState
                             const Timeline& timeline,
                             const int lane) -> const Note*
     {
-        const auto mainNoteIndex = timeline.lanes[lane].mainNoteIndex;
+        const auto mainNoteIndex =
+          timeline.lanes[static_cast<std::size_t>(lane)].mainNoteIndex;
         if (!mainNoteIndex.has_value()) {
             return nullptr;
         }
-        return &notes[lane][mainNoteIndex.value()];
+        return &notes[static_cast<std::size_t>(lane)][mainNoteIndex.value()];
     }
 
     static void classifyLanes(const std::span<std::vector<Note>>& notes,
@@ -587,7 +597,8 @@ struct BeatorajaState
 
         while (!(noteLane.empty() || primaryLane.empty())) {
             const auto selected = selectLane(primaryLane);
-            randomMap[noteLane.front()] = primaryLane[selected];
+            randomMap[noteLane.front()] =
+              primaryLane[static_cast<std::size_t>(selected)];
             noteLane.erase(noteLane.begin());
             primaryLane.erase(primaryLane.begin() + selected);
         }
@@ -606,8 +617,8 @@ struct BeatorajaState
                     minimumLanes.push_back(lane);
                 }
             }
-            const auto chosen =
-              minimumLanes[rng.nextInt(static_cast<int>(minimumLanes.size()))];
+            const auto chosen = minimumLanes[static_cast<std::size_t>(
+              rng.nextInt(static_cast<int>(minimumLanes.size())))];
             randomMap[noteLane.front()] = chosen;
             noteLane.erase(noteLane.begin());
             eraseFirst(inferiorLane, chosen);
@@ -618,7 +629,8 @@ struct BeatorajaState
         while (!emptyLane.empty()) {
             const auto selected =
               rng.nextInt(static_cast<int>(primaryLane.size()));
-            randomMap[emptyLane.front()] = primaryLane[selected];
+            randomMap[emptyLane.front()] =
+              primaryLane[static_cast<std::size_t>(selected)];
             emptyLane.erase(emptyLane.begin());
             primaryLane.erase(primaryLane.begin() + selected);
         }
@@ -680,14 +692,18 @@ applyTimelinePermutations(std::span<std::vector<Note>> notes,
         const auto& timeline = timelines[timelineIndex];
         const auto& permutation = permutations[timelineIndex];
         for (int dest = 0; dest < static_cast<int>(notes.size()); ++dest) {
-            const auto src = permutation.sourceForDest[dest];
-            for (const auto noteIndex : timeline.lanes[src].noteIndices) {
-                out[dest].push_back(notes[src][noteIndex]);
+            const auto src =
+              permutation.sourceForDest[static_cast<std::size_t>(dest)];
+            for (const auto noteIndex :
+                 timeline.lanes[static_cast<std::size_t>(src)].noteIndices) {
+                out[static_cast<std::size_t>(dest)].push_back(
+                  notes[static_cast<std::size_t>(src)][noteIndex]);
             }
         }
     }
     for (int i = 0; i < static_cast<int>(notes.size()); ++i) {
-        notes[i] = std::move(out[i]);
+        notes[static_cast<std::size_t>(i)] =
+          std::move(out[static_cast<std::size_t>(i)]);
     }
 }
 
@@ -707,7 +723,7 @@ makeModifyLanes(int numCols, int scratchCol, bool includeScratch)
   -> std::vector<int>
 {
     auto lanes = std::vector<int>{};
-    lanes.reserve(numCols);
+    lanes.reserve(static_cast<std::size_t>(numCols));
     for (int i = 0; i < numCols; ++i) {
         if (!includeScratch && i == scratchCol) {
             continue;
@@ -734,10 +750,12 @@ applyLanePermutation(std::span<std::vector<Note>> notes,
 {
     auto out = std::vector<std::vector<Note>>(notes.size());
     for (int dest = 0; dest < static_cast<int>(notes.size()); ++dest) {
-        out[dest] = notes[columns[dest]];
+        out[static_cast<std::size_t>(dest)] =
+          notes[static_cast<std::size_t>(columns[dest])];
     }
     for (int i = 0; i < static_cast<int>(notes.size()); ++i) {
-        notes[i] = std::move(out[i]);
+        notes[static_cast<std::size_t>(i)] =
+          std::move(out[static_cast<std::size_t>(i)]);
     }
 }
 
@@ -756,11 +774,13 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
     const auto columnCount = static_cast<int>(notes.size());
     if (columnCount == 9) {
         auto destinations = makeLaneIdentity(9);
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < 8; ++i) {
             std::swap(destinations[i], destinations[i + rng.getRand(8 - i)]);
+        }
         auto columns = makeLaneIdentity(9);
-        for (int i = 0; i < 9; ++i)
+        for (int i = 0; i < 9; ++i) {
             columns[destinations[i]] = i;
+        }
         applyLanePermutation(notes, columns);
         return { seed, columns };
     }
@@ -771,7 +791,7 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
     }
 
     auto lr2SourceToDest = std::vector<int>{};
-    lr2SourceToDest.reserve(columnCount);
+    lr2SourceToDest.reserve(static_cast<std::size_t>(columnCount));
     for (int i = 0; i < columnCount; ++i) {
         lr2SourceToDest.push_back(i);
     }
@@ -784,7 +804,8 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
             const auto firstLane = includeScratch ? 0 : 1;
             for (int lane = firstLane; lane < keyCount; ++lane) {
                 const auto picked = lane + rng.getRand(keyCount - lane);
-                std::swap(lr2SourceToDest[lane], lr2SourceToDest[picked]);
+                std::swap(lr2SourceToDest[static_cast<std::size_t>(lane)],
+                          lr2SourceToDest[static_cast<std::size_t>(picked)]);
             }
             break;
         }
@@ -794,7 +815,8 @@ generateLr2LanePermutation(std::span<std::vector<Note>> notes,
 
     auto columns = makeLaneIdentity(columnCount);
     for (int sourceLane = 0; sourceLane < columnCount; ++sourceLane) {
-        const auto destLane = lr2SourceToDest[sourceLane];
+        const auto destLane =
+          lr2SourceToDest[static_cast<std::size_t>(sourceLane)];
         columns[lr2LaneToColumn(destLane, keyCount)] =
           lr2LaneToColumn(sourceLane, keyCount);
     }
@@ -816,7 +838,7 @@ shufflePopn(std::array<std::vector<charts::BmsNotesData::Note>,
     auto result = isBeatorajaNoteOrderAlgorithm(algorithm)
                     ? generateBeatorajaLanePermutation(
                         lanes, algorithm, static_cast<int64_t>(seed))
-                  : isLr2NoteOrderAlgorithm(algorithm) && lr2
+                  : isLr2NoteOrderAlgorithm(algorithm) && (lr2 != nullptr)
                     ? generateLr2LanePermutation(lanes, algorithm, *lr2)
                     : generatePermutation(lanes, algorithm, seed, false, false);
     std::rotate(notes.begin() + 7, notes.begin() + 9, notes.begin() + 10);
@@ -838,9 +860,8 @@ generateBeatorajaLanePermutation(std::span<std::vector<Note>> notes,
 
     switch (algorithm) {
         case profiles::NoteOrderAlgorithm::Mirror: {
-            for (int i = 0; i < static_cast<int>(lanes.size()); ++i) {
-                columns[lanes[i]] =
-                  lanes[static_cast<int>(lanes.size()) - 1 - i];
+            for (std::size_t i = 0; i < lanes.size(); ++i) {
+                columns[lanes[i]] = lanes[lanes.size() - 1 - i];
             }
             break;
         }
@@ -851,7 +872,7 @@ generateBeatorajaLanePermutation(std::span<std::vector<Note>> notes,
             for (const auto lane : lanes) {
                 const auto picked =
                   rng.nextInt(static_cast<int>(remaining.size()));
-                columns[lane] = remaining[picked];
+                columns[lane] = remaining[static_cast<std::size_t>(picked)];
                 remaining.erase(remaining.begin() + picked);
             }
             break;

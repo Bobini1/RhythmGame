@@ -99,8 +99,8 @@ class OnlineRankingModel : public QAbstractListModel
     Q_PROPERTY(int playerCount READ getPlayerCount NOTIFY playerCountChanged)
     Q_PROPERTY(QString webApiUrl READ getWebApiUrl WRITE setWebApiUrl NOTIFY
                  webApiUrlChanged)
-    Q_PROPERTY(QList<online::RankingEntry> rankingEntries READ
-                 getRankingEntries NOTIFY rankingEntriesChanged)
+    Q_PROPERTY(QList<online::RankingEntry> rankingEntries READ getRankingEntries
+                 NOTIFY rankingEntriesChanged)
 
     Q_PROPERTY(double scorePctGte READ getScorePctGte WRITE setScorePctGte
                  NOTIFY scorePctGteChanged)
@@ -266,7 +266,7 @@ class OnlineRankingModel : public QAbstractListModel
     void cancelPendingRequested();
 
   private:
-    auto sortFilterLocal(QList<RankingEntry> entries) const
+    auto sortFilterLocal(QList<RankingEntry> entriesUnfiltered) const
       -> QList<RankingEntry>;
     void fetchLR2IR();
     void fetchTachi();
@@ -275,16 +275,17 @@ class OnlineRankingModel : public QAbstractListModel
     void setPlayerCount(int count);
     void setScoreCount(int count);
     void setClearCounts(QVariantMap counts);
-    void setChartId(const QString& chartId);
-    void setGameId(const QString& gameId);
-    void setEntries(QList<RankingEntry> entries);
+    void setChartId(const QString& newChartId);
+    void setGameId(const QString& newGameId);
+    void setEntries(QList<RankingEntry> entriesArg);
     auto buildUrl() const -> QUrl;
     void fetchRhythmGame();
-    void performJsonGet(const QString& url,
-                        std::function<void(const QJsonDocument&)> onSuccess,
-                        std::function<void(const QString&)> onError);
+    void performJsonGet(
+      const QString& url,
+      const std::function<void(const QJsonDocument&)>& onSuccess,
+      const std::function<void(const QString&)>& onError);
     void handleTachiReply(int startRanking,
-                          QString tachiGame,
+                          const QString& tachiGame,
                           int noteCount,
                           QNetworkReply* reply,
                           quint64 generation);

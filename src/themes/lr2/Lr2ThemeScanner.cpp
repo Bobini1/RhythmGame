@@ -71,7 +71,7 @@ decodeSkinText(const QByteArray& data) -> QString
     }
 
     QStringDecoder utf8Decoder(QStringConverter::Utf8);
-    const QString utf8 = utf8Decoder.decode(data);
+    QString utf8 = utf8Decoder.decode(data);
     if (!utf8Decoder.hasError() && !utf8.contains(QChar(0xFFFD))) {
         return utf8;
     }
@@ -98,6 +98,8 @@ decodeSkinText(const QByteArray& data) -> QString
     }
 
     const auto invalidIconv =
+      // iconv_open specifies (iconv_t)-1 as its error sentinel.
+      // NOLINTNEXTLINE(performance-no-int-to-ptr)
       reinterpret_cast<iconv_t>(static_cast<std::intptr_t>(-1));
     for (const auto* encoding :
          { "CP932", "Windows-31J", "SHIFT_JIS", "Shift-JIS" }) {
@@ -385,14 +387,13 @@ resolveLr2RawPath(const std::filesystem::path& currentDir, const QString& token)
 
         const auto lr2filesRoot = findLr2filesRoot(currentDir);
         const auto relativePath = support::qStringToPath(lr2filesPath);
-        const auto resolved =
-          std::filesystem::absolute(lr2filesRoot / relativePath)
-            .lexically_normal();
+        auto resolved = std::filesystem::absolute(lr2filesRoot / relativePath)
+                          .lexically_normal();
         if (pathOrWildcardParentExists(resolved)) {
             return resolved;
         }
 
-        const auto fallback =
+        auto fallback =
           fallbackToCurrentTheme(currentDir, lr2filesRoot, relativePath);
         if (!fallback.empty() && pathOrWildcardParentExists(fallback)) {
             return fallback;
@@ -427,8 +428,9 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
     } else {
         for (auto line : decodeSkinText(file.readAll()).split('\n')) {
             line = line.trimmed();
-            if (!line.isEmpty() && !line.startsWith("//"))
+            if (!line.isEmpty() && !line.startsWith("//")) {
                 header.push_back(tokenizeLr2HeaderLine(line));
+            }
         }
     }
     for (const auto& parts : header) {
@@ -539,14 +541,16 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
                     QJsonArray choices;
                     auto names = packs;
                     names.append("Random");
-                    for (const auto& value : names)
+                    for (const auto& value : names) {
                         choices.append(QJsonObject{
                           { "value", value },
                           { "name", QJsonObject{ { "en", value } } } });
+                    }
                     item["type"] = "choice";
                     item["choices"] = choices;
-                    if (!packs.contains(defaultFile))
+                    if (!packs.contains(defaultFile)) {
                         defaultFile = packs.first();
+                    }
                 }
             }
             if (!defaultFile.isEmpty()) {

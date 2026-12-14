@@ -84,7 +84,8 @@ class ChartData : public QObject
      * 50=hard, 75=normal, 100=easy, like in lr2oraja. Interpolated linearly.
      * @see https://hitkey.nekokan.dyndns.info/cmds.htm#RANK
      * @see https://hitkey.nekokan.dyndns.info/cmds.htm#DEFEXRANK
-     * @see gameplay::rules::lr2_timing_windows::Lr2TimingWindows::getTimingWindows()
+     * @see
+     * gameplay::rules::lr2_timing_windows::Lr2TimingWindows::getTimingWindows()
      */
     Q_PROPERTY(double rank READ getRank CONSTANT)
     /**
@@ -255,42 +256,42 @@ class ChartData : public QObject
 
   public:
     auto clone(QObject* parent = nullptr) const -> std::unique_ptr<ChartData>;
-    ChartData(QString title,
-              QString artist,
-              QString subtitle,
-              QString subartist,
-              QString genre,
-              QString stageFile,
-              QString banner,
-              QString backBmp,
-              double rank,
-              double total,
-              int playLevel,
-              int difficulty,
-              bool isRandom,
-              QList<qint64> randomSequence,
-              int normalNoteCount,
-              int scratchCount,
-              int lnCount,
-              int bssCount,
-              int mineCount,
-              int64_t length,
-              double initialBpm,
-              double maxBpm,
-              double minBpm,
-              double mainBpm,
-              double avgBpm,
-              double peakDensity,
-              double avgDensity,
-              double endDensity,
-              QString path,
-              int64_t directory,
-              QString sha256,
-              QString md5,
-              Keymode keymode,
-              QList<QList<qint64>> histogramData,
-              QList<BpmChange> bpmChanges,
-              quint64 gameVersion,
+    ChartData(QString initialTitle,
+              QString initialArtist,
+              QString initialSubtitle,
+              QString initialSubartist,
+              QString initialGenre,
+              QString initialStageFile,
+              QString initialBanner,
+              QString initialBackBmp,
+              double initialRank,
+              double initialTotal,
+              int initialPlayLevel,
+              int initialDifficulty,
+              bool initialIsRandom,
+              QList<qint64> initialRandomSequence,
+              int initialNormalNoteCount,
+              int initialScratchCount,
+              int initialLnCount,
+              int initialBssCount,
+              int initialMineCount,
+              int64_t initialLength,
+              double bpm,
+              double initialMaxBpm,
+              double initialMinBpm,
+              double initialMainBpm,
+              double initialAvgBpm,
+              double initialPeakDensity,
+              double initialAvgDensity,
+              double initialEndDensity,
+              QString pathArg,
+              int64_t initialDirectory,
+              QString initialSha256,
+              QString initialMd5,
+              Keymode initialKeymode,
+              QList<QList<qint64>> initialHistogramData,
+              QList<BpmChange> initialBpmChanges,
+              quint64 initialGameVersion,
               QObject* parent = nullptr);
 
     [[nodiscard]] auto getTitle() const -> const QString&;
@@ -341,7 +342,7 @@ class ChartData : public QObject
 
     struct DTO
     {
-        int id;
+        int id{};
         std::string title;
         std::string artist;
         std::string subtitle;
@@ -350,32 +351,32 @@ class ChartData : public QObject
         std::string stageFile;
         std::string banner;
         std::string backBmp;
-        double rank;
-        double total;
-        int playLevel;
-        int difficulty;
-        int isRandom;
+        double rank{};
+        double total{};
+        int playLevel{};
+        int difficulty{};
+        int isRandom{};
         std::string randomSequence;
-        int normalNoteCount;
-        int scratchCount;
-        int lnCount;
-        int bssCount;
-        int mineCount;
-        int64_t length;
-        double initialBpm;
-        double maxBpm;
-        double minBpm;
-        double mainBpm;
-        double avgBpm;
-        double peakDensity;
-        double avgDensity;
-        double endDensity;
+        int normalNoteCount{};
+        int scratchCount{};
+        int lnCount{};
+        int bssCount{};
+        int mineCount{};
+        int64_t length{};
+        double initialBpm{};
+        double maxBpm{};
+        double minBpm{};
+        double mainBpm{};
+        double avgBpm{};
+        double peakDensity{};
+        double avgDensity{};
+        double endDensity{};
         std::string path;
-        int64_t directory;
+        int64_t directory{};
         std::string sha256;
         std::string md5;
-        int keymode;
-        int64_t gameVersion;
+        int keymode{};
+        int64_t gameVersion{};
         std::string bpmChanges;
         std::string histogramData;
     };
@@ -390,9 +391,9 @@ class ChartData : public QObject
     auto hasNotes() const -> bool;
     auto prepareSave() const -> PreparedData;
     auto save(db::SqliteCppDb& db) const -> void;
-    auto save(db::SqliteCppDb& db, int64_t directory) const -> void;
+    auto save(db::SqliteCppDb& db, int64_t newDirectory) const -> void;
     void save(db::SqliteCppDb& db,
-              int64_t directory,
+              int64_t newDirectory,
               const PreparedData& prepared) const;
     static auto load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>;
     auto toJson() const -> QJsonObject;

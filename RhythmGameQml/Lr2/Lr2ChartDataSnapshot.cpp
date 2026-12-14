@@ -101,7 +101,7 @@ QHash<QObject*, NormalDensityData>& normalDensityCache() {
 
 const NormalDensityData& cachedNormalDensityData(charts::ChartData* chartData) {
     static const NormalDensityData empty;
-    if (!chartData) {
+    if (chartData == nullptr) {
         return empty;
     }
 
@@ -132,7 +132,7 @@ charts::ChartData* chartDataObject(QObject* object) {
 }
 
 ChartSnapshotData chartSnapshotData(charts::ChartData* chartData) {
-    if (!chartData) {
+    if (chartData == nullptr) {
         return {};
     }
 
@@ -157,14 +157,14 @@ Lr2ChartDataSnapshot::Lr2ChartDataSnapshot(QObject* parent)
     : QObject(parent) {}
 
 QVariant Lr2ChartDataSnapshot::chart() const {
-    return QVariant::fromValue(static_cast<QObject*>(m_chart.data()));
+    return QVariant::fromValue(static_cast<QObject*>(chartValue.data()));
 }
 
 void Lr2ChartDataSnapshot::setChart(QObject* value) {
-    if (m_chart == value) {
+    if (chartValue == value) {
         return;
     }
-    m_chart = value;
+    chartValue = value;
     refresh();
     emit chartChanged();
 }
@@ -173,20 +173,20 @@ void Lr2ChartDataSnapshot::setChart(const QVariant& value) {
     setChart(value.value<QObject*>());
 }
 
-bool Lr2ChartDataSnapshot::hasHistogram() const { return m_hasHistogram; }
-QString Lr2ChartDataSnapshot::md5() const { return m_md5; }
-qint64 Lr2ChartDataSnapshot::length() const { return m_length; }
-int Lr2ChartDataSnapshot::normalNoteCount() const { return m_normalNoteCount; }
-int Lr2ChartDataSnapshot::scratchCount() const { return m_scratchCount; }
-int Lr2ChartDataSnapshot::lnCount() const { return m_lnCount; }
-int Lr2ChartDataSnapshot::bssCount() const { return m_bssCount; }
-int Lr2ChartDataSnapshot::mineCount() const { return m_mineCount; }
-QVariantList Lr2ChartDataSnapshot::histogramData() const { return m_histogramData; }
-QVariantList Lr2ChartDataSnapshot::normalDensityData() const { return m_normalDensityData; }
-int Lr2ChartDataSnapshot::normalDensityMax() const { return m_normalDensityMax; }
+bool Lr2ChartDataSnapshot::hasHistogram() const { return hasHistogramValue; }
+QString Lr2ChartDataSnapshot::md5() const { return md5Value; }
+qint64 Lr2ChartDataSnapshot::length() const { return lengthValue; }
+int Lr2ChartDataSnapshot::normalNoteCount() const { return normalNoteCountValue; }
+int Lr2ChartDataSnapshot::scratchCount() const { return scratchCountValue; }
+int Lr2ChartDataSnapshot::lnCount() const { return lnCountValue; }
+int Lr2ChartDataSnapshot::bssCount() const { return bssCountValue; }
+int Lr2ChartDataSnapshot::mineCount() const { return mineCountValue; }
+QVariantList Lr2ChartDataSnapshot::histogramData() const { return histogramDataValue; }
+QVariantList Lr2ChartDataSnapshot::normalDensityData() const { return normalDensityDataValue; }
+int Lr2ChartDataSnapshot::normalDensityMax() const { return normalDensityMaxValue; }
 
 void Lr2ChartDataSnapshot::refresh() {
-    const ChartSnapshotData next = chartSnapshotData(chartDataObject(m_chart.data()));
+    const ChartSnapshotData next = chartSnapshotData(chartDataObject(chartValue.data()));
     const QString& nextMd5 = next.md5;
     const qint64 nextLength = next.length;
     const int nextNormal = next.normalNoteCount;
@@ -199,31 +199,31 @@ void Lr2ChartDataSnapshot::refresh() {
     const int nextNormalDensityMax = next.normalDensityMax;
     const bool nextHasHistogram = histogramHasData(nextHistogram);
 
-    if (m_hasHistogram == nextHasHistogram
-            && m_md5 == nextMd5
-            && m_length == nextLength
-            && m_normalNoteCount == nextNormal
-            && m_scratchCount == nextScratch
-            && m_lnCount == nextLn
-            && m_bssCount == nextBss
-            && m_mineCount == nextMine
-            && m_histogramData == nextHistogram
-            && m_normalDensityData == nextNormalDensity
-            && m_normalDensityMax == nextNormalDensityMax) {
+    if (hasHistogramValue == nextHasHistogram
+            && md5Value == nextMd5
+            && lengthValue == nextLength
+            && normalNoteCountValue == nextNormal
+            && scratchCountValue == nextScratch
+            && lnCountValue == nextLn
+            && bssCountValue == nextBss
+            && mineCountValue == nextMine
+            && histogramDataValue == nextHistogram
+            && normalDensityDataValue == nextNormalDensity
+            && normalDensityMaxValue == nextNormalDensityMax) {
         return;
     }
 
-    m_hasHistogram = nextHasHistogram;
-    m_md5 = nextMd5;
-    m_length = nextLength;
-    m_normalNoteCount = nextNormal;
-    m_scratchCount = nextScratch;
-    m_lnCount = nextLn;
-    m_bssCount = nextBss;
-    m_mineCount = nextMine;
-    m_histogramData = nextHistogram;
-    m_normalDensityData = nextNormalDensity;
-    m_normalDensityMax = nextNormalDensityMax;
+    hasHistogramValue = nextHasHistogram;
+    md5Value = nextMd5;
+    lengthValue = nextLength;
+    normalNoteCountValue = nextNormal;
+    scratchCountValue = nextScratch;
+    lnCountValue = nextLn;
+    bssCountValue = nextBss;
+    mineCountValue = nextMine;
+    histogramDataValue = nextHistogram;
+    normalDensityDataValue = nextNormalDensity;
+    normalDensityMaxValue = nextNormalDensityMax;
     emit dataChanged();
 }
 } // namespace qml::lr2

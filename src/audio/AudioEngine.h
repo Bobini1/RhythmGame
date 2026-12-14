@@ -53,7 +53,7 @@ class AudioEngine : public QObject
     auto getBackend() const -> QString;
     void setBackend(const QString& backend);
     auto getDevice() const -> QString;
-    void setDevice(const QString& device);
+    void setDevice(const QString& name);
     auto getBackendNames() const -> QStringList;
     auto getDeviceNames() const -> QStringList;
 

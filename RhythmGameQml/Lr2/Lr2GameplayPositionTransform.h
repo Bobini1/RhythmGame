@@ -55,14 +55,14 @@ class Lr2GameplayPositionTransform : public QQuickTransform
     void reconnectRenderFrameSignal(QQuickWindow* window);
     void updateForRenderFrame();
 
-    QPointer<Lr2GameplayFrameState> m_frameState;
-    QPointer<QObject> m_player;
-    QPointer<QQuickItem> m_targetItem;
-    QMetaObject::Connection m_positionConnection;
-    QMetaObject::Connection m_targetWindowConnection;
-    QMetaObject::Connection m_targetDestroyedConnection;
-    QMetaObject::Connection m_renderFrameConnection;
-    int m_side = 1;
-    qreal m_multiplier = 0.0;
+    QPointer<Lr2GameplayFrameState> frameStateValue;
+    QPointer<QObject> playerValue;
+    QPointer<QQuickItem> targetItemValue;
+    QMetaObject::Connection positionConnection;
+    QMetaObject::Connection targetWindowConnection;
+    QMetaObject::Connection targetDestroyedConnection;
+    QMetaObject::Connection renderFrameConnection;
+    int sideValue = 1;
+    qreal multiplierValue = 0.0;
 };
 } // namespace qml::lr2

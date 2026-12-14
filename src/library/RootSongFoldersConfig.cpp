@@ -78,12 +78,13 @@ validatePath(const QString& path) -> bool
 }
 } // namespace
 
-RootSongFoldersConfig::RootSongFoldersConfig(RootSongFolders* folders,
-                                             ScanningQueue* scanningQueue,
-                                             QObject* parent)
+RootSongFoldersConfig::RootSongFoldersConfig(
+  RootSongFolders* initialFolders,
+  ScanningQueue* initialScanningQueue,
+  QObject* parent)
   : QObject(parent)
-  , folders(folders)
-  , scanningQueue(scanningQueue)
+  , folders(initialFolders)
+  , scanningQueue(initialScanningQueue)
 {
 }
 
@@ -125,10 +126,11 @@ RootSongFoldersConfig::rescan(const QString& path)
 QVariant
 ScanningQueue::at(const int index) const
 {
-    if (index < 0 || index >= scanItems.size()) {
+    if (index < 0 || index >= std::ssize(scanItems)) {
         return QVariant{};
     }
-    return QVariant::fromValue(scanItems[index].get());
+    return QVariant::fromValue(
+      scanItems[static_cast<std::size_t>(index)].get());
 }
 auto
 ScanningQueue::scan(RootSongFolder* which) -> bool
@@ -145,7 +147,9 @@ ScanningQueue::scan(RootSongFolder* which) -> bool
     if (std::ranges::find(scanItems, shared) != scanItems.end()) {
         return true;
     }
-    beginInsertRows(QModelIndex(), scanItems.size(), scanItems.size());
+    beginInsertRows(QModelIndex(),
+                    static_cast<int>(scanItems.size()),
+                    static_cast<int>(scanItems.size()));
     scanItems.push_back(std::move(shared));
     endInsertRows();
     if (scanItems.size() == 1) {
@@ -180,9 +184,9 @@ ScanningQueue::getCurrentScannedFolder() const -> QString
     return currentScannedFolder;
 }
 
-RootSongFolder::RootSongFolder(QString name, const Status status)
-  : name(std::move(name))
-  , status(status)
+RootSongFolder::RootSongFolder(QString initialName, const Status initialStatus)
+  : name(std::move(initialName))
+  , status(initialStatus)
 {
 }
 auto
@@ -209,29 +213,30 @@ RootSongFolders::rowCount(const QModelIndex& parent) const -> int
     if (parent.isValid()) {
         return 0;
     }
-    return folders.size();
+    return static_cast<int>(folders.size());
 }
 auto
 RootSongFolders::data(const QModelIndex& index, const int role) const
   -> QVariant
 {
-    if (role == Qt::DisplayRole && index.row() < folders.size() &&
+    if (role == Qt::DisplayRole && index.row() < std::ssize(folders) &&
         index.row() >= 0) {
-        return QVariant::fromValue(folders[index.row()].get());
+        return QVariant::fromValue(
+          folders[static_cast<std::size_t>(index.row())].get());
     }
     return QVariant{};
 }
-RootSongFolders::RootSongFolders(db::SqliteCppDb* db,
-                                 ScanningQueue* scanningQueue,
+RootSongFolders::RootSongFolders(db::SqliteCppDb* dbArg,
+                                 ScanningQueue* initialScanningQueue,
                                  QObject* parent)
   : QAbstractListModel(parent)
-  , db(db)
-  , scanningQueue(scanningQueue)
+  , db(dbArg)
+  , scanningQueue(initialScanningQueue)
 {
     folders = getStartupRootFolders(getRootFolders);
     for (const auto& folder : folders) {
         if (folder->getStatus() == RootSongFolder::Status::NotScanned) {
-            scanningQueue->scan(folder.get());
+            initialScanningQueue->scan(folder.get());
         }
     }
 }
@@ -253,7 +258,9 @@ RootSongFolders::add(const QString& folder) -> bool
     addRootDir.reset();
     addRootDir.bind(":path", canonical.toStdString());
     addRootDir.execute();
-    beginInsertRows(QModelIndex(), folders.size(), folders.size());
+    beginInsertRows(QModelIndex(),
+                    static_cast<int>(folders.size()),
+                    static_cast<int>(folders.size()));
     folders.push_back(QSharedPointer<RootSongFolder>::create(
       canonical, RootSongFolder::Status::NotScanned));
     QQmlEngine::setObjectOwnership(folders.back().get(),
@@ -265,20 +272,22 @@ RootSongFolders::add(const QString& folder) -> bool
 void
 RootSongFolders::remove(const int index)
 {
-    if (index < 0 || index >= folders.size()) {
+    if (index < 0 || index >= std::ssize(folders)) {
         return;
     }
     removeRootDir.reset();
-    removeRootDir.bind(":path", folders[index]->getName().toStdString());
+    removeRootDir.bind(
+      ":path",
+      folders[static_cast<std::size_t>(index)]->getName().toStdString());
     removeRootDir.execute();
     for (auto i = 0; i < scanningQueue->rowCount(); ++i) {
         if (scanningQueue->at(i).value<RootSongFolder*>() ==
-            folders[index].get()) {
+            folders[static_cast<std::size_t>(index)].get()) {
             scanningQueue->remove(i);
             break;
         }
     }
-    scanningQueue->clear(folders[index]->getName());
+    scanningQueue->clear(folders[static_cast<std::size_t>(index)]->getName());
     beginRemoveRows(QModelIndex(), index, index);
     folders.erase(folders.begin() + index);
     endRemoveRows();
@@ -289,17 +298,17 @@ RootSongFolders::remove(const int index)
 auto
 RootSongFolders::at(const int index) const -> QVariant
 {
-    if (index < 0 || index >= folders.size()) {
+    if (index < 0 || index >= std::ssize(folders)) {
         return QVariant{};
     }
-    return QVariant::fromValue(folders[index].get());
+    return QVariant::fromValue(folders[static_cast<std::size_t>(index)].get());
 }
-ScanningQueue::ScanningQueue(db::SqliteCppDb* db,
-                             library::SongDbScanner scanner,
+ScanningQueue::ScanningQueue(db::SqliteCppDb* dbArg,
+                             library::SongDbScanner initialScanner,
                              QObject* parent)
   : QAbstractListModel(parent)
-  , db(db)
-  , scanner(scanner)
+  , db(dbArg)
+  , scanner(initialScanner)
 {
     threadPool.setMaxThreadCount(1);
     progressTimer.setInterval(std::chrono::milliseconds(100));
@@ -351,7 +360,7 @@ ScanningQueue::performTask()
 void
 ScanningQueue::remove(const int index)
 {
-    if (index < 0 || index >= scanItems.size()) {
+    if (index < 0 || index >= std::ssize(scanItems)) {
         return;
     }
     if (index == 0) {
@@ -440,14 +449,15 @@ ScanningQueue::rowCount(const QModelIndex& parent) const -> int
     if (parent.isValid()) {
         return 0;
     }
-    return scanItems.size();
+    return static_cast<int>(scanItems.size());
 }
 auto
 ScanningQueue::data(const QModelIndex& index, int role) const -> QVariant
 {
-    if (role == Qt::DisplayRole && index.row() < scanItems.size() &&
+    if (role == Qt::DisplayRole && index.row() < std::ssize(scanItems) &&
         index.row() >= 0) {
-        return QVariant::fromValue(scanItems[index.row()].get());
+        return QVariant::fromValue(
+          scanItems[static_cast<std::size_t>(index.row())].get());
     }
     return QVariant{};
 }

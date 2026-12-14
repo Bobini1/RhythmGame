@@ -52,10 +52,10 @@ auto
 isHex(QStringView value, qsizetype size) -> bool
 {
     return value.size() == size &&
-           std::all_of(value.begin(), value.end(), [](QChar character) {
-               const auto value = character.toLower().unicode();
-               return (value >= '0' && value <= '9') ||
-                      (value >= 'a' && value <= 'f');
+           std::ranges::all_of(value, [](QChar character) {
+               const auto codePoint = character.toLower().unicode();
+               return (codePoint >= '0' && codePoint <= '9') ||
+                      (codePoint >= 'a' && codePoint <= 'f');
            });
 }
 
@@ -66,7 +66,7 @@ normalizedSha256(QByteArrayView value) -> std::optional<QByteArray>
         return value.toByteArray();
     }
     if (value.size() != Sha256Characters ||
-        !std::all_of(value.begin(), value.end(), [](char character) {
+        !std::ranges::all_of(value, [](char character) {
             const auto lower = static_cast<char>(
               std::tolower(static_cast<unsigned char>(character)));
             return (lower >= '0' && lower <= '9') ||
@@ -207,11 +207,11 @@ QtArenaRoundLoader::QtArenaRoundLoader(PlayConfigProvider playConfigProvider,
                                        SeedGenerator seedGenerator,
                                        QObject* parent)
   : ArenaRoundLoader(parent)
-  , m_playConfigProvider(std::move(playConfigProvider))
-  , m_pathResolver(std::move(pathResolver))
-  , m_runnerLoader(std::move(runnerLoader))
-  , m_seedGenerator(seedGenerator ? std::move(seedGenerator)
-                                  : SeedGenerator{ &randomLaneSeed })
+  , playConfigProviderValue(std::move(playConfigProvider))
+  , pathResolverValue(std::move(pathResolver))
+  , runnerLoaderValue(std::move(runnerLoader))
+  , seedGeneratorValue(seedGenerator ? std::move(seedGenerator)
+                                     : SeedGenerator{ &randomLaneSeed })
 {
 }
 
@@ -246,7 +246,7 @@ QtArenaRoundLoader::QtArenaRoundLoader(profiles::ProfileList* profileList,
           query.bind(1, sha256.toByteArray().toHex().toStdString());
           const auto paths = query.executeAndGetAll<std::string>();
           for (const auto& path : paths) {
-              const auto candidate = QString::fromStdString(path);
+              auto candidate = QString::fromStdString(path);
               if (QFileInfo::exists(candidate) ||
                   (songAssets &&
                    songAssets->isVirtual(support::qStringToPath(candidate)))) {
@@ -269,19 +269,19 @@ QtArenaRoundLoader::QtArenaRoundLoader(profiles::ProfileList* profileList,
       {},
       parent)
 {
-    m_songAssets = songAssets;
+    currentSongAssets = songAssets;
 }
 
 QtArenaRoundLoader::~QtArenaRoundLoader()
 {
     QList<QPointer<gameplay::ChartRunner>> runners;
-    for (auto& operation : m_operations) {
+    for (auto& operation : operations) {
         operation.cancelled->store(true, std::memory_order_relaxed);
         if (operation.runner) {
             runners.push_back(operation.runner);
         }
     }
-    m_operations.clear();
+    operations.clear();
     for (auto* child : children()) {
         if (auto* watcher =
               dynamic_cast<QFutureWatcher<FileCheckResult>*>(child)) {
@@ -321,12 +321,12 @@ QtArenaRoundLoader::buildSelection(charts::ChartData* chart)
         return std::unexpected(
           ArenaSelectionBuildFailure::InvalidRandomSequence);
     }
-    if (!m_playConfigProvider) {
+    if (!playConfigProviderValue) {
         return std::unexpected(ArenaSelectionBuildFailure::UnsupportedConfig);
     }
     std::optional<gameplay::ChartPlayConfig> config;
     try {
-        config = m_playConfigProvider();
+        config = playConfigProviderValue();
     } catch (...) {
         return std::unexpected(ArenaSelectionBuildFailure::UnsupportedConfig);
     }
@@ -341,7 +341,7 @@ QtArenaRoundLoader::buildSelection(charts::ChartData* chart)
     }
     quint64 laneSeed{};
     try {
-        laneSeed = m_seedGenerator();
+        laneSeed = seedGeneratorValue();
     } catch (...) {
         return std::unexpected(ArenaSelectionBuildFailure::UnsupportedConfig);
     }
@@ -383,7 +383,7 @@ QtArenaRoundLoader::probe(quint64 requestId, const QByteArray& sha256)
     }
     std::optional<QString> path;
     try {
-        path = m_pathResolver ? m_pathResolver(*expected) : std::nullopt;
+        path = pathResolverValue ? pathResolverValue(*expected) : std::nullopt;
     } catch (...) {
         emit probeFinished(
           requestId,
@@ -412,7 +412,7 @@ QtArenaRoundLoader::load(quint64 requestId,
     std::optional<gameplay::ChartPlayConfig> localConfig;
     try {
         localConfig =
-          m_playConfigProvider ? m_playConfigProvider() : std::nullopt;
+          playConfigProviderValue ? playConfigProviderValue() : std::nullopt;
     } catch (...) {
         localConfig = std::nullopt;
     }
@@ -444,7 +444,7 @@ QtArenaRoundLoader::load(quint64 requestId,
     }
     std::optional<QString> path;
     try {
-        path = m_pathResolver ? m_pathResolver(*expected) : std::nullopt;
+        path = pathResolverValue ? pathResolverValue(*expected) : std::nullopt;
     } catch (...) {
         emit loadFailed(requestId, ArenaLoadFailure::ResourceFailed);
         return;
@@ -460,8 +460,8 @@ QtArenaRoundLoader::load(quint64 requestId,
 void
 QtArenaRoundLoader::cancel(quint64 requestId)
 {
-    const auto found = m_operations.find(requestId);
-    if (found == m_operations.end()) {
+    const auto found = operations.find(requestId);
+    if (found == operations.end()) {
         return;
     }
     const auto kind = found->kind;
@@ -470,7 +470,7 @@ QtArenaRoundLoader::cancel(quint64 requestId)
     if (found->runner) {
         found->runner->deleteLater();
     }
-    m_operations.erase(found);
+    operations.erase(found);
     if (completionReported) {
         return;
     }
@@ -486,15 +486,15 @@ QtArenaRoundLoader::cancel(quint64 requestId)
 void
 QtArenaRoundLoader::discard(quint64 requestId)
 {
-    const auto found = m_operations.find(requestId);
-    if (found == m_operations.end()) {
+    const auto found = operations.find(requestId);
+    if (found == operations.end()) {
         return;
     }
     found->cancelled->store(true, std::memory_order_relaxed);
     if (found->runner) {
         found->runner->deleteLater();
     }
-    m_operations.erase(found);
+    operations.erase(found);
 }
 
 void
@@ -505,16 +505,16 @@ QtArenaRoundLoader::startFileCheck(
   QString path,
   std::optional<gameplay::ChartPlayConfig> playConfig)
 {
-    const auto serial = m_nextSerial++;
+    const auto serial = nextSerial++;
     auto cancelled = std::make_shared<std::atomic_bool>(false);
     auto* watcher = new QFutureWatcher<FileCheckResult>(this);
-    m_operations.insert(requestId,
-                        Operation{ .kind = kind,
-                                   .serial = serial,
-                                   .cancelled = cancelled,
-                                   .watcher = watcher,
-                                   .path = path,
-                                   .playConfig = std::move(playConfig) });
+    operations.insert(requestId,
+                      Operation{ .kind = kind,
+                                 .serial = serial,
+                                 .cancelled = cancelled,
+                                 .watcher = watcher,
+                                 .path = path,
+                                 .playConfig = std::move(playConfig) });
     connect(watcher,
             &QFutureWatcher<FileCheckResult>::finished,
             this,
@@ -525,7 +525,7 @@ QtArenaRoundLoader::startFileCheck(
     watcher->setFuture(QtConcurrent::run([path = std::move(path),
                                           expectedSha256,
                                           cancelled,
-                                          songAssets = m_songAssets] {
+                                          songAssets = currentSongAssets] {
         if (cancelled->load(std::memory_order_relaxed)) {
             return FileCheckResult{
                 .failure = FileCheckFailure::Cancelled,
@@ -593,8 +593,8 @@ QtArenaRoundLoader::startFileCheck(
 void
 QtArenaRoundLoader::finishFileCheck(quint64 requestId, quint64 serial)
 {
-    const auto found = m_operations.find(requestId);
-    if (found == m_operations.end() || found->serial != serial ||
+    const auto found = operations.find(requestId);
+    if (found == operations.end() || found->serial != serial ||
         found->watcher == nullptr) {
         return;
     }
@@ -618,7 +618,7 @@ QtArenaRoundLoader::finishFileCheck(quint64 requestId, quint64 serial)
                 failure = ArenaProbeFailure::Cancelled;
                 break;
         }
-        m_operations.erase(found);
+        operations.erase(found);
         emit probeFinished(
           requestId,
           ArenaProbeResult{ .failure = failure,
@@ -647,8 +647,8 @@ QtArenaRoundLoader::finishFileCheck(quint64 requestId, quint64 serial)
 void
 QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
 {
-    auto found = m_operations.find(requestId);
-    if (found == m_operations.end() || found->serial != serial ||
+    auto found = operations.find(requestId);
+    if (found == operations.end() || found->serial != serial ||
         !found->playConfig) {
         return;
     }
@@ -656,8 +656,8 @@ QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
     const auto playConfig = *found->playConfig;
     gameplay::ChartRunner* runner = nullptr;
     try {
-        if (m_runnerLoader) {
-            runner = m_runnerLoader(path, playConfig);
+        if (runnerLoaderValue) {
+            runner = runnerLoaderValue(path, playConfig);
         }
     } catch (...) {
         runner = nullptr;
@@ -668,19 +668,19 @@ QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
     }
     runner->setParent(this);
     runner->holdStart();
-    found = m_operations.find(requestId);
-    if (found == m_operations.end() || found->serial != serial) {
+    found = operations.find(requestId);
+    if (found == operations.end() || found->serial != serial) {
         runner->deleteLater();
         return;
     }
     found->runner = runner;
     connect(runner, &QObject::destroyed, this, [this, requestId, serial] {
-        const auto current = m_operations.find(requestId);
-        if (current == m_operations.end() || current->serial != serial) {
+        const auto current = operations.find(requestId);
+        if (current == operations.end() || current->serial != serial) {
             return;
         }
         const auto reported = current->completionReported;
-        m_operations.erase(current);
+        operations.erase(current);
         if (!reported) {
             emit loadFailed(requestId, ArenaLoadFailure::ResourceFailed);
         }
@@ -695,8 +695,8 @@ QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
 void
 QtArenaRoundLoader::observeRunner(quint64 requestId, quint64 serial)
 {
-    const auto found = m_operations.find(requestId);
-    if (found == m_operations.end() || found->serial != serial ||
+    const auto found = operations.find(requestId);
+    if (found == operations.end() || found->serial != serial ||
         found->runner == nullptr || found->completionReported) {
         return;
     }
@@ -713,14 +713,14 @@ QtArenaRoundLoader::failLoad(quint64 requestId,
                              quint64 serial,
                              ArenaLoadFailure failure)
 {
-    const auto found = m_operations.find(requestId);
-    if (found == m_operations.end() || found->serial != serial) {
+    const auto found = operations.find(requestId);
+    if (found == operations.end() || found->serial != serial) {
         return;
     }
     if (found->runner) {
         found->runner->deleteLater();
     }
-    m_operations.erase(found);
+    operations.erase(found);
     emit loadFailed(requestId, failure);
 }
 

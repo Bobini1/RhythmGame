@@ -12,10 +12,11 @@
 #define STB_VORBIS_HEADER_ONLY
 #endif
 extern "C" {
-#include <stb_vorbis.c>
+// stb_vorbis.c provides both the declarations and implementation.
+#include <stb_vorbis.c> // NOLINT(bugprone-suspicious-include)
 }
 #include <miniaudio.h>
 #undef R
 #undef L
 #undef C
-#endif //MINIAUDIO_BACKEND_H
+#endif // MINIAUDIO_BACKEND_H

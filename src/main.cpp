@@ -1,5 +1,6 @@
+#include <cstdio>
 #include "platform/FindDataFolder.h"
-#include "../RhythmGameQml/providers/IniImageProvider.h"
+#include "providers/IniImageProvider.h"
 #include "gameplay/rules/Lr2TimingWindows.h"
 #include "app/ProgramSettings.h"
 #include "gameplay/ChartLoader.h"
@@ -19,7 +20,7 @@
 #include "app/Logger.h"
 #include "gameplay/rules/Lr2HitValues.h"
 #include "library/SongDbScanner.h"
-#include "../RhythmGameQml/providers/SongAssetImageProvider.h"
+#include "providers/SongAssetImageProvider.h"
 #include "library/SongAssetStore.h"
 #ifdef RHYTHMGAME_USE_BACKBEAT
 #include "library/backbeat/BackbeatCatalog.h"
@@ -34,14 +35,14 @@
 #include "profiles/ProfileList.h"
 #include "library/SongDirectoryFilePathFetcher.h"
 #include "platform/FileQuery.h"
-#include "../RhythmGameQml/Lr2/Lr2NativeCursor.h"
-#include "../RhythmGameQml/InputAttached.h"
-#include "../RhythmGameQml/DiscordIpcClient.h"
-#include "../RhythmGameQml/QmlForeignTypes.h"
-#include "../RhythmGameQml/Rg.h"
+#include "Lr2/Lr2NativeCursor.h"
+#include "InputAttached.h"
+#include "DiscordIpcClient.h"
+#include "QmlForeignTypes.h"
+#include "Rg.h"
 #include "scores/BmsScoreCourse.h"
 #include "input/CustomNotifyApp.h"
-#include "../RhythmGameQml/QmlUtils.h"
+#include "QmlUtils.h"
 #include "themes/Themes.h"
 #include "gameplay/rules/GaugeFactory.h"
 #include "app/Languages.h"
@@ -60,9 +61,9 @@
 #include "audio/ChartAudioPlayer.h"
 #include "audio/SoundBuffer.h"
 #include "support/QtSink.h"
-#include "../RhythmGameQml/providers/AvatarImageProvider.h"
-#include "../RhythmGameQml/providers/DxaImageProvider.h"
-#include "../RhythmGameQml/providers/Lr2FontImageProvider.h"
+#include "providers/AvatarImageProvider.h"
+#include "providers/DxaImageProvider.h"
+#include "providers/Lr2FontImageProvider.h"
 #include "support/QStringToPath.h"
 #include "online/OnlineScores.h"
 #include "themes/lr2/Lr2SkinModel.h"
@@ -106,16 +107,16 @@ honorTimerResolutionRequests()
     policy.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
     const auto process = GetCurrentProcess();
     constexpr auto flag = PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
-    if (!GetProcessInformation(
-          process, ProcessPowerThrottling, &policy, sizeof(policy)) ||
-        (policy.ControlMask & flag)) {
+    if ((GetProcessInformation(
+           process, ProcessPowerThrottling, &policy, sizeof(policy)) == 0) ||
+        ((policy.ControlMask & flag) != 0u)) {
         return;
     }
 
     // Windows may otherwise coalesce Qt's timers to 15.6 ms even while the
     // game window is active. Let Qt's resolution requests apply on all screens.
     policy.ControlMask |= flag;
-    policy.StateMask &= ~flag;
+    policy.StateMask &= static_cast<ULONG>(~flag);
     SetProcessInformation(
       process, ProcessPowerThrottling, &policy, sizeof(policy));
 }
@@ -124,8 +125,7 @@ honorTimerResolutionRequests()
 auto
 arenaEndpointFromEnvironment() -> QUrl
 {
-    const auto defaultEndpoint =
-      QUrl(QStringLiteral("wss://arena.rhythmgame.eu/ws"));
+    auto defaultEndpoint = QUrl(QStringLiteral("wss://arena.rhythmgame.eu/ws"));
     if (!qEnvironmentVariableIsSet("RHYTHMGAME_ARENA_ENDPOINT")) {
         return defaultEndpoint;
     }
@@ -168,7 +168,7 @@ removeLegacySongAssetCache(const std::filesystem::path& dataFolder)
 
 bool
 shouldSuppressQtLog(QtMsgType type,
-                    const QMessageLogContext& context,
+                    const QMessageLogContext& /*context*/,
                     const QString& msg)
 {
     if (type != QtWarningMsg) {
@@ -202,8 +202,6 @@ qtLogHandler(QtMsgType type,
             spdlog::warn("{}", loc.constData());
             break;
         case QtCriticalMsg:
-            spdlog::critical("{}", loc.constData());
-            break;
         case QtFatalMsg:
             spdlog::critical("{}", loc.constData());
             break;
@@ -255,11 +253,14 @@ createStandardDirectories()
 
 auto
 main(int argc, [[maybe_unused]] char* argv[]) -> int
-{
+try {
     qInstallMessageHandler(qtLogHandler);
 
     struct UnregisterHandler
     {
+        UnregisterHandler() = default;
+        UnregisterHandler(const UnregisterHandler&) = delete;
+        auto operator=(const UnregisterHandler&) -> UnregisterHandler& = delete;
         ~UnregisterHandler() { qInstallMessageHandler(nullptr); }
     } unregisterHandler;
 
@@ -748,5 +749,11 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
     } catch (...) {
         showFatalError("Unknown exception");
     }
+    return 1;
+} catch (const std::exception& error) {
+    std::fprintf(stderr, "Startup failed: %s\n", error.what());
+    return 1;
+} catch (...) {
+    std::fputs("Startup failed\n", stderr);
     return 1;
 }

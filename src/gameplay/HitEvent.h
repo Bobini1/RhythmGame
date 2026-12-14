@@ -76,35 +76,35 @@ class HitEvent
      */
     Q_PROPERTY(bool noteRemoved READ getNoteRemoved CONSTANT)
 
-    DeltaTime offsetFromStart;
+    DeltaTime offsetFromStart{};
     std::optional<BmsPoints> points;
     std::optional<int> noteIndex;
-    int column;
+    int column{};
     std::optional<input::BmsKey> key;
-    Action action;
-    bool noteRemoved;
+    Action action{};
+    bool noteRemoved{};
 
   public:
-    HitEvent(int column,
-             std::optional<input::BmsKey> key,
-             std::optional<int> noteIndex,
-             DeltaTime offsetFromStart,
-             std::optional<BmsPoints> points,
-             Action action,
-             bool noteRemoved);
-    HitEvent(int column,
-             std::optional<int> noteIndex,
-             DeltaTime offsetFromStart,
-             std::optional<BmsPoints> points,
-             Action action,
-             bool noteRemoved)
-      : HitEvent(column,
+    HitEvent(int initialColumn,
+             std::optional<input::BmsKey> keyArg,
+             std::optional<int> initialNoteIndex,
+             DeltaTime initialOffsetFromStart,
+             std::optional<BmsPoints> initialPoints,
+             Action initialAction,
+             bool initialNoteRemoved);
+    HitEvent(int initialColumn,
+             std::optional<int> initialNoteIndex,
+             DeltaTime initialOffsetFromStart,
+             std::optional<BmsPoints> initialPoints,
+             Action initialAction,
+             bool initialNoteRemoved)
+      : HitEvent(initialColumn,
                  std::nullopt,
-                 noteIndex,
-                 offsetFromStart,
-                 points,
-                 action,
-                 noteRemoved)
+                 initialNoteIndex,
+                 initialOffsetFromStart,
+                 initialPoints,
+                 initialAction,
+                 initialNoteRemoved)
     {
     }
     HitEvent() = default;
@@ -140,8 +140,7 @@ class HitEvent
         return offsetFromStart == other.offsetFromStart &&
                points == other.points && noteIndex == other.noteIndex &&
                column == other.column && key == other.key &&
-               action == other.action &&
-               noteRemoved == other.noteRemoved;
+               action == other.action && noteRemoved == other.noteRemoved;
     }
 
     friend auto operator<<(QDataStream& stream, const HitEvent& tap)

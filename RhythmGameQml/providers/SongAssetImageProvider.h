@@ -9,11 +9,10 @@ class SongAssetStore;
 } // namespace library
 namespace qml::providers {
 
-
 class SongAssetImageProvider final : public QQuickAsyncImageProvider
 {
   public:
-    explicit SongAssetImageProvider(library::SongAssetStore* store);
+    explicit SongAssetImageProvider(library::SongAssetStore* initialStore);
     auto requestImageResponse(const QString& id, const QSize& requestedSize)
       -> QQuickImageResponse* override;
 

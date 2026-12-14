@@ -443,7 +443,7 @@ TEST_CASE("ArenaRoundLoader cancellation is correlated and terminal",
     const auto path = directory.filePath(QStringLiteral("chart.bms"));
     QFile file(path);
     REQUIRE(file.open(QIODevice::WriteOnly));
-    const auto contents = QByteArray(1024 * 1024, 'x');
+    const auto contents = QByteArray(1024LL * 1024, 'x');
     REQUIRE(file.write(contents) == contents.size());
     file.close();
     const auto digest =

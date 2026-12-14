@@ -147,8 +147,7 @@ class BmsResultCourse final : public QObject
      * gameplay.
      * @see profiles::DpOptions
      */
-    Q_PROPERTY(
-      profiles::DpOptions dpOptions READ getDpOptions NOTIFY changed)
+    Q_PROPERTY(profiles::DpOptions dpOptions READ getDpOptions NOTIFY changed)
     /**
      * @brief The game version where the score was achieved.
      * @details For migrations.
@@ -191,26 +190,26 @@ class BmsResultCourse final : public QObject
   public:
     struct DTO
     {
-        int64_t id;
+        int64_t id{};
         std::string guid;
         std::string identifier;
         std::string scoreGuids;
         std::string clearType;
-        int maxCombo;
+        int maxCombo{};
         std::string constraints;
-        int64_t unixTimestamp;
-        int64_t gameVersion;
+        int64_t unixTimestamp{};
+        int64_t gameVersion{};
     };
     static auto load(const DTO& dto, const QList<BmsResult*>& results)
       -> std::unique_ptr<BmsResultCourse>;
     void save(db::SqliteCppDb& db) const;
-    BmsResultCourse(QString guid,
-                    QString identifier,
-                    const QList<BmsResult*>& results,
-                    QString clearType,
-                    int maxCombo,
-                    QStringList constraints,
-                    uint64_t gameVersion = support::currentVersion,
+    BmsResultCourse(QString initialGuid,
+                    QString initialIdentifier,
+                    const QList<BmsResult*>& initialResults,
+                    QString initialClearType,
+                    int initialMaxCombo,
+                    QStringList initialConstraints,
+                    uint64_t initialGameVersion = support::currentVersion,
                     QObject* parent = nullptr);
     auto clone() const -> std::unique_ptr<BmsResultCourse>;
     /** Updates cached metadata while keeping existing QML references valid. */
@@ -218,13 +217,13 @@ class BmsResultCourse final : public QObject
     bool isComplete() const;
     bool isReplayAvailable() const;
     bool isImported() const;
-    BmsResultCourse(QString guid,
-                    QString identifier,
-                    QList<BmsScore*> scores,
-                    QString clearType,
-                    int maxCombo,
-                    QStringList constraints,
-                    uint64_t gameVersion = support::currentVersion,
+    BmsResultCourse(QString initialGuid,
+                    QString initialIdentifier,
+                    const QList<BmsScore*>& scores,
+                    QString initialClearType,
+                    int initialMaxCombo,
+                    QStringList initialConstraints,
+                    uint64_t initialGameVersion = support::currentVersion,
                     QObject* parent = nullptr);
 
     auto getMaxPoints() const -> double;
@@ -245,8 +244,7 @@ class BmsResultCourse final : public QObject
     auto getSha256() const -> QString;
     auto getMd5() const -> QString;
     auto getNoteOrderAlgorithm() const -> profiles::NoteOrderAlgorithm;
-    auto getNoteOrderAlgorithmP2() const
-      -> profiles::NoteOrderAlgorithm;
+    auto getNoteOrderAlgorithmP2() const -> profiles::NoteOrderAlgorithm;
     auto getGameVersion() const -> uint64_t;
     auto getResults() const -> const QList<BmsResult*>&;
     auto getConstraints() const -> QStringList;

@@ -18,20 +18,21 @@ class ScoreReplayer : public QObject
     QML_ELEMENT
     Q_PROPERTY(QList<gameplay::HitEvent> hitEvents READ getHitEvents WRITE
                  setHitEvents NOTIFY hitEventsChanged RESET resetHitEvents)
-    Q_PROPERTY(double points READ getPoints NOTIFY pointsChanged RESET resetPoints)
+    Q_PROPERTY(
+      double points READ getPoints NOTIFY pointsChanged RESET resetPoints)
 
     QList<gameplay::HitEvent> hitEvents;
 
     // Saved score: points earned per note, keyed by (column << 32 | noteIndex).
     // Built from noteRemoved=true events only — one definitive entry per note.
-    QHash<qint64, double> m_savedPointsByNote;
+    QHash<qint64, double> savedPointsByNote;
 
-    double m_accumulatedPoints = 0.0;
+    double accumulatedPoints = 0.0;
 
   public:
     explicit ScoreReplayer(QObject* parent = nullptr);
     auto getHitEvents() const -> const QList<gameplay::HitEvent>&;
-    void setHitEvents(const QList<gameplay::HitEvent>& hitEvents);
+    void setHitEvents(const QList<gameplay::HitEvent>& newHitEvents);
     void resetHitEvents();
 
     auto getPoints() const -> double;

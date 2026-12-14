@@ -53,18 +53,42 @@ enum class ClearKind {
 };
 
 ClearKind clearKindValue(QStringView value) {
-	if (value.isEmpty() || value == QStringLiteral("NOPLAY")) return ClearKind::Noplay;
-	if (value == QStringLiteral("FAILED")) return ClearKind::Failed;
-	if (value == QStringLiteral("AEASY")) return ClearKind::AssistEasy;
-	if (value == QStringLiteral("EASY")) return ClearKind::Easy;
-	if (value == QStringLiteral("DAN")) return ClearKind::Normal;
-	if (value == QStringLiteral("NORMAL")) return ClearKind::Normal;
-	if (value == QStringLiteral("EXDAN")) return ClearKind::Hard;
-	if (value == QStringLiteral("HARD")) return ClearKind::Hard;
-	if (value == QStringLiteral("EXHARD") || value == QStringLiteral("EXHARDDAN")) return ClearKind::ExHard;
-	if (value == QStringLiteral("FC")) return ClearKind::FullCombo;
-	if (value == QStringLiteral("PERFECT")) return ClearKind::Perfect;
-	if (value == QStringLiteral("MAX")) return ClearKind::Max;
+	if (value.isEmpty() || value == QStringLiteral("NOPLAY")) {
+		return ClearKind::Noplay;
+	}
+	if (value == QStringLiteral("FAILED")) {
+		return ClearKind::Failed;
+	}
+	if (value == QStringLiteral("AEASY")) {
+		return ClearKind::AssistEasy;
+	}
+	if (value == QStringLiteral("EASY")) {
+		return ClearKind::Easy;
+	}
+	if (value == QStringLiteral("DAN")) {
+		return ClearKind::Normal;
+	}
+	if (value == QStringLiteral("NORMAL")) {
+		return ClearKind::Normal;
+	}
+	if (value == QStringLiteral("EXDAN")) {
+		return ClearKind::Hard;
+	}
+	if (value == QStringLiteral("HARD")) {
+		return ClearKind::Hard;
+	}
+	if (value == QStringLiteral("EXHARD") || value == QStringLiteral("EXHARDDAN")) {
+		return ClearKind::ExHard;
+	}
+	if (value == QStringLiteral("FC")) {
+		return ClearKind::FullCombo;
+	}
+	if (value == QStringLiteral("PERFECT")) {
+		return ClearKind::Perfect;
+	}
+	if (value == QStringLiteral("MAX")) {
+		return ClearKind::Max;
+	}
 	return ClearKind::Noplay;
 }
 
@@ -131,10 +155,6 @@ charts::ChartData* chartDataFromVariant(const QVariant& value) {
 	return nullptr;
 }
 
-QVariant scoreVariant(QObject* scoreObject) {
-	return scoreObject ? QVariant::fromValue(scoreObject) : QVariant {};
-}
-
 int clearKindPriority(ClearKind kind) {
 	switch (kind) {
 	case ClearKind::Failed: return 1;
@@ -182,14 +202,30 @@ int clearKindLamp(ClearKind kind, bool useBeatorajaSemantics) {
 }
 
 int rankForScoreRate(double rate) {
-	if (rate >= 1.0) return 9;
-	if (rate >= 8.0 / 9.0) return 8;
-	if (rate >= 7.0 / 9.0) return 7;
-	if (rate >= 6.0 / 9.0) return 6;
-	if (rate >= 5.0 / 9.0) return 5;
-	if (rate >= 4.0 / 9.0) return 4;
-	if (rate >= 3.0 / 9.0) return 3;
-	if (rate >= 2.0 / 9.0) return 2;
+	if (rate >= 1.0) {
+		return 9;
+	}
+	if (rate >= 8.0 / 9.0) {
+		return 8;
+	}
+	if (rate >= 7.0 / 9.0) {
+		return 7;
+	}
+	if (rate >= 6.0 / 9.0) {
+		return 6;
+	}
+	if (rate >= 5.0 / 9.0) {
+		return 5;
+	}
+	if (rate >= 4.0 / 9.0) {
+		return 4;
+	}
+	if (rate >= 3.0 / 9.0) {
+		return 3;
+	}
+	if (rate >= 2.0 / 9.0) {
+		return 2;
+	}
 	return rate > 0.0 ? 1 : 0;
 }
 
@@ -210,8 +246,8 @@ double normalized(double value, double total) {
 }
 
 int chartPlayableNoteCount(charts::ChartData* chart) {
-	return chart
-		? chart->getNormalNoteCount()
+	return (chart != nullptr)
+			 ? chart->getNormalNoteCount()
 			+ chart->getScratchCount()
 			+ chart->getLnCount()
 			+ chart->getBssCount()
@@ -219,14 +255,14 @@ int chartPlayableNoteCount(charts::ChartData* chart) {
 }
 
 int chartLengthSeconds(charts::ChartData* chart) {
-	if (!chart) {
+	if (chart == nullptr) {
 		return -1;
 	}
 	return static_cast<int>(std::max<qint64>(0, chart->getLength()) / 1000000000);
 }
 
 int chartKeymode(charts::ChartData* chart) {
-	return chart ? static_cast<int>(chart->getKeymode()) : 0;
+	return (chart != nullptr) ? static_cast<int>(chart->getKeymode()) : 0;
 }
 
 int levelBarFlashThreshold(charts::ChartData* chart) {
@@ -238,7 +274,7 @@ int levelBarFlashThreshold(charts::ChartData* chart) {
 }
 
 int chartDensityValue(charts::ChartData* chart, double density, bool afterDot) {
-	if (!chart) {
+	if (chart == nullptr) {
 		return -1;
 	}
 	density = std::max(0.0, density);
@@ -248,7 +284,7 @@ int chartDensityValue(charts::ChartData* chart, double density, bool afterDot) {
 }
 
 int scorePrintValue(const Lr2SelectScoreStatsData* stats, charts::ChartData* chart) {
-	if (!stats || !stats->valid) {
+	if ((stats == nullptr) || !stats->valid) {
 		return 0;
 	}
 	int totalNotes = chartPlayableNoteCount(chart);
@@ -276,7 +312,7 @@ int scorePrintValue(const Lr2SelectScoreStatsData* stats, charts::ChartData* cha
 }
 
 int nextRankDelta(const Lr2SelectScoreStatsData* stats, charts::ChartData* chart) {
-	if (!stats || !stats->valid) {
+	if ((stats == nullptr) || !stats->valid) {
 		return 0;
 	}
 	const double scoreMaxPoints = stats->maxPoints;
@@ -405,14 +441,14 @@ Lr2SelectScoreStatsData statsForValues(const QList<int>& counts,
 class ScoreOptionIds {
 public:
 	void insert(int id) {
-		if (!m_ids.contains(id)) {
-			m_ids.append(id);
+		if (!currentIds.contains(id)) {
+			currentIds.append(id);
 		}
 	}
 
 	QVariantList toSortedVariantList() const {
-		QList<int> sorted = m_ids;
-		std::sort(sorted.begin(), sorted.end());
+		QList<int> sorted = currentIds;
+		std::ranges::sort(sorted);
 		QVariantList result;
 		result.reserve(sorted.size());
 		for (int id : sorted) {
@@ -422,7 +458,7 @@ public:
 	}
 
 private:
-	QList<int> m_ids;
+	QList<int> currentIds;
 };
 
 void appendScoreClearOptionIds(ClearKind kind, ScoreOptionIds& ids) {
@@ -602,7 +638,7 @@ Lr2SelectScoreSummaryData buildScoreSummaryData(const QVariantList& scoreList,
 				continue;
 			}
 			processScore(result->getClearType(),
-                         result->getJudgementCounts(),
+						 result->getJudgementCounts(),
 						 result->getMaxCombo(),
 						 result->getMaxPoints(),
 						 result->getPoints(),
@@ -661,66 +697,66 @@ bool Lr2SelectScoreStatsData::operator==(const Lr2SelectScoreStatsData& other) c
 Lr2SelectScoreCounts::Lr2SelectScoreCounts(QObject* parent)
 	: QObject(parent) {}
 
-int Lr2SelectScoreCounts::play() const { return m_play; }
-int Lr2SelectScoreCounts::clear() const { return m_clear; }
-int Lr2SelectScoreCounts::fail() const { return m_fail; }
-int Lr2SelectScoreCounts::noplay() const { return m_noplay; }
-int Lr2SelectScoreCounts::assist() const { return m_assist; }
-int Lr2SelectScoreCounts::easy() const { return m_easy; }
-int Lr2SelectScoreCounts::normal() const { return m_normal; }
-int Lr2SelectScoreCounts::hard() const { return m_hard; }
-int Lr2SelectScoreCounts::exhard() const { return m_exhard; }
-int Lr2SelectScoreCounts::fc() const { return m_fc; }
-int Lr2SelectScoreCounts::perfect() const { return m_perfect; }
-int Lr2SelectScoreCounts::max() const { return m_max; }
-int Lr2SelectScoreCounts::minBadPoor() const { return m_minBadPoor; }
+int Lr2SelectScoreCounts::play() const { return playValue; }
+int Lr2SelectScoreCounts::clear() const { return clearValue; }
+int Lr2SelectScoreCounts::fail() const { return failValue; }
+int Lr2SelectScoreCounts::noplay() const { return noplayValue; }
+int Lr2SelectScoreCounts::assist() const { return assistValue; }
+int Lr2SelectScoreCounts::easy() const { return easyValue; }
+int Lr2SelectScoreCounts::normal() const { return normalValue; }
+int Lr2SelectScoreCounts::hard() const { return hardValue; }
+int Lr2SelectScoreCounts::exhard() const { return exhardValue; }
+int Lr2SelectScoreCounts::fc() const { return fcValue; }
+int Lr2SelectScoreCounts::perfect() const { return perfectValue; }
+int Lr2SelectScoreCounts::max() const { return maxValue; }
+int Lr2SelectScoreCounts::minBadPoor() const { return minBadPoorValue; }
 
 bool Lr2SelectScoreCounts::hasValues() const {
-	return m_play != 0
-		|| m_clear != 0
-		|| m_fail != 0
-		|| m_noplay != 0
-		|| m_assist != 0
-		|| m_easy != 0
-		|| m_normal != 0
-		|| m_hard != 0
-		|| m_exhard != 0
-		|| m_fc != 0
-		|| m_perfect != 0
-		|| m_max != 0
-		|| m_minBadPoor != 0;
+	return playValue != 0
+		|| clearValue != 0
+		|| failValue != 0
+		|| noplayValue != 0
+		|| assistValue != 0
+		|| easyValue != 0
+		|| normalValue != 0
+		|| hardValue != 0
+		|| exhardValue != 0
+		|| fcValue != 0
+		|| perfectValue != 0
+		|| maxValue != 0
+		|| minBadPoorValue != 0;
 }
 
 bool Lr2SelectScoreCounts::setValues(const Lr2SelectScoreCountsData& values) {
-	if (m_play == values.play
-			&& m_clear == values.clear
-			&& m_fail == values.fail
-			&& m_noplay == values.noplay
-			&& m_assist == values.assist
-			&& m_easy == values.easy
-			&& m_normal == values.normal
-			&& m_hard == values.hard
-			&& m_exhard == values.exhard
-			&& m_fc == values.fc
-			&& m_perfect == values.perfect
-			&& m_max == values.max
-			&& m_minBadPoor == values.minBadPoor) {
+	if (playValue == values.play
+			&& clearValue == values.clear
+			&& failValue == values.fail
+			&& noplayValue == values.noplay
+			&& assistValue == values.assist
+			&& easyValue == values.easy
+			&& normalValue == values.normal
+			&& hardValue == values.hard
+			&& exhardValue == values.exhard
+			&& fcValue == values.fc
+			&& perfectValue == values.perfect
+			&& maxValue == values.max
+			&& minBadPoorValue == values.minBadPoor) {
 		return false;
 	}
 
-	m_play = values.play;
-	m_clear = values.clear;
-	m_fail = values.fail;
-	m_noplay = values.noplay;
-	m_assist = values.assist;
-	m_easy = values.easy;
-	m_normal = values.normal;
-	m_hard = values.hard;
-	m_exhard = values.exhard;
-	m_fc = values.fc;
-	m_perfect = values.perfect;
-	m_max = values.max;
-	m_minBadPoor = values.minBadPoor;
+	playValue = values.play;
+	clearValue = values.clear;
+	failValue = values.fail;
+	noplayValue = values.noplay;
+	assistValue = values.assist;
+	easyValue = values.easy;
+	normalValue = values.normal;
+	hardValue = values.hard;
+	exhardValue = values.exhard;
+	fcValue = values.fc;
+	perfectValue = values.perfect;
+	maxValue = values.max;
+	minBadPoorValue = values.minBadPoor;
 	emit changed();
 	return true;
 }
@@ -732,35 +768,35 @@ void Lr2SelectScoreCounts::clearValues() {
 Lr2SelectScoreStats::Lr2SelectScoreStats(QObject* parent)
 	: QObject(parent) {}
 
-bool Lr2SelectScoreStats::hasValues() const { return m_values.valid; }
-int Lr2SelectScoreStats::pg() const { return m_values.pg; }
-int Lr2SelectScoreStats::gr() const { return m_values.gr; }
-int Lr2SelectScoreStats::gd() const { return m_values.gd; }
-int Lr2SelectScoreStats::bd() const { return m_values.bd; }
-int Lr2SelectScoreStats::poor() const { return m_values.poor; }
-int Lr2SelectScoreStats::miss() const { return m_values.miss; }
-int Lr2SelectScoreStats::pr() const { return m_values.pr; }
-int Lr2SelectScoreStats::totalJudgements() const { return m_values.totalJudgements; }
-int Lr2SelectScoreStats::comboBreak() const { return m_values.comboBreak; }
-int Lr2SelectScoreStats::badPoor() const { return m_values.badPoor; }
-int Lr2SelectScoreStats::maxCombo() const { return m_values.maxCombo; }
-double Lr2SelectScoreStats::score() const { return m_values.score; }
-double Lr2SelectScoreStats::exscore() const { return m_values.exscore; }
-double Lr2SelectScoreStats::maxPoints() const { return m_values.maxPoints; }
-QVariant Lr2SelectScoreStats::early() const { return m_values.early; }
-QVariant Lr2SelectScoreStats::late() const { return m_values.late; }
-int Lr2SelectScoreStats::totalEarly() const { return m_values.totalEarly; }
-int Lr2SelectScoreStats::totalLate() const { return m_values.totalLate; }
+bool Lr2SelectScoreStats::hasValues() const { return currentValues.valid; }
+int Lr2SelectScoreStats::pg() const { return currentValues.pg; }
+int Lr2SelectScoreStats::gr() const { return currentValues.gr; }
+int Lr2SelectScoreStats::gd() const { return currentValues.gd; }
+int Lr2SelectScoreStats::bd() const { return currentValues.bd; }
+int Lr2SelectScoreStats::poor() const { return currentValues.poor; }
+int Lr2SelectScoreStats::miss() const { return currentValues.miss; }
+int Lr2SelectScoreStats::pr() const { return currentValues.pr; }
+int Lr2SelectScoreStats::totalJudgements() const { return currentValues.totalJudgements; }
+int Lr2SelectScoreStats::comboBreak() const { return currentValues.comboBreak; }
+int Lr2SelectScoreStats::badPoor() const { return currentValues.badPoor; }
+int Lr2SelectScoreStats::maxCombo() const { return currentValues.maxCombo; }
+double Lr2SelectScoreStats::score() const { return currentValues.score; }
+double Lr2SelectScoreStats::exscore() const { return currentValues.exscore; }
+double Lr2SelectScoreStats::maxPoints() const { return currentValues.maxPoints; }
+QVariant Lr2SelectScoreStats::early() const { return currentValues.early; }
+QVariant Lr2SelectScoreStats::late() const { return currentValues.late; }
+int Lr2SelectScoreStats::totalEarly() const { return currentValues.totalEarly; }
+int Lr2SelectScoreStats::totalLate() const { return currentValues.totalLate; }
 
 const Lr2SelectScoreStatsData& Lr2SelectScoreStats::values() const {
-	return m_values;
+	return currentValues;
 }
 
 bool Lr2SelectScoreStats::setValues(const Lr2SelectScoreStatsData& value) {
-	if (m_values == value) {
+	if (currentValues == value) {
 		return false;
 	}
-	m_values = value;
+	currentValues = value;
 	emit changed();
 	return true;
 }
@@ -771,56 +807,56 @@ void Lr2SelectScoreStats::clearValues() {
 
 Lr2SelectScoreSummary::Lr2SelectScoreSummary(QObject* parent)
 	: QObject(parent)
-	, m_bestStats(this)
-	, m_scoreCounts(this) {}
+	, currentBestStats(this)
+	, currentScoreCounts(this) {}
 
-QVariant Lr2SelectScoreSummary::bestScore() const { return m_bestScore; }
-bool Lr2SelectScoreSummary::hasScore() const { return m_bestScore.isValid() && !m_bestScore.isNull(); }
+QVariant Lr2SelectScoreSummary::bestScore() const { return bestScoreValue; }
+bool Lr2SelectScoreSummary::hasScore() const { return bestScoreValue.isValid() && !bestScoreValue.isNull(); }
 QObject* Lr2SelectScoreSummary::bestStatsObject() const {
-	return m_bestStats.hasValues()
-		? const_cast<Lr2SelectScoreStats*>(&m_bestStats)
+	return currentBestStats.hasValues()
+		? const_cast<Lr2SelectScoreStats*>(&currentBestStats)
 		: nullptr;
 }
 Lr2SelectScoreStats* Lr2SelectScoreSummary::bestStatsStats() const {
-	return const_cast<Lr2SelectScoreStats*>(&m_bestStats);
+	return const_cast<Lr2SelectScoreStats*>(&currentBestStats);
 }
 QObject* Lr2SelectScoreSummary::scoreCountsObject() const { return scoreCounts(); }
 Lr2SelectScoreCounts* Lr2SelectScoreSummary::scoreCounts() const {
-	return const_cast<Lr2SelectScoreCounts*>(&m_scoreCounts);
+	return const_cast<Lr2SelectScoreCounts*>(&currentScoreCounts);
 }
-QString Lr2SelectScoreSummary::clearType() const { return m_clearType; }
-int Lr2SelectScoreSummary::lamp() const { return m_lamp; }
-int Lr2SelectScoreSummary::rank() const { return m_rank; }
-double Lr2SelectScoreSummary::scoreRate() const { return m_scoreRate; }
-QVariant Lr2SelectScoreSummary::optionIds() const { return m_optionIds; }
+QString Lr2SelectScoreSummary::clearType() const { return clearTypeValue; }
+int Lr2SelectScoreSummary::lamp() const { return lampValue; }
+int Lr2SelectScoreSummary::rank() const { return rankValue; }
+double Lr2SelectScoreSummary::scoreRate() const { return scoreRateValue; }
+QVariant Lr2SelectScoreSummary::optionIds() const { return currentOptionIds; }
 
 bool Lr2SelectScoreSummary::setValues(const Lr2SelectScoreSummaryData& values) {
-	bool didChange = m_scoreCounts.setValues(values.counts);
-	if (m_bestScore != values.bestScore) {
-		m_bestScore = values.bestScore;
+	bool didChange = currentScoreCounts.setValues(values.counts);
+	if (bestScoreValue != values.bestScore) {
+		bestScoreValue = values.bestScore;
 		didChange = true;
 	}
-	if (m_bestStats.setValues(values.bestStats)) {
+	if (currentBestStats.setValues(values.bestStats)) {
 		didChange = true;
 	}
-	if (m_clearType != values.clearType) {
-		m_clearType = values.clearType;
+	if (clearTypeValue != values.clearType) {
+		clearTypeValue = values.clearType;
 		didChange = true;
 	}
-	if (m_lamp != values.lamp) {
-		m_lamp = values.lamp;
+	if (lampValue != values.lamp) {
+		lampValue = values.lamp;
 		didChange = true;
 	}
-	if (m_rank != values.rank) {
-		m_rank = values.rank;
+	if (rankValue != values.rank) {
+		rankValue = values.rank;
 		didChange = true;
 	}
-	if (!qFuzzyCompare(m_scoreRate + 1.0, values.scoreRate + 1.0)) {
-		m_scoreRate = values.scoreRate;
+	if (!qFuzzyCompare(scoreRateValue + 1.0, values.scoreRate + 1.0)) {
+		scoreRateValue = values.scoreRate;
 		didChange = true;
 	}
-	if (m_optionIds != values.optionIds) {
-		m_optionIds = values.optionIds;
+	if (currentOptionIds != values.optionIds) {
+		currentOptionIds = values.optionIds;
 		didChange = true;
 	}
 	if (didChange) {
@@ -844,14 +880,14 @@ bool Lr2SelectDifficultyModel::Row::operator==(const Row& other) const {
 }
 
 int Lr2SelectDifficultyModel::rowCount(const QModelIndex& parent) const {
-	return parent.isValid() ? 0 : m_rows.size();
+	return parent.isValid() ? 0 : static_cast<int>(currentRows.size());
 }
 
 QVariant Lr2SelectDifficultyModel::data(const QModelIndex& index, int role) const {
-	if (!index.isValid() || index.row() < 0 || index.row() >= m_rows.size()) {
+	if (!index.isValid() || index.row() < 0 || index.row() >= currentRows.size()) {
 		return {};
 	}
-	const Row& row = m_rows.at(index.row());
+	const Row& row = currentRows.at(index.row());
 	switch (role) {
 	case DifficultyRole: return row.difficulty;
 	case CountRole: return row.count;
@@ -872,17 +908,17 @@ QHash<int, QByteArray> Lr2SelectDifficultyModel::roleNames() const {
 
 int Lr2SelectDifficultyModel::countForDifficulty(int difficulty) const {
 	const Row* row = rowForDifficulty(difficulty);
-	return row ? row->count : 0;
+	return (row != nullptr) ? row->count : 0;
 }
 
 int Lr2SelectDifficultyModel::playLevelForDifficulty(int difficulty) const {
 	const Row* row = rowForDifficulty(difficulty);
-	return row ? row->playLevel : 0;
+	return (row != nullptr) ? row->playLevel : 0;
 }
 
 int Lr2SelectDifficultyModel::lampForDifficulty(int difficulty) const {
 	const Row* row = rowForDifficulty(difficulty);
-	return row ? row->lamp : 0;
+	return (row != nullptr) ? row->lamp : 0;
 }
 
 QVariantList Lr2SelectDifficultyModel::optionIdsForKeymode(int keymode, bool includeLamps) const {
@@ -891,8 +927,8 @@ QVariantList Lr2SelectDifficultyModel::optionIdsForKeymode(int keymode, bool inc
 	result.reserve(includeLamps ? 15 : 10);
 	for (int difficulty = 1; difficulty <= 5; ++difficulty) {
 		const Row* row = rowForDifficulty(difficulty);
-		const int count = row ? row->count : 0;
-		const int playLevel = row ? row->playLevel : 0;
+		const int count = (row != nullptr) ? row->count : 0;
+		const int playLevel = (row != nullptr) ? row->playLevel : 0;
 		if (count > 0) {
 			result.append(504 + difficulty);
 			result.append(playLevel > flashThreshold ? 74 + difficulty : 69 + difficulty);
@@ -907,7 +943,7 @@ QVariantList Lr2SelectDifficultyModel::optionIdsForKeymode(int keymode, bool inc
 		}
 
 		if (includeLamps) {
-			const int lamp = row ? row->lamp : 0;
+			const int lamp = (row != nullptr) ? row->lamp : 0;
 			result.append(510 + difficulty * 10 + lamp);
 		}
 	}
@@ -927,21 +963,21 @@ bool Lr2SelectDifficultyModel::setRows(const QVariantList& counts,
 }
 
 bool Lr2SelectDifficultyModel::setRows(QList<Row> nextRows) {
-	if (m_rows == nextRows) {
+	if (currentRows == nextRows) {
 		return false;
 	}
 
-	if (m_rows.size() != nextRows.size()) {
+	if (currentRows.size() != nextRows.size()) {
 		beginResetModel();
-		m_rows = std::move(nextRows);
+		currentRows = std::move(nextRows);
 		endResetModel();
 		return true;
 	}
 
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_rows.size(); ++row) {
-		if (m_rows.at(row) == nextRows.at(row)) {
+	for (int row = 0; row < currentRows.size(); ++row) {
+		if (currentRows.at(row) == nextRows.at(row)) {
 			continue;
 		}
 		if (firstChanged < 0) {
@@ -949,7 +985,7 @@ bool Lr2SelectDifficultyModel::setRows(QList<Row> nextRows) {
 		}
 		lastChanged = row;
 	}
-	m_rows = std::move(nextRows);
+	currentRows = std::move(nextRows);
 	if (firstChanged >= 0) {
 		static const QList<int> roles {
 			DifficultyRole,
@@ -963,7 +999,7 @@ bool Lr2SelectDifficultyModel::setRows(QList<Row> nextRows) {
 }
 
 const Lr2SelectDifficultyModel::Row* Lr2SelectDifficultyModel::rowForDifficulty(int difficulty) const {
-	for (const Row& row : m_rows) {
+	for (const Row& row : currentRows) {
 		if (row.difficulty == difficulty) {
 			return &row;
 		}
@@ -996,34 +1032,42 @@ QList<Lr2SelectDifficultyModel::Row> Lr2SelectDifficultyModel::rowsFromValues(co
 
 Lr2SelectDetailState::Lr2SelectDetailState(QObject* parent)
 	: QObject(parent)
-	, m_summary(this)
-	, m_difficultyModel(this) {}
+	, summaryValue(this)
+	, difficultyModelValue(this) {}
 
-int Lr2SelectDetailState::scoreGeneration() const { return m_scoreGeneration; }
+int Lr2SelectDetailState::scoreGeneration() const { return scoreGenerationValue; }
 void Lr2SelectDetailState::setScoreGeneration(int value) {
-	if (m_scoreGeneration == value) return;
-	m_scoreGeneration = value;
+	if (scoreGenerationValue == value) {
+		return;
+	}
+	scoreGenerationValue = value;
 	emit scoreGenerationChanged();
 }
 
-int Lr2SelectDetailState::listGeneration() const { return m_listGeneration; }
+int Lr2SelectDetailState::listGeneration() const { return listGenerationValue; }
 void Lr2SelectDetailState::setListGeneration(int value) {
-	if (m_listGeneration == value) return;
-	m_listGeneration = value;
+	if (listGenerationValue == value) {
+		return;
+	}
+	listGenerationValue = value;
 	emit listGenerationChanged();
 }
 
-QVariant Lr2SelectDetailState::item() const { return m_item; }
+QVariant Lr2SelectDetailState::item() const { return itemValue; }
 void Lr2SelectDetailState::setItem(const QVariant& value) {
-	if (m_item == value) return;
-	m_item = value;
+	if (itemValue == value) {
+		return;
+	}
+	itemValue = value;
 	emit itemChanged();
 }
 
-QVariant Lr2SelectDetailState::chartData() const { return m_chartData; }
+QVariant Lr2SelectDetailState::chartData() const { return chartDataValue; }
 void Lr2SelectDetailState::setChartData(const QVariant& value) {
-	if (m_chartData == value) return;
-	m_chartData = value;
+	if (chartDataValue == value) {
+		return;
+	}
+	chartDataValue = value;
 	emit chartDataChanged();
 }
 
@@ -1032,44 +1076,46 @@ QObject* Lr2SelectDetailState::summaryObject() const {
 }
 
 Lr2SelectScoreSummary* Lr2SelectDetailState::summary() const {
-	return const_cast<Lr2SelectScoreSummary*>(&m_summary);
+	return const_cast<Lr2SelectScoreSummary*>(&summaryValue);
 }
 
-QObject* Lr2SelectDetailState::bestStatsObject() const { return m_summary.bestStatsObject(); }
+QObject* Lr2SelectDetailState::bestStatsObject() const { return summaryValue.bestStatsObject(); }
 
 QObject* Lr2SelectDetailState::scoreCountsObject() const {
 	return scoreCounts();
 }
 
 Lr2SelectScoreCounts* Lr2SelectDetailState::scoreCounts() const {
-	return m_summary.scoreCounts();
+	return summaryValue.scoreCounts();
 }
 
-QVariant Lr2SelectDetailState::scoreOptionIds() const { return m_scoreOptionIds; }
+QVariant Lr2SelectDetailState::scoreOptionIds() const { return currentScoreOptionIds; }
 void Lr2SelectDetailState::setScoreOptionIds(const QVariant& value) {
-	if (m_scoreOptionIds == value) return;
-	m_scoreOptionIds = value;
+	if (currentScoreOptionIds == value) {
+		return;
+	}
+	currentScoreOptionIds = value;
 	emit scoreOptionIdsChanged();
 }
 
 Lr2SelectDifficultyModel* Lr2SelectDetailState::difficultyModel() {
-	return &m_difficultyModel;
+	return &difficultyModelValue;
 }
 
 int Lr2SelectDetailState::selectedItemRevision() const {
-	return m_selectedItemRevision;
+	return selectedItemRevisionValue;
 }
 
 int Lr2SelectDetailState::selectedChartRevision() const {
-	return m_selectedChartRevision;
+	return selectedChartRevisionValue;
 }
 
 int Lr2SelectDetailState::selectedScoreRevision() const {
-	return m_selectedScoreRevision;
+	return selectedScoreRevisionValue;
 }
 
 int Lr2SelectDetailState::selectedDifficultyRevision() const {
-	return m_selectedDifficultyRevision;
+	return selectedDifficultyRevisionValue;
 }
 
 bool Lr2SelectDetailState::selectedRefreshMatches(const QString& itemKey,
@@ -1081,16 +1127,16 @@ bool Lr2SelectDetailState::selectedRefreshMatches(const QString& itemKey,
 												  bool buildScoreOptionIds,
 												  bool difficultyStateUsed,
 												  bool difficultyLampStateUsed) const {
-	return m_selectedIdentityValid
-		&& m_selectedItemKey == itemKey
-		&& m_selectedTargetItemKey == targetItemKey
-		&& m_selectedRankingMode == rankingMode
-		&& m_scoreGeneration == scoreGeneration
-		&& m_listGeneration == listGeneration
-		&& m_useBeatorajaSemantics == useBeatorajaSemantics
-		&& m_buildScoreOptionIds == buildScoreOptionIds
-		&& m_selectedDifficultyStateUsed == difficultyStateUsed
-		&& m_selectedDifficultyLampStateUsed == difficultyLampStateUsed;
+	return selectedIdentityValid
+		&& selectedItemKey == itemKey
+		&& selectedTargetItemKey == targetItemKey
+		&& selectedRankingMode == rankingMode
+		&& scoreGenerationValue == scoreGeneration
+		&& listGenerationValue == listGeneration
+		&& currentUseBeatorajaSemantics == useBeatorajaSemantics
+		&& currentBuildScoreOptionIds == buildScoreOptionIds
+		&& selectedDifficultyStateUsed == difficultyStateUsed
+		&& selectedDifficultyLampStateUsed == difficultyLampStateUsed;
 }
 
 void Lr2SelectDetailState::rememberSelectedIdentity(const QString& itemKey,
@@ -1098,21 +1144,21 @@ void Lr2SelectDetailState::rememberSelectedIdentity(const QString& itemKey,
 													bool rankingMode,
 													bool difficultyStateUsed,
 													bool difficultyLampStateUsed) {
-	m_selectedIdentityValid = true;
-	m_selectedItemKey = itemKey;
-	m_selectedTargetItemKey = targetItemKey;
-	m_selectedRankingMode = rankingMode;
-	m_selectedDifficultyStateUsed = difficultyStateUsed;
-	m_selectedDifficultyLampStateUsed = difficultyLampStateUsed;
+	selectedIdentityValid = true;
+	selectedItemKey = itemKey;
+	selectedTargetItemKey = targetItemKey;
+	selectedRankingMode = rankingMode;
+	selectedDifficultyStateUsed = difficultyStateUsed;
+	selectedDifficultyLampStateUsed = difficultyLampStateUsed;
 }
 
 void Lr2SelectDetailState::clearSelectedIdentity() {
-	m_selectedIdentityValid = false;
-	m_selectedItemKey.clear();
-	m_selectedTargetItemKey.clear();
-	m_selectedRankingMode = false;
-	m_selectedDifficultyStateUsed = true;
-	m_selectedDifficultyLampStateUsed = true;
+	selectedIdentityValid = false;
+	selectedItemKey.clear();
+	selectedTargetItemKey.clear();
+	selectedRankingMode = false;
+	selectedDifficultyStateUsed = true;
+	selectedDifficultyLampStateUsed = true;
 }
 
 void Lr2SelectDetailState::advanceSelectedRevisions(bool itemDidChange,
@@ -1124,19 +1170,19 @@ void Lr2SelectDetailState::advanceSelectedRevisions(bool itemDidChange,
 	};
 
 	if (itemDidChange) {
-		advance(m_selectedItemRevision);
+		advance(selectedItemRevisionValue);
 		emit selectedItemRevisionChanged();
 	}
 	if (chartDidChange) {
-		advance(m_selectedChartRevision);
+		advance(selectedChartRevisionValue);
 		emit selectedChartRevisionChanged();
 	}
 	if (scoreDidChange) {
-		advance(m_selectedScoreRevision);
+		advance(selectedScoreRevisionValue);
 		emit selectedScoreRevisionChanged();
 	}
 	if (difficultyDidChange) {
-		advance(m_selectedDifficultyRevision);
+		advance(selectedDifficultyRevisionValue);
 		emit selectedDifficultyRevisionChanged();
 	}
 }
@@ -1151,37 +1197,37 @@ bool Lr2SelectDetailState::applyRefreshData(int scoreGeneration,
 											bool& itemDidChange,
 											bool& chartDidChange,
 											bool& scoreDidChange) {
-	m_useBeatorajaSemantics = useBeatorajaSemantics;
-	m_buildScoreOptionIds = buildScoreOptionIds;
+	currentUseBeatorajaSemantics = useBeatorajaSemantics;
+	currentBuildScoreOptionIds = buildScoreOptionIds;
 
-	if (m_scoreGeneration != scoreGeneration) {
-		m_scoreGeneration = scoreGeneration;
+	if (scoreGenerationValue != scoreGeneration) {
+		scoreGenerationValue = scoreGeneration;
 		emit scoreGenerationChanged();
 	}
-	if (m_listGeneration != listGeneration) {
-		m_listGeneration = listGeneration;
+	if (listGenerationValue != listGeneration) {
+		listGenerationValue = listGeneration;
 		emit listGenerationChanged();
 	}
-	itemDidChange = m_item != item;
+	itemDidChange = itemValue != item;
 	if (itemDidChange) {
-		m_item = item;
+		itemValue = item;
 		emit itemChanged();
 	}
-	chartDidChange = m_chartData != chartData;
+	chartDidChange = chartDataValue != chartData;
 	if (chartDidChange) {
-		m_chartData = chartData;
+		chartDataValue = chartData;
 		emit chartDataChanged();
 	}
 
-	const bool hadBestStats = m_summary.bestStatsObject() != nullptr;
-	scoreDidChange = m_summary.setValues(scoreSummary);
-	if (hadBestStats != (m_summary.bestStatsObject() != nullptr)) {
+	const bool hadBestStats = summaryValue.bestStatsObject() != nullptr;
+	scoreDidChange = summaryValue.setValues(scoreSummary);
+	if (hadBestStats != (summaryValue.bestStatsObject() != nullptr)) {
 		emit bestStatsChanged();
 	}
 
 	const QVariant nextScoreOptionIds = scoreSummary.optionIds;
-	if (m_scoreOptionIds != nextScoreOptionIds) {
-		m_scoreOptionIds = nextScoreOptionIds;
+	if (currentScoreOptionIds != nextScoreOptionIds) {
+		currentScoreOptionIds = nextScoreOptionIds;
 		emit scoreOptionIdsChanged();
 	}
 	return true;
@@ -1197,8 +1243,8 @@ const Lr2SelectScoreSummaryData& Lr2SelectDetailState::cachedScoreSummaryData(
 		return emptyScoreSummaryData();
 	}
 
-	auto it = m_scoreSummaryCache.find(cacheKey);
-	if (it != m_scoreSummaryCache.end()) {
+	auto it = scoreSummaryCache.find(cacheKey);
+	if (it != scoreSummaryCache.end()) {
 		return it->data;
 	}
 	if (scoreList.isEmpty()) {
@@ -1209,7 +1255,7 @@ const Lr2SelectScoreSummaryData& Lr2SelectDetailState::cachedScoreSummaryData(
 	entry.data = buildScoreSummaryData(scoreList,
 									   useBeatorajaSemantics,
 									   buildScoreOptionIds);
-	it = m_scoreSummaryCache.insert(cacheKey, entry);
+	it = scoreSummaryCache.insert(cacheKey, entry);
 	return it->data;
 }
 
@@ -1225,27 +1271,16 @@ QObject* Lr2SelectDetailState::cachedScoreSummaryForIdentifier(const QString& id
 		return nullptr;
 	}
 
-	auto it = m_scoreSummaryCache.find(cacheKey);
-	if (it == m_scoreSummaryCache.end()) {
-		const Lr2SelectScoreSummaryData& data = cachedScoreSummaryData(cacheKey,
-																	   scoreList,
-																	   useBeatorajaSemantics,
-																	   buildScoreOptionIds);
-		it = m_scoreSummaryCache.find(cacheKey);
-		if (it == m_scoreSummaryCache.end()) {
-			CachedScoreSummary entry;
-			entry.data = data;
-			it = m_scoreSummaryCache.insert(cacheKey, entry);
-		}
+	const auto result = scoreSummaryCache.tryEmplace(cacheKey);
+	auto& entry = *result.iterator;
+	if (result.inserted && !scoreList.isEmpty()) {
+		entry.data = buildScoreSummaryData(scoreList, useBeatorajaSemantics, buildScoreOptionIds);
 	}
-	if (it == m_scoreSummaryCache.end()) {
-		return nullptr;
+	if (entry.object == nullptr) {
+		entry.object = new Lr2SelectScoreSummary(this);
+		entry.object->setValues(entry.data);
 	}
-	if (!it->object) {
-		it->object = new Lr2SelectScoreSummary(this);
-		it->object->setValues(it->data);
-	}
-	return it->object;
+	return entry.object;
 }
 
 bool Lr2SelectDetailState::hasCachedScoreSummaryForIdentifier(const QString& identifier,
@@ -1256,7 +1291,7 @@ bool Lr2SelectDetailState::hasCachedScoreSummaryForIdentifier(const QString& ide
 	const Lr2SelectScoreSummaryCacheKey cacheKey = scoreSummaryCacheKeyForIdentifier(identifier,
 																					scoreGeneration);
 	return isValidScoreSummaryCacheKey(cacheKey)
-		&& m_scoreSummaryCache.constFind(cacheKey) != m_scoreSummaryCache.constEnd();
+		&& scoreSummaryCache.constFind(cacheKey) != scoreSummaryCache.constEnd();
 }
 
 bool Lr2SelectDetailState::resolvesSelectedNumberValue(int num) const {
@@ -1343,24 +1378,24 @@ QVariant Lr2SelectDetailState::resolvedSelectedNumberValue(int num) const {
 }
 
 int Lr2SelectDetailState::selectedNumberValue(int num) const {
-	charts::ChartData* chart = chartDataFromVariant(m_chartData);
+	charts::ChartData* chart = chartDataFromVariant(chartDataValue);
 	switch (num) {
 	case 42:
 	case 96:
-		return chart ? chart->getPlayLevel() : 0;
+		return (chart != nullptr) ? chart->getPlayLevel() : 0;
 	case 45:
 	case 46:
 	case 47:
 	case 48:
 	case 49: {
 		const int difficulty = num - 44;
-		return m_difficultyModel.countForDifficulty(difficulty) > 0
-			? m_difficultyModel.playLevelForDifficulty(difficulty)
+		return difficultyModelValue.countForDifficulty(difficulty) > 0
+			? difficultyModelValue.playLevelForDifficulty(difficulty)
 			: -1;
 	}
 	case 90:
 	case 290: {
-		if (!chart) {
+		if (chart == nullptr) {
 			return -1;
 		}
 		const double bpm = chart->getMaxBpm() != 0.0 ? chart->getMaxBpm() : chart->getMainBpm();
@@ -1368,7 +1403,7 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	}
 	case 91:
 	case 291: {
-		if (!chart) {
+		if (chart == nullptr) {
 			return -1;
 		}
 		const double bpm = chart->getMinBpm() != 0.0 ? chart->getMinBpm() : chart->getMainBpm();
@@ -1377,29 +1412,30 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	case 106:
 		return chartPlayableNoteCount(chart);
 	case 350:
-		return chart ? chart->getNormalNoteCount() : -1;
+		return (chart != nullptr) ? chart->getNormalNoteCount() : -1;
 	case 351:
-		return chart ? chart->getLnCount() : -1;
+		return (chart != nullptr) ? chart->getLnCount() : -1;
 	case 352:
-		return chart ? chart->getScratchCount() : -1;
+		return (chart != nullptr) ? chart->getScratchCount() : -1;
 	case 353:
-		return chart ? chart->getBssCount() : -1;
+		return (chart != nullptr) ? chart->getBssCount() : -1;
 	case 354:
-		return chart ? chart->getMineCount() : -1;
+		return (chart != nullptr) ? chart->getMineCount() : -1;
 	case 360:
-		return chartDensityValue(chart, chart ? chart->getPeakDensity() : 0.0, false);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getPeakDensity() : 0.0, false);
 	case 361:
-		return chartDensityValue(chart, chart ? chart->getPeakDensity() : 0.0, true);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getPeakDensity() : 0.0, true);
 	case 362:
-		return chartDensityValue(chart, chart ? chart->getEndDensity() : 0.0, false);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getEndDensity() : 0.0, false);
 	case 363:
-		return chartDensityValue(chart, chart ? chart->getEndDensity() : 0.0, true);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getEndDensity() : 0.0, true);
 	case 364:
-		return chartDensityValue(chart, chart ? chart->getAvgDensity() : 0.0, false);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getAvgDensity() : 0.0, false);
 	case 365:
-		return chartDensityValue(chart, chart ? chart->getAvgDensity() : 0.0, true);
+		return chartDensityValue(chart, (chart != nullptr) ? chart->getAvgDensity() : 0.0, true);
 	case 368:
-		return chart ? static_cast<int>(std::floor(chart->getTotal())) : -1;
+		return (chart != nullptr)
+					 ? static_cast<int>(std::floor(chart->getTotal())) : -1;
 	case 1163: {
 		const int seconds = chartLengthSeconds(chart);
 		return seconds >= 0 ? (seconds / 60) % 60 : -1;
@@ -1415,18 +1451,18 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	QVariantMap rankingMap;
 	bool rankingEntry = false;
 	std::optional<Lr2SelectScoreStatsData> rankingStats;
-	if (m_selectedRankingMode) {
-		rankingMap = rankingEntryMap(m_item);
+	if (selectedRankingMode) {
+		rankingMap = rankingEntryMap(itemValue);
 		rankingEntry = rankingMap.value(QStringLiteral("__lr2RankingEntry")).toBool();
 		if (rankingEntry) {
 			rankingStats = rankingScoreStatsFromMap(rankingMap);
 		}
 	}
-	const Lr2SelectScoreStats* selectedStatsObject = m_summary.bestStatsStats();
+	const Lr2SelectScoreStats* selectedStatsObject = summaryValue.bestStatsStats();
 	const Lr2SelectScoreStatsData* stats = rankingStats
 		? &*rankingStats
 		: (selectedStatsObject->hasValues() ? &selectedStatsObject->values() : nullptr);
-	const Lr2SelectScoreCounts* counts = m_summary.scoreCounts();
+	const Lr2SelectScoreCounts* counts = summaryValue.scoreCounts();
 	const auto rankingNumber = [&](const QString& key) {
 		return mapNumber(rankingMap, key);
 	};
@@ -1435,15 +1471,18 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	case 70:
 		return rankingEntry
 			? static_cast<int>(std::llround(rankingNumber(QStringLiteral("bestPoints"))))
-			: (stats ? static_cast<int>(std::llround(stats->score)) : 0);
+			: ((stats != nullptr)
+						  ? static_cast<int>(std::llround(stats->score)) : 0);
 	case 71:
 		return rankingEntry
 			? static_cast<int>(std::llround(rankingNumber(QStringLiteral("bestPoints"))))
-			: (stats ? static_cast<int>(std::llround(stats->exscore)) : 0);
+			: ((stats != nullptr)
+						  ? static_cast<int>(std::llround(stats->exscore)) : 0);
 	case 72:
 		return rankingEntry
 			? static_cast<int>(std::llround(rankingNumber(QStringLiteral("maxPoints"))))
-			: (stats ? static_cast<int>(std::llround(stats->maxPoints)) : 0);
+			: ((stats != nullptr)
+						  ? static_cast<int>(std::llround(stats->maxPoints)) : 0);
 	case 73: {
 		if (rankingEntry) {
 			const double maxPoints = rankingNumber(QStringLiteral("maxPoints"));
@@ -1451,7 +1490,7 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 				? static_cast<int>(std::llround(rankingNumber(QStringLiteral("bestPoints")) * 100.0 / maxPoints))
 				: 0;
 		}
-		return stats && stats->maxPoints > 0.0
+		return (stats != nullptr) && stats->maxPoints > 0.0
 			? static_cast<int>(std::llround(stats->score * 100.0 / stats->maxPoints))
 			: 0;
 	}
@@ -1462,9 +1501,9 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	case 75:
 		return rankingEntry
 			? static_cast<int>(rankingNumber(QStringLiteral("bestCombo")))
-			: (stats ? stats->maxCombo : 0);
+			: ((stats != nullptr) ? stats->maxCombo : 0);
 	case 76:
-		return rankingEntry && stats ? stats->badPoor : counts->minBadPoor();
+		return rankingEntry && (stats != nullptr) ? stats->badPoor : counts->minBadPoor();
 	case 77:
 		return rankingEntry ? static_cast<int>(rankingNumber(QStringLiteral("scoreCount"))) : counts->play();
 	case 78:
@@ -1472,25 +1511,30 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	case 79:
 		return counts->fail();
 	case 80:
-		return stats ? stats->pg : 0;
+		return (stats != nullptr) ? stats->pg : 0;
 	case 81:
-		return stats ? stats->gr : 0;
+		return (stats != nullptr) ? stats->gr : 0;
 	case 82:
-		return stats ? stats->gd : 0;
+		return (stats != nullptr) ? stats->gd : 0;
 	case 83:
-		return stats ? stats->bd : 0;
+		return (stats != nullptr) ? stats->bd : 0;
 	case 84:
-		return stats ? stats->poor : 0;
+		return (stats != nullptr) ? stats->poor : 0;
 	case 85:
-		return stats ? percentInteger(stats->pg, stats->totalJudgements) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->pg, stats->totalJudgements) : 0;
 	case 86:
-		return stats ? percentInteger(stats->gr, stats->totalJudgements) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->gr, stats->totalJudgements) : 0;
 	case 87:
-		return stats ? percentInteger(stats->gd, stats->totalJudgements) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->gd, stats->totalJudgements) : 0;
 	case 88:
-		return stats ? percentInteger(stats->bd, stats->totalJudgements) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->bd, stats->totalJudgements) : 0;
 	case 89:
-		return stats ? percentInteger(stats->poor, stats->totalJudgements) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->poor, stats->totalJudgements) : 0;
 	case 100:
 		return scorePrintValue(stats, chart);
 	case 101:
@@ -1498,38 +1542,43 @@ int Lr2SelectDetailState::selectedNumberValue(int num) const {
 	case 128:
 	case 150:
 	case 152:
-		return stats ? static_cast<int>(std::llround(stats->exscore)) : 0;
+		return (stats != nullptr)
+					 ? static_cast<int>(std::llround(stats->exscore)) : 0;
 	case 102:
-		return stats ? percentInteger(stats->exscore, stats->maxPoints) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->exscore, stats->maxPoints) : 0;
 	case 103:
-		return stats ? percentAfterDot(stats->exscore, stats->maxPoints) : 0;
+		return (stats != nullptr)
+					 ? percentAfterDot(stats->exscore, stats->maxPoints) : 0;
 	case 104:
 	case 105:
-		return stats ? stats->maxCombo : 0;
+		return (stats != nullptr) ? stats->maxCombo : 0;
 	case 110:
-		return stats ? stats->pg : 0;
+		return (stats != nullptr) ? stats->pg : 0;
 	case 111:
-		return stats ? stats->gr : 0;
+		return (stats != nullptr) ? stats->gr : 0;
 	case 112:
-		return stats ? stats->gd : 0;
+		return (stats != nullptr) ? stats->gd : 0;
 	case 113:
-		return stats ? stats->bd : 0;
+		return (stats != nullptr) ? stats->bd : 0;
 	case 114:
-		return stats ? stats->poor : 0;
+		return (stats != nullptr) ? stats->poor : 0;
 	case 115:
-		return stats ? percentInteger(stats->exscore, stats->maxPoints) : 0;
+		return (stats != nullptr)
+					 ? percentInteger(stats->exscore, stats->maxPoints) : 0;
 	case 116:
-		return stats ? percentAfterDot(stats->exscore, stats->maxPoints) : 0;
+		return (stats != nullptr)
+					 ? percentAfterDot(stats->exscore, stats->maxPoints) : 0;
 	case 154:
 		return nextRankDelta(stats, chart);
 	case 420:
-		return stats ? stats->miss : 0;
+		return (stats != nullptr) ? stats->miss : 0;
 	case 425:
-		return stats ? stats->comboBreak : 0;
+		return (stats != nullptr) ? stats->comboBreak : 0;
 	case 426:
-		return stats ? stats->pr : 0;
+		return (stats != nullptr) ? stats->pr : 0;
 	case 427:
-		return stats ? stats->badPoor : 0;
+		return (stats != nullptr) ? stats->badPoor : 0;
 	default:
 		return 0;
 	}
@@ -1540,12 +1589,12 @@ double Lr2SelectDetailState::selectedBarGraphValue(int type) const {
 		return selectedBarGraphValue(type - 100);
 	}
 
-	charts::ChartData* chart = chartDataFromVariant(m_chartData);
+	charts::ChartData* chart = chartDataFromVariant(chartDataValue);
 	std::optional<Lr2SelectScoreStatsData> rankingStats;
-	if (m_selectedRankingMode) {
-		rankingStats = rankingScoreStatsFromVariant(m_item);
+	if (selectedRankingMode) {
+		rankingStats = rankingScoreStatsFromVariant(itemValue);
 	}
-	const Lr2SelectScoreStats* selectedStatsObject = m_summary.bestStatsStats();
+	const Lr2SelectScoreStats* selectedStatsObject = summaryValue.bestStatsStats();
 	const Lr2SelectScoreStatsData* stats = rankingStats
 		? &*rankingStats
 		: (selectedStatsObject->hasValues() ? &selectedStatsObject->values() : nullptr);
@@ -1560,52 +1609,58 @@ double Lr2SelectDetailState::selectedBarGraphValue(int type) const {
 	case 7:
 	case 8:
 	case 9: {
-		const int level = m_difficultyModel.playLevelForDifficulty(type - 4);
+		const int level = difficultyModelValue.playLevelForDifficulty(type - 4);
 		if (level <= 0) {
 			return 0.0;
 		}
 		return static_cast<double>(level) / std::max(1, levelBarFlashThreshold(chart));
 	}
 	case 40:
-		return stats ? normalized(stats->pg, stats->totalJudgements) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->pg, stats->totalJudgements) : 0.0;
 	case 41:
-		return stats ? normalized(stats->gr, stats->totalJudgements) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->gr, stats->totalJudgements) : 0.0;
 	case 42:
-		return stats ? normalized(stats->gd, stats->totalJudgements) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->gd, stats->totalJudgements) : 0.0;
 	case 43:
-		return stats ? normalized(stats->bd, stats->totalJudgements) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->bd, stats->totalJudgements) : 0.0;
 	case 44:
-		return stats ? normalized(stats->pr, stats->totalJudgements) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->pr, stats->totalJudgements) : 0.0;
 	case 45:
-		return stats ? normalized(stats->maxCombo, chartPlayableNoteCount(chart)) : 0.0;
+		return (stats != nullptr)
+					 ? normalized(stats->maxCombo, chartPlayableNoteCount(chart)) : 0.0;
 	case 46:
 	case 47:
-		return stats && stats->maxPoints > 0.0 ? stats->exscore / stats->maxPoints : 0.0;
+		return (stats != nullptr) && stats->maxPoints > 0.0 ? stats->exscore / stats->maxPoints : 0.0;
 	default:
 		return 0.0;
 	}
 }
 
 void Lr2SelectDetailState::clearScoreSummaryCache() {
-	for (const CachedScoreSummary& entry : std::as_const(m_scoreSummaryCache)) {
+	for (const CachedScoreSummary& entry : std::as_const(scoreSummaryCache)) {
 		delete entry.object;
 	}
-	m_scoreSummaryCache.clear();
+	scoreSummaryCache.clear();
 }
 
 void Lr2SelectDetailState::ensureScoreSummaryCacheSemantics(bool useBeatorajaSemantics,
 															bool buildScoreOptionIds) {
-	if (m_scoreSummaryCacheSemanticsInitialized
-			&& m_scoreSummaryCacheUseBeatorajaSemantics == useBeatorajaSemantics
-			&& m_scoreSummaryCacheBuildScoreOptionIds == buildScoreOptionIds) {
+	if (scoreSummaryCacheSemanticsInitialized
+			&& scoreSummaryCacheUseBeatorajaSemantics == useBeatorajaSemantics
+			&& scoreSummaryCacheBuildScoreOptionIds == buildScoreOptionIds) {
 		return;
 	}
-	if (m_scoreSummaryCacheSemanticsInitialized) {
+	if (scoreSummaryCacheSemanticsInitialized) {
 		clearScoreSummaryCache();
 	}
-	m_scoreSummaryCacheSemanticsInitialized = true;
-	m_scoreSummaryCacheUseBeatorajaSemantics = useBeatorajaSemantics;
-	m_scoreSummaryCacheBuildScoreOptionIds = buildScoreOptionIds;
+	scoreSummaryCacheSemanticsInitialized = true;
+	scoreSummaryCacheUseBeatorajaSemantics = useBeatorajaSemantics;
+	scoreSummaryCacheBuildScoreOptionIds = buildScoreOptionIds;
 }
 
 bool Lr2SelectDetailState::selectedIdentityMatches(const QString& itemKey,
@@ -1675,13 +1730,13 @@ bool Lr2SelectDetailState::refreshSelectedFromVariantIdentityForIdentifier(const
 											   useBeatorajaSemantics,
 											   buildScoreOptionIds);
 	}
-	const bool difficultyChanged = m_difficultyModel.setRows(difficultyCounts,
+	const bool difficultyChanged = difficultyModelValue.setRows(difficultyCounts,
 															 difficultyLevels,
 															 difficultyLamps,
 															 selectedDifficulty,
 															 scoreSummary->lamp);
 
-	const bool rankingModeChanged = m_selectedRankingMode != rankingMode;
+	const bool rankingModeChanged = selectedRankingMode != rankingMode;
 	rememberSelectedIdentity(itemKey,
 							 targetItemKey,
 							 rankingMode,
@@ -1719,18 +1774,18 @@ void Lr2SelectDetailState::clear() {
 		emit (this->*signal)();
 	};
 
-	setValue(m_scoreGeneration, -1, &Lr2SelectDetailState::scoreGenerationChanged);
-	setValue(m_listGeneration, -1, &Lr2SelectDetailState::listGenerationChanged);
-	setValue(m_item, QVariant(), &Lr2SelectDetailState::itemChanged);
-	setValue(m_chartData, QVariant(), &Lr2SelectDetailState::chartDataChanged);
+	setValue(scoreGenerationValue, -1, &Lr2SelectDetailState::scoreGenerationChanged);
+	setValue(listGenerationValue, -1, &Lr2SelectDetailState::listGenerationChanged);
+	setValue(itemValue, QVariant(), &Lr2SelectDetailState::itemChanged);
+	setValue(chartDataValue, QVariant(), &Lr2SelectDetailState::chartDataChanged);
 	clearSelectedIdentity();
-	const bool hadBestStats = m_summary.bestStatsObject() != nullptr;
-	m_summary.clearValues();
-	if (hadBestStats != (m_summary.bestStatsObject() != nullptr)) {
+	const bool hadBestStats = summaryValue.bestStatsObject() != nullptr;
+	summaryValue.clearValues();
+	if (hadBestStats != (summaryValue.bestStatsObject() != nullptr)) {
 		emit bestStatsChanged();
 	}
-	setValue(m_scoreOptionIds, QVariant(), &Lr2SelectDetailState::scoreOptionIdsChanged);
-	m_difficultyModel.setRows({}, {}, {});
+	setValue(currentScoreOptionIds, QVariant(), &Lr2SelectDetailState::scoreOptionIdsChanged);
+	difficultyModelValue.setRows({}, {}, {});
 	advanceSelectedRevisions(true, true, true, true);
 }
 } // namespace qml::lr2

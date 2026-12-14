@@ -15,16 +15,17 @@
 
 namespace library::backbeat {
 
-BackbeatCatalog::BackbeatCatalog(std::shared_ptr<BackbeatSource> source,
-                                 const std::filesystem::path& databasePath,
-                                 db::SqliteCppDb* modelDatabase,
-                                 db::SqliteCppDb* writeDatabase,
-                                 QObject* parent)
+BackbeatCatalog::BackbeatCatalog(
+  std::shared_ptr<BackbeatSource> sourceArg,
+  const std::filesystem::path& initialDatabasePath,
+  db::SqliteCppDb* initialModelDatabase,
+  db::SqliteCppDb* initialWriteDatabase,
+  QObject* parent)
   : QObject(parent)
-  , source(std::move(source))
-  , databasePath(databasePath)
-  , modelDatabase(modelDatabase)
-  , writeDatabase(writeDatabase)
+  , source(std::move(sourceArg))
+  , databasePath(initialDatabasePath)
+  , modelDatabase(initialModelDatabase)
+  , writeDatabase(initialWriteDatabase)
 {
     threadPool.setMaxThreadCount(1);
     refreshTimer.setInterval(std::chrono::seconds(5));

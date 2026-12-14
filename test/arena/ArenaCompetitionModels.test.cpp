@@ -77,7 +77,7 @@ active(
           arena::LiveActiveStanding{
             .competitionState = state,
             .rank = value ? std::optional{ 1 } : std::nullopt,
-            .telemetry = std::move(value),
+            .telemetry = value,
           },
     };
 }

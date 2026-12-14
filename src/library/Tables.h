@@ -31,16 +31,16 @@ struct Entry
     Q_PROPERTY(QString comment MEMBER comment CONSTANT)
   public:
     QString title;
-    QString artist;
-    QString subtitle;
-    QString subartist;
-    QString md5;
-    QString sha256;
-    QString url;
-    QString urlDiff;
-    QString level;
-    QString comment;
-    QString path;
+    QString artist{};
+    QString subtitle{};
+    QString subartist{};
+    QString md5{};
+    QString sha256{};
+    QString url{};
+    QString urlDiff{};
+    QString level{};
+    QString comment{};
+    QString path{};
     bool exactPath = false;
 };
 
@@ -50,11 +50,11 @@ struct Level
     Q_PROPERTY(QString name MEMBER name CONSTANT)
     Q_PROPERTY(QVariantList entries READ getEntries CONSTANT)
   public:
-    db::SqliteCppDb* db;
+    db::SqliteCppDb* db{};
     QString name;
-    QList<Entry> entries;
+    QList<Entry> entries{};
     // for searching
-    QHash<QString, Entry> entriesById;
+    QHash<QString, Entry> entriesById{};
     void addEntry(Entry entry);
     auto getEntries() const -> QVariantList;
     Q_INVOKABLE QVariantList loadCharts() const;
@@ -86,15 +86,15 @@ struct Course
     Q_PROPERTY(QString identifier READ getIdentifier STORED false CONSTANT)
     Q_PROPERTY(QString unavailableReason MEMBER unavailableReason CONSTANT)
   public:
-    db::SqliteCppDb* db;
-    QString name;
-    QString originalUrl;
-    QStringList md5s;
-    QList<Trophy> trophies;
-    QStringList constraints;
-    QStringList sha256s;
-    QStringList paths;
-    QString unavailableReason;
+    db::SqliteCppDb* db{};
+    QString name{};
+    QString originalUrl{};
+    QStringList md5s{};
+    QList<Trophy> trophies{};
+    QStringList constraints{};
+    QStringList sha256s{};
+    QStringList paths{};
+    QString unavailableReason{};
     auto getTrophies() const -> QVariantList;
     auto getChartIds() const -> QStringList;
     auto getIdentifier() const -> QString;
@@ -142,12 +142,12 @@ struct Table
     Q_PROPERTY(QString identifier READ getIdentifier CONSTANT)
 
   public:
-    QString name;
-    QString tag;
-    QVariant keymode;
-    QString symbol;
-    QList<Level> levels;
-    QList<QList<Course>> courses;
+    QString name{};
+    QString tag{};
+    QVariant keymode{};
+    QString symbol{};
+    QList<Level> levels{};
+    QList<QList<Course>> courses{};
     QUrl url;
     Status status{ Loading };
     bool managedExternally = false;
@@ -188,9 +188,9 @@ class Tables final : public QAbstractListModel
     auto findTable(const Table& table) const -> const Table*;
 
   public:
-    explicit Tables(QNetworkAccessManager* networkManager,
-                    const QDir& tableLocation,
-                    db::SqliteCppDb* db,
+    explicit Tables(QNetworkAccessManager* initialNetworkManager,
+                    const QDir& initialTableLocation,
+                    db::SqliteCppDb* dbArg,
                     QObject* parent = nullptr);
     ~Tables() override;
     auto rowCount(const QModelIndex& parent) const -> int override;
@@ -231,7 +231,7 @@ class Tables final : public QAbstractListModel
      * @note The editable model excludes externally managed collections.
      */
     Q_INVOKABLE QVariantList getList();
-    void setExternalTables(QList<Table> tables);
+    void setExternalTables(QList<Table> updated);
     /**
      * @brief Searches for a chart across downloaded and externally managed
      * tables.

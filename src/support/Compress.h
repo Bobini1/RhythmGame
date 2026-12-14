@@ -9,6 +9,7 @@
 #include <QIODevice>
 #include <zstd.h>
 #include <stdexcept>
+#include <utility>
 
 namespace support {
 
@@ -21,17 +22,19 @@ compress(const T& data) -> QByteArray
     auto stream = QDataStream{ &buffer, QIODevice::WriteOnly };
     stream << data;
     auto compressedBuffer = QByteArray{};
-    compressedBuffer.resize(ZSTD_compressBound(buffer.size()));
-    auto compressedSize = ZSTD_compress(compressedBuffer.data(),
-                                        compressedBuffer.size(),
-                                        buffer.data(),
-                                        buffer.size(),
-                                        1);
+    compressedBuffer.resize(static_cast<qsizetype>(
+      ZSTD_compressBound(static_cast<std::size_t>(buffer.size()))));
+    auto compressedSize =
+      ZSTD_compress(compressedBuffer.data(),
+                    static_cast<std::size_t>(compressedBuffer.size()),
+                    buffer.data(),
+                    static_cast<std::size_t>(buffer.size()),
+                    1);
     if (ZSTD_isError(compressedSize)) {
         const auto* error = ZSTD_getErrorName(compressedSize);
         throw std::runtime_error{ "Failed to compress data: "s + error };
     }
-    return compressedBuffer.left(compressedSize);
+    return compressedBuffer.left(static_cast<qsizetype>(compressedSize));
 }
 
 template<typename T>
@@ -40,21 +43,23 @@ decompress(QByteArray data, T& out)
 {
     using namespace std::string_literals;
     auto decompressedBuffer = QByteArray{};
-    auto decompressedSize = ZSTD_getFrameContentSize(data.data(), data.size());
+    auto decompressedSize = ZSTD_getFrameContentSize(
+      data.data(), static_cast<std::size_t>(data.size()));
     if (ZSTD_isError(decompressedSize)) {
         const auto* error = ZSTD_getErrorName(decompressedSize);
         throw std::runtime_error{ "Failed to decompress data: "s + error };
     }
-    decompressedBuffer.resize(decompressedSize);
-    decompressedSize = ZSTD_decompress(decompressedBuffer.data(),
-                                       decompressedBuffer.size(),
-                                       data.data(),
-                                       data.size());
+    decompressedBuffer.resize(static_cast<qsizetype>(decompressedSize));
+    decompressedSize =
+      ZSTD_decompress(decompressedBuffer.data(),
+                      static_cast<std::size_t>(decompressedBuffer.size()),
+                      data.data(),
+                      static_cast<std::size_t>(data.size()));
     if (ZSTD_isError(decompressedSize)) {
         const auto* error = ZSTD_getErrorName(decompressedSize);
         throw std::runtime_error{ "Failed to decompress data: "s + error };
     }
-    decompressedBuffer.resize(decompressedSize);
+    decompressedBuffer.resize(static_cast<qsizetype>(decompressedSize));
     auto stream = QDataStream{ &decompressedBuffer, QIODevice::ReadOnly };
     stream >> out;
 }
@@ -64,7 +69,7 @@ T
 decompress(QByteArray data)
 {
     T t;
-    decompress(data, t);
+    decompress(std::move(data), t);
     return t;
 }
 

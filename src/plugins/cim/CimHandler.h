@@ -16,8 +16,8 @@ class CimHandler : public QImageIOHandler
     static bool canRead(QIODevice* device);
 
   private:
-    QRect m_clipRect;
-    QRect m_scaledClipRect;
+    QRect clipRect;
+    QRect scaledClipRect;
 };
 
 #endif // RHYTHMGAME_CIMHANDLER_H

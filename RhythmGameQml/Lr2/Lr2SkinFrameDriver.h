@@ -69,17 +69,17 @@ private:
     void setCurrentFps(int value);
     void reconnectFrameAnimation();
 
-    QPointer<Lr2SkinClock> m_clock;
-    QPointer<QObject> m_frameAnimation;
-    QMetaObject::Connection m_frameAnimationConnection;
-    QPointer<Lr2GameplayFrameState> m_gameplayFrameState;
-    QPointer<Lr2SelectVisualState> m_selectVisualState;
-    bool m_gameplayScreen = false;
-    bool m_gameplayStartupPending = false;
-    bool m_clockRestartPending = false;
-    int m_currentFps = 0;
-    int m_fpsSampleIntervalMs = 250;
-    qint64 m_lastFpsSampleMs = 0;
-    int m_framesSinceFpsSample = 0;
+    QPointer<Lr2SkinClock> clockValue;
+    QPointer<QObject> frameAnimationValue;
+    QMetaObject::Connection frameAnimationConnection;
+    QPointer<Lr2GameplayFrameState> gameplayFrameStateValue;
+    QPointer<Lr2SelectVisualState> selectVisualStateValue;
+    bool gameplayScreenValue = false;
+    bool gameplayStartupPendingValue = false;
+    bool clockRestartPending = false;
+    int currentCurrentFps = 0;
+    int currentFpsSampleIntervalMs = 250;
+    qint64 lastFpsSampleMs = 0;
+    int framesSinceFpsSample = 0;
 };
 } // namespace qml::lr2

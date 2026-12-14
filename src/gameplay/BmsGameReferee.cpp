@@ -25,25 +25,26 @@ keyToGameplayColumn(input::BmsKey key) -> int
 
 gameplay::BmsGameReferee::BmsGameReferee(
   std::array<std::vector<charts::BmsNotesData::Note>,
-             charts::BmsNotesData::columnNumber> notes,
+             charts::BmsNotesData::columnNumber> initialNotes,
   const std::vector<std::pair<charts::BmsNotesData::Time, uint64_t>>& bgmNotes,
-  std::vector<charts::BmsNotesData::BpmChangeValues> bpmChanges,
-  std::vector<charts::BmsNotesData::SpeedChange> speedChanges,
-  std::shared_ptr<audio::Sound> mineHitSound,
-  BmsLiveScore* score,
-  std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>> sounds,
-  rules::HitRules hitRules)
-  : bpmChanges(std::move(bpmChanges))
-  , speedChanges(std::move(speedChanges))
-  , sounds(std::move(sounds))
-  , hitRules(std::move(hitRules))
-  , score(score)
-  , mineHitSound(std::move(mineHitSound))
+  std::vector<charts::BmsNotesData::BpmChangeValues> initialBpmChanges,
+  std::vector<charts::BmsNotesData::SpeedChange> initialSpeedChanges,
+  std::shared_ptr<audio::Sound> initialMineHitSound,
+  BmsLiveScore* initialScore,
+  std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>> initialSounds,
+  rules::HitRules initialHitRules)
+  : bpmChanges(std::move(initialBpmChanges))
+  , speedChanges(std::move(initialSpeedChanges))
+  , sounds(std::move(initialSounds))
+  , hitRules(std::move(initialHitRules))
+  , score(initialScore)
+  , mineHitSound(std::move(initialMineHitSound))
 {
-    for (int i = 0; i < charts::BmsNotesData::columnNumber; i++) {
+    for (std::size_t i = 0; i < charts::BmsNotesData::columnNumber; i++) {
         for (const auto& [index, note] :
-             std::ranges::views::enumerate(notes[i])) {
-            addNote(this->notes[i], this->mines[i], note, index);
+             std::ranges::views::enumerate(initialNotes[i])) {
+            addNote(
+              this->notes[i], this->mines[i], note, static_cast<int>(index));
         }
     }
     for (const auto& bgmNote : bgmNotes) {
@@ -134,15 +135,17 @@ gameplay::BmsGameReferee::update(std::chrono::nanoseconds offsetFromStart,
         currentBgms = {};
     }
     auto events = std::vector<HitEvent>{};
-    for (auto columnIndex = 0; columnIndex < notes.size(); columnIndex++) {
+    for (std::size_t columnIndex = 0; columnIndex < notes.size();
+         columnIndex++) {
         auto& column = notes[columnIndex];
-        std::ranges::copy(
-          hitRules.processMisses(column, columnIndex, offsetFromStart),
-          std::back_inserter(events));
+        std::ranges::copy(hitRules.processMisses(column,
+                                                 static_cast<int>(columnIndex),
+                                                 offsetFromStart),
+                          std::back_inserter(events));
         std::ranges::copy(hitRules.processMines(mines[columnIndex],
-                                                columnIndex,
+                                                static_cast<int>(columnIndex),
                                                 offsetFromStart,
-                                                pressedState[columnIndex],
+                                                pressedState[columnIndex] != 0,
                                                 mineHitSound.get(),
                                                 column),
                           std::back_inserter(events));
@@ -166,18 +169,15 @@ gameplay::BmsGameReferee::update(std::chrono::nanoseconds offsetFromStart,
             break;
         }
     }
-    currentBgms = currentBgms.subspan(played);
+    currentBgms = currentBgms.subspan(static_cast<std::size_t>(played));
 }
 auto
 gameplay::BmsGameReferee::getBpm(std::chrono::nanoseconds offsetFromStart) const
   -> charts::BmsNotesData::BpmChangeValues
 {
-    auto bpmChange = std::upper_bound(
-      bpmChanges.begin(),
-      bpmChanges.end(),
-      offsetFromStart,
-      [](const std::chrono::nanoseconds& offset, const auto& change) {
-          return offset < change.timestamp.timestamp;
+    auto bpmChange = std::ranges::upper_bound(
+      bpmChanges, offsetFromStart, {}, [](const auto& change) {
+          return change.timestamp.timestamp;
       });
     if (bpmChange == bpmChanges.begin()) {
         return *bpmChange;
@@ -193,24 +193,27 @@ gameplay::BmsGameReferee::passPressed(std::chrono::nanoseconds offsetFromStart,
     if (keyIndex < 0 || keyIndex >= inputKeyCount) {
         return;
     }
-    auto columnIndex = keyToGameplayColumn(key);
-    if (columnIndex < 0 || columnIndex >= charts::BmsNotesData::columnNumber) {
+    const auto columnIndex = keyToGameplayColumn(key);
+    if (columnIndex < 0 ||
+        columnIndex >= static_cast<int>(charts::BmsNotesData::columnNumber)) {
         return;
     }
-    if (pressedKeys[keyIndex]) {
+    const auto lane = static_cast<std::size_t>(columnIndex);
+    if (pressedKeys[static_cast<std::size_t>(keyIndex)]) {
         return;
     }
     // Live input can arrive between frame updates. Settle earlier mines
     // while the lane still has its previous pressed state.
-    if (!mines[columnIndex].empty())
+    if (!mines[lane].empty()) {
         update(offsetFromStart);
-    pressedKeys[keyIndex] = true;
-    pressedState[columnIndex]++;
-    for (const auto& hit : hitRules.press(notes[columnIndex],
+    }
+    pressedKeys[static_cast<std::size_t>(keyIndex)] = true;
+    pressedState[lane]++;
+    for (const auto& hit : hitRules.press(notes[lane],
                                           columnIndex,
                                           offsetFromStart,
                                           key,
-                                          mines[columnIndex],
+                                          mines[lane],
                                           mineHitSound.get())) {
         score->addHit(hit);
     }
@@ -242,17 +245,20 @@ gameplay::BmsGameReferee::passReleased(std::chrono::nanoseconds offsetFromStart,
     if (keyIndex < 0 || keyIndex >= inputKeyCount) {
         return;
     }
-    auto columnIndex = keyToGameplayColumn(key);
-    if (columnIndex < 0 || columnIndex >= charts::BmsNotesData::columnNumber) {
+    const auto columnIndex = keyToGameplayColumn(key);
+    if (columnIndex < 0 ||
+        columnIndex >= static_cast<int>(charts::BmsNotesData::columnNumber)) {
         return;
     }
-    if (!pressedKeys[keyIndex]) {
+    const auto lane = static_cast<std::size_t>(columnIndex);
+    if (!pressedKeys[static_cast<std::size_t>(keyIndex)]) {
         return;
     }
-    if (!mines[columnIndex].empty())
+    if (!mines[lane].empty()) {
         update(offsetFromStart);
-    pressedKeys[keyIndex] = false;
-    pressedState[columnIndex] = std::max(0, pressedState[columnIndex] - 1);
+    }
+    pressedKeys[static_cast<std::size_t>(keyIndex)] = false;
+    pressedState[lane] = std::max(0, pressedState[lane] - 1);
     score->addHit(
-      hitRules.release(notes[columnIndex], columnIndex, offsetFromStart, key));
+      hitRules.release(notes[lane], columnIndex, offsetFromStart, key));
 }

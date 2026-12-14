@@ -9,51 +9,52 @@
 #include <QDateTime>
 
 namespace gameplay {
-BmsLiveScore::BmsLiveScore(int normalNoteCount,
-                           int scratchCount,
-                           int lnCount,
-                           int bssCount,
-                           int mineCount,
-                           int maxHits,
-                           double maxHitValue,
-                           QList<rules::BmsGauge*> gauges,
-                           QList<qint64> randomSequence,
-                           profiles::NoteOrderAlgorithm noteOrderAlgorithm,
-                           profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
-                           profiles::DpOptions dpOptions,
-                           QList<int> permutation,
-                           uint64_t seed,
-                           int64_t length,
-                           QString sha256,
-                           QString md5,
-                           charts::ChartData::Keymode keymode,
-                           int64_t savedTimestamp,
-                           QString guid,
-                           scores::BmsScore::SubmissionState submissionState,
-                           QObject* parent)
+BmsLiveScore::BmsLiveScore(
+  int initialNormalNoteCount,
+  int initialScratchCount,
+  int initialLnCount,
+  int initialBssCount,
+  int initialMineCount,
+  int initialMaxHits,
+  double initialMaxHitValue,
+  QList<rules::BmsGauge*> initialGauges,
+  QList<qint64> initialRandomSequence,
+  profiles::NoteOrderAlgorithm initialNoteOrderAlgorithm,
+  profiles::NoteOrderAlgorithm initialNoteOrderAlgorithmP2,
+  profiles::DpOptions initialDpOptions,
+  QList<int> initialPermutation,
+  uint64_t seed,
+  int64_t initialLength,
+  QString initialSha256,
+  QString initialMd5,
+  charts::ChartData::Keymode initialKeymode,
+  int64_t initialSavedTimestamp,
+  QString initialGuid,
+  scores::BmsScore::SubmissionState initialSubmissionState,
+  QObject* parent)
   : QObject(parent)
-  , maxHitValue(maxHitValue)
-  , maxPoints(maxHitValue * maxHits)
-  , mineCount(mineCount)
-  , normalNoteCount(normalNoteCount)
-  , scratchCount(scratchCount)
-  , lnCount(lnCount)
-  , bssCount(bssCount)
-  , maxHits(maxHits)
-  , gauges(std::move(gauges))
-  , randomSequence(std::move(randomSequence))
-  , noteOrderAlgorithm(noteOrderAlgorithm)
-  , noteOrderAlgorithmP2(noteOrderAlgorithmP2)
-  , dpOptions(dpOptions)
-  , permutation(std::move(permutation))
-  , sha256(std::move(sha256))
-  , md5(std::move(md5))
-  , keymode(keymode)
-  , guid(std::move(guid))
+  , maxHitValue(initialMaxHitValue)
+  , maxPoints(initialMaxHitValue * initialMaxHits)
+  , mineCount(initialMineCount)
+  , normalNoteCount(initialNormalNoteCount)
+  , scratchCount(initialScratchCount)
+  , lnCount(initialLnCount)
+  , bssCount(initialBssCount)
+  , maxHits(initialMaxHits)
+  , gauges(std::move(initialGauges))
+  , randomSequence(std::move(initialRandomSequence))
+  , noteOrderAlgorithm(initialNoteOrderAlgorithm)
+  , noteOrderAlgorithmP2(initialNoteOrderAlgorithmP2)
+  , dpOptions(initialDpOptions)
+  , permutation(std::move(initialPermutation))
+  , sha256(std::move(initialSha256))
+  , md5(std::move(initialMd5))
+  , guid(std::move(initialGuid))
+  , keymode(initialKeymode)
   , randomSeed(seed)
-  , length(length)
-  , savedTimestamp(savedTimestamp)
-  , submissionState(submissionState)
+  , length(initialLength)
+  , savedTimestamp(initialSavedTimestamp)
+  , submissionState(initialSubmissionState)
 {
     for (auto* gauge : this->gauges) {
         gauge->setParent(this);
@@ -184,39 +185,40 @@ BmsLiveScore::addHit(const HitEvent& tap)
         emit hit(tap);
         return;
     }
-    if (auto points = tap.getPointsOptional();
-        tap.getNoteRemoved() && points &&
-        points->getJudgement() <= Judgement::Perfect) {
+    if (auto hitPoints = tap.getPointsOptional();
+        tap.getNoteRemoved() && hitPoints &&
+        hitPoints->getJudgement() <= Judgement::Perfect) {
         maxPointsNow += maxHitValue;
         if (maxHitValue != 0.0) [[likely]] {
             emit maxPointsNowChanged();
         }
     }
-    const auto points = tap.getPointsOptional();
-    judgementCounts.addJudgement(points->getJudgement());
-    switch (points->getJudgement()) {
+    const auto hitPoints = tap.getPointsOptional();
+    judgementCounts.addJudgement(hitPoints->getJudgement());
+    switch (hitPoints->getJudgement()) {
         case Judgement::Poor:
             resetCombo();
-            this->points += points->getValue();
-            if (points->getValue() != 0) {
+            this->points += hitPoints->getValue();
+            if (hitPoints->getValue() != 0) {
                 emit pointsChanged();
             }
             for (auto* gauge : gauges) {
                 gauge->addHit(
                   std::chrono::nanoseconds(tap.getOffsetFromStart()),
-                  std::chrono::nanoseconds(points->getDeviation()),
+                  std::chrono::nanoseconds(hitPoints->getDeviation()),
                   Judgement::Poor);
             }
             break;
         case Judgement::MineHit:
             // OpenLR2 includes mines in the POOR total without breaking
             // combo or charging the regular empty-POOR gauge penalty.
-            if (keymode != charts::ChartData::Keymode::K9)
+            if (keymode != charts::ChartData::Keymode::K9) {
                 judgementCounts.addJudgement(Judgement::EmptyPoor);
+            }
             for (auto* gauge : gauges) {
                 gauge->addMineHit(
                   std::chrono::nanoseconds(tap.getOffsetFromStart()),
-                  points->getValue());
+                  hitPoints->getValue());
             }
             ++mineHits;
             emit mineHitsChanged();
@@ -225,15 +227,15 @@ BmsLiveScore::addHit(const HitEvent& tap)
         case Judgement::LnEndSkip:
             break;
         default:
-            this->points += points->getValue();
-            auto judgement = points->getJudgement();
+            this->points += hitPoints->getValue();
+            auto judgement = hitPoints->getJudgement();
             for (auto* gauge : gauges) {
                 gauge->addHit(
                   std::chrono::nanoseconds(tap.getOffsetFromStart()),
-                  std::chrono::nanoseconds(points->getDeviation()),
+                  std::chrono::nanoseconds(hitPoints->getDeviation()),
                   judgement);
             }
-            if (points->getValue() != 0.0) {
+            if (hitPoints->getValue() != 0.0) {
                 emit pointsChanged();
             }
             if (judgement == Judgement::Bad ||
@@ -252,9 +254,9 @@ JudgementCounts::JudgementCounts(QObject* parent)
 {
 }
 auto
-JudgementCounts::rowCount(const QModelIndex& parent) const -> int
+JudgementCounts::rowCount(const QModelIndex& /*parent*/) const -> int
 {
-    return judgementCounts.size();
+    return static_cast<int>(judgementCounts.size());
 }
 QHash<int, QByteArray>
 JudgementCounts::roleNames() const
@@ -346,7 +348,8 @@ BmsLiveScore::getResult() const -> std::unique_ptr<scores::BmsResult>
       mineHitsSize,
       points,
       maxCombo,
-      savedTimestamp ? savedTimestamp : QDateTime::currentSecsSinceEpoch(),
+      (savedTimestamp != 0) ? savedTimestamp
+                            : QDateTime::currentSecsSinceEpoch(),
       length,
       randomSequence,
       randomSeed,

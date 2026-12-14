@@ -21,7 +21,7 @@ nameRecord(const QByteArray& name) -> QByteArray
 {
     const auto paddedSize = (name.size() + 4) / 4 * 4;
     QByteArray record(4 + 2 * paddedSize, '\0');
-    put<quint16>(record, 0, paddedSize / 4);
+    put<quint16>(record, 0, static_cast<unsigned short>(paddedSize / 4));
     record.replace(4, name.size(), name.toUpper());
     record.replace(4 + paddedSize, name.size(), name);
     return record;
@@ -36,60 +36,70 @@ struct Archive
     QByteArray directories = QByteArray(16, '\0');
     QByteArray payload;
 
-    explicit Archive(int version = 5, QByteArray contents = "ABC")
-      : version(version)
-      , header(version <= 3 ? 24 : 28, '\0')
-      , files(version == 1 ? 40 : 44, '\0')
+    explicit Archive(int initialVersion = 5, QByteArray contents = "ABC")
+      : version(initialVersion)
+      , header(initialVersion <= 3 ? 24 : 28, '\0')
+      , files(initialVersion == 1 ? 40 : 44, '\0')
       , payload(std::move(contents))
     {
         put<quint16>(header, 0, 0x5844);
-        put<quint16>(header, 2, version);
-        put<quint32>(header, 8, header.size());
-        put<quint32>(files, 36, payload.size());
-        if (version >= 2)
+        put<quint16>(header, 2, static_cast<unsigned short>(initialVersion));
+        put<quint32>(header, 8, static_cast<unsigned int>(header.size()));
+        put<quint32>(files, 36, static_cast<unsigned int>(payload.size()));
+        if (initialVersion >= 2) {
             put<quint32>(files, 40, 0xffffffff);
+        }
         put<quint32>(directories, 0, 0xffffffff);
         put<quint32>(directories, 4, 0xffffffff);
         put<quint32>(directories, 8, 1);
     }
 
-    void compress(QByteArray stream, quint32 outputSize)
+    void compress(const QByteArray& stream, quint32 outputSize)
     {
         payload = QByteArray(9, '\0') + stream;
         put<quint32>(payload, 0, outputSize);
-        put<quint32>(payload, 4, payload.size());
-        payload[8] = char(0xff);
+        put<quint32>(payload, 4, static_cast<unsigned int>(payload.size()));
+        payload[8] = static_cast<char>(0xff);
         put<quint32>(files, 36, outputSize);
-        put<quint32>(files, 40, payload.size());
+        put<quint32>(files, 40, static_cast<unsigned int>(payload.size()));
     }
 
-    auto encode(std::function<void(QByteArray&)> alterHeader = {}) const
+    auto encode(const std::function<void(QByteArray&)>& alterHeader = {}) const
       -> QByteArray
     {
         auto head = header;
         auto body = payload;
         auto tables = names + files + directories;
-        put<quint32>(head, 4, tables.size());
-        put<quint32>(head, 12, head.size() + body.size());
-        put<quint32>(head, 16, names.size());
-        put<quint32>(head, 20, names.size() + files.size());
-        if (alterHeader)
+        put<quint32>(head, 4, static_cast<unsigned int>(tables.size()));
+        put<quint32>(
+          head, 12, static_cast<unsigned int>(head.size() + body.size()));
+        put<quint32>(head, 16, static_cast<unsigned int>(names.size()));
+        put<quint32>(
+          head, 20, static_cast<unsigned int>(names.size() + files.size()));
+        if (alterHeader) {
             alterHeader(head);
+        }
         const std::array<quint8, 12> key = {
             0x55, 0xaa, 0x20, 0x55, 0x55, 0x06,
             0x55, 0xaa, 0x55, 0xd5, 0x7c, 0x66
         };
         auto encrypt = [&](QByteArray& bytes, quint32 offset) {
-            for (qsizetype i = 0; i < bytes.size(); ++i)
-                bytes[i] = char(quint8(bytes[i]) ^
-                                (version <= 2 ? 0xff : key[(offset + i) % 12]));
+            for (qsizetype i = 0; i < bytes.size(); ++i) {
+                bytes[i] = static_cast<char>(
+                  static_cast<quint8>(bytes[i]) ^
+                  (version <= 2
+                     ? 0xff
+                     : key[static_cast<std::size_t>((offset + i) % 12)]));
+            }
         };
-        encrypt(tables, version == 5 ? 0 : head.size() + body.size());
+        encrypt(tables,
+                version == 5 ? 0
+                             : static_cast<quint32>(head.size() + body.size()));
         encrypt(body,
                 version == 5 ? qFromLittleEndian<quint32>(
                                  files.constData() + files.size() -
                                  (version == 1 ? 40 : 44) + 36)
-                             : head.size());
+                             : static_cast<quint32>(head.size()));
         encrypt(head, 0);
         return head + body + tables;
     }
@@ -113,12 +123,12 @@ TEST_CASE("DXA reads all supported versions and empty files", "[dxa]")
 {
     for (int version = 1; version <= 5; ++version) {
         CAPTURE(version);
-        for (const QByteArray content : { QByteArray("ABC"), QByteArray{} }) {
+        for (const QByteArray& content : { QByteArray("ABC"), QByteArray{} }) {
             const auto result = read(Archive(version, content).encode());
             REQUIRE(result.size() == 1);
             const auto& entry = result.at("image.bin");
             CHECK(QByteArray(reinterpret_cast<const char*>(entry.data.get()),
-                             entry.size) == content);
+                             static_cast<qsizetype>(entry.size)) == content);
         }
     }
 }
@@ -189,9 +199,9 @@ TEST_CASE("DXA validates compressed streams before decoding", "[dxa]")
         REQUIRE(result.size() == 1);
         const auto& entry = result.at("image.bin");
         CHECK(QByteArray(reinterpret_cast<const char*>(entry.data.get()),
-                         entry.size) == "ABCABCABC");
+                         static_cast<qsizetype>(entry.size)) == "ABCABCABC");
     }
-    for (const QByteArray stream : {
+    for (const QByteArray& stream : {
            QByteArray::fromHex("ff"),       // Missing opcode.
            QByteArray::fromHex("ff00"),     // Missing distance.
            QByteArray::fromHex("ff0000"),   // Reference before output.
@@ -217,7 +227,8 @@ TEST_CASE("DXA preserves nested directory paths", "[dxa]")
     auto directory = QByteArray(44, '\0');
     put<quint32>(directory, 4, 0x10);
     put<quint32>(directory, 32, 16);
-    put<quint32>(archive.files, 0, nestedName.size());
+    put<quint32>(
+      archive.files, 0, static_cast<unsigned int>(nestedName.size()));
     archive.files.prepend(directory);
     auto child = QByteArray(16, '\0');
     put<quint32>(child, 8, 1);

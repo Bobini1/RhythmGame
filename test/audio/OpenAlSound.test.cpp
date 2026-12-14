@@ -4,7 +4,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "../findTestAssetsFolder.h"
+#include "findTestAssetsFolder.h"
 #include "audio/AudioPlayer.h"
 #include "audio/NormalSoundBuffer.h"
 #include "audio/NormalSound.h"
@@ -30,8 +30,9 @@ TEST_CASE("Chart sounds only occupy the mixer during playback",
     char name[] = "RhythmGame_test";
     char* argv[] = { name, nullptr };
     std::optional<QCoreApplication> application;
-    if (!QCoreApplication::instance())
+    if (QCoreApplication::instance() == nullptr) {
         application.emplace(argc, argv);
+    }
 
     qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
     audio::AudioEngine engine;
@@ -43,8 +44,9 @@ TEST_CASE("Chart sounds only occupy the mixer during playback",
         const auto& input =
           engine.getEngine()->nodeGraph.endpoint.pInputBuses[0];
         size_t count = 0;
-        for (auto* bus = input.head.pNext; bus; bus = bus->pNext)
+        for (auto* bus = input.head.pNext; bus; bus = bus->pNext) {
             ++count;
+        }
         return count;
     };
     audio::NormalSound first(&engine, buffer);
@@ -98,12 +100,18 @@ TEST_CASE("Selecting JACK preserves playback with or without a server",
 {
     qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
     audio::AudioEngine engine;
-    if (!engine.getBackendNames().contains("JACK"))
+    if (!engine.getBackendNames().contains("JACK")) {
         SKIP("JACK is disabled in this build");
+    }
 
     auto* mixer = engine.getEngine();
-    const auto config = ma_waveform_config_init(
-      ma_format_f32, 2, engine.getSampleRate(), ma_waveform_type_sine, 0, 440);
+    const auto config =
+      ma_waveform_config_init(ma_format_f32,
+                              2,
+                              static_cast<ma_uint32>(engine.getSampleRate()),
+                              ma_waveform_type_sine,
+                              0,
+                              440);
     ma_waveform silence{};
     REQUIRE(ma_waveform_init(&config, &silence) == MA_SUCCESS);
     const auto freeWaveform =
@@ -265,10 +273,11 @@ TEST_CASE("AudioPlayer accepts local URLs and clears playback on source reset",
         CHECK(player.getLength() > 0);
         player.play();
         REQUIRE(player.isPlaying());
-        if (reset)
+        if (reset) {
             player.resetSource();
-        else
+        } else {
             player.setSource({});
+        }
         CHECK_FALSE(player.isPlaying());
         CHECK_FALSE(player.property("loaded").toBool());
         CHECK(player.getLength() == 0);

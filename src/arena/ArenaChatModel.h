@@ -35,7 +35,7 @@ class ArenaChatModel : public QAbstractListModel
     [[nodiscard]] auto containsMessage(QStringView messageId) const -> bool;
     [[nodiscard]] auto upsert(ChatMessage message) -> bool;
     [[nodiscard]] auto remove(QStringView messageId) -> bool;
-    void setSelfMemberId(QString memberId);
+    void setSelfMemberId(const QString& memberId);
     void resetSelfMemberIds();
     void clear();
 
@@ -45,9 +45,9 @@ class ArenaChatModel : public QAbstractListModel
   private:
     [[nodiscard]] auto isSelf(const ChatMessage& message) const -> bool;
 
-    QVector<ChatMessage> m_messages{};
-    QSet<QString> m_selfMemberIds{};
-    QString m_roomId{};
+    QVector<ChatMessage> currentMessages{};
+    QSet<QString> selfMemberIds{};
+    QString roomIdValue{};
 };
 
 } // namespace arena

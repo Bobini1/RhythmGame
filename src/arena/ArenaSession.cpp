@@ -422,68 +422,68 @@ ArenaSession::ArenaSession(ArenaTransport* transport,
                            ArenaGameplaySource* gameplaySource,
                            QObject* parent)
   : QObject(parent)
-  , m_transport(transport)
-  , m_identityProvider(identityProvider)
-  , m_scheduler(scheduler)
-  , m_inventorySource(inventorySource)
-  , m_roundLoader(roundLoader)
-  , m_gameplaySource(gameplaySource)
-  , m_endpoint(std::move(endpoint))
-  , m_clientVersion(std::move(clientVersion))
-  , m_rooms(this)
-  , m_members(this)
-  , m_chat(this)
-  , m_availability(this)
-  , m_liveStandings(this)
-  , m_lastResult(this)
-  , m_presentedResult(this)
-  , m_opponentTarget(this)
-  , m_lastLoggedIn(identityProvider != nullptr && identityProvider->loggedIn())
+  , transportValue(transport)
+  , identityProviderValue(identityProvider)
+  , schedulerValue(scheduler)
+  , inventorySourceValue(inventorySource)
+  , roundLoaderValue(roundLoader)
+  , gameplaySourceValue(gameplaySource)
+  , endpointValue(std::move(endpoint))
+  , clientVersionValue(std::move(clientVersion))
+  , rooms(this)
+  , currentMembers(this)
+  , chat(this)
+  , availabilityValue(this)
+  , currentLiveStandings(this)
+  , lastResultValue(this)
+  , presentedResultValue(this)
+  , opponentTargetValue(this)
+  , lastLoggedIn(identityProvider != nullptr && identityProvider->loggedIn())
 {
-    Q_ASSERT(m_transport != nullptr);
-    Q_ASSERT(m_identityProvider != nullptr);
-    Q_ASSERT(m_scheduler != nullptr);
-    Q_ASSERT(m_endpoint.isValid());
-    Q_ASSERT(m_endpoint.scheme() == QStringLiteral("ws") ||
-             m_endpoint.scheme() == QStringLiteral("wss"));
+    Q_ASSERT(transportValue != nullptr);
+    Q_ASSERT(identityProviderValue != nullptr);
+    Q_ASSERT(schedulerValue != nullptr);
+    Q_ASSERT(endpointValue.isValid());
+    Q_ASSERT(endpointValue.scheme() == QStringLiteral("ws") ||
+             endpointValue.scheme() == QStringLiteral("wss"));
 
-    connect(m_transport,
+    connect(transportValue,
             &ArenaTransport::connected,
             this,
             &ArenaSession::handleConnected);
-    connect(m_transport,
+    connect(transportValue,
             &ArenaTransport::disconnected,
             this,
             &ArenaSession::handleDisconnected);
-    connect(m_transport,
+    connect(transportValue,
             &ArenaTransport::transportError,
             this,
             &ArenaSession::handleTransportError);
-    connect(m_transport,
+    connect(transportValue,
             &ArenaTransport::textReceived,
             this,
             &ArenaSession::handleText);
-    connect(m_transport,
+    connect(transportValue,
             &ArenaTransport::binaryReceived,
             this,
             &ArenaSession::handleBinary);
-    connect(m_identityProvider,
+    connect(identityProviderValue,
             &ArenaIdentityProvider::ticketReady,
             this,
             &ArenaSession::handleTicketReady);
-    connect(m_identityProvider,
+    connect(identityProviderValue,
             &ArenaIdentityProvider::ticketFailed,
             this,
             &ArenaSession::handleTicketFailure);
-    connect(m_identityProvider,
+    connect(identityProviderValue,
             &ArenaIdentityProvider::activeProfileChanged,
             this,
             &ArenaSession::handleActiveProfileChanged);
-    connect(m_identityProvider,
+    connect(identityProviderValue,
             &ArenaIdentityProvider::loginStateChanged,
             this,
             &ArenaSession::handleLoginStateChanged);
-    connect(&m_availability, &ArenaAvailabilityIndex::changed, this, [this] {
+    connect(&availabilityValue, &ArenaAvailabilityIndex::changed, this, [this] {
         emit availabilityChanged();
         emit selectionChanged();
         emit readyChanged();
@@ -493,57 +493,57 @@ ArenaSession::ArenaSession(ArenaTransport* transport,
             this,
             &ArenaSession::selectedByDisplayNameChanged);
     const auto notifySelectedByDisplayName = [this] {
-        if (!m_selectedByMemberId.isEmpty()) {
+        if (!selectedByMemberIdValue.isEmpty()) {
             emit selectedByDisplayNameChanged();
         }
     };
-    connect(&m_members,
+    connect(&currentMembers,
             &QAbstractItemModel::modelReset,
             this,
             notifySelectedByDisplayName);
-    connect(&m_members,
+    connect(&currentMembers,
             &QAbstractItemModel::rowsInserted,
             this,
             notifySelectedByDisplayName);
-    connect(&m_members,
+    connect(&currentMembers,
             &QAbstractItemModel::rowsRemoved,
             this,
             notifySelectedByDisplayName);
     connect(
-      &m_members,
+      &currentMembers,
       &QAbstractItemModel::dataChanged,
       this,
       [this](const QModelIndex&, const QModelIndex&, const QList<int>& roles) {
-          if (!m_selectedByMemberId.isEmpty() &&
+          if (!selectedByMemberIdValue.isEmpty() &&
               (roles.isEmpty() ||
                roles.contains(ArenaMemberListModel::DisplayNameRole))) {
               emit selectedByDisplayNameChanged();
           }
       });
-    if (m_inventorySource != nullptr) {
-        connect(m_inventorySource,
+    if (inventorySourceValue != nullptr) {
+        connect(inventorySourceValue,
                 &ArenaInventorySource::generationChanged,
                 this,
                 &ArenaSession::handleInventoryGenerationChanged);
-        connect(m_inventorySource,
+        connect(inventorySourceValue,
                 &ArenaInventorySource::snapshotReady,
                 this,
                 &ArenaSession::handleInventorySnapshotReady);
-        connect(m_inventorySource,
+        connect(inventorySourceValue,
                 &ArenaInventorySource::snapshotFailed,
                 this,
                 &ArenaSession::handleInventorySnapshotFailed);
     }
-    if (m_roundLoader != nullptr) {
-        connect(m_roundLoader,
+    if (roundLoaderValue != nullptr) {
+        connect(roundLoaderValue,
                 &ArenaRoundLoader::probeFinished,
                 this,
                 &ArenaSession::handleProbeFinished);
-        connect(m_roundLoader,
+        connect(roundLoaderValue,
                 &ArenaRoundLoader::loadFinished,
                 this,
                 &ArenaSession::handleLoadFinished);
-        connect(m_roundLoader,
+        connect(roundLoaderValue,
                 &ArenaRoundLoader::loadFailed,
                 this,
                 &ArenaSession::handleLoadFailed);
@@ -552,11 +552,11 @@ ArenaSession::ArenaSession(ArenaTransport* transport,
 
 ArenaSession::~ArenaSession()
 {
-    ++m_lifecycleGeneration;
+    ++lifecycleGenerationValue;
     cancelReconnectTasks();
     cancelAnonymousBrowseTasks();
-    m_currentTicketRequestId = 0;
-    m_round.reset();
+    currentTicketRequestId = 0;
+    roundValue.reset();
     clearRoundTransfers();
     invalidateTransport();
 }
@@ -564,115 +564,115 @@ ArenaSession::~ArenaSession()
 auto
 ArenaSession::getState() const -> State
 {
-    return m_state;
+    return stateValue;
 }
 auto
 ArenaSession::getActive() const -> bool
 {
-    return m_active;
+    return activeValue;
 }
 auto
 ArenaSession::getAuthenticated() const -> bool
 {
-    return m_authenticated;
+    return authenticatedValue;
 }
 auto
 ArenaSession::getLoginRequired() const -> bool
 {
-    return m_loginRequired;
+    return loginRequiredValue;
 }
 auto
 ArenaSession::getDirectoryReady() const -> bool
 {
-    return m_directoryReady;
+    return directoryReadyValue;
 }
 auto
 ArenaSession::getAdmissionPending() const -> bool
 {
-    return !std::holds_alternative<std::monostate>(m_pendingAdmission);
+    return !std::holds_alternative<std::monostate>(pendingAdmission);
 }
 auto
 ArenaSession::getErrorCode() const -> QString
 {
-    return m_errorCode;
+    return errorCode;
 }
 auto
 ArenaSession::getErrorMessageKey() const -> QString
 {
-    return m_errorMessageKey;
+    return errorMessageKeyValue;
 }
 auto
 ArenaSession::getRoundLaunchCancellationStatusKey() const -> QString
 {
-    return m_roundLaunchCancellationStatusKey;
+    return roundLaunchCancellationStatusKeyValue;
 }
 auto
 ArenaSession::getRoomId() const -> QString
 {
-    return m_roomId;
+    return roomIdValue;
 }
 auto
 ArenaSession::getRoomName() const -> QString
 {
-    return m_roomName;
+    return roomNameValue;
 }
 auto
 ArenaSession::getRoomGeneration() const -> qint64
 {
-    return m_roomGeneration;
+    return roomGenerationValue;
 }
 auto
 ArenaSession::getSelfMemberId() const -> QString
 {
-    return m_selfMemberId;
+    return selfMemberIdValue;
 }
 auto
 ArenaSession::getOwnerMemberId() const -> QString
 {
-    return m_ownerMemberId.value_or(QString{});
+    return ownerMemberIdValue.value_or(QString{});
 }
 auto
 ArenaSession::getIsOwner() const -> bool
 {
-    return !m_selfMemberId.isEmpty() && m_ownerMemberId &&
-           m_selfMemberId == *m_ownerMemberId;
+    return !selfMemberIdValue.isEmpty() && ownerMemberIdValue &&
+           selfMemberIdValue == *ownerMemberIdValue;
 }
 auto
 ArenaSession::getRoundsAvailable() const -> bool
 {
-    return m_roundsAvailable;
+    return roundsAvailableValue;
 }
 auto
 ArenaSession::competitionAvailable() const -> bool
 {
-    return m_competitionAvailable;
+    return competitionAvailableValue;
 }
 auto
 ArenaSession::getAvailabilitySyncing() const -> bool
 {
-    return m_availability.state() == ArenaAvailabilityIndex::State::Syncing;
+    return availabilityValue.state() == ArenaAvailabilityIndex::State::Syncing;
 }
 auto
 ArenaSession::getAvailability() -> ArenaAvailabilityIndex*
 {
-    return &m_availability;
+    return &availabilityValue;
 }
 auto
 ArenaSession::getRoomPhase() const -> RoomPhase
 {
-    return m_roomPhase;
+    return roomPhase;
 }
 auto
 ArenaSession::canParticipateInSelection() const -> bool
 {
-    return m_state == State::InRoom && m_roundsAvailable &&
-           m_roomPhase == RoomPhase::Selecting && !m_round &&
-           !m_pendingInventoryUpload &&
-           m_selfInventoryState == InventoryState::Ready &&
-           m_selfInventoryRevision > 0 && m_roomAvailabilityRevision > 0 &&
-           m_availability.state() == ArenaAvailabilityIndex::State::Ready &&
-           m_availability.revision() == m_roomAvailabilityRevision &&
-           m_selfAvailabilityAppliedRevision == m_roomAvailabilityRevision;
+    return stateValue == State::InRoom && roundsAvailableValue &&
+           roomPhase == RoomPhase::Selecting && !roundValue &&
+           !pendingInventoryUpload &&
+           selfInventoryState == InventoryState::Ready &&
+           selfInventoryRevision > 0 && roomAvailabilityRevision > 0 &&
+           availabilityValue.state() == ArenaAvailabilityIndex::State::Ready &&
+           availabilityValue.revision() == roomAvailabilityRevision &&
+           selfAvailabilityAppliedRevision == roomAvailabilityRevision;
 }
 auto
 ArenaSession::getCanSelect() const -> bool
@@ -682,186 +682,187 @@ ArenaSession::getCanSelect() const -> bool
 auto
 ArenaSession::getCanReady() const -> bool
 {
-    return canParticipateInSelection() && m_selection.has_value() &&
-           !m_selfReady;
+    return canParticipateInSelection() && selectionValue.has_value() &&
+           !selfReady;
 }
 auto
 ArenaSession::getReady() const -> bool
 {
-    return m_selfReady;
+    return selfReady;
 }
 auto
 ArenaSession::getSelectedTitle() const -> QString
 {
-    return m_selection ? m_selection->title : QString{};
+    return selectionValue ? selectionValue->title : QString{};
 }
 auto
 ArenaSession::getSelectedSubtitle() const -> QString
 {
-    return m_selection ? m_selection->subtitle : QString{};
+    return selectionValue ? selectionValue->subtitle : QString{};
 }
 auto
 ArenaSession::getSelectedMd5() const -> QString
 {
-    return m_selection && m_selection->md5 ? *m_selection->md5 : QString{};
+    return selectionValue && selectionValue->md5 ? *selectionValue->md5
+                                                 : QString{};
 }
 auto
 ArenaSession::getSelectedByMemberId() const -> QString
 {
-    return m_selectedByMemberId;
+    return selectedByMemberIdValue;
 }
 auto
 ArenaSession::getSelectedByDisplayName() const -> QString
 {
-    return m_members.displayNameForMemberId(m_selectedByMemberId);
+    return currentMembers.displayNameForMemberId(selectedByMemberIdValue);
 }
 auto
 ArenaSession::getSelectionRevision() const -> qint64
 {
-    return m_selectionRevision;
+    return selectionRevisionValue;
 }
 auto
 ArenaSession::getCurrentRoundId() const -> QString
 {
-    return m_round ? m_round->roundId : QString{};
+    return roundValue ? roundValue->roundId : QString{};
 }
 auto
 ArenaSession::getRooms() -> ArenaRoomListModel*
 {
-    return &m_rooms;
+    return &rooms;
 }
 auto
 ArenaSession::getMembers() -> ArenaMemberListModel*
 {
-    return &m_members;
+    return &currentMembers;
 }
 auto
 ArenaSession::getChat() -> ArenaChatModel*
 {
-    return &m_chat;
+    return &chat;
 }
 auto
 ArenaSession::liveStandings() -> ArenaStandingsModel*
 {
-    return &m_liveStandings;
+    return &currentLiveStandings;
 }
 auto
 ArenaSession::lastResult() -> ArenaResultModel*
 {
-    return &m_lastResult;
+    return &lastResultValue;
 }
 auto
 ArenaSession::presentedResult() -> ArenaResultModel*
 {
-    return &m_presentedResult;
+    return &presentedResultValue;
 }
 auto
 ArenaSession::opponentTarget() -> ArenaOpponentTarget*
 {
-    return &m_opponentTarget;
+    return &opponentTargetValue;
 }
 auto
 ArenaSession::arenaRunner() const -> gameplay::ChartRunner*
 {
-    return m_arenaRunner.data();
+    return arenaRunnerValue.data();
 }
 auto
 ArenaSession::arenaGameplayActive() const -> bool
 {
-    return m_arenaGameplayActive;
+    return arenaGameplayActiveValue;
 }
 auto
 ArenaSession::resultPresentationActive() const -> bool
 {
-    return m_resultPresentationActive;
+    return resultPresentationActiveValue;
 }
 auto
 ArenaSession::chatOpen() const -> bool
 {
-    return m_chatOpen;
+    return chatOpenValue;
 }
 
 auto
 ArenaSession::unreadChatCount() const -> int
 {
-    return m_unreadChatCount;
+    return unreadChatCountValue;
 }
 
 auto
 ArenaSession::latestUnreadChatDisplayName() const -> QString
 {
-    return m_latestUnreadChatDisplayName;
+    return latestUnreadChatDisplayNameValue;
 }
 
 auto
 ArenaSession::latestUnreadChatText() const -> QString
 {
-    return m_latestUnreadChatText;
+    return latestUnreadChatTextValue;
 }
 
 auto
 ArenaSession::arenaOptionsSummary() const -> QString
 {
-    return m_arenaOptionsSummary;
+    return arenaOptionsSummaryValue;
 }
 
 void
 ArenaSession::setState(State state)
 {
-    if (m_state == state) {
+    if (stateValue == state) {
         return;
     }
-    m_state = state;
+    stateValue = state;
     emit stateChanged();
 }
 
 void
 ArenaSession::setActive(bool active)
 {
-    if (m_active == active) {
+    if (activeValue == active) {
         return;
     }
-    m_active = active;
+    activeValue = active;
     emit activeChanged();
 }
 
 void
 ArenaSession::setAuthenticated(bool authenticated)
 {
-    if (m_authenticated == authenticated) {
+    if (authenticatedValue == authenticated) {
         return;
     }
-    m_authenticated = authenticated;
+    authenticatedValue = authenticated;
     emit authenticatedChanged();
 }
 
 void
 ArenaSession::setLoginRequired(bool required)
 {
-    if (m_loginRequired == required) {
+    if (loginRequiredValue == required) {
         return;
     }
-    m_loginRequired = required;
+    loginRequiredValue = required;
     emit loginRequiredChanged();
 }
 
 void
 ArenaSession::setDirectoryReady(bool ready)
 {
-    if (m_directoryReady == ready) {
+    if (directoryReadyValue == ready) {
         return;
     }
-    m_directoryReady = ready;
+    directoryReadyValue = ready;
     emit directoryReadyChanged();
 }
 
 void
 ArenaSession::setRoundsAvailable(bool available)
 {
-    if (m_roundsAvailable == available) {
+    if (roundsAvailableValue == available) {
         return;
     }
-    m_roundsAvailable = available;
+    roundsAvailableValue = available;
     emit capabilitiesChanged();
     emit selectionChanged();
     emit readyChanged();
@@ -870,10 +871,10 @@ ArenaSession::setRoundsAvailable(bool available)
 void
 ArenaSession::setCompetitionAvailable(bool available)
 {
-    if (m_competitionAvailable == available) {
+    if (competitionAvailableValue == available) {
         return;
     }
-    m_competitionAvailable = available;
+    competitionAvailableValue = available;
     emit capabilitiesChanged();
     emit selectionChanged();
     emit readyChanged();
@@ -882,32 +883,32 @@ ArenaSession::setCompetitionAvailable(bool available)
 void
 ArenaSession::clearError()
 {
-    if (m_errorCode.isEmpty() && m_errorMessageKey.isEmpty()) {
+    if (errorCode.isEmpty() && errorMessageKeyValue.isEmpty()) {
         return;
     }
-    m_errorCode.clear();
-    m_errorMessageKey.clear();
+    errorCode.clear();
+    errorMessageKeyValue.clear();
     emit errorChanged();
 }
 
 void
 ArenaSession::setError(QString code, QString messageKey)
 {
-    if (m_errorCode == code && m_errorMessageKey == messageKey) {
+    if (errorCode == code && errorMessageKeyValue == messageKey) {
         return;
     }
-    m_errorCode = std::move(code);
-    m_errorMessageKey = std::move(messageKey);
+    errorCode = std::move(code);
+    errorMessageKeyValue = std::move(messageKey);
     emit errorChanged();
 }
 
 void
 ArenaSession::setRoundLaunchCancellationStatusKey(QString statusKey)
 {
-    if (m_roundLaunchCancellationStatusKey == statusKey) {
+    if (roundLaunchCancellationStatusKeyValue == statusKey) {
         return;
     }
-    m_roundLaunchCancellationStatusKey = std::move(statusKey);
+    roundLaunchCancellationStatusKeyValue = std::move(statusKey);
     emit roundLaunchCancellationStatusKeyChanged();
 }
 
@@ -915,7 +916,7 @@ void
 ArenaSession::setPendingAdmission(PendingAdmission admission)
 {
     const auto wasPending = getAdmissionPending();
-    m_pendingAdmission = std::move(admission);
+    pendingAdmission = std::move(admission);
     if (wasPending != getAdmissionPending()) {
         emit admissionPendingChanged();
     }
@@ -925,7 +926,7 @@ void
 ArenaSession::clearPendingAdmission()
 {
     setPendingAdmission(std::monostate{});
-    m_pendingAdmissionRequestId.clear();
+    pendingAdmissionRequestId.clear();
     setLoginRequired(false);
 }
 
@@ -945,12 +946,12 @@ ArenaSession::restoreAnonymousAfterAdmissionFailure(QString code,
 void
 ArenaSession::connectForBrowsing()
 {
-    if (m_active) {
+    if (activeValue) {
         return;
     }
     setActive(true);
-    m_legacyFallbackAvailable = true;
-    m_legacyBrowseOnly = false;
+    legacyFallbackAvailable = true;
+    legacyBrowseOnly = false;
     clearError();
     openAnonymousBrowsing();
 }
@@ -961,41 +962,41 @@ ArenaSession::startTransport(HandshakeKind kind)
     invalidateTransport();
     setRoundsAvailable(false);
     setCompetitionAvailable(false);
-    m_protocolReady = false;
-    m_handshakeKind = kind;
-    m_directoryRevision.reset();
-    m_directoryResyncPending = false;
+    protocolReady = false;
+    handshakeKind = kind;
+    directoryRevision.reset();
+    directoryResyncPending = false;
     setDirectoryReady(false);
-    auto generation = m_nextTransportGeneration++;
+    auto generation = nextTransportGeneration++;
     if (generation == ArenaTransport::InvalidGeneration) {
-        generation = m_nextTransportGeneration++;
+        generation = nextTransportGeneration++;
     }
-    m_currentTransportGeneration = generation;
-    m_transport->connectTo(generation, m_endpoint);
+    currentTransportGeneration = generation;
+    transportValue->connectTo(generation, endpointValue);
 }
 
 void
 ArenaSession::invalidateTransport()
 {
-    const auto generation = std::exchange(m_currentTransportGeneration,
+    const auto generation = std::exchange(currentTransportGeneration,
                                           ArenaTransport::InvalidGeneration);
-    m_protocolReady = false;
-    m_handshakeKind = HandshakeKind::None;
+    protocolReady = false;
+    handshakeKind = HandshakeKind::None;
     setRoundsAvailable(false);
     setCompetitionAvailable(false);
     if (generation != ArenaTransport::InvalidGeneration) {
-        m_transport->close(generation);
+        transportValue->close(generation);
     }
 }
 
 void
 ArenaSession::openAnonymousBrowsing()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
     cancelAnonymousBrowseTasks();
-    m_nextBrowseBackoffMs = InitialBackoffMs;
+    nextBrowseBackoffMs = InitialBackoffMs;
     setAuthenticated(false);
     setState(State::Disconnected);
     startAnonymousBrowseAttempt();
@@ -1007,17 +1008,17 @@ ArenaSession::startAnonymousBrowseAttempt()
     if (!isAnonymousBrowsing()) {
         return;
     }
-    cancelTask(m_browseRetryTask);
-    cancelTask(m_browseAttemptTimeoutTask);
+    cancelTask(browseRetryTask);
+    cancelTask(browseAttemptTimeoutTask);
     startTransport(HandshakeKind::AnonymousBrowse);
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto generation = m_currentTransportGeneration;
-    m_browseAttemptTimeoutTask = m_scheduler->scheduleOnce(
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto generation = currentTransportGeneration;
+    browseAttemptTimeoutTask = schedulerValue->scheduleOnce(
       AttemptTimeoutMs, this, [this, lifecycle, generation] {
-          m_browseAttemptTimeoutTask = ArenaScheduler::InvalidTaskId;
-          if (lifecycle == m_lifecycleGeneration &&
-              generation == m_currentTransportGeneration &&
-              isAnonymousBrowsing() && !m_directoryReady) {
+          browseAttemptTimeoutTask = ArenaScheduler::InvalidTaskId;
+          if (lifecycle == lifecycleGenerationValue &&
+              generation == currentTransportGeneration &&
+              isAnonymousBrowsing() && !directoryReadyValue) {
               scheduleAnonymousBrowseRetry();
           }
       });
@@ -1029,23 +1030,22 @@ ArenaSession::scheduleAnonymousBrowseRetry()
     if (!isAnonymousBrowsing()) {
         return;
     }
-    cancelTask(m_browseAttemptTimeoutTask);
+    cancelTask(browseAttemptTimeoutTask);
     invalidateTransport();
     setDirectoryReady(false);
     setAuthenticated(false);
     setState(State::Disconnected);
     clearError();
-    if (m_browseRetryTask != ArenaScheduler::InvalidTaskId) {
+    if (browseRetryTask != ArenaScheduler::InvalidTaskId) {
         return;
     }
-    const auto delay = m_nextBrowseBackoffMs;
-    m_nextBrowseBackoffMs =
-      (std::min)(MaximumBackoffMs, m_nextBrowseBackoffMs * 2);
-    const auto lifecycle = m_lifecycleGeneration;
-    m_browseRetryTask =
-      m_scheduler->scheduleOnce(delay, this, [this, lifecycle] {
-          m_browseRetryTask = ArenaScheduler::InvalidTaskId;
-          if (lifecycle == m_lifecycleGeneration && isAnonymousBrowsing()) {
+    const auto delay = nextBrowseBackoffMs;
+    nextBrowseBackoffMs = (std::min)(MaximumBackoffMs, nextBrowseBackoffMs * 2);
+    const auto lifecycle = lifecycleGenerationValue;
+    browseRetryTask =
+      schedulerValue->scheduleOnce(delay, this, [this, lifecycle] {
+          browseRetryTask = ArenaScheduler::InvalidTaskId;
+          if (lifecycle == lifecycleGenerationValue && isAnonymousBrowsing()) {
               startAnonymousBrowseAttempt();
           }
       });
@@ -1054,22 +1054,22 @@ ArenaSession::scheduleAnonymousBrowseRetry()
 void
 ArenaSession::cancelAnonymousBrowseTasks()
 {
-    cancelTask(m_browseAttemptTimeoutTask);
-    cancelTask(m_browseRetryTask);
+    cancelTask(browseAttemptTimeoutTask);
+    cancelTask(browseRetryTask);
 }
 
 auto
 ArenaSession::isAnonymousBrowsing() const -> bool
 {
-    return m_active && !m_authenticated && !getAdmissionPending() &&
-           m_roomId.isEmpty() &&
-           (m_state == State::Disconnected || m_state == State::Browsing);
+    return activeValue && !authenticatedValue && !getAdmissionPending() &&
+           roomIdValue.isEmpty() &&
+           (stateValue == State::Disconnected || stateValue == State::Browsing);
 }
 
 auto
 ArenaSession::sendMessage(const ClientMessage& message) -> bool
 {
-    if (m_currentTransportGeneration == ArenaTransport::InvalidGeneration) {
+    if (currentTransportGeneration == ArenaTransport::InvalidGeneration) {
         return false;
     }
     const auto encoded = encodeClientMessage(message);
@@ -1077,15 +1077,15 @@ ArenaSession::sendMessage(const ClientMessage& message) -> bool
         failProtocol(failure->code);
         return false;
     }
-    m_transport->sendText(m_currentTransportGeneration,
-                          std::get<QString>(encoded));
+    transportValue->sendText(currentTransportGeneration,
+                             std::get<QString>(encoded));
     return true;
 }
 
 void
 ArenaSession::sendDirectorySubscribe()
 {
-    if (m_protocolReady) {
+    if (protocolReady) {
         (void)sendMessage(DirectorySubscribe{});
     }
 }
@@ -1093,51 +1093,50 @@ ArenaSession::sendDirectorySubscribe()
 auto
 ArenaSession::nextRequestId() -> QString
 {
-    return QStringLiteral("rg-%1").arg(m_nextRequestId++);
+    return QStringLiteral("rg-%1").arg(nextRequestIdValue++);
 }
 
 void
 ArenaSession::handleConnected(ArenaTransport::Generation generation)
 {
-    if (!m_active || generation != m_currentTransportGeneration) {
+    if (!activeValue || generation != currentTransportGeneration) {
         return;
     }
-    if (m_handshakeKind == HandshakeKind::Resume && resumeDeadlineReached()) {
+    if (handshakeKind == HandshakeKind::Resume && resumeDeadlineReached()) {
         failResumeAtDeadline();
         return;
     }
-    ClientHello hello{ .clientVersion = m_clientVersion };
-    if (m_legacyBrowseOnly &&
-        m_handshakeKind == HandshakeKind::AnonymousBrowse) {
+    ClientHello hello{ .clientVersion = clientVersionValue };
+    if (legacyBrowseOnly && handshakeKind == HandshakeKind::AnonymousBrowse) {
         hello.capabilities = { QString::fromLatin1(RoomsCapability) };
     }
-    if (m_handshakeKind == HandshakeKind::AuthenticatedAdmission ||
-        m_handshakeKind == HandshakeKind::Resume) {
-        if (m_pendingTicket.isEmpty()) {
+    if (handshakeKind == HandshakeKind::AuthenticatedAdmission ||
+        handshakeKind == HandshakeKind::Resume) {
+        if (pendingTicket.isEmpty()) {
             failProtocol(QStringLiteral("invalid_ticket"),
                          QStringLiteral("arena.error.invalidTicket"));
             return;
         }
-        hello.ticket = m_pendingTicket;
+        hello.ticket = pendingTicket;
     }
-    if (m_handshakeKind == HandshakeKind::Resume) {
-        if (m_roomId.isEmpty() || m_resumeToken.isEmpty()) {
+    if (handshakeKind == HandshakeKind::Resume) {
+        if (roomIdValue.isEmpty() || resumeToken.isEmpty()) {
             failResumeAtDeadline();
             return;
         }
         hello.resume =
-          ResumeRequest{ .roomId = m_roomId, .seatToken = m_resumeToken };
+          ResumeRequest{ .roomId = roomIdValue, .seatToken = resumeToken };
     }
     (void)sendMessage(hello);
-    m_pendingTicket.clear();
-    m_pendingTicket.squeeze();
+    pendingTicket.clear();
+    pendingTicket.squeeze();
 }
 
 void
 ArenaSession::handleText(ArenaTransport::Generation generation,
                          const QString& text)
 {
-    if (!m_active || generation != m_currentTransportGeneration) {
+    if (!activeValue || generation != currentTransportGeneration) {
         return;
     }
     const auto decoded = decodeServerMessage(text);
@@ -1152,11 +1151,11 @@ void
 ArenaSession::handleBinary(ArenaTransport::Generation generation,
                            const QByteArray& bytes)
 {
-    if (!m_active || generation != m_currentTransportGeneration) {
+    if (!activeValue || generation != currentTransportGeneration) {
         return;
     }
-    if (!m_pendingAvailabilityTransfer) {
-        if (!m_availabilityResyncRequestId.isEmpty()) {
+    if (!pendingAvailabilityTransfer) {
+        if (!availabilityResyncRequestId.isEmpty()) {
             return;
         }
         failProtocol(QStringLiteral("unexpected_binary"),
@@ -1169,7 +1168,7 @@ ArenaSession::handleBinary(ArenaTransport::Generation generation,
         requestAvailabilityResync();
         return;
     }
-    auto& transfer = *m_pendingAvailabilityTransfer;
+    auto& transfer = *pendingAvailabilityTransfer;
     if (chunk->transferId != transfer.transferId) {
         return;
     }
@@ -1216,12 +1215,12 @@ ArenaSession::handleBinary(ArenaTransport::Generation generation,
 void
 ArenaSession::handleServerHello(const ServerHello& hello)
 {
-    if (m_protocolReady) {
+    if (protocolReady) {
         failProtocol(QStringLiteral("hello_repeated"),
                      QStringLiteral("arena.error.helloRepeated"));
         return;
     }
-    const auto kind = m_handshakeKind;
+    const auto kind = handshakeKind;
     setRoundsAvailable(
       hello.capabilities.contains(QString::fromLatin1(RoundsCapability)));
     setCompetitionAvailable(
@@ -1230,16 +1229,16 @@ ArenaSession::handleServerHello(const ServerHello& hello)
         failResumeAtDeadline();
         return;
     }
-    cancelTask(m_attemptTimeoutTask);
+    cancelTask(attemptTimeoutTask);
     if (kind == HandshakeKind::AnonymousBrowse) {
         if (hello.identity ||
             !std::holds_alternative<ResumeNotRequested>(hello.resume)) {
             failProtocol(ProtocolFailureCode::MalformedMessage);
             return;
         }
-        m_protocolReady = true;
-        m_legacyFallbackAvailable = false;
-        m_handshakeKind = HandshakeKind::None;
+        protocolReady = true;
+        legacyFallbackAvailable = false;
+        handshakeKind = HandshakeKind::None;
         setAuthenticated(false);
         setState(State::Browsing);
         sendDirectorySubscribe();
@@ -1251,13 +1250,13 @@ ArenaSession::handleServerHello(const ServerHello& hello)
             failProtocol(ProtocolFailureCode::MalformedMessage);
             return;
         }
-        m_protocolReady = true;
-        m_handshakeKind = HandshakeKind::None;
+        protocolReady = true;
+        handshakeKind = HandshakeKind::None;
         setAuthenticated(true);
         setLoginRequired(false);
         setState(State::Browsing);
         sendDirectorySubscribe();
-        if (!m_competitionAvailable) {
+        if (!competitionAvailableValue) {
             clearPendingAdmission();
             setError(QStringLiteral("competition_capability_required"),
                      QStringLiteral("arena.error.updateRequired"));
@@ -1270,10 +1269,10 @@ ArenaSession::handleServerHello(const ServerHello& hello)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    m_protocolReady = true;
-    m_handshakeKind = HandshakeKind::None;
+    protocolReady = true;
+    handshakeKind = HandshakeKind::None;
     setAuthenticated(true);
-    if (!m_competitionAvailable) {
+    if (!competitionAvailableValue) {
         cancelReconnectTasks();
         clearRoom();
         setError(QStringLiteral("competition_capability_required"),
@@ -1302,53 +1301,53 @@ ArenaSession::handleServerHello(const ServerHello& hello)
 void
 ArenaSession::handleDirectorySnapshot(const DirectorySnapshot& snapshot)
 {
-    if (m_directoryRevision && snapshot.revision < *m_directoryRevision) {
+    if (directoryRevision && snapshot.revision < *directoryRevision) {
         return;
     }
-    if (!m_rooms.replace(snapshot.rooms)) {
+    if (!rooms.replace(snapshot.rooms)) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    m_directoryRevision = snapshot.revision;
-    m_directoryResyncPending = false;
+    directoryRevision = snapshot.revision;
+    directoryResyncPending = false;
     cancelAnonymousBrowseTasks();
-    m_nextBrowseBackoffMs = InitialBackoffMs;
+    nextBrowseBackoffMs = InitialBackoffMs;
     setDirectoryReady(true);
 }
 
 void
 ArenaSession::handleDirectoryDelta(const RoomDirectoryUpdated& delta)
 {
-    if (!m_directoryRevision || delta.revision > *m_directoryRevision + 1) {
-        if (!m_directoryResyncPending) {
-            m_directoryResyncPending = true;
+    if (!directoryRevision || delta.revision > *directoryRevision + 1) {
+        if (!directoryResyncPending) {
+            directoryResyncPending = true;
             sendDirectorySubscribe();
         }
         return;
     }
-    if (delta.revision <= *m_directoryRevision) {
+    if (delta.revision <= *directoryRevision) {
         return;
     }
-    if (!m_rooms.applyDelta(delta.upserts, delta.removedRoomIds)) {
+    if (!rooms.applyDelta(delta.upserts, delta.removedRoomIds)) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    m_directoryRevision = delta.revision;
+    directoryRevision = delta.revision;
 }
 
 void
 ArenaSession::createRoom(const QString& name, const QString& password)
 {
-    if (!m_active || m_state != State::Browsing) {
+    if (!activeValue || stateValue != State::Browsing) {
         return;
     }
-    if (!m_competitionAvailable) {
+    if (!competitionAvailableValue) {
         setError(QStringLiteral("competition_capability_required"),
                  QStringLiteral("arena.error.updateRequired"));
         return;
     }
     clearError();
-    if (getAdmissionPending() && !m_pendingAdmissionRequestId.isEmpty()) {
+    if (getAdmissionPending() && !pendingAdmissionRequestId.isEmpty()) {
         setError(QStringLiteral("busy"), QStringLiteral("arena.error.busy"));
         return;
     }
@@ -1358,11 +1357,11 @@ ArenaSession::createRoom(const QString& name, const QString& password)
       .password =
         password.isEmpty() ? std::nullopt : std::optional<QString>{ password },
     });
-    if (!m_identityProvider->loggedIn()) {
+    if (!identityProviderValue->loggedIn()) {
         setLoginRequired(true);
         return;
     }
-    if (m_authenticated && m_protocolReady) {
+    if (authenticatedValue && protocolReady) {
         sendPendingAdmission();
     } else {
         beginAuthenticatedAdmission();
@@ -1372,7 +1371,7 @@ ArenaSession::createRoom(const QString& name, const QString& password)
 void
 ArenaSession::cancelAdmissionAwaitingLogin()
 {
-    if (m_loginRequired) {
+    if (loginRequiredValue) {
         clearPendingAdmission();
     }
 }
@@ -1380,12 +1379,12 @@ ArenaSession::cancelAdmissionAwaitingLogin()
 void
 ArenaSession::joinInvitedRoom(const QString& roomId)
 {
-    if (!m_active || m_state != State::Browsing || !m_directoryReady ||
+    if (!activeValue || stateValue != State::Browsing || !directoryReadyValue ||
         getAdmissionPending()) {
         return;
     }
-    const auto* room = m_rooms.findRoom(roomId);
-    if (!room) {
+    const auto* room = rooms.findRoom(roomId);
+    if (room == nullptr) {
         setError(QStringLiteral("room_not_found"),
                  QStringLiteral("arena.error.roomNotFound"));
     } else if (room->connectedCount + room->reservedCount >= room->maxCount) {
@@ -1401,16 +1400,16 @@ ArenaSession::joinInvitedRoom(const QString& roomId)
 void
 ArenaSession::joinRoom(const QString& roomId, const QString& password)
 {
-    if (!m_active || m_state != State::Browsing) {
+    if (!activeValue || stateValue != State::Browsing) {
         return;
     }
-    if (!m_competitionAvailable) {
+    if (!competitionAvailableValue) {
         setError(QStringLiteral("competition_capability_required"),
                  QStringLiteral("arena.error.updateRequired"));
         return;
     }
     clearError();
-    if (getAdmissionPending() && !m_pendingAdmissionRequestId.isEmpty()) {
+    if (getAdmissionPending() && !pendingAdmissionRequestId.isEmpty()) {
         setError(QStringLiteral("busy"), QStringLiteral("arena.error.busy"));
         return;
     }
@@ -1420,11 +1419,11 @@ ArenaSession::joinRoom(const QString& roomId, const QString& password)
       .password =
         password.isEmpty() ? std::nullopt : std::optional<QString>{ password },
     });
-    if (!m_identityProvider->loggedIn()) {
+    if (!identityProviderValue->loggedIn()) {
         setLoginRequired(true);
         return;
     }
-    if (m_authenticated && m_protocolReady) {
+    if (authenticatedValue && protocolReady) {
         sendPendingAdmission();
     } else {
         beginAuthenticatedAdmission();
@@ -1434,8 +1433,8 @@ ArenaSession::joinRoom(const QString& roomId, const QString& password)
 void
 ArenaSession::beginAuthenticatedAdmission()
 {
-    if (!m_active || !getAdmissionPending() ||
-        !m_identityProvider->loggedIn()) {
+    if (!activeValue || !getAdmissionPending() ||
+        !identityProviderValue->loggedIn()) {
         return;
     }
     cancelAnonymousBrowseTasks();
@@ -1449,28 +1448,28 @@ ArenaSession::beginAuthenticatedAdmission()
 void
 ArenaSession::requestTicket()
 {
-    m_currentTicketRequestId = m_nextTicketRequestId++;
-    m_identityProvider->requestTicket(m_currentTicketRequestId);
+    currentTicketRequestId = nextTicketRequestId++;
+    identityProviderValue->requestTicket(currentTicketRequestId);
 }
 
 void
 ArenaSession::handleTicketReady(quint64 requestId, const QString& ticket)
 {
-    if (!m_active || requestId == 0 || requestId != m_currentTicketRequestId) {
+    if (!activeValue || requestId == 0 || requestId != currentTicketRequestId) {
         return;
     }
-    m_currentTicketRequestId = 0;
-    if (m_state == State::Reconnecting && resumeDeadlineReached()) {
+    currentTicketRequestId = 0;
+    if (stateValue == State::Reconnecting && resumeDeadlineReached()) {
         failResumeAtDeadline();
         return;
     }
-    m_pendingTicket = ticket;
-    if (m_state == State::ConnectingAuthenticated) {
+    pendingTicket = ticket;
+    if (stateValue == State::ConnectingAuthenticated) {
         startTransport(HandshakeKind::AuthenticatedAdmission);
-    } else if (m_state == State::Reconnecting) {
+    } else if (stateValue == State::Reconnecting) {
         startTransport(HandshakeKind::Resume);
     } else {
-        m_pendingTicket.clear();
+        pendingTicket.clear();
     }
 }
 
@@ -1478,22 +1477,22 @@ void
 ArenaSession::handleTicketFailure(quint64 requestId,
                                   ArenaIdentityProvider::TicketFailure failure)
 {
-    if (!m_active || requestId == 0 || requestId != m_currentTicketRequestId) {
+    if (!activeValue || requestId == 0 || requestId != currentTicketRequestId) {
         return;
     }
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
-    if (m_state == State::Reconnecting && resumeDeadlineReached()) {
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
+    if (stateValue == State::Reconnecting && resumeDeadlineReached()) {
         failResumeAtDeadline();
         return;
     }
     const auto [code, key] = ticketFailureCode(failure);
-    if (m_state == State::Reconnecting &&
+    if (stateValue == State::Reconnecting &&
         failure == ArenaIdentityProvider::TicketFailure::Network) {
         scheduleReconnect();
         return;
     }
-    if (m_state == State::Reconnecting) {
+    if (stateValue == State::Reconnecting) {
         cancelReconnectTasks();
         clearRoom();
     }
@@ -1505,8 +1504,8 @@ ArenaSession::handleTicketFailure(quint64 requestId,
 void
 ArenaSession::sendPendingAdmission()
 {
-    if (!m_protocolReady || !m_authenticated || !getAdmissionPending() ||
-        !m_pendingAdmissionRequestId.isEmpty() || !m_competitionAvailable) {
+    if (!protocolReady || !authenticatedValue || !getAdmissionPending() ||
+        !pendingAdmissionRequestId.isEmpty() || !competitionAvailableValue) {
         return;
     }
     const auto requestId = nextRequestId();
@@ -1526,15 +1525,15 @@ ArenaSession::sendPendingAdmission()
                                         .password = pending.password };
                    },
                  },
-                 m_pendingAdmission);
+                 pendingAdmission);
     if (!sendMessage(message)) {
         return;
     }
-    m_pendingAdmissionRequestId = requestId;
-    m_pendingCommands.insert(
+    pendingAdmissionRequestId = requestId;
+    pendingCommands.insert(
       requestId,
       PendingCommand{ .kind = PendingCommandKind::Admission,
-                      .lifecycleGeneration = m_lifecycleGeneration });
+                      .lifecycleGeneration = lifecycleGenerationValue });
 }
 
 void
@@ -1545,19 +1544,18 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
         return;
     }
     if (const auto* fatal = std::get_if<FatalError>(&message)) {
-        if (!m_protocolReady &&
-            m_handshakeKind == HandshakeKind::AnonymousBrowse &&
-            m_legacyFallbackAvailable && !m_legacyBrowseOnly &&
+        if (!protocolReady && handshakeKind == HandshakeKind::AnonymousBrowse &&
+            legacyFallbackAvailable && !legacyBrowseOnly &&
             fatal->code == FatalErrorCode::ProtocolIncompatible) {
-            m_legacyFallbackAvailable = false;
-            m_legacyBrowseOnly = true;
+            legacyFallbackAvailable = false;
+            legacyBrowseOnly = true;
             startAnonymousBrowseAttempt();
             return;
         }
         failProtocol(fatalCode(fatal->code), fatal->displayMessageKey);
         return;
     }
-    if (!m_protocolReady) {
+    if (!protocolReady) {
         failProtocol(QStringLiteral("hello_required"),
                      QStringLiteral("arena.error.helloRequired"));
         return;
@@ -1574,24 +1572,24 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             handleDirectoryDelta(delta);
         },
         [this](const RoomSnapshotEvent& event) {
-            const auto found = m_pendingCommands.constFind(event.requestId);
-            if (found == m_pendingCommands.cend() ||
+            const auto found = pendingCommands.constFind(event.requestId);
+            if (found == pendingCommands.cend() ||
                 found->kind != PendingCommandKind::Admission ||
-                found->lifecycleGeneration != m_lifecycleGeneration ||
-                event.requestId != m_pendingAdmissionRequestId) {
+                found->lifecycleGeneration != lifecycleGenerationValue ||
+                event.requestId != pendingAdmissionRequestId) {
                 return;
             }
             applyRoomSnapshot(event.room);
         },
         [this](const RoomMemberJoined& event) {
             if (acceptsRoomEvent(event.roomId, event.roomGeneration)) {
-                m_members.upsert(event.member);
+                currentMembers.upsert(event.member);
             }
         },
         [this](const RoomMemberUpdated& event) {
             if (acceptsRoomEvent(event.roomId, event.roomGeneration)) {
-                m_members.upsert(event.member);
-                if (event.member.memberId == m_selfMemberId) {
+                currentMembers.upsert(event.member);
+                if (event.member.memberId == selfMemberIdValue) {
                     applySelfMember(event.member);
                 }
             }
@@ -1600,7 +1598,7 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             if (!acceptsRoomEvent(event.roomId, event.roomGeneration)) {
                 return;
             }
-            if (event.memberId == m_selfMemberId) {
+            if (event.memberId == selfMemberIdValue) {
                 const auto kicked = event.reason == MemberLeftReason::Kicked;
                 returnToAuthenticatedBrowser();
                 if (kicked) {
@@ -1609,12 +1607,12 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
                 }
                 return;
             }
-            (void)m_members.remove(event.memberId);
-            for (auto it = m_pendingCommands.begin();
-                 it != m_pendingCommands.end();) {
+            (void)currentMembers.remove(event.memberId);
+            for (auto it = pendingCommands.begin();
+                 it != pendingCommands.end();) {
                 if (it->kind == PendingCommandKind::Kick &&
                     it->relatedMemberId == event.memberId) {
-                    it = m_pendingCommands.erase(it);
+                    it = pendingCommands.erase(it);
                 } else {
                     ++it;
                 }
@@ -1625,10 +1623,10 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
                 return;
             }
             const auto oldIsOwner = getIsOwner();
-            const auto oldOwner = m_ownerMemberId;
-            m_ownerMemberId = event.ownerMemberId;
-            m_members.setOwnerMemberId(m_ownerMemberId);
-            if (oldOwner != m_ownerMemberId || oldIsOwner != getIsOwner()) {
+            const auto oldOwner = ownerMemberIdValue;
+            ownerMemberIdValue = event.ownerMemberId;
+            currentMembers.setOwnerMemberId(ownerMemberIdValue);
+            if (oldOwner != ownerMemberIdValue || oldIsOwner != getIsOwner()) {
                 emit ownerChanged();
             }
         },
@@ -1636,19 +1634,20 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             if (!acceptsRoomEvent(event.roomId, event.roomGeneration)) {
                 return;
             }
-            const auto inserted = m_chat.upsert(event.message);
-            if (inserted && !m_chatOpen &&
-                event.message.authorMemberId != m_selfMemberId) {
-                m_unreadChatCount =
-                  std::min(m_unreadChatCount + 1, MaxWireChatBacklog);
-                m_latestUnreadChatDisplayName = event.message.authorDisplayName;
-                m_latestUnreadChatText = event.message.text;
+            const auto inserted = chat.upsert(event.message);
+            if (inserted && !chatOpenValue &&
+                event.message.authorMemberId != selfMemberIdValue) {
+                unreadChatCountValue =
+                  std::min(unreadChatCountValue + 1, MaxWireChatBacklog);
+                latestUnreadChatDisplayNameValue =
+                  event.message.authorDisplayName;
+                latestUnreadChatTextValue = event.message.text;
                 emit chatActivityChanged();
             }
-            if (event.message.authorMemberId == m_selfMemberId &&
-                !m_pendingChatCommandIds.isEmpty()) {
-                const auto requestId = m_pendingChatCommandIds.takeFirst();
-                m_pendingCommands.remove(requestId);
+            if (event.message.authorMemberId == selfMemberIdValue &&
+                !pendingChatCommandIds.isEmpty()) {
+                const auto requestId = pendingChatCommandIds.takeFirst();
+                pendingCommands.remove(requestId);
             }
         },
         [this](const ServerHeartbeat& heartbeat) {
@@ -1680,34 +1679,34 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
         },
         [this](const SelectionChanged& changed) {
             if (!acceptsRoomEvent(changed.roomId, changed.roomGeneration) ||
-                changed.selectionRevision < m_selectionRevision) {
+                changed.selectionRevision < selectionRevisionValue) {
                 return;
             }
             const auto completesRequest =
-              !m_selectionRequestId.isEmpty() && m_requestedSelection &&
-              changed.selection == m_requestedSelection;
+              !selectionRequestId.isEmpty() && requestedSelection &&
+              changed.selection == requestedSelection;
             applySelection(changed.selection,
                            changed.selectionRevision,
                            changed.availabilityRevision,
                            changed.selectedByMemberId);
             if (completesRequest) {
-                m_pendingCommands.remove(m_selectionRequestId);
-                m_selectionRequestId.clear();
-                m_requestedSelection.reset();
-                auto queued = std::exchange(m_queuedSelection, std::nullopt);
+                pendingCommands.remove(selectionRequestId);
+                selectionRequestId.clear();
+                requestedSelection.reset();
+                auto queued = std::exchange(queuedSelection, std::nullopt);
                 if (queued && changed.selection != queued) {
                     sendSelection(std::move(*queued));
                 }
             }
         },
         [this](const SelectionRejected& rejected) {
-            if (rejected.requestId != m_selectionRequestId) {
+            if (rejected.requestId != selectionRequestId) {
                 return;
             }
-            m_pendingCommands.remove(m_selectionRequestId);
-            m_selectionRequestId.clear();
-            m_requestedSelection.reset();
-            m_queuedSelection.reset();
+            pendingCommands.remove(selectionRequestId);
+            selectionRequestId.clear();
+            requestedSelection.reset();
+            queuedSelection.reset();
             setError(rejected.reason == SelectionRejectionReason::NotCommon
                        ? QStringLiteral("selection_not_common")
                        : QStringLiteral("selection_stale"),
@@ -1719,7 +1718,7 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             if (!acceptsRoomEvent(started.roomId, started.roomGeneration)) {
                 return;
             }
-            if (m_competitionAvailable &&
+            if (competitionAvailableValue &&
                 !hasCompetitionRoundShape(started.round)) {
                 failProtocol(ProtocolFailureCode::MalformedMessage);
                 return;
@@ -1727,57 +1726,57 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             if (started.round.stage != FrozenRoundStage::Probing) {
                 return;
             }
-            if (m_round && m_round->roundId == started.round.roundId &&
-                m_round->launchAttemptId == started.round.launchAttemptId) {
+            if (roundValue && roundValue->roundId == started.round.roundId &&
+                roundValue->launchAttemptId == started.round.launchAttemptId) {
                 return;
             }
-            if (m_roomPhase != RoomPhase::Selecting || m_round ||
-                started.round.selectionRevision < m_selectionRevision ||
-                started.round.availabilityRevision <
-                  m_roomAvailabilityRevision ||
-                (started.round.selectionRevision == m_selectionRevision &&
-                 (!m_selection || started.round.selection != *m_selection))) {
+            if (roomPhase != RoomPhase::Selecting || roundValue ||
+                started.round.selectionRevision < selectionRevisionValue ||
+                started.round.availabilityRevision < roomAvailabilityRevision ||
+                (started.round.selectionRevision == selectionRevisionValue &&
+                 (!selectionValue ||
+                  started.round.selection != *selectionValue))) {
                 return;
             }
-            const auto lifecycle = m_lifecycleGeneration;
-            m_roomPhase = RoomPhase::Loading;
-            m_selection = started.round.selection;
-            m_selectionRevision = started.round.selectionRevision;
-            m_roomAvailabilityRevision = started.round.availabilityRevision;
-            m_selectedByMemberId.clear();
-            if (!m_selectionRequestId.isEmpty()) {
-                m_pendingCommands.remove(m_selectionRequestId);
-                m_selectionRequestId.clear();
-                m_requestedSelection.reset();
-                m_queuedSelection.reset();
+            const auto lifecycle = lifecycleGenerationValue;
+            roomPhase = RoomPhase::Loading;
+            selectionValue = started.round.selection;
+            selectionRevisionValue = started.round.selectionRevision;
+            roomAvailabilityRevision = started.round.availabilityRevision;
+            selectedByMemberIdValue.clear();
+            if (!selectionRequestId.isEmpty()) {
+                pendingCommands.remove(selectionRequestId);
+                selectionRequestId.clear();
+                requestedSelection.reset();
+                queuedSelection.reset();
             }
-            if (!m_readyRequestId.isEmpty()) {
-                m_pendingCommands.remove(m_readyRequestId);
-                m_readyRequestId.clear();
-                m_requestedReady.reset();
+            if (!readyRequestId.isEmpty()) {
+                pendingCommands.remove(readyRequestId);
+                readyRequestId.clear();
+                requestedReady.reset();
             }
-            m_round = started.round;
+            roundValue = started.round;
             setRoundLaunchCancellationStatusKey({});
-            if (lifecycle != m_lifecycleGeneration || !m_round ||
-                m_round->roundId != started.round.roundId ||
-                m_round->launchAttemptId != started.round.launchAttemptId) {
+            if (lifecycle != lifecycleGenerationValue || !roundValue ||
+                roundValue->roundId != started.round.roundId ||
+                roundValue->launchAttemptId != started.round.launchAttemptId) {
                 return;
             }
             beginCompetitionRound(started.round);
             // Any impossible stale local operation is discarded only after
             // the authoritative new state is visible to synchronous UI code.
             cancelPreparedRound(false);
-            if (lifecycle != m_lifecycleGeneration || !m_round ||
-                m_round->roundId != started.round.roundId ||
-                m_round->launchAttemptId != started.round.launchAttemptId) {
+            if (lifecycle != lifecycleGenerationValue || !roundValue ||
+                roundValue->roundId != started.round.roundId ||
+                roundValue->launchAttemptId != started.round.launchAttemptId) {
                 return;
             }
             emit roundChanged();
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             emit selectionChanged();
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             emit readyChanged();
@@ -1795,27 +1794,28 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
             if (!acceptsRoomEvent(started.roomId, started.roomGeneration)) {
                 return;
             }
-            if (m_competitionAvailable &&
+            if (competitionAvailableValue &&
                 !started.playDeadlineAtServerMs.has_value()) {
                 failProtocol(ProtocolFailureCode::MalformedMessage);
                 return;
             }
-            if (m_roomPhase != RoomPhase::Loading || !m_round ||
-                m_round->roundId != started.roundId ||
-                m_round->launchAttemptId != started.launchAttemptId) {
+            if (roomPhase != RoomPhase::Loading || !roundValue ||
+                roundValue->roundId != started.roundId ||
+                roundValue->launchAttemptId != started.launchAttemptId) {
                 return;
             }
             const auto isFrozenParticipant =
-              frozenInventoryRevision(*m_round, m_selfMemberId).has_value();
+              frozenInventoryRevision(*roundValue, selfMemberIdValue)
+                .has_value();
             if ((isFrozenParticipant &&
-                 m_round->stage != FrozenRoundStage::Scheduled) ||
+                 roundValue->stage != FrozenRoundStage::Scheduled) ||
                 (!isFrozenParticipant &&
-                 m_round->stage == FrozenRoundStage::Playing)) {
+                 roundValue->stage == FrozenRoundStage::Playing)) {
                 return;
             }
-            m_roomPhase = RoomPhase::Playing;
-            m_round->stage = FrozenRoundStage::Playing;
-            m_round->playDeadlineAtServerMs = started.playDeadlineAtServerMs;
+            roomPhase = RoomPhase::Playing;
+            roundValue->stage = FrozenRoundStage::Playing;
+            roundValue->playDeadlineAtServerMs = started.playDeadlineAtServerMs;
             emit roundChanged();
             flushCompetitionMessages();
         },
@@ -1830,38 +1830,38 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
         },
         [this](const RoundLaunchCancelled& cancelled) {
             if (!acceptsRoomEvent(cancelled.roomId, cancelled.roomGeneration) ||
-                m_roomPhase != RoomPhase::Loading || !m_round ||
-                m_round->stage == FrozenRoundStage::Playing ||
-                m_round->roundId != cancelled.roundId ||
-                m_round->launchAttemptId != cancelled.launchAttemptId) {
+                roomPhase != RoomPhase::Loading || !roundValue ||
+                roundValue->stage == FrozenRoundStage::Playing ||
+                roundValue->roundId != cancelled.roundId ||
+                roundValue->launchAttemptId != cancelled.launchAttemptId) {
                 return;
             }
-            const auto lifecycle = m_lifecycleGeneration;
-            m_roomPhase = RoomPhase::Selecting;
-            m_round.reset();
+            const auto lifecycle = lifecycleGenerationValue;
+            roomPhase = RoomPhase::Selecting;
+            roundValue.reset();
             clearActiveCompetitionRound();
             applySelection(cancelled.selection,
                            cancelled.selectionRevision,
                            cancelled.availabilityRevision,
                            std::nullopt);
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             setRoundLaunchCancellationStatusKey(
               roundLaunchCancellationStatusKey(cancelled.reason));
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             emit roundChanged();
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             emit selectionChanged();
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             emit readyChanged();
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
             cancelPreparedRound(true);
@@ -1873,8 +1873,8 @@ ArenaSession::handleServerMessage(const ServerMessage& message)
 void
 ArenaSession::handleCommandError(const CommandError& error)
 {
-    if (m_pendingTerminal &&
-        terminalRequestId(m_pendingTerminal->message) == error.requestId) {
+    if (pendingTerminal &&
+        terminalRequestId(pendingTerminal->message) == error.requestId) {
         setError(commandCode(error.code), error.displayMessageKey);
         if (error.code == CommandErrorCode::RoomGenerationStale ||
             error.code == CommandErrorCode::ConnectionGenerationStale ||
@@ -1883,18 +1883,18 @@ ArenaSession::handleCommandError(const CommandError& error)
             error.code == CommandErrorCode::RoundAlreadyTerminal) {
             beginReconnect();
         } else {
-            m_pendingTerminal.reset();
+            pendingTerminal.reset();
         }
         return;
     }
-    const auto found = m_pendingCommands.find(error.requestId);
-    if (found == m_pendingCommands.end() ||
-        found->lifecycleGeneration != m_lifecycleGeneration) {
+    const auto found = pendingCommands.find(error.requestId);
+    if (found == pendingCommands.end() ||
+        found->lifecycleGeneration != lifecycleGenerationValue) {
         return;
     }
     const auto kind = found->kind;
-    m_pendingCommands.erase(found);
-    m_pendingChatCommandIds.removeAll(error.requestId);
+    pendingCommands.erase(found);
+    pendingChatCommandIds.removeAll(error.requestId);
     setError(commandCode(error.code), error.displayMessageKey);
     if (kind == PendingCommandKind::Admission) {
         clearPendingAdmission();
@@ -1903,48 +1903,48 @@ ArenaSession::handleCommandError(const CommandError& error)
     std::optional<qint64> failedInventoryGeneration;
     if ((kind == PendingCommandKind::InventoryBegin ||
          kind == PendingCommandKind::InventoryCommit) &&
-        m_pendingInventoryUpload) {
+        pendingInventoryUpload) {
         failedInventoryGeneration =
-          m_pendingInventoryUpload->snapshot.libraryGeneration;
-        if (m_uncertainCommittedGeneration == *failedInventoryGeneration) {
-            m_uncertainCommittedGeneration = 0;
-            m_uncertainBaseInventoryRevision = 0;
+          pendingInventoryUpload->snapshot.libraryGeneration;
+        if (uncertainCommittedGeneration == *failedInventoryGeneration) {
+            uncertainCommittedGeneration = 0;
+            uncertainBaseInventoryRevision = 0;
         }
-        m_pendingInventoryUpload.reset();
+        pendingInventoryUpload.reset();
         emit selectionChanged();
         emit readyChanged();
     }
     if (kind == PendingCommandKind::AvailabilityResync) {
-        m_availabilityResyncRequestId.clear();
+        availabilityResyncRequestId.clear();
     }
     if (kind == PendingCommandKind::AvailabilityApplied &&
         error.code == CommandErrorCode::AvailabilityStale) {
-        m_availabilityAppliedRequestId.clear();
+        availabilityAppliedRequestId.clear();
         requestAvailabilityResync();
     }
     if (kind == PendingCommandKind::Ready) {
-        m_readyRequestId.clear();
-        m_requestedReady.reset();
+        readyRequestId.clear();
+        requestedReady.reset();
     }
     if (kind == PendingCommandKind::Selection) {
-        m_selectionRequestId.clear();
-        m_requestedSelection.reset();
-        m_queuedSelection.reset();
+        selectionRequestId.clear();
+        requestedSelection.reset();
+        queuedSelection.reset();
     }
     if (kind == PendingCommandKind::ProbeResult) {
-        m_probeResultRequestId.clear();
+        probeResultRequestId.clear();
     }
     if (kind == PendingCommandKind::LoadResult) {
-        m_loadResultRequestId.clear();
+        loadResultRequestId.clear();
     }
     if ((error.code == CommandErrorCode::RoomGenerationStale ||
          error.code == CommandErrorCode::ConnectionGenerationStale) &&
-        !m_roomId.isEmpty()) {
+        !roomIdValue.isEmpty()) {
         beginReconnect();
         return;
     }
-    if (failedInventoryGeneration && m_inventorySource != nullptr &&
-        m_inventorySource->generation() > *failedInventoryGeneration) {
+    if (failedInventoryGeneration && inventorySourceValue != nullptr &&
+        inventorySourceValue->generation() > *failedInventoryGeneration) {
         requestInventorySnapshot();
     }
 }
@@ -1952,49 +1952,49 @@ ArenaSession::handleCommandError(const CommandError& error)
 void
 ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
 {
-    if (m_competitionAvailable && !snapshot.competitionShape) {
+    if (competitionAvailableValue && !snapshot.competitionShape) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto resumesSameSeat = !m_roomId.isEmpty() &&
-                                 m_roomId == snapshot.roomId &&
-                                 m_selfMemberId == snapshot.self.memberId;
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto resumesSameSeat = !roomIdValue.isEmpty() &&
+                                 roomIdValue == snapshot.roomId &&
+                                 selfMemberIdValue == snapshot.self.memberId;
     const auto resumesSamePreparedRound =
-      resumesSameSeat && m_preparedRunner != nullptr && m_round &&
-      snapshot.round && sameFrozenRound(*m_round, *snapshot.round);
+      resumesSameSeat && preparedRunner != nullptr && roundValue &&
+      snapshot.round && sameFrozenRound(*roundValue, *snapshot.round);
     const auto resumesSameCompetitionRound =
-      resumesSameSeat && m_round && snapshot.round &&
-      sameFrozenRound(*m_round, *snapshot.round);
+      resumesSameSeat && roundValue && snapshot.round &&
+      sameFrozenRound(*roundValue, *snapshot.round);
     const auto resumesFinalizedPresentedRound =
       resumesSameSeat && snapshot.lastRoundResult &&
-      m_resultPresentationActive &&
-      m_presentedResult.roundId() == snapshot.lastRoundResult->roundId;
+      resultPresentationActiveValue &&
+      presentedResultValue.roundId() == snapshot.lastRoundResult->roundId;
     if (!resumesSameCompetitionRound) {
-        m_round.reset();
+        roundValue.reset();
     }
     clearRoundTransfers(
       !resumesSameSeat, resumesSamePreparedRound, resumesSameCompetitionRound);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     if (!resumesSameCompetitionRound) {
         clearActiveCompetitionRound(resumesFinalizedPresentedRound);
-        if (lifecycle != m_lifecycleGeneration) {
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
     }
-    const auto membersReplaced = m_members.replace(
+    const auto membersReplaced = currentMembers.replace(
       snapshot.members, snapshot.ownerMemberId, snapshot.self.memberId);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     auto restoredUnreadCount = 0;
     const ChatMessage* latestRestoredUnread = nullptr;
-    if (resumesSameSeat && !m_chatOpen) {
+    if (resumesSameSeat && !chatOpenValue) {
         for (const auto& message : snapshot.chat) {
             if (message.authorMemberId != snapshot.self.memberId &&
-                !m_chat.containsMessage(message.messageId)) {
+                !chat.containsMessage(message.messageId)) {
                 ++restoredUnreadCount;
                 latestRestoredUnread = &message;
             }
@@ -2002,8 +2002,8 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
     }
     const auto chatReplaced =
       membersReplaced &&
-      m_chat.replace(snapshot.chat, snapshot.self.memberId, snapshot.roomId);
-    if (lifecycle != m_lifecycleGeneration) {
+      chat.replace(snapshot.chat, snapshot.self.memberId, snapshot.roomId);
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     if (!membersReplaced || !chatReplaced) {
@@ -2011,34 +2011,35 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         return;
     }
     if (latestRestoredUnread != nullptr) {
-        m_unreadChatCount =
-          std::min(m_unreadChatCount + restoredUnreadCount, MaxWireChatBacklog);
-        m_latestUnreadChatDisplayName = latestRestoredUnread->authorDisplayName;
-        m_latestUnreadChatText = latestRestoredUnread->text;
+        unreadChatCountValue = std::min(
+          unreadChatCountValue + restoredUnreadCount, MaxWireChatBacklog);
+        latestUnreadChatDisplayNameValue =
+          latestRestoredUnread->authorDisplayName;
+        latestUnreadChatTextValue = latestRestoredUnread->text;
         emit chatActivityChanged();
     }
     cancelReconnectTasks();
-    m_pendingCommands.clear();
-    m_pendingChatCommandIds.clear();
+    pendingCommands.clear();
+    pendingChatCommandIds.clear();
     clearPendingAdmission();
 
-    const auto oldOwner = m_ownerMemberId;
+    const auto oldOwner = ownerMemberIdValue;
     const auto oldIsOwner = getIsOwner();
-    m_roomId = snapshot.roomId;
-    m_roomName = snapshot.name;
-    m_roomCapacity = snapshot.maxCount;
-    m_roomGeneration = snapshot.roomGeneration;
-    m_connectionGeneration = snapshot.self.connectionGeneration;
-    m_selfMemberId = snapshot.self.memberId;
-    m_ownerMemberId = snapshot.ownerMemberId;
-    m_resumeToken = snapshot.self.resumeToken;
-    m_roomPhase = snapshot.phase;
-    m_round = snapshot.round;
-    if (m_round) {
-        cacheCompetitionIdentities(*m_round);
-        const auto summary = optionsSummary(m_round->selection);
-        if (summary != m_arenaOptionsSummary) {
-            m_arenaOptionsSummary = summary;
+    roomIdValue = snapshot.roomId;
+    roomNameValue = snapshot.name;
+    roomCapacityValue = snapshot.maxCount;
+    roomGenerationValue = snapshot.roomGeneration;
+    connectionGenerationValue = snapshot.self.connectionGeneration;
+    selfMemberIdValue = snapshot.self.memberId;
+    ownerMemberIdValue = snapshot.ownerMemberId;
+    resumeToken = snapshot.self.resumeToken;
+    roomPhase = snapshot.phase;
+    roundValue = snapshot.round;
+    if (roundValue) {
+        cacheCompetitionIdentities(*roundValue);
+        const auto summary = optionsSummary(roundValue->selection);
+        if (summary != arenaOptionsSummaryValue) {
+            arenaOptionsSummaryValue = summary;
             emit competitionChanged();
         }
     }
@@ -2046,11 +2047,11 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
                    snapshot.selectionRevision,
                    snapshot.availabilityRevision,
                    std::nullopt);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
-    const auto self = std::find_if(
-      snapshot.members.begin(), snapshot.members.end(), [&](const Member& row) {
+    const auto self =
+      std::ranges::find_if(snapshot.members, [&](const Member& row) {
           return row.memberId == snapshot.self.memberId;
       });
     if (self == snapshot.members.end()) {
@@ -2058,93 +2059,94 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         return;
     }
     applySelfMember(*self);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     if (snapshot.lastRoundResult) {
-        if (!m_lastResult.roundId().isEmpty() &&
-            m_lastResult.roundId() != snapshot.lastRoundResult->roundId) {
-            m_lastResult.clear();
-            if (lifecycle != m_lifecycleGeneration) {
+        if (!lastResultValue.roundId().isEmpty() &&
+            lastResultValue.roundId() != snapshot.lastRoundResult->roundId) {
+            lastResultValue.clear();
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
         }
-        (void)m_lastResult.replaceFinal(
+        (void)lastResultValue.replaceFinal(
           *snapshot.lastRoundResult,
-          m_selfMemberId,
+          selfMemberIdValue,
           optionsSummary(snapshot.lastRoundResult->selection));
-        if (lifecycle != m_lifecycleGeneration) {
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
-        if (m_presentedResult.roundId() == snapshot.lastRoundResult->roundId) {
-            (void)m_presentedResult.replaceFinal(
+        if (presentedResultValue.roundId() ==
+            snapshot.lastRoundResult->roundId) {
+            (void)presentedResultValue.replaceFinal(
               *snapshot.lastRoundResult,
-              m_selfMemberId,
+              selfMemberIdValue,
               optionsSummary(snapshot.lastRoundResult->selection));
-            if (lifecycle != m_lifecycleGeneration) {
+            if (lifecycle != lifecycleGenerationValue) {
                 return;
             }
         }
     } else if (!resumesSameSeat) {
-        m_lastResult.clear();
-        if (lifecycle != m_lifecycleGeneration) {
+        lastResultValue.clear();
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
     }
     if (snapshot.liveStandings) {
         handleStandings(*snapshot.liveStandings);
-        if (lifecycle != m_lifecycleGeneration) {
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
     }
-    if (m_uncertainCommittedGeneration > 0) {
-        if (m_selfInventoryRevision > m_uncertainBaseInventoryRevision) {
-            m_lastPublishedLibraryGeneration =
-              (std::max)(m_lastPublishedLibraryGeneration,
-                         m_uncertainCommittedGeneration);
+    if (uncertainCommittedGeneration > 0) {
+        if (selfInventoryRevision > uncertainBaseInventoryRevision) {
+            lastPublishedLibraryGeneration =
+              (std::max)(lastPublishedLibraryGeneration,
+                         uncertainCommittedGeneration);
         }
-        m_uncertainCommittedGeneration = 0;
-        m_uncertainBaseInventoryRevision = 0;
+        uncertainCommittedGeneration = 0;
+        uncertainBaseInventoryRevision = 0;
     }
     emit roomChanged();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     emit roundChanged();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
-    if (oldOwner != m_ownerMemberId || oldIsOwner != getIsOwner()) {
+    if (oldOwner != ownerMemberIdValue || oldIsOwner != getIsOwner()) {
         emit ownerChanged();
-        if (lifecycle != m_lifecycleGeneration) {
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
     }
     setAuthenticated(true);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     clearError();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     setState(State::InRoom);
-    if (lifecycle != m_lifecycleGeneration || m_state != State::InRoom) {
+    if (lifecycle != lifecycleGenerationValue || stateValue != State::InRoom) {
         return;
     }
     requestInventorySnapshot();
     flushCompetitionMessages();
     reportPreparedRound();
 
-    if (!resumesSamePreparedRound || !m_round ||
-        m_round->stage != FrozenRoundStage::Playing ||
-        m_preparedRunner == nullptr) {
+    if (!resumesSamePreparedRound || !roundValue ||
+        roundValue->stage != FrozenRoundStage::Playing ||
+        preparedRunner == nullptr) {
         return;
     }
-    const auto roundId = m_round->roundId;
-    const auto launchAttemptId = m_round->launchAttemptId;
-    const auto guardedRunner = m_preparedRunner;
-    if (!m_preparedGameplayExposed ||
+    const auto roundId = roundValue->roundId;
+    const auto launchAttemptId = roundValue->launchAttemptId;
+    const auto guardedRunner = preparedRunner;
+    if (!preparedGameplayExposed ||
         guardedRunner->getStatus() < gameplay::ChartRunner::Running) {
         // A missed shared start cannot be recovered by starting at chart time
         // zero after reconnecting.
@@ -2152,7 +2154,7 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         return;
     }
     if (guardedRunner->getStatus() == gameplay::ChartRunner::Finished &&
-        !m_gameplaySourceAttached) {
+        !gameplaySourceAttached) {
         return;
     }
     if (!attachGameplaySource(guardedRunner)) {
@@ -2160,16 +2162,16 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         cancelPreparedRound(false, true);
         return;
     }
-    if (lifecycle != m_lifecycleGeneration || m_state != State::InRoom ||
-        !m_round || m_round->roundId != roundId ||
-        m_round->launchAttemptId != launchAttemptId ||
-        guardedRunner == nullptr || guardedRunner != m_preparedRunner) {
+    if (lifecycle != lifecycleGenerationValue || stateValue != State::InRoom ||
+        !roundValue || roundValue->roundId != roundId ||
+        roundValue->launchAttemptId != launchAttemptId ||
+        guardedRunner == nullptr || guardedRunner != preparedRunner) {
         return;
     }
-    if (!m_roundRunnerStartedEmitted &&
+    if (!roundRunnerStartedEmitted &&
         guardedRunner->getStatus() == gameplay::ChartRunner::Running) {
         startTelemetrySampling();
-        m_roundRunnerStartedEmitted = true;
+        roundRunnerStartedEmitted = true;
         emit roundRunnerStarted(roundId, guardedRunner);
     }
 }
@@ -2177,40 +2179,41 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
 void
 ArenaSession::clearRoom()
 {
-    m_round.reset();
+    roundValue.reset();
     clearRoundTransfers();
     clearCompetitionState();
-    const auto hadRoom = !m_roomId.isEmpty() || !m_roomName.isEmpty() ||
-                         m_roomGeneration != 0 || !m_selfMemberId.isEmpty();
-    const auto hadOwner = m_ownerMemberId.has_value();
-    m_roomId.clear();
-    m_roomName.clear();
-    m_roomCapacity = 0;
-    m_roomGeneration = 0;
-    m_connectionGeneration = 0;
-    m_selfMemberId.clear();
-    m_ownerMemberId.reset();
-    m_resumeToken.clear();
-    m_resumeToken.squeeze();
-    m_roomPhase = RoomPhase::Selecting;
-    m_selection.reset();
-    m_selectedByMemberId.clear();
-    m_selectionRevision = 0;
-    m_roomAvailabilityRevision = 0;
-    m_selfReady = false;
-    m_selfInventoryState = InventoryState::Missing;
-    m_selfInventoryRevision = 0;
-    m_selfAvailabilityAppliedRevision = 0;
-    m_readyRequestId.clear();
-    m_requestedReady.reset();
-    m_selectionRequestId.clear();
-    m_requestedSelection.reset();
-    m_queuedSelection.reset();
-    m_members.clear();
-    m_chat.clear();
+    const auto hadRoom = !roomIdValue.isEmpty() || !roomNameValue.isEmpty() ||
+                         roomGenerationValue != 0 ||
+                         !selfMemberIdValue.isEmpty();
+    const auto hadOwner = ownerMemberIdValue.has_value();
+    roomIdValue.clear();
+    roomNameValue.clear();
+    roomCapacityValue = 0;
+    roomGenerationValue = 0;
+    connectionGenerationValue = 0;
+    selfMemberIdValue.clear();
+    ownerMemberIdValue.reset();
+    resumeToken.clear();
+    resumeToken.squeeze();
+    roomPhase = RoomPhase::Selecting;
+    selectionValue.reset();
+    selectedByMemberIdValue.clear();
+    selectionRevisionValue = 0;
+    roomAvailabilityRevision = 0;
+    selfReady = false;
+    selfInventoryState = InventoryState::Missing;
+    selfInventoryRevision = 0;
+    selfAvailabilityAppliedRevision = 0;
+    readyRequestId.clear();
+    requestedReady.reset();
+    selectionRequestId.clear();
+    requestedSelection.reset();
+    queuedSelection.reset();
+    currentMembers.clear();
+    chat.clear();
     clearChatActivity();
-    m_pendingCommands.clear();
-    m_pendingChatCommandIds.clear();
+    pendingCommands.clear();
+    pendingChatCommandIds.clear();
     setRoundLaunchCancellationStatusKey({});
     if (hadRoom) {
         emit roomChanged();
@@ -2226,13 +2229,13 @@ ArenaSession::clearRoom()
 auto
 ArenaSession::acceptsRoomEvent(QStringView roomId, qint64 generation) -> bool
 {
-    if (m_roomId.isEmpty() || roomId != m_roomId) {
+    if (roomIdValue.isEmpty() || roomId != roomIdValue) {
         return false;
     }
-    if (generation == m_roomGeneration) {
+    if (generation == roomGenerationValue) {
         return true;
     }
-    if (generation > m_roomGeneration) {
+    if (generation > roomGenerationValue) {
         beginReconnect();
     }
     return false;
@@ -2250,28 +2253,28 @@ ArenaSession::returnToAuthenticatedBrowser()
 void
 ArenaSession::applySelfMember(const Member& member)
 {
-    if (member.memberId != m_selfMemberId) {
+    if (member.memberId != selfMemberIdValue) {
         return;
     }
     const auto changed =
-      m_selfReady != member.ready ||
-      m_selfInventoryState != member.inventoryState ||
-      m_selfInventoryRevision != member.inventoryRevision ||
-      m_selfAvailabilityAppliedRevision != member.availabilityAppliedRevision;
-    m_selfReady = member.ready;
-    m_selfInventoryState = member.inventoryState;
-    m_selfInventoryRevision = member.inventoryRevision;
-    m_selfAvailabilityAppliedRevision = member.availabilityAppliedRevision;
-    if (!m_readyRequestId.isEmpty() && m_requestedReady &&
-        member.ready == *m_requestedReady) {
-        m_pendingCommands.remove(m_readyRequestId);
-        m_readyRequestId.clear();
-        m_requestedReady.reset();
+      selfReady != member.ready ||
+      selfInventoryState != member.inventoryState ||
+      selfInventoryRevision != member.inventoryRevision ||
+      selfAvailabilityAppliedRevision != member.availabilityAppliedRevision;
+    selfReady = member.ready;
+    selfInventoryState = member.inventoryState;
+    selfInventoryRevision = member.inventoryRevision;
+    selfAvailabilityAppliedRevision = member.availabilityAppliedRevision;
+    if (!readyRequestId.isEmpty() && requestedReady &&
+        member.ready == *requestedReady) {
+        pendingCommands.remove(readyRequestId);
+        readyRequestId.clear();
+        requestedReady.reset();
     }
-    if (!m_availabilityAppliedRequestId.isEmpty() &&
-        member.availabilityAppliedRevision >= m_roomAvailabilityRevision) {
-        m_pendingCommands.remove(m_availabilityAppliedRequestId);
-        m_availabilityAppliedRequestId.clear();
+    if (!availabilityAppliedRequestId.isEmpty() &&
+        member.availabilityAppliedRevision >= roomAvailabilityRevision) {
+        pendingCommands.remove(availabilityAppliedRequestId);
+        availabilityAppliedRequestId.clear();
     }
     if (changed) {
         emit selectionChanged();
@@ -2283,19 +2286,20 @@ void
 ArenaSession::applySelection(std::optional<SelectionSnapshot> selection,
                              qint64 selectionRevision,
                              qint64 availabilityRevision,
-                             std::optional<QString> selectedByMemberId)
+                             const std::optional<QString>& selectedByMemberId)
 {
     const auto summary = selection ? optionsSummary(*selection) : QString{};
-    const auto summaryChanged = summary != m_arenaOptionsSummary;
+    const auto summaryChanged = summary != arenaOptionsSummaryValue;
     const auto changed =
-      m_selection != selection || m_selectionRevision != selectionRevision ||
-      m_roomAvailabilityRevision != availabilityRevision ||
-      m_selectedByMemberId != selectedByMemberId.value_or(QString{});
-    m_selection = std::move(selection);
-    m_selectionRevision = selectionRevision;
-    m_roomAvailabilityRevision = availabilityRevision;
-    m_selectedByMemberId = selectedByMemberId.value_or(QString{});
-    m_arenaOptionsSummary = summary;
+      selectionValue != selection ||
+      selectionRevisionValue != selectionRevision ||
+      roomAvailabilityRevision != availabilityRevision ||
+      selectedByMemberIdValue != selectedByMemberId.value_or(QString{});
+    selectionValue = std::move(selection);
+    selectionRevisionValue = selectionRevision;
+    roomAvailabilityRevision = availabilityRevision;
+    selectedByMemberIdValue = selectedByMemberId.value_or(QString{});
+    arenaOptionsSummaryValue = summary;
     if (changed) {
         emit selectionChanged();
         emit readyChanged();
@@ -2308,39 +2312,39 @@ ArenaSession::applySelection(std::optional<SelectionSnapshot> selection,
 void
 ArenaSession::requestInventorySnapshot()
 {
-    if (!m_roundsAvailable || m_inventorySource == nullptr ||
-        m_roomId.isEmpty() || m_inventorySourceRequestId != 0 ||
-        m_pendingInventoryUpload.has_value()) {
+    if (!roundsAvailableValue || inventorySourceValue == nullptr ||
+        roomIdValue.isEmpty() || inventorySourceRequestId != 0 ||
+        pendingInventoryUpload.has_value()) {
         return;
     }
-    const auto generation = m_inventorySource->generation();
-    if (generation <= m_lastPublishedLibraryGeneration) {
+    const auto generation = inventorySourceValue->generation();
+    if (generation <= lastPublishedLibraryGeneration) {
         return;
     }
-    m_inventorySourceRequestId = m_nextInventorySourceRequestId++;
-    m_inventorySourceRequestGeneration = generation;
-    m_inventorySource->requestSnapshot(m_inventorySourceRequestId);
+    inventorySourceRequestId = nextInventorySourceRequestId++;
+    inventorySourceRequestGeneration = generation;
+    inventorySourceValue->requestSnapshot(inventorySourceRequestId);
 }
 
 void
 ArenaSession::cancelInventorySnapshot()
 {
-    if (m_inventorySource == nullptr || m_inventorySourceRequestId == 0) {
+    if (inventorySourceValue == nullptr || inventorySourceRequestId == 0) {
         return;
     }
-    m_inventorySource->cancel(m_inventorySourceRequestId);
-    m_inventorySourceRequestId = 0;
-    m_inventorySourceRequestGeneration = 0;
+    inventorySourceValue->cancel(inventorySourceRequestId);
+    inventorySourceRequestId = 0;
+    inventorySourceRequestGeneration = 0;
 }
 
 void
 ArenaSession::handleInventoryGenerationChanged(qint64 generation)
 {
-    if (generation <= m_lastPublishedLibraryGeneration || m_roomId.isEmpty() ||
-        !m_roundsAvailable) {
+    if (generation <= lastPublishedLibraryGeneration || roomIdValue.isEmpty() ||
+        !roundsAvailableValue) {
         return;
     }
-    if (m_inventorySourceRequestId != 0) {
+    if (inventorySourceRequestId != 0) {
         cancelInventorySnapshot();
     }
     requestInventorySnapshot();
@@ -2350,15 +2354,15 @@ void
 ArenaSession::handleInventorySnapshotReady(quint64 requestId,
                                            ArenaInventorySnapshot snapshot)
 {
-    if (requestId == 0 || requestId != m_inventorySourceRequestId ||
-        m_roomId.isEmpty() || !m_roundsAvailable) {
+    if (requestId == 0 || requestId != inventorySourceRequestId ||
+        roomIdValue.isEmpty() || !roundsAvailableValue) {
         return;
     }
-    const auto requestedGeneration = m_inventorySourceRequestGeneration;
-    m_inventorySourceRequestId = 0;
-    m_inventorySourceRequestGeneration = 0;
+    const auto requestedGeneration = inventorySourceRequestGeneration;
+    inventorySourceRequestId = 0;
+    inventorySourceRequestGeneration = 0;
     if (snapshot.libraryGeneration != requestedGeneration ||
-        snapshot.libraryGeneration <= m_lastPublishedLibraryGeneration ||
+        snapshot.libraryGeneration <= lastPublishedLibraryGeneration ||
         snapshot.packedSha256.size() % ArenaSha256Bytes != 0 ||
         snapshot.packedSha256.size() > ArenaMaxInventoryBytes) {
         setError(QStringLiteral("inventory_invalid"),
@@ -2377,9 +2381,9 @@ ArenaSession::handleInventorySnapshotReady(quint64 requestId,
     upload.digest = packedDigest(upload.snapshot.packedSha256);
     const auto command = InventoryUploadBegin{
         .requestId = upload.beginRequestId,
-        .roomId = m_roomId,
-        .roomGeneration = m_roomGeneration,
-        .connectionGeneration = m_connectionGeneration,
+        .roomId = roomIdValue,
+        .roomGeneration = roomGenerationValue,
+        .connectionGeneration = connectionGenerationValue,
         .libraryGeneration = upload.snapshot.libraryGeneration,
         .hashCount = hashCount,
         .byteCount = upload.snapshot.packedSha256.size(),
@@ -2389,11 +2393,11 @@ ArenaSession::handleInventorySnapshotReady(quint64 requestId,
     if (!sendMessage(command)) {
         return;
     }
-    m_pendingCommands.insert(
+    pendingCommands.insert(
       upload.beginRequestId,
       PendingCommand{ .kind = PendingCommandKind::InventoryBegin,
-                      .lifecycleGeneration = m_lifecycleGeneration });
-    m_pendingInventoryUpload = std::move(upload);
+                      .lifecycleGeneration = lifecycleGenerationValue });
+    pendingInventoryUpload = std::move(upload);
     emit selectionChanged();
     emit readyChanged();
 }
@@ -2402,11 +2406,11 @@ void
 ArenaSession::handleInventorySnapshotFailed(quint64 requestId,
                                             ArenaInventoryFailure failure)
 {
-    if (requestId == 0 || requestId != m_inventorySourceRequestId) {
+    if (requestId == 0 || requestId != inventorySourceRequestId) {
         return;
     }
-    m_inventorySourceRequestId = 0;
-    m_inventorySourceRequestGeneration = 0;
+    inventorySourceRequestId = 0;
+    inventorySourceRequestGeneration = 0;
     if (failure != ArenaInventoryFailure::Cancelled) {
         setError(QStringLiteral("inventory_build_failed"),
                  QStringLiteral("arena.error.inventoryBuildFailed"));
@@ -2416,12 +2420,12 @@ ArenaSession::handleInventorySnapshotFailed(quint64 requestId,
 void
 ArenaSession::handleInventoryUploadReady(const InventoryUploadReady& ready)
 {
-    if (!m_pendingInventoryUpload ||
-        ready.requestId != m_pendingInventoryUpload->beginRequestId ||
-        !m_pendingInventoryUpload->commitRequestId.isEmpty()) {
+    if (!pendingInventoryUpload ||
+        ready.requestId != pendingInventoryUpload->beginRequestId ||
+        !pendingInventoryUpload->commitRequestId.isEmpty()) {
         return;
     }
-    auto& upload = *m_pendingInventoryUpload;
+    auto& upload = *pendingInventoryUpload;
     const auto hashCount =
       upload.snapshot.packedSha256.size() / ArenaSha256Bytes;
     const auto chunkCount =
@@ -2429,7 +2433,7 @@ ArenaSession::handleInventoryUploadReady(const InventoryUploadReady& ready)
     if (!acceptsRoomEvent(ready.roomId, ready.roomGeneration)) {
         return;
     }
-    if (ready.connectionGeneration != m_connectionGeneration ||
+    if (ready.connectionGeneration != connectionGenerationValue ||
         ready.libraryGeneration != upload.snapshot.libraryGeneration ||
         ready.hashCount != hashCount ||
         ready.byteCount != upload.snapshot.packedSha256.size() ||
@@ -2442,7 +2446,7 @@ ArenaSession::handleInventoryUploadReady(const InventoryUploadReady& ready)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    m_pendingCommands.remove(upload.beginRequestId);
+    pendingCommands.remove(upload.beginRequestId);
     upload.uploadId = ready.uploadId;
     for (qint64 chunkIndex = 0; chunkIndex < chunkCount; ++chunkIndex) {
         const auto firstHash = chunkIndex * ArenaMaxHashesPerChunk;
@@ -2460,14 +2464,14 @@ ArenaSession::handleInventoryUploadReady(const InventoryUploadReady& ready)
             failProtocol(ProtocolFailureCode::MalformedMessage);
             return;
         }
-        m_transport->sendBinary(m_currentTransportGeneration, *bytes);
+        transportValue->sendBinary(currentTransportGeneration, *bytes);
     }
     upload.commitRequestId = nextRequestId();
     const auto command = InventoryUploadCommit{
         .requestId = upload.commitRequestId,
-        .roomId = m_roomId,
-        .roomGeneration = m_roomGeneration,
-        .connectionGeneration = m_connectionGeneration,
+        .roomId = roomIdValue,
+        .roomGeneration = roomGenerationValue,
+        .connectionGeneration = connectionGenerationValue,
         .uploadId = upload.uploadId,
         .libraryGeneration = upload.snapshot.libraryGeneration,
         .hashCount = hashCount,
@@ -2478,37 +2482,37 @@ ArenaSession::handleInventoryUploadReady(const InventoryUploadReady& ready)
     if (!sendMessage(command)) {
         return;
     }
-    m_pendingCommands.insert(
+    pendingCommands.insert(
       upload.commitRequestId,
       PendingCommand{ .kind = PendingCommandKind::InventoryCommit,
-                      .lifecycleGeneration = m_lifecycleGeneration });
-    m_uncertainCommittedGeneration = upload.snapshot.libraryGeneration;
-    m_uncertainBaseInventoryRevision = m_selfInventoryRevision;
+                      .lifecycleGeneration = lifecycleGenerationValue });
+    uncertainCommittedGeneration = upload.snapshot.libraryGeneration;
+    uncertainBaseInventoryRevision = selfInventoryRevision;
 }
 
 void
 ArenaSession::handleInventoryCommitted(const InventoryCommitted& committed)
 {
-    if (!m_pendingInventoryUpload ||
-        committed.requestId != m_pendingInventoryUpload->commitRequestId) {
+    if (!pendingInventoryUpload ||
+        committed.requestId != pendingInventoryUpload->commitRequestId) {
         return;
     }
-    const auto& upload = *m_pendingInventoryUpload;
+    const auto& upload = *pendingInventoryUpload;
     if (!acceptsRoomEvent(committed.roomId, committed.roomGeneration)) {
         return;
     }
-    if (committed.connectionGeneration != m_connectionGeneration ||
+    if (committed.connectionGeneration != connectionGenerationValue ||
         committed.libraryGeneration != upload.snapshot.libraryGeneration ||
         committed.inventoryRevision <= 0 ||
         committed.inventoryState != InventoryState::Ready) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    m_pendingCommands.remove(upload.commitRequestId);
-    m_lastPublishedLibraryGeneration = committed.libraryGeneration;
-    m_uncertainCommittedGeneration = 0;
-    m_uncertainBaseInventoryRevision = 0;
-    m_pendingInventoryUpload.reset();
+    pendingCommands.remove(upload.commitRequestId);
+    lastPublishedLibraryGeneration = committed.libraryGeneration;
+    uncertainCommittedGeneration = 0;
+    uncertainBaseInventoryRevision = 0;
+    pendingInventoryUpload.reset();
     emit selectionChanged();
     emit readyChanged();
     clearError();
@@ -2527,44 +2531,44 @@ ArenaSession::handleAvailabilityTransferBegin(
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    if (begin.targetRevision < m_availability.revision() ||
-        (m_pendingAvailabilityTransfer &&
+    if (begin.targetRevision < availabilityValue.revision() ||
+        (pendingAvailabilityTransfer &&
          begin.targetRevision <=
-           m_pendingAvailabilityTransfer->declaration.targetRevision &&
+           pendingAvailabilityTransfer->declaration.targetRevision &&
          begin.transferId !=
-           m_pendingAvailabilityTransfer->declaration.transferId)) {
+           pendingAvailabilityTransfer->declaration.transferId)) {
         return;
     }
-    if (m_pendingAvailabilityTransfer &&
+    if (pendingAvailabilityTransfer &&
         begin.transferId ==
-          m_pendingAvailabilityTransfer->declaration.transferId) {
+          pendingAvailabilityTransfer->declaration.transferId) {
         return;
     }
-    if (!m_availabilityResyncRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_availabilityResyncRequestId);
-        m_availabilityResyncRequestId.clear();
+    if (!availabilityResyncRequestId.isEmpty()) {
+        pendingCommands.remove(availabilityResyncRequestId);
+        availabilityResyncRequestId.clear();
     }
-    m_pendingAvailabilityTransfer = PendingAvailabilityTransfer{
+    pendingAvailabilityTransfer = PendingAvailabilityTransfer{
         .declaration = begin,
         .transferId = transferId,
     };
-    m_availability.setSyncing();
+    availabilityValue.setSyncing();
 }
 
 void
 ArenaSession::handleAvailabilityTransferCommit(
   const AvailabilityTransferCommit& commit)
 {
-    if (!m_pendingAvailabilityTransfer ||
+    if (!pendingAvailabilityTransfer ||
         !acceptsRoomEvent(commit.roomId, commit.roomGeneration)) {
         return;
     }
     if (commit.transferId !=
-        m_pendingAvailabilityTransfer->declaration.transferId) {
+        pendingAvailabilityTransfer->declaration.transferId) {
         return;
     }
-    auto transfer = std::move(*m_pendingAvailabilityTransfer);
-    m_pendingAvailabilityTransfer.reset();
+    auto transfer = std::move(*pendingAvailabilityTransfer);
+    pendingAvailabilityTransfer.reset();
     const auto& declaration = transfer.declaration;
     if (commit.targetRevision != declaration.targetRevision) {
         requestAvailabilityResync();
@@ -2585,8 +2589,8 @@ ArenaSession::handleAvailabilityTransferCommit(
                               transfer.resetChunks,
                               declaration.resetChunkCount,
                               declaration.resetDigest) &&
-                  m_availability.applyReset(declaration.targetRevision,
-                                            std::move(transfer.reset));
+                  availabilityValue.applyReset(declaration.targetRevision,
+                                               std::move(transfer.reset));
     } else {
         applied = validVector(transfer.added,
                               declaration.addedCount,
@@ -2598,72 +2602,72 @@ ArenaSession::handleAvailabilityTransferCommit(
                               transfer.removedChunks,
                               declaration.removedChunkCount,
                               declaration.removedDigest) &&
-                  m_availability.applyDelta(declaration.baseRevision,
-                                            declaration.targetRevision,
-                                            std::move(transfer.added),
-                                            std::move(transfer.removed));
+                  availabilityValue.applyDelta(declaration.baseRevision,
+                                               declaration.targetRevision,
+                                               transfer.added,
+                                               transfer.removed);
     }
     if (!applied) {
         requestAvailabilityResync();
         return;
     }
-    if (m_roomAvailabilityRevision != declaration.targetRevision) {
-        m_roomAvailabilityRevision = declaration.targetRevision;
+    if (roomAvailabilityRevision != declaration.targetRevision) {
+        roomAvailabilityRevision = declaration.targetRevision;
         emit selectionChanged();
         emit readyChanged();
     }
     const auto requestId = nextRequestId();
-    if (!m_availabilityAppliedRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_availabilityAppliedRequestId);
+    if (!availabilityAppliedRequestId.isEmpty()) {
+        pendingCommands.remove(availabilityAppliedRequestId);
     }
     if (sendMessage(AvailabilityApplied{
           .requestId = requestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
           .availabilityRevision = declaration.targetRevision,
         })) {
-        m_pendingCommands.insert(
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::AvailabilityApplied,
-                          .lifecycleGeneration = m_lifecycleGeneration });
-        m_availabilityAppliedRequestId = requestId;
+                          .lifecycleGeneration = lifecycleGenerationValue });
+        availabilityAppliedRequestId = requestId;
     }
 }
 
 void
 ArenaSession::requestAvailabilityResync()
 {
-    m_pendingAvailabilityTransfer.reset();
-    m_availability.setSyncing();
-    if (m_roomId.isEmpty() || !m_roundsAvailable ||
-        !m_availabilityResyncRequestId.isEmpty()) {
+    pendingAvailabilityTransfer.reset();
+    availabilityValue.setSyncing();
+    if (roomIdValue.isEmpty() || !roundsAvailableValue ||
+        !availabilityResyncRequestId.isEmpty()) {
         return;
     }
-    m_availabilityResyncRequestId = nextRequestId();
+    availabilityResyncRequestId = nextRequestId();
     if (sendMessage(AvailabilityResync{
-          .requestId = m_availabilityResyncRequestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
-          .currentRevision = m_availability.revision(),
+          .requestId = availabilityResyncRequestId,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
+          .currentRevision = availabilityValue.revision(),
         })) {
-        m_pendingCommands.insert(
-          m_availabilityResyncRequestId,
+        pendingCommands.insert(
+          availabilityResyncRequestId,
           PendingCommand{ .kind = PendingCommandKind::AvailabilityResync,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
 void
 ArenaSession::cancelRoundLoader()
 {
-    const auto requestId = std::exchange(m_roundLoaderRequestId, quint64{});
-    m_roundLoaderOperation = RoundLoaderOperation::None;
-    m_probeRequest.reset();
-    m_loadRequestRound.reset();
-    if (requestId != 0 && m_roundLoader != nullptr) {
-        m_roundLoader->cancel(requestId);
+    const auto requestId = std::exchange(roundLoaderRequestId, quint64{});
+    roundLoaderOperation = RoundLoaderOperation::None;
+    probeRequest.reset();
+    loadRequestRound.reset();
+    if (requestId != 0 && roundLoaderValue != nullptr) {
+        roundLoaderValue->cancel(requestId);
     }
 }
 
@@ -2671,33 +2675,33 @@ void
 ArenaSession::handleProbeRequested(const RoundProbeRequested& requested)
 {
     if (!acceptsRoomEvent(requested.roomId, requested.roomGeneration) ||
-        requested.connectionGeneration != m_connectionGeneration ||
-        m_roomPhase != RoomPhase::Loading || m_roundLoader == nullptr ||
-        !m_round || m_round->stage != FrozenRoundStage::Probing ||
-        requested.roundId != m_round->roundId ||
-        requested.launchAttemptId != m_round->launchAttemptId ||
-        requested.selectionRevision != m_round->selectionRevision ||
-        requested.availabilityRevision != m_round->availabilityRevision ||
-        requested.sha256 != m_round->selection.sha256) {
+        requested.connectionGeneration != connectionGenerationValue ||
+        roomPhase != RoomPhase::Loading || roundLoaderValue == nullptr ||
+        !roundValue || roundValue->stage != FrozenRoundStage::Probing ||
+        requested.roundId != roundValue->roundId ||
+        requested.launchAttemptId != roundValue->launchAttemptId ||
+        requested.selectionRevision != roundValue->selectionRevision ||
+        requested.availabilityRevision != roundValue->availabilityRevision ||
+        requested.sha256 != roundValue->selection.sha256) {
         return;
     }
     const auto frozenRevision =
-      frozenInventoryRevision(*m_round, m_selfMemberId);
+      frozenInventoryRevision(*roundValue, selfMemberIdValue);
     if (!frozenRevision || requested.inventoryRevision != *frozenRevision) {
         return;
     }
     cancelRoundLoader();
-    auto requestId = m_nextRoundLoaderRequestId++;
+    auto requestId = nextRoundLoaderRequestId++;
     if (requestId == 0) {
-        requestId = m_nextRoundLoaderRequestId++;
+        requestId = nextRoundLoaderRequestId++;
     }
-    m_roundLoaderRequestId = requestId;
-    m_roundLoaderOperation = RoundLoaderOperation::Probe;
-    m_probeRequest = requested;
-    m_round->stage = FrozenRoundStage::Probing;
+    roundLoaderRequestId = requestId;
+    roundLoaderOperation = RoundLoaderOperation::Probe;
+    probeRequest = requested;
+    roundValue->stage = FrozenRoundStage::Probing;
     emit roundChanged();
-    m_roundLoader->probe(requestId,
-                         QByteArray::fromHex(requested.sha256.toLatin1()));
+    roundLoaderValue->probe(requestId,
+                            QByteArray::fromHex(requested.sha256.toLatin1()));
 }
 
 void
@@ -2706,29 +2710,30 @@ ArenaSession::handleLoadRequested(const RoundLoadRequested& requested)
     if (!acceptsRoomEvent(requested.roomId, requested.roomGeneration)) {
         return;
     }
-    if (m_competitionAvailable && !hasCompetitionRoundShape(requested.round)) {
+    if (competitionAvailableValue &&
+        !hasCompetitionRoundShape(requested.round)) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    if (requested.connectionGeneration != m_connectionGeneration ||
-        m_roomPhase != RoomPhase::Loading || m_roundLoader == nullptr ||
-        m_localRoundAbandoned || !m_round ||
+    if (requested.connectionGeneration != connectionGenerationValue ||
+        roomPhase != RoomPhase::Loading || roundLoaderValue == nullptr ||
+        localRoundAbandoned || !roundValue ||
         requested.round.stage != FrozenRoundStage::Loading ||
-        (m_round->stage != FrozenRoundStage::Probing &&
-         m_round->stage != FrozenRoundStage::Loading) ||
-        !sameFrozenRound(requested.round, *m_round)) {
+        (roundValue->stage != FrozenRoundStage::Probing &&
+         roundValue->stage != FrozenRoundStage::Loading) ||
+        !sameFrozenRound(requested.round, *roundValue)) {
         return;
     }
-    if (!frozenInventoryRevision(requested.round, m_selfMemberId)) {
+    if (!frozenInventoryRevision(requested.round, selfMemberIdValue)) {
         return;
     }
-    if (!m_probeResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_probeResultRequestId);
-        m_probeResultRequestId.clear();
+    if (!probeResultRequestId.isEmpty()) {
+        pendingCommands.remove(probeResultRequestId);
+        probeResultRequestId.clear();
     }
-    if (m_loadRequestRound &&
-        sameFrozenRound(requested.round, *m_loadRequestRound) &&
-        m_roundLoaderOperation == RoundLoaderOperation::Load) {
+    if (loadRequestRound &&
+        sameFrozenRound(requested.round, *loadRequestRound) &&
+        roundLoaderOperation == RoundLoaderOperation::Load) {
         reportPreparedRound();
         return;
     }
@@ -2741,9 +2746,9 @@ ArenaSession::handleLoadRequested(const RoundLoadRequested& requested)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    auto requestId = m_nextRoundLoaderRequestId++;
+    auto requestId = nextRoundLoaderRequestId++;
     if (requestId == 0) {
-        requestId = m_nextRoundLoaderRequestId++;
+        requestId = nextRoundLoaderRequestId++;
     }
     auto randomSequence = QList<qint64>{};
     randomSequence.reserve(selection.randomSequence.size());
@@ -2762,27 +2767,27 @@ ArenaSession::handleLoadRequested(const RoundLoadRequested& requested)
             .randomizationVersion = selection.randomizationVersion,
           },
     };
-    m_roundLoaderRequestId = requestId;
-    m_roundLoaderOperation = RoundLoaderOperation::Load;
-    m_loadRequestRound = requested.round;
-    m_round = requested.round;
-    m_round->stage = FrozenRoundStage::Loading;
+    roundLoaderRequestId = requestId;
+    roundLoaderOperation = RoundLoaderOperation::Load;
+    loadRequestRound = requested.round;
+    roundValue = requested.round;
+    roundValue->stage = FrozenRoundStage::Loading;
     emit roundChanged();
-    m_roundLoader->load(requestId, request);
+    roundLoaderValue->load(requestId, request);
 }
 
 void
-ArenaSession::handleProbeFinished(quint64 requestId, ArenaProbeResult result)
+ArenaSession::handleProbeFinished(quint64 requestId,
+                                  const ArenaProbeResult& result)
 {
-    if (requestId == 0 || requestId != m_roundLoaderRequestId ||
-        m_roundLoaderOperation != RoundLoaderOperation::Probe ||
-        !m_probeRequest) {
+    if (requestId == 0 || requestId != roundLoaderRequestId ||
+        roundLoaderOperation != RoundLoaderOperation::Probe || !probeRequest) {
         return;
     }
-    auto requested = std::move(*m_probeRequest);
-    m_probeRequest.reset();
-    m_roundLoaderRequestId = 0;
-    m_roundLoaderOperation = RoundLoaderOperation::None;
+    auto requested = std::move(*probeRequest);
+    probeRequest.reset();
+    roundLoaderRequestId = 0;
+    roundLoaderOperation = RoundLoaderOperation::None;
     auto failure = probeFailureReason(result.failure);
     const auto expectedSha256 =
       QByteArray::fromHex(requested.sha256.toLatin1());
@@ -2810,14 +2815,14 @@ ArenaSession::handleProbeFinished(quint64 requestId, ArenaProbeResult result)
                        : std::nullopt,
           .failureReason = failure,
         })) {
-        if (!m_probeResultRequestId.isEmpty()) {
-            m_pendingCommands.remove(m_probeResultRequestId);
+        if (!probeResultRequestId.isEmpty()) {
+            pendingCommands.remove(probeResultRequestId);
         }
-        m_probeResultRequestId = protocolRequestId;
-        m_pendingCommands.insert(
+        probeResultRequestId = protocolRequestId;
+        pendingCommands.insert(
           protocolRequestId,
           PendingCommand{ .kind = PendingCommandKind::ProbeResult,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
@@ -2825,10 +2830,9 @@ void
 ArenaSession::handleLoadFinished(quint64 requestId,
                                  gameplay::ChartRunner* runner)
 {
-    if (requestId == 0 || requestId != m_roundLoaderRequestId ||
-        m_roundLoaderOperation != RoundLoaderOperation::Load ||
-        !m_loadRequestRound || m_preparedRunner != nullptr ||
-        runner == nullptr ||
+    if (requestId == 0 || requestId != roundLoaderRequestId ||
+        roundLoaderOperation != RoundLoaderOperation::Load ||
+        !loadRequestRound || preparedRunner != nullptr || runner == nullptr ||
         runner->getStatus() != gameplay::ChartRunner::Ready) {
         return;
     }
@@ -2839,21 +2843,21 @@ ArenaSession::handleLoadFinished(quint64 requestId,
     if (chartLengthNs < 0 ||
         chartLengthNs > MaxChartLengthMs * NanosecondsPerMillisecond) {
         handleLoadFailed(requestId, ArenaLoadFailure::ResourceFailed);
-        if (m_roundLoader != nullptr) {
-            m_roundLoader->cancel(requestId);
+        if (roundLoaderValue != nullptr) {
+            roundLoaderValue->cancel(requestId);
         }
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    m_preparedRunner = runner;
-    m_preparedStartConnection =
+    const auto lifecycle = lifecycleGenerationValue;
+    preparedRunner = runner;
+    preparedStartConnection =
       connect(runner,
               &gameplay::ChartRunner::startPendingChanged,
               this,
               &ArenaSession::reportPreparedRound);
-    m_preparedGameplayExposed = true;
+    preparedGameplayExposed = true;
     emit preparedGameplayChanged(runner);
-    if (lifecycle == m_lifecycleGeneration && m_preparedRunner == runner) {
+    if (lifecycle == lifecycleGenerationValue && preparedRunner == runner) {
         reportPreparedRound();
     }
 }
@@ -2861,24 +2865,24 @@ ArenaSession::handleLoadFinished(quint64 requestId,
 void
 ArenaSession::reportPreparedRound()
 {
-    if (m_state != State::InRoom || !m_protocolReady || !m_round ||
-        m_round->stage != FrozenRoundStage::Loading || !m_loadRequestRound ||
-        !m_preparedRunner || !m_preparedGameplayExposed ||
-        m_localRoundAbandoned || !m_loadResultRequestId.isEmpty() ||
-        !sameFrozenRound(*m_round, *m_loadRequestRound) ||
-        m_preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
-        !m_preparedRunner->startPending()) {
+    if (stateValue != State::InRoom || !protocolReady || !roundValue ||
+        roundValue->stage != FrozenRoundStage::Loading || !loadRequestRound ||
+        !preparedRunner || !preparedGameplayExposed || localRoundAbandoned ||
+        !loadResultRequestId.isEmpty() ||
+        !sameFrozenRound(*roundValue, *loadRequestRound) ||
+        preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
+        !preparedRunner->startPending()) {
         return;
     }
-    const auto runner = m_preparedRunner;
+    const auto runner = preparedRunner;
     constexpr qint64 NanosecondsPerMillisecond = 1'000'000;
     const auto chartLengthNs = runner->getPlayer1()->getChartLength();
     const auto chartLengthMs =
       chartLengthNs / NanosecondsPerMillisecond +
       (chartLengthNs % NanosecondsPerMillisecond == 0 ? 0 : 1);
-    const auto& round = *m_loadRequestRound;
+    const auto& round = *loadRequestRound;
     const auto inventoryRevision =
-      frozenInventoryRevision(round, m_selfMemberId);
+      frozenInventoryRevision(round, selfMemberIdValue);
     if (!inventoryRevision) {
         cancelPreparedRound(false);
         return;
@@ -2886,9 +2890,9 @@ ArenaSession::reportPreparedRound()
     const auto protocolRequestId = nextRequestId();
     if (sendMessage(RoundLoadResult{
           .requestId = protocolRequestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
           .roundId = round.roundId,
           .launchAttemptId = round.launchAttemptId,
           .selectionRevision = round.selectionRevision,
@@ -2897,32 +2901,32 @@ ArenaSession::reportPreparedRound()
           .ok = true,
           .chartLengthMs = chartLengthMs,
         })) {
-        if (!m_loadResultRequestId.isEmpty()) {
-            m_pendingCommands.remove(m_loadResultRequestId);
+        if (!loadResultRequestId.isEmpty()) {
+            pendingCommands.remove(loadResultRequestId);
         }
-        m_loadResultRequestId = protocolRequestId;
-        m_pendingCommands.insert(
+        loadResultRequestId = protocolRequestId;
+        pendingCommands.insert(
           protocolRequestId,
           PendingCommand{ .kind = PendingCommandKind::LoadResult,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
 void
 ArenaSession::handleLoadFailed(quint64 requestId, ArenaLoadFailure failure)
 {
-    if (requestId == 0 || requestId != m_roundLoaderRequestId ||
-        m_roundLoaderOperation != RoundLoaderOperation::Load ||
-        !m_loadRequestRound) {
+    if (requestId == 0 || requestId != roundLoaderRequestId ||
+        roundLoaderOperation != RoundLoaderOperation::Load ||
+        !loadRequestRound) {
         return;
     }
-    auto round = std::move(*m_loadRequestRound);
-    m_loadRequestRound.reset();
-    m_roundLoaderRequestId = 0;
-    m_roundLoaderOperation = RoundLoaderOperation::None;
-    m_preparedRunner = nullptr;
+    auto round = std::move(*loadRequestRound);
+    loadRequestRound.reset();
+    roundLoaderRequestId = 0;
+    roundLoaderOperation = RoundLoaderOperation::None;
+    preparedRunner = nullptr;
     const auto inventoryRevision =
-      frozenInventoryRevision(round, m_selfMemberId);
+      frozenInventoryRevision(round, selfMemberIdValue);
     if (!inventoryRevision) {
         return;
     }
@@ -2930,9 +2934,9 @@ ArenaSession::handleLoadFailed(quint64 requestId, ArenaLoadFailure failure)
     const auto protocolRequestId = nextRequestId();
     if (sendMessage(RoundLoadResult{
           .requestId = protocolRequestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
           .roundId = round.roundId,
           .launchAttemptId = round.launchAttemptId,
           .selectionRevision = round.selectionRevision,
@@ -2941,66 +2945,66 @@ ArenaSession::handleLoadFailed(quint64 requestId, ArenaLoadFailure failure)
           .ok = false,
           .failureReason = reason,
         })) {
-        if (!m_loadResultRequestId.isEmpty()) {
-            m_pendingCommands.remove(m_loadResultRequestId);
+        if (!loadResultRequestId.isEmpty()) {
+            pendingCommands.remove(loadResultRequestId);
         }
-        m_loadResultRequestId = protocolRequestId;
-        m_pendingCommands.insert(
+        loadResultRequestId = protocolRequestId;
+        pendingCommands.insert(
           protocolRequestId,
           PendingCommand{ .kind = PendingCommandKind::LoadResult,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
 void
 ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
 {
-    const auto receivedAtMs = m_scheduler->monotonicNowMs();
+    const auto receivedAtMs = schedulerValue->monotonicNowMs();
     if (!acceptsRoomEvent(scheduled.roomId, scheduled.roomGeneration)) {
         return;
     }
-    if (m_competitionAvailable &&
+    if (competitionAvailableValue &&
         !scheduled.playDeadlineAtServerMs.has_value()) {
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    if (scheduled.connectionGeneration != m_connectionGeneration ||
-        m_roomPhase != RoomPhase::Loading || !m_round ||
-        (m_round->stage != FrozenRoundStage::Loading &&
-         m_round->stage != FrozenRoundStage::Scheduled) ||
-        !m_loadRequestRound || m_preparedRunner == nullptr ||
-        scheduled.roundId != m_round->roundId ||
-        scheduled.launchAttemptId != m_round->launchAttemptId ||
-        m_preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
-        !m_preparedGameplayExposed || !m_preparedRunner->startPending() ||
-        m_localRoundAbandoned) {
+    if (scheduled.connectionGeneration != connectionGenerationValue ||
+        roomPhase != RoomPhase::Loading || !roundValue ||
+        (roundValue->stage != FrozenRoundStage::Loading &&
+         roundValue->stage != FrozenRoundStage::Scheduled) ||
+        !loadRequestRound || preparedRunner == nullptr ||
+        scheduled.roundId != roundValue->roundId ||
+        scheduled.launchAttemptId != roundValue->launchAttemptId ||
+        preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
+        !preparedGameplayExposed || !preparedRunner->startPending() ||
+        localRoundAbandoned) {
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    if (!m_loadResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_loadResultRequestId);
-        m_loadResultRequestId.clear();
+    const auto lifecycle = lifecycleGenerationValue;
+    if (!loadResultRequestId.isEmpty()) {
+        pendingCommands.remove(loadResultRequestId);
+        loadResultRequestId.clear();
     }
-    cancelTask(m_roundStartTask);
-    m_round->stage = FrozenRoundStage::Scheduled;
-    m_round->playDeadlineAtServerMs = scheduled.playDeadlineAtServerMs;
+    cancelTask(roundStartTask);
+    roundValue->stage = FrozenRoundStage::Scheduled;
+    roundValue->playDeadlineAtServerMs = scheduled.playDeadlineAtServerMs;
     emit roundChanged();
-    if (lifecycle != m_lifecycleGeneration || m_state != State::InRoom ||
-        !m_round || m_round->roundId != scheduled.roundId ||
-        m_round->launchAttemptId != scheduled.launchAttemptId ||
-        m_preparedRunner == nullptr) {
+    if (lifecycle != lifecycleGenerationValue || stateValue != State::InRoom ||
+        !roundValue || roundValue->roundId != scheduled.roundId ||
+        roundValue->launchAttemptId != scheduled.launchAttemptId ||
+        preparedRunner == nullptr) {
         return;
     }
-    const auto guardedRunner = m_preparedRunner;
+    const auto guardedRunner = preparedRunner;
     if (!attachGameplaySource(guardedRunner)) {
         sendAbandon(DnfReason::ResultUnavailable);
         cancelPreparedRound(false, true);
         return;
     }
-    if (lifecycle != m_lifecycleGeneration || m_state != State::InRoom ||
-        !m_round || m_round->roundId != scheduled.roundId ||
-        m_round->launchAttemptId != scheduled.launchAttemptId ||
-        guardedRunner == nullptr || guardedRunner != m_preparedRunner) {
+    if (lifecycle != lifecycleGenerationValue || stateValue != State::InRoom ||
+        !roundValue || roundValue->roundId != scheduled.roundId ||
+        roundValue->launchAttemptId != scheduled.launchAttemptId ||
+        guardedRunner == nullptr || guardedRunner != preparedRunner) {
         return;
     }
     const auto roundId = scheduled.roundId;
@@ -3010,29 +3014,29 @@ ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
           (std::numeric_limits<qint64>::max)() - receivedAtMs
         ? receivedAtMs + scheduled.startAfterMs
         : (std::numeric_limits<qint64>::max)();
-    const auto nowMs = m_scheduler->monotonicNowMs();
+    const auto nowMs = schedulerValue->monotonicNowMs();
     const auto remainingMs = nowMs >= releaseAtMs ? 0 : releaseAtMs - nowMs;
-    m_roundStartTask = m_scheduler->scheduleOnce(
+    roundStartTask = schedulerValue->scheduleOnce(
       remainingMs,
       this,
       [this, lifecycle, roundId, launchAttemptId, guardedRunner] {
-          m_roundStartTask = ArenaScheduler::InvalidTaskId;
-          if (lifecycle != m_lifecycleGeneration || !m_round ||
-              m_round->roundId != roundId ||
-              m_round->launchAttemptId != launchAttemptId ||
-              guardedRunner == nullptr || guardedRunner != m_preparedRunner ||
+          roundStartTask = ArenaScheduler::InvalidTaskId;
+          if (lifecycle != lifecycleGenerationValue || !roundValue ||
+              roundValue->roundId != roundId ||
+              roundValue->launchAttemptId != launchAttemptId ||
+              guardedRunner == nullptr || guardedRunner != preparedRunner ||
               !guardedRunner->startPending()) {
               return;
           }
           guardedRunner->releaseStart();
-          if (lifecycle != m_lifecycleGeneration || !m_round ||
-              m_round->roundId != roundId ||
-              m_round->launchAttemptId != launchAttemptId ||
-              guardedRunner == nullptr || guardedRunner != m_preparedRunner) {
+          if (lifecycle != lifecycleGenerationValue || !roundValue ||
+              roundValue->roundId != roundId ||
+              roundValue->launchAttemptId != launchAttemptId ||
+              guardedRunner == nullptr || guardedRunner != preparedRunner) {
               return;
           }
           startTelemetrySampling();
-          m_roundRunnerStartedEmitted = true;
+          roundRunnerStartedEmitted = true;
           emit roundRunnerStarted(roundId, guardedRunner);
       });
 }
@@ -3040,23 +3044,23 @@ ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
 void
 ArenaSession::cancelPreparedRound(bool notify, bool preserveScoreGuid)
 {
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto hadExposedGameplay = m_preparedGameplayExposed;
-    QObject::disconnect(m_preparedStartConnection);
-    m_preparedStartConnection = {};
-    cancelTask(m_roundStartTask);
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto hadExposedGameplay = preparedGameplayExposed;
+    QObject::disconnect(preparedStartConnection);
+    preparedStartConnection = {};
+    cancelTask(roundStartTask);
     stopTelemetrySampling();
     detachGameplaySource(preserveScoreGuid);
     setChatOpen(false);
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
-    m_preparedRunner = nullptr;
-    m_preparedGameplayExposed = false;
-    m_roundRunnerStartedEmitted = false;
+    preparedRunner = nullptr;
+    preparedGameplayExposed = false;
+    roundRunnerStartedEmitted = false;
     if (hadExposedGameplay) {
         emit preparedGameplayChanged(nullptr);
-        if (lifecycle != m_lifecycleGeneration) {
+        if (lifecycle != lifecycleGenerationValue) {
             return;
         }
     }
@@ -3066,45 +3070,45 @@ ArenaSession::cancelPreparedRound(bool notify, bool preserveScoreGuid)
     // The UI observes the synchronous signals above before the loader is
     // allowed to destroy its owned runner.
     cancelRoundLoader();
-    if (!m_probeResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_probeResultRequestId);
-        m_probeResultRequestId.clear();
+    if (!probeResultRequestId.isEmpty()) {
+        pendingCommands.remove(probeResultRequestId);
+        probeResultRequestId.clear();
     }
-    if (!m_loadResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_loadResultRequestId);
-        m_loadResultRequestId.clear();
+    if (!loadResultRequestId.isEmpty()) {
+        pendingCommands.remove(loadResultRequestId);
+        loadResultRequestId.clear();
     }
 }
 
 void
 ArenaSession::retainPreparedGameplayUntilReleased()
 {
-    const auto hadExposedGameplay = m_preparedGameplayExposed;
-    QObject::disconnect(m_preparedStartConnection);
-    m_preparedStartConnection = {};
-    cancelTask(m_roundStartTask);
+    const auto hadExposedGameplay = preparedGameplayExposed;
+    QObject::disconnect(preparedStartConnection);
+    preparedStartConnection = {};
+    cancelTask(roundStartTask);
     stopTelemetrySampling();
     detachGameplaySource();
     setChatOpen(false);
 
-    Q_ASSERT(m_retainedGameplayRunner == nullptr ||
-             m_retainedGameplayRunner == m_preparedRunner);
-    m_retainedGameplayRunner = m_preparedRunner;
-    m_retainedGameplayLoadRequestId =
-      std::exchange(m_roundLoaderRequestId, quint64{});
-    m_roundLoaderOperation = RoundLoaderOperation::None;
-    m_probeRequest.reset();
-    m_loadRequestRound.reset();
-    m_preparedRunner = nullptr;
-    m_preparedGameplayExposed = false;
-    m_roundRunnerStartedEmitted = false;
-    if (!m_probeResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_probeResultRequestId);
-        m_probeResultRequestId.clear();
+    Q_ASSERT(retainedGameplayRunner == nullptr ||
+             retainedGameplayRunner == preparedRunner);
+    retainedGameplayRunner = preparedRunner;
+    retainedGameplayLoadRequestId =
+      std::exchange(roundLoaderRequestId, quint64{});
+    roundLoaderOperation = RoundLoaderOperation::None;
+    probeRequest.reset();
+    loadRequestRound.reset();
+    preparedRunner = nullptr;
+    preparedGameplayExposed = false;
+    roundRunnerStartedEmitted = false;
+    if (!probeResultRequestId.isEmpty()) {
+        pendingCommands.remove(probeResultRequestId);
+        probeResultRequestId.clear();
     }
-    if (!m_loadResultRequestId.isEmpty()) {
-        m_pendingCommands.remove(m_loadResultRequestId);
-        m_loadResultRequestId.clear();
+    if (!loadResultRequestId.isEmpty()) {
+        pendingCommands.remove(loadResultRequestId);
+        loadResultRequestId.clear();
     }
     if (hadExposedGameplay) {
         emit preparedGameplayChanged(nullptr);
@@ -3117,35 +3121,35 @@ ArenaSession::clearRoundTransfers(bool abandonSeat,
                                   bool preserveCompetitionScore)
 {
     if (preservePreparedRound) {
-        cancelTask(m_roundStartTask);
-        if (!m_probeResultRequestId.isEmpty()) {
-            m_pendingCommands.remove(m_probeResultRequestId);
-            m_probeResultRequestId.clear();
+        cancelTask(roundStartTask);
+        if (!probeResultRequestId.isEmpty()) {
+            pendingCommands.remove(probeResultRequestId);
+            probeResultRequestId.clear();
         }
-        if (!m_loadResultRequestId.isEmpty()) {
-            m_pendingCommands.remove(m_loadResultRequestId);
-            m_loadResultRequestId.clear();
+        if (!loadResultRequestId.isEmpty()) {
+            pendingCommands.remove(loadResultRequestId);
+            loadResultRequestId.clear();
         }
     } else {
         cancelPreparedRound(false, preserveCompetitionScore);
     }
-    const auto hadPendingUpload = m_pendingInventoryUpload.has_value();
+    const auto hadPendingUpload = pendingInventoryUpload.has_value();
     cancelInventorySnapshot();
-    m_pendingInventoryUpload.reset();
-    m_pendingAvailabilityTransfer.reset();
-    m_availabilityResyncRequestId.clear();
-    m_availabilityAppliedRequestId.clear();
-    m_readyRequestId.clear();
-    m_requestedReady.reset();
-    m_selectionRequestId.clear();
-    m_requestedSelection.reset();
-    m_queuedSelection.reset();
+    pendingInventoryUpload.reset();
+    pendingAvailabilityTransfer.reset();
+    availabilityResyncRequestId.clear();
+    availabilityAppliedRequestId.clear();
+    readyRequestId.clear();
+    requestedReady.reset();
+    selectionRequestId.clear();
+    requestedSelection.reset();
+    queuedSelection.reset();
     if (abandonSeat) {
-        m_lastPublishedLibraryGeneration = 0;
-        m_uncertainCommittedGeneration = 0;
-        m_uncertainBaseInventoryRevision = 0;
+        lastPublishedLibraryGeneration = 0;
+        uncertainCommittedGeneration = 0;
+        uncertainBaseInventoryRevision = 0;
     }
-    m_availability.clear();
+    availabilityValue.clear();
     if (hadPendingUpload) {
         emit selectionChanged();
         emit readyChanged();
@@ -3157,8 +3161,8 @@ ArenaSession::cacheCompetitionIdentities(const FrozenRound& round)
 {
     for (const auto& participant : round.participants) {
         if (participant.identity) {
-            m_competitionIdentities.insert(participant.memberId,
-                                           *participant.identity);
+            competitionIdentities.insert(participant.memberId,
+                                         *participant.identity);
         }
     }
 }
@@ -3166,32 +3170,32 @@ ArenaSession::cacheCompetitionIdentities(const FrozenRound& round)
 void
 ArenaSession::beginCompetitionRound(const FrozenRound& round)
 {
-    const auto lifecycle = m_lifecycleGeneration;
+    const auto lifecycle = lifecycleGenerationValue;
     stopTelemetrySampling();
-    m_pendingTelemetry.reset();
-    m_pendingTerminal.reset();
-    m_nextTelemetrySequence = 1;
-    m_localRoundAbandoned = false;
-    m_localTerminalSubmitted = false;
-    m_liveStandings.clear();
-    if (lifecycle != m_lifecycleGeneration) {
+    pendingTelemetry.reset();
+    pendingTerminal.reset();
+    nextTelemetrySequence = 1;
+    localRoundAbandoned = false;
+    localTerminalSubmitted = false;
+    currentLiveStandings.clear();
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
-    m_opponentTarget.clear();
-    if (lifecycle != m_lifecycleGeneration) {
+    opponentTargetValue.clear();
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
-    m_competitionIdentities.clear();
+    competitionIdentities.clear();
     cacheCompetitionIdentities(round);
-    const auto hadPresentation = m_resultPresentationActive;
-    m_resultPresentationActive = false;
-    m_presentedResult.clear();
-    if (lifecycle != m_lifecycleGeneration) {
+    const auto hadPresentation = resultPresentationActiveValue;
+    resultPresentationActiveValue = false;
+    presentedResultValue.clear();
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     const auto summary = optionsSummary(round.selection);
-    const auto summaryChanged = summary != m_arenaOptionsSummary;
-    m_arenaOptionsSummary = summary;
+    const auto summaryChanged = summary != arenaOptionsSummaryValue;
+    arenaOptionsSummaryValue = summary;
     if (hadPresentation || summaryChanged) {
         emit competitionChanged();
     }
@@ -3201,25 +3205,25 @@ void
 ArenaSession::clearActiveCompetitionRound(bool preservePresentedResult)
 {
     stopTelemetrySampling();
-    m_pendingTelemetry.reset();
-    m_pendingTerminal.reset();
-    m_nextTelemetrySequence = 1;
-    m_nextTelemetryDueMs = 0;
-    m_localRoundAbandoned = false;
-    m_localTerminalSubmitted = false;
+    pendingTelemetry.reset();
+    pendingTerminal.reset();
+    nextTelemetrySequence = 1;
+    nextTelemetryDueMs = 0;
+    localRoundAbandoned = false;
+    localTerminalSubmitted = false;
     detachGameplaySource();
     setChatOpen(false);
-    m_liveStandings.clear();
-    m_opponentTarget.clear();
-    m_competitionIdentities.clear();
+    currentLiveStandings.clear();
+    opponentTargetValue.clear();
+    competitionIdentities.clear();
     auto visibleChanged = false;
     if (!preservePresentedResult) {
-        visibleChanged = m_resultPresentationActive;
-        m_resultPresentationActive = false;
-        m_presentedResult.clear();
+        visibleChanged = resultPresentationActiveValue;
+        resultPresentationActiveValue = false;
+        presentedResultValue.clear();
     }
-    if (!m_arenaOptionsSummary.isEmpty()) {
-        m_arenaOptionsSummary.clear();
+    if (!arenaOptionsSummaryValue.isEmpty()) {
+        arenaOptionsSummaryValue.clear();
         visibleChanged = true;
     }
     if (visibleChanged) {
@@ -3232,36 +3236,36 @@ ArenaSession::clearCompetitionState(bool clearLastResult)
 {
     clearActiveCompetitionRound();
     if (clearLastResult) {
-        m_lastResult.clear();
+        lastResultValue.clear();
     }
 }
 
 auto
 ArenaSession::attachGameplaySource(gameplay::ChartRunner* runner) -> bool
 {
-    if (runner == nullptr || m_gameplaySource == nullptr) {
+    if (runner == nullptr || gameplaySourceValue == nullptr) {
         return false;
     }
-    if (m_arenaRunner == runner) {
+    if (arenaRunnerValue == runner) {
         return true;
     }
-    const auto lifecycle = m_lifecycleGeneration;
+    const auto lifecycle = lifecycleGenerationValue;
     detachGameplaySource();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return false;
     }
-    const auto attached = m_gameplaySource->attach(runner);
-    if (lifecycle != m_lifecycleGeneration || !attached ||
+    const auto attached = gameplaySourceValue->attach(runner);
+    if (lifecycle != lifecycleGenerationValue || !attached ||
         attached->isEmpty()) {
-        m_gameplaySource->detach();
+        gameplaySourceValue->detach();
         return false;
     }
-    m_expectedScoreGuid = *attached;
-    m_gameplaySourceAttached = true;
-    m_arenaRunner = runner;
-    m_arenaGameplayActive =
+    expectedScoreGuid = *attached;
+    gameplaySourceAttached = true;
+    arenaRunnerValue = runner;
+    arenaGameplayActiveValue =
       runner->getStatus() != gameplay::ChartRunner::Finished;
-    m_arenaRunnerStatusConnection =
+    arenaRunnerStatusConnection =
       connect(runner,
               &gameplay::ChartRunner::statusChanged,
               this,
@@ -3274,17 +3278,17 @@ void
 ArenaSession::detachGameplaySource(bool preserveScoreGuid)
 {
     const auto visibleChanged =
-      m_arenaRunner != nullptr || m_arenaGameplayActive;
-    QObject::disconnect(m_arenaRunnerStatusConnection);
-    m_arenaRunnerStatusConnection = {};
-    if (m_gameplaySourceAttached && m_gameplaySource != nullptr) {
-        m_gameplaySource->detach();
+      arenaRunnerValue != nullptr || arenaGameplayActiveValue;
+    QObject::disconnect(arenaRunnerStatusConnection);
+    arenaRunnerStatusConnection = {};
+    if (gameplaySourceAttached && gameplaySourceValue != nullptr) {
+        gameplaySourceValue->detach();
     }
-    m_gameplaySourceAttached = false;
-    m_arenaRunner = nullptr;
-    m_arenaGameplayActive = false;
+    gameplaySourceAttached = false;
+    arenaRunnerValue = nullptr;
+    arenaGameplayActiveValue = false;
     if (!preserveScoreGuid) {
-        m_expectedScoreGuid.clear();
+        expectedScoreGuid.clear();
     }
     if (visibleChanged) {
         emit competitionChanged();
@@ -3294,14 +3298,14 @@ ArenaSession::detachGameplaySource(bool preserveScoreGuid)
 void
 ArenaSession::handleArenaRunnerStatusChanged()
 {
-    if (m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay::ChartRunner::Finished) {
+    if (arenaRunnerValue == nullptr ||
+        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Finished) {
         return;
     }
     stopTelemetrySampling();
     setChatOpen(false);
-    if (m_arenaGameplayActive) {
-        m_arenaGameplayActive = false;
+    if (arenaGameplayActiveValue) {
+        arenaGameplayActiveValue = false;
         emit competitionChanged();
     }
 }
@@ -3309,19 +3313,19 @@ ArenaSession::handleArenaRunnerStatusChanged()
 void
 ArenaSession::startTelemetrySampling()
 {
-    if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
-        m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay::ChartRunner::Running ||
-        m_pendingTerminal || m_localTerminalSubmitted ||
-        m_localRoundAbandoned || !m_round) {
+    if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
+        arenaRunnerValue == nullptr ||
+        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Running ||
+        pendingTerminal || localTerminalSubmitted || localRoundAbandoned ||
+        !roundValue) {
         return;
     }
-    if (m_telemetryTask != ArenaScheduler::InvalidTaskId) {
+    if (telemetryTask != ArenaScheduler::InvalidTaskId) {
         return;
     }
     constexpr qint64 IntervalMs = 200;
-    const auto now = m_scheduler->monotonicNowMs();
-    m_nextTelemetryDueMs =
+    const auto now = schedulerValue->monotonicNowMs();
+    nextTelemetryDueMs =
       now <= (std::numeric_limits<qint64>::max)() - IntervalMs
         ? now + IntervalMs
         : (std::numeric_limits<qint64>::max)();
@@ -3331,15 +3335,15 @@ ArenaSession::startTelemetrySampling()
 void
 ArenaSession::scheduleTelemetryTick()
 {
-    if (m_nextTelemetryDueMs <= 0 ||
-        m_telemetryTask != ArenaScheduler::InvalidTaskId) {
+    if (nextTelemetryDueMs <= 0 ||
+        telemetryTask != ArenaScheduler::InvalidTaskId) {
         return;
     }
-    const auto now = m_scheduler->monotonicNowMs();
+    const auto now = schedulerValue->monotonicNowMs();
     const auto delay =
-      now >= m_nextTelemetryDueMs ? qint64{ 0 } : m_nextTelemetryDueMs - now;
-    m_telemetryTask = m_scheduler->scheduleOnce(delay, this, [this] {
-        m_telemetryTask = ArenaScheduler::InvalidTaskId;
+      now >= nextTelemetryDueMs ? qint64{ 0 } : nextTelemetryDueMs - now;
+    telemetryTask = schedulerValue->scheduleOnce(delay, this, [this] {
+        telemetryTask = ArenaScheduler::InvalidTaskId;
         sampleTelemetry();
     });
 }
@@ -3347,59 +3351,59 @@ ArenaSession::scheduleTelemetryTick()
 void
 ArenaSession::stopTelemetrySampling()
 {
-    cancelTask(m_telemetryTask);
-    m_nextTelemetryDueMs = 0;
+    cancelTask(telemetryTask);
+    nextTelemetryDueMs = 0;
 }
 
 void
 ArenaSession::sampleTelemetry()
 {
     constexpr qint64 IntervalMs = 200;
-    if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
-        m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay::ChartRunner::Running ||
-        m_pendingTerminal || m_localTerminalSubmitted ||
-        m_localRoundAbandoned || !m_round) {
+    if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
+        arenaRunnerValue == nullptr ||
+        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Running ||
+        pendingTerminal || localTerminalSubmitted || localRoundAbandoned ||
+        !roundValue) {
         stopTelemetrySampling();
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto roundId = m_round->roundId;
-    const auto launchAttemptId = m_round->launchAttemptId;
-    const auto guardedRunner = m_arenaRunner;
-    const auto requestedSequence = m_nextTelemetrySequence;
-    const auto sample = m_gameplaySource->sample(requestedSequence);
-    if (lifecycle != m_lifecycleGeneration ||
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto roundId = roundValue->roundId;
+    const auto launchAttemptId = roundValue->launchAttemptId;
+    const auto guardedRunner = arenaRunnerValue;
+    const auto requestedSequence = nextTelemetrySequence;
+    const auto sample = gameplaySourceValue->sample(requestedSequence);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId) ||
-        guardedRunner == nullptr || guardedRunner != m_arenaRunner) {
+        guardedRunner == nullptr || guardedRunner != arenaRunnerValue) {
         return;
     }
     if (sample && sample->sequence == requestedSequence) {
         sendOrQueueTelemetry(*sample);
-        if (lifecycle != m_lifecycleGeneration ||
+        if (lifecycle != lifecycleGenerationValue ||
             !currentCompetitionRound(roundId, launchAttemptId)) {
             return;
         }
-        if (m_nextTelemetrySequence == (std::numeric_limits<quint32>::max)()) {
+        if (nextTelemetrySequence == (std::numeric_limits<quint32>::max)()) {
             stopTelemetrySampling();
             return;
         }
-        ++m_nextTelemetrySequence;
+        ++nextTelemetrySequence;
     }
 
-    const auto now = m_scheduler->monotonicNowMs();
-    if (m_nextTelemetryDueMs > now) {
-        m_nextTelemetryDueMs += IntervalMs;
+    const auto now = schedulerValue->monotonicNowMs();
+    if (nextTelemetryDueMs > now) {
+        nextTelemetryDueMs += IntervalMs;
     } else {
-        const auto elapsed = now - m_nextTelemetryDueMs;
+        const auto elapsed = now - nextTelemetryDueMs;
         const auto quanta = elapsed / IntervalMs + 1;
         if (quanta >
-            ((std::numeric_limits<qint64>::max)() - m_nextTelemetryDueMs) /
+            ((std::numeric_limits<qint64>::max)() - nextTelemetryDueMs) /
               IntervalMs) {
             stopTelemetrySampling();
             return;
         }
-        m_nextTelemetryDueMs += quanta * IntervalMs;
+        nextTelemetryDueMs += quanta * IntervalMs;
     }
     scheduleTelemetryTick();
 }
@@ -3407,47 +3411,47 @@ ArenaSession::sampleTelemetry()
 void
 ArenaSession::sendOrQueueTelemetry(TelemetrySnapshot telemetry)
 {
-    if (!m_round) {
+    if (!roundValue) {
         return;
     }
-    m_pendingTelemetry = RoundTelemetry{
-        .roomId = m_roomId,
-        .roomGeneration = m_roomGeneration,
-        .connectionGeneration = m_connectionGeneration,
-        .roundId = m_round->roundId,
-        .launchAttemptId = m_round->launchAttemptId,
-        .telemetry = std::move(telemetry),
+    pendingTelemetry = RoundTelemetry{
+        .roomId = roomIdValue,
+        .roomGeneration = roomGenerationValue,
+        .connectionGeneration = connectionGenerationValue,
+        .roundId = roundValue->roundId,
+        .launchAttemptId = roundValue->launchAttemptId,
+        .telemetry = telemetry,
     };
-    if (m_state == State::InRoom && m_protocolReady &&
-        sendMessage(*m_pendingTelemetry)) {
-        m_pendingTelemetry.reset();
+    if (stateValue == State::InRoom && protocolReady &&
+        sendMessage(*pendingTelemetry)) {
+        pendingTelemetry.reset();
     }
 }
 
 void
 ArenaSession::flushCompetitionMessages()
 {
-    if (m_state != State::InRoom || !m_protocolReady || !m_round) {
+    if (stateValue != State::InRoom || !protocolReady || !roundValue) {
         return;
     }
-    if (m_pendingTerminal &&
-        (m_round->stage == FrozenRoundStage::Playing ||
-         std::holds_alternative<RoundAbandon>(m_pendingTerminal->message))) {
+    if (pendingTerminal &&
+        (roundValue->stage == FrozenRoundStage::Playing ||
+         std::holds_alternative<RoundAbandon>(pendingTerminal->message))) {
         std::visit(
           [&](auto& message) {
-              message.connectionGeneration = m_connectionGeneration;
+              message.connectionGeneration = connectionGenerationValue;
           },
-          m_pendingTerminal->message);
-        const auto outbound = m_pendingTerminal->message;
+          pendingTerminal->message);
+        const auto outbound = pendingTerminal->message;
         std::visit([this](const auto& message) { (void)sendMessage(message); },
                    outbound);
     }
-    if (m_round->stage == FrozenRoundStage::Playing && m_pendingTelemetry &&
-        m_pendingTelemetry->roundId == m_round->roundId &&
-        m_pendingTelemetry->launchAttemptId == m_round->launchAttemptId) {
-        m_pendingTelemetry->connectionGeneration = m_connectionGeneration;
-        if (sendMessage(*m_pendingTelemetry)) {
-            m_pendingTelemetry.reset();
+    if (roundValue->stage == FrozenRoundStage::Playing && pendingTelemetry &&
+        pendingTelemetry->roundId == roundValue->roundId &&
+        pendingTelemetry->launchAttemptId == roundValue->launchAttemptId) {
+        pendingTelemetry->connectionGeneration = connectionGenerationValue;
+        if (sendMessage(*pendingTelemetry)) {
+            pendingTelemetry.reset();
         }
     }
 }
@@ -3456,36 +3460,36 @@ void
 ArenaSession::sendTerminal(
   std::variant<RoundResultSubmit, RoundAbandon> message)
 {
-    if (m_pendingTerminal || m_localTerminalSubmitted) {
+    if (pendingTerminal || localTerminalSubmitted) {
         return;
     }
-    m_localTerminalSubmitted = true;
-    m_pendingTerminal = PendingTerminal{ .message = std::move(message) };
+    localTerminalSubmitted = true;
+    pendingTerminal = PendingTerminal{ .message = std::move(message) };
     flushCompetitionMessages();
 }
 
 void
 ArenaSession::showPendingResult(bool localDnf)
 {
-    if (!m_round) {
+    if (!roundValue) {
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto roundId = m_round->roundId;
-    const auto launchAttemptId = m_round->launchAttemptId;
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto roundId = roundValue->roundId;
+    const auto launchAttemptId = roundValue->launchAttemptId;
     const auto participantCount =
-      static_cast<int>(m_round->participants.size());
-    (void)m_presentedResult.setPending(roundId,
-                                       participantCount,
-                                       m_round->selection.title,
-                                       m_arenaOptionsSummary,
-                                       localDnf);
-    if (lifecycle != m_lifecycleGeneration ||
+      static_cast<int>(roundValue->participants.size());
+    (void)presentedResultValue.setPending(roundId,
+                                          participantCount,
+                                          roundValue->selection.title,
+                                          arenaOptionsSummaryValue,
+                                          localDnf);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return;
     }
-    if (!m_resultPresentationActive) {
-        m_resultPresentationActive = true;
+    if (!resultPresentationActiveValue) {
+        resultPresentationActiveValue = true;
         emit competitionChanged();
     }
 }
@@ -3493,16 +3497,16 @@ ArenaSession::showPendingResult(bool localDnf)
 void
 ArenaSession::sendAbandon(DnfReason reason)
 {
-    if (!m_round || m_pendingTerminal || m_localTerminalSubmitted) {
+    if (!roundValue || pendingTerminal || localTerminalSubmitted) {
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto roomId = m_roomId;
-    const auto roomGeneration = m_roomGeneration;
-    const auto connectionGeneration = m_connectionGeneration;
-    const auto roundId = m_round->roundId;
-    const auto launchAttemptId = m_round->launchAttemptId;
-    m_localRoundAbandoned = true;
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto roomId = roomIdValue;
+    const auto roomGeneration = roomGenerationValue;
+    const auto connectionGeneration = connectionGenerationValue;
+    const auto roundId = roundValue->roundId;
+    const auto launchAttemptId = roundValue->launchAttemptId;
+    localRoundAbandoned = true;
     sendTerminal(RoundAbandon{
       .requestId = nextRequestId(),
       .roomId = roomId,
@@ -3512,11 +3516,11 @@ ArenaSession::sendAbandon(DnfReason reason)
       .launchAttemptId = launchAttemptId,
       .reason = reason,
     });
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return;
     }
-    if (m_round->stage == FrozenRoundStage::Playing) {
+    if (roundValue->stage == FrozenRoundStage::Playing) {
         showPendingResult(true);
     }
 }
@@ -3525,8 +3529,8 @@ auto
 ArenaSession::currentCompetitionRound(QStringView roundId,
                                       QStringView launchAttemptId) const -> bool
 {
-    return m_round && m_round->roundId == roundId &&
-           m_round->launchAttemptId == launchAttemptId;
+    return roundValue && roundValue->roundId == roundId &&
+           roundValue->launchAttemptId == launchAttemptId;
 }
 
 void
@@ -3534,36 +3538,37 @@ ArenaSession::handleStandings(const LiveStandingsSnapshot& snapshot)
 {
     if (!acceptsRoomEvent(snapshot.roomId, snapshot.roomGeneration) ||
         !currentCompetitionRound(snapshot.roundId, snapshot.launchAttemptId) ||
-        (m_liveStandings.roundId() == snapshot.roundId &&
-         snapshot.standingsRevision <= m_liveStandings.revision())) {
+        (currentLiveStandings.roundId() == snapshot.roundId &&
+         snapshot.standingsRevision <= currentLiveStandings.revision())) {
         return;
     }
     ArenaStandingsModel validatedStandings;
-    if (!validatedStandings.replace(snapshot, m_competitionIdentities)) {
+    if (!validatedStandings.replace(snapshot, competitionIdentities)) {
         return;
     }
     const auto self = std::ranges::find_if(
       snapshot.entries, [this](const LiveStandingEntry& entry) {
-          return entry.memberId == m_selfMemberId;
+          return entry.memberId == selfMemberIdValue;
       });
     if (self != snapshot.entries.cend() && standingIsTerminal(*self)) {
         stopTelemetrySampling();
-        m_pendingTelemetry.reset();
-        m_pendingTerminal.reset();
-        m_localTerminalSubmitted = true;
-        m_localRoundAbandoned =
+        pendingTelemetry.reset();
+        pendingTerminal.reset();
+        localTerminalSubmitted = true;
+        localRoundAbandoned =
           std::holds_alternative<LiveDnfStanding>(self->state);
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    if (!m_liveStandings.replace(snapshot, m_competitionIdentities)) {
+    const auto lifecycle = lifecycleGenerationValue;
+    if (!currentLiveStandings.replace(snapshot, competitionIdentities)) {
         return;
     }
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(snapshot.roundId, snapshot.launchAttemptId)) {
         return;
     }
-    m_opponentTarget.update(snapshot, m_selfMemberId, m_competitionIdentities);
-    if (lifecycle != m_lifecycleGeneration ||
+    opponentTargetValue.update(
+      snapshot, selfMemberIdValue, competitionIdentities);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(snapshot.roundId, snapshot.launchAttemptId)) {
         return;
     }
@@ -3574,12 +3579,12 @@ ArenaSession::handleTerminalAccepted(const RoundTerminalAccepted& accepted)
 {
     if (!acceptsRoomEvent(accepted.roomId, accepted.roomGeneration) ||
         !currentCompetitionRound(accepted.roundId, accepted.launchAttemptId) ||
-        !m_pendingTerminal ||
-        terminalRequestId(m_pendingTerminal->message) != accepted.requestId ||
-        terminalKind(m_pendingTerminal->message) != accepted.terminal) {
+        !pendingTerminal ||
+        terminalRequestId(pendingTerminal->message) != accepted.requestId ||
+        terminalKind(pendingTerminal->message) != accepted.terminal) {
         return;
     }
-    m_pendingTerminal.reset();
+    pendingTerminal.reset();
 }
 
 void
@@ -3591,23 +3596,23 @@ ArenaSession::handleRoundFinalized(const RoundFinalized& finalized)
         finalized.result.roundId != finalized.roundId) {
         return;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto selfMemberId = m_selfMemberId;
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto selfMemberId = selfMemberIdValue;
     const auto resultSelf = std::ranges::find_if(
       finalized.result.entries, [&](const FinalStandingEntry& entry) {
           return entry.memberId == selfMemberId;
       });
     if (resultSelf != finalized.result.entries.cend()) {
         stopTelemetrySampling();
-        m_pendingTelemetry.reset();
-        m_pendingTerminal.reset();
-        m_localTerminalSubmitted = true;
-        m_localRoundAbandoned =
+        pendingTelemetry.reset();
+        pendingTerminal.reset();
+        localTerminalSubmitted = true;
+        localRoundAbandoned =
           std::holds_alternative<FinalDnfStanding>(resultSelf->state);
     }
-    const auto membersReplaced =
-      m_members.replace(finalized.members, m_ownerMemberId, selfMemberId);
-    if (lifecycle != m_lifecycleGeneration ||
+    const auto membersReplaced = currentMembers.replace(
+      finalized.members, ownerMemberIdValue, selfMemberId);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(finalized.roundId,
                                  finalized.launchAttemptId)) {
         return;
@@ -3625,15 +3630,15 @@ ArenaSession::handleRoundFinalized(const RoundFinalized& finalized)
         return;
     }
     applySelfMember(*self);
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(finalized.roundId,
                                  finalized.launchAttemptId)) {
         return;
     }
     const auto summary = optionsSummary(finalized.result.selection);
     const auto standingsReplaced =
-      m_liveStandings.replaceFinal(finalized.result);
-    if (lifecycle != m_lifecycleGeneration ||
+      currentLiveStandings.replaceFinal(finalized.result);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(finalized.roundId,
                                  finalized.launchAttemptId)) {
         return;
@@ -3642,18 +3647,18 @@ ArenaSession::handleRoundFinalized(const RoundFinalized& finalized)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    if (!m_lastResult.roundId().isEmpty() &&
-        m_lastResult.roundId() != finalized.result.roundId) {
-        m_lastResult.clear();
-        if (lifecycle != m_lifecycleGeneration ||
+    if (!lastResultValue.roundId().isEmpty() &&
+        lastResultValue.roundId() != finalized.result.roundId) {
+        lastResultValue.clear();
+        if (lifecycle != lifecycleGenerationValue ||
             !currentCompetitionRound(finalized.roundId,
                                      finalized.launchAttemptId)) {
             return;
         }
     }
     const auto lastResultReplaced =
-      m_lastResult.replaceFinal(finalized.result, selfMemberId, summary);
-    if (lifecycle != m_lifecycleGeneration ||
+      lastResultValue.replaceFinal(finalized.result, selfMemberId, summary);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(finalized.roundId,
                                  finalized.launchAttemptId)) {
         return;
@@ -3662,38 +3667,38 @@ ArenaSession::handleRoundFinalized(const RoundFinalized& finalized)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
-    if (m_presentedResult.roundId() == finalized.result.roundId) {
-        (void)m_presentedResult.replaceFinal(
+    if (presentedResultValue.roundId() == finalized.result.roundId) {
+        (void)presentedResultValue.replaceFinal(
           finalized.result, selfMemberId, summary);
-        if (lifecycle != m_lifecycleGeneration ||
+        if (lifecycle != lifecycleGenerationValue ||
             !currentCompetitionRound(finalized.roundId,
                                      finalized.launchAttemptId)) {
             return;
         }
     }
-    m_pendingTerminal.reset();
-    m_pendingTelemetry.reset();
-    m_opponentTarget.clear();
-    if (lifecycle != m_lifecycleGeneration ||
+    pendingTerminal.reset();
+    pendingTelemetry.reset();
+    opponentTargetValue.clear();
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(finalized.roundId,
                                  finalized.launchAttemptId)) {
         return;
     }
-    m_competitionIdentities.clear();
-    m_roomPhase = RoomPhase::Selecting;
-    m_round.reset();
-    m_localRoundAbandoned = false;
-    m_localTerminalSubmitted = false;
+    competitionIdentities.clear();
+    roomPhase = RoomPhase::Selecting;
+    roundValue.reset();
+    localRoundAbandoned = false;
+    localTerminalSubmitted = false;
     retainPreparedGameplayUntilReleased();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     emit roundChanged();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     emit selectionChanged();
-    if (lifecycle != m_lifecycleGeneration) {
+    if (lifecycle != lifecycleGenerationValue) {
         return;
     }
     emit readyChanged();
@@ -3703,28 +3708,28 @@ void
 ArenaSession::leaveRoom()
 {
     clearError();
-    if (m_state == State::Reconnecting) {
-        ++m_lifecycleGeneration;
+    if (stateValue == State::Reconnecting) {
+        ++lifecycleGenerationValue;
         cancelReconnectTasks();
-        m_currentTicketRequestId = 0;
+        currentTicketRequestId = 0;
         invalidateTransport();
         clearRoom();
         openAnonymousBrowsing();
         return;
     }
-    if (m_state != State::InRoom || !m_protocolReady) {
+    if (stateValue != State::InRoom || !protocolReady) {
         return;
     }
     const auto requestId = nextRequestId();
     if (sendMessage(
           RoomLeave{ .requestId = requestId,
-                     .roomId = m_roomId,
-                     .roomGeneration = m_roomGeneration,
-                     .connectionGeneration = m_connectionGeneration })) {
-        m_pendingCommands.insert(
+                     .roomId = roomIdValue,
+                     .roomGeneration = roomGenerationValue,
+                     .connectionGeneration = connectionGenerationValue })) {
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::Leave,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
@@ -3732,19 +3737,19 @@ void
 ArenaSession::kickMember(const QString& memberId)
 {
     clearError();
-    if (m_state != State::InRoom || !m_protocolReady) {
+    if (stateValue != State::InRoom || !protocolReady) {
         return;
     }
     const auto requestId = nextRequestId();
     if (sendMessage(RoomKick{ .requestId = requestId,
-                              .roomId = m_roomId,
-                              .roomGeneration = m_roomGeneration,
-                              .connectionGeneration = m_connectionGeneration,
+                              .roomId = roomIdValue,
+                              .roomGeneration = roomGenerationValue,
+                              .connectionGeneration = connectionGenerationValue,
                               .targetMemberId = memberId })) {
-        m_pendingCommands.insert(
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::Kick,
-                          .lifecycleGeneration = m_lifecycleGeneration,
+                          .lifecycleGeneration = lifecycleGenerationValue,
                           .relatedMemberId = memberId });
     }
 }
@@ -3753,20 +3758,20 @@ void
 ArenaSession::sendChat(const QString& text)
 {
     clearError();
-    if (m_state != State::InRoom || !m_protocolReady) {
+    if (stateValue != State::InRoom || !protocolReady) {
         return;
     }
     const auto requestId = nextRequestId();
     if (sendMessage(ChatSend{ .requestId = requestId,
-                              .roomId = m_roomId,
-                              .roomGeneration = m_roomGeneration,
-                              .connectionGeneration = m_connectionGeneration,
+                              .roomId = roomIdValue,
+                              .roomGeneration = roomGenerationValue,
+                              .connectionGeneration = connectionGenerationValue,
                               .text = text })) {
-        m_pendingCommands.insert(
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::Chat,
-                          .lifecycleGeneration = m_lifecycleGeneration });
-        m_pendingChatCommandIds.push_back(requestId);
+                          .lifecycleGeneration = lifecycleGenerationValue });
+        pendingChatCommandIds.push_back(requestId);
     }
 }
 
@@ -3774,10 +3779,10 @@ void
 ArenaSession::selectChart(charts::ChartData* chart)
 {
     clearError();
-    if (!getCanSelect() || m_roundLoader == nullptr || chart == nullptr) {
+    if (!getCanSelect() || roundLoaderValue == nullptr || chart == nullptr) {
         return;
     }
-    auto built = m_roundLoader->buildSelection(chart);
+    auto built = roundLoaderValue->buildSelection(chart);
     if (!built) {
         const auto unsupported =
           built.error() == ArenaSelectionBuildFailure::UnsupportedConfig;
@@ -3788,14 +3793,14 @@ ArenaSession::selectChart(charts::ChartData* chart)
         return;
     }
     auto selection = std::move(*built);
-    if (m_availability.availability(selection.sha256) !=
+    if (availabilityValue.availability(selection.sha256) !=
         ArenaAvailabilityIndex::Availability::AvailableToAll) {
         setError(QStringLiteral("selection_not_common"),
                  QStringLiteral("arena.error.notCommon"));
         return;
     }
-    if (!m_selectionRequestId.isEmpty()) {
-        m_queuedSelection = std::move(selection);
+    if (!selectionRequestId.isEmpty()) {
+        queuedSelection = std::move(selection);
         return;
     }
     sendSelection(std::move(selection));
@@ -3804,10 +3809,10 @@ ArenaSession::selectChart(charts::ChartData* chart)
 void
 ArenaSession::sendSelection(SelectionSnapshot selection)
 {
-    if (!getCanSelect() || !m_selectionRequestId.isEmpty()) {
+    if (!getCanSelect() || !selectionRequestId.isEmpty()) {
         return;
     }
-    if (m_availability.availability(selection.sha256) !=
+    if (availabilityValue.availability(selection.sha256) !=
         ArenaAvailabilityIndex::Availability::AvailableToAll) {
         setError(QStringLiteral("selection_not_common"),
                  QStringLiteral("arena.error.notCommon"));
@@ -3816,19 +3821,19 @@ ArenaSession::sendSelection(SelectionSnapshot selection)
     const auto requestId = nextRequestId();
     if (sendMessage(SelectionSet{
           .requestId = requestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
-          .availabilityRevision = m_roomAvailabilityRevision,
-          .inventoryRevision = m_selfInventoryRevision,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
+          .availabilityRevision = roomAvailabilityRevision,
+          .inventoryRevision = selfInventoryRevision,
           .selection = selection,
         })) {
-        m_selectionRequestId = requestId;
-        m_requestedSelection = std::move(selection);
-        m_pendingCommands.insert(
+        selectionRequestId = requestId;
+        requestedSelection = std::move(selection);
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::Selection,
-                          .lifecycleGeneration = m_lifecycleGeneration });
+                          .lifecycleGeneration = lifecycleGenerationValue });
     }
 }
 
@@ -3836,84 +3841,84 @@ void
 ArenaSession::setReady(bool ready)
 {
     clearError();
-    if (!m_readyRequestId.isEmpty() || (ready && !getCanReady()) ||
-        (!ready && (!m_selfReady || m_state != State::InRoom ||
-                    m_roomPhase != RoomPhase::Selecting))) {
+    if (!readyRequestId.isEmpty() || (ready && !getCanReady()) ||
+        (!ready && (!selfReady || stateValue != State::InRoom ||
+                    roomPhase != RoomPhase::Selecting))) {
         return;
     }
     const auto requestId = nextRequestId();
     if (sendMessage(ReadySet{
           .requestId = requestId,
-          .roomId = m_roomId,
-          .roomGeneration = m_roomGeneration,
-          .connectionGeneration = m_connectionGeneration,
+          .roomId = roomIdValue,
+          .roomGeneration = roomGenerationValue,
+          .connectionGeneration = connectionGenerationValue,
           .ready = ready,
-          .selectionRevision = m_selectionRevision,
-          .availabilityRevision = m_roomAvailabilityRevision,
-          .inventoryRevision = m_selfInventoryRevision,
+          .selectionRevision = selectionRevisionValue,
+          .availabilityRevision = roomAvailabilityRevision,
+          .inventoryRevision = selfInventoryRevision,
         })) {
-        m_pendingCommands.insert(
+        pendingCommands.insert(
           requestId,
           PendingCommand{ .kind = PendingCommandKind::Ready,
-                          .lifecycleGeneration = m_lifecycleGeneration });
-        m_readyRequestId = requestId;
-        m_requestedReady = ready;
+                          .lifecycleGeneration = lifecycleGenerationValue });
+        readyRequestId = requestId;
+        requestedReady = ready;
     }
 }
 
 auto
 ArenaSession::submitLocalResult(scores::BmsScore* score) -> bool
 {
-    if (!m_round || score == nullptr || score->getResult() == nullptr ||
-        m_expectedScoreGuid.isEmpty() ||
-        score->getResult()->getGuid() != m_expectedScoreGuid) {
+    if (!roundValue || score == nullptr || score->getResult() == nullptr ||
+        expectedScoreGuid.isEmpty() ||
+        score->getResult()->getGuid() != expectedScoreGuid) {
         return false;
     }
-    if (m_localRoundAbandoned) {
-        const auto lifecycle = m_lifecycleGeneration;
-        const auto roundId = m_round->roundId;
-        const auto launchAttemptId = m_round->launchAttemptId;
+    if (localRoundAbandoned) {
+        const auto lifecycle = lifecycleGenerationValue;
+        const auto roundId = roundValue->roundId;
+        const auto launchAttemptId = roundValue->launchAttemptId;
         detachGameplaySource(true);
-        if (lifecycle != m_lifecycleGeneration ||
+        if (lifecycle != lifecycleGenerationValue ||
             !currentCompetitionRound(roundId, launchAttemptId)) {
             return true;
         }
         showPendingResult(true);
         return true;
     }
-    if (m_localTerminalSubmitted) {
+    if (localTerminalSubmitted) {
         return true;
     }
-    if (m_pendingTerminal) {
+    if (pendingTerminal) {
         return std::holds_alternative<RoundResultSubmit>(
-          m_pendingTerminal->message);
+          pendingTerminal->message);
     }
-    if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
-        m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay::ChartRunner::Finished) {
+    if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
+        arenaRunnerValue == nullptr ||
+        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Finished) {
         return false;
     }
-    const auto lifecycle = m_lifecycleGeneration;
-    const auto roomId = m_roomId;
-    const auto roomGeneration = m_roomGeneration;
-    const auto connectionGeneration = m_connectionGeneration;
-    const auto roundId = m_round->roundId;
-    const auto launchAttemptId = m_round->launchAttemptId;
+    const auto lifecycle = lifecycleGenerationValue;
+    const auto roomId = roomIdValue;
+    const auto roomGeneration = roomGenerationValue;
+    const auto connectionGeneration = connectionGenerationValue;
+    const auto roundId = roundValue->roundId;
+    const auto launchAttemptId = roundValue->launchAttemptId;
     stopTelemetrySampling();
     setChatOpen(false);
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return true;
     }
-    const auto result = m_gameplaySource->captureFinal(score);
-    if (lifecycle != m_lifecycleGeneration ||
+    const auto result = gameplaySourceValue->captureFinal(score);
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return true;
     }
     if (!result) {
-        m_localRoundAbandoned = true;
+        localRoundAbandoned = true;
         sendAbandon(DnfReason::ResultUnavailable);
-        if (lifecycle != m_lifecycleGeneration ||
+        if (lifecycle != lifecycleGenerationValue ||
             !currentCompetitionRound(roundId, launchAttemptId)) {
             return true;
         }
@@ -3929,17 +3934,17 @@ ArenaSession::submitLocalResult(scores::BmsScore* score) -> bool
       .launchAttemptId = launchAttemptId,
       .result = *result,
     });
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return true;
     }
     detachGameplaySource(true);
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return true;
     }
     showPendingResult(false);
-    if (lifecycle != m_lifecycleGeneration ||
+    if (lifecycle != lifecycleGenerationValue ||
         !currentCompetitionRound(roundId, launchAttemptId)) {
         return true;
     }
@@ -3952,23 +3957,23 @@ ArenaSession::releasePreparedGameplay(gameplay::ChartRunner* runner)
     if (runner == nullptr) {
         return;
     }
-    if (m_retainedGameplayRunner == runner) {
-        m_retainedGameplayRunner = nullptr;
+    if (retainedGameplayRunner == runner) {
+        retainedGameplayRunner = nullptr;
         const auto requestId =
-          std::exchange(m_retainedGameplayLoadRequestId, quint64{});
-        if (requestId != 0 && m_roundLoader != nullptr) {
-            m_roundLoader->cancel(requestId);
+          std::exchange(retainedGameplayLoadRequestId, quint64{});
+        if (requestId != 0 && roundLoaderValue != nullptr) {
+            roundLoaderValue->cancel(requestId);
         }
         return;
     }
-    if (m_preparedRunner != runner) {
+    if (preparedRunner != runner) {
         return;
     }
 
     // The gameplay item is already being removed, so no close notification is
     // necessary. The loader uses deleteLater(), keeping the runner valid for
     // the remainder of QML component destruction.
-    m_preparedGameplayExposed = false;
+    preparedGameplayExposed = false;
     if (runner->getStatus() < gameplay::ChartRunner::Running) {
         abandonCurrentRound();
         return;
@@ -3979,16 +3984,16 @@ ArenaSession::releasePreparedGameplay(gameplay::ChartRunner* runner)
 void
 ArenaSession::abandonCurrentRound()
 {
-    if (!m_round ||
-        !frozenInventoryRevision(*m_round, m_selfMemberId).has_value() ||
-        m_localTerminalSubmitted) {
+    if (!roundValue ||
+        !frozenInventoryRevision(*roundValue, selfMemberIdValue).has_value() ||
+        localTerminalSubmitted) {
         return;
     }
-    m_localRoundAbandoned = true;
+    localRoundAbandoned = true;
     stopTelemetrySampling();
     setChatOpen(false);
-    const auto preparing = m_preparedRunner && m_preparedRunner->getStatus() <
-                                                 gameplay::ChartRunner::Running;
+    const auto preparing = preparedRunner && preparedRunner->getStatus() <
+                                               gameplay::ChartRunner::Running;
     sendAbandon(DnfReason::Aborted);
     cancelPreparedRound(preparing, true);
 }
@@ -3997,10 +4002,10 @@ void
 ArenaSession::setChatOpen(bool open)
 {
     const auto accepted =
-      open && !m_roomId.isEmpty() &&
-      (m_state == State::InRoom || m_state == State::Reconnecting);
-    if (m_chatOpen != accepted) {
-        m_chatOpen = accepted;
+      open && !roomIdValue.isEmpty() &&
+      (stateValue == State::InRoom || stateValue == State::Reconnecting);
+    if (chatOpenValue != accepted) {
+        chatOpenValue = accepted;
         emit chatOpenChanged();
     }
     if (accepted) {
@@ -4011,53 +4016,54 @@ ArenaSession::setChatOpen(bool open)
 void
 ArenaSession::toggleChat()
 {
-    setChatOpen(!m_chatOpen);
+    setChatOpen(!chatOpenValue);
 }
 
 void
 ArenaSession::clearChatActivity()
 {
-    if (m_unreadChatCount == 0 && m_latestUnreadChatDisplayName.isEmpty() &&
-        m_latestUnreadChatText.isEmpty()) {
+    if (unreadChatCountValue == 0 &&
+        latestUnreadChatDisplayNameValue.isEmpty() &&
+        latestUnreadChatTextValue.isEmpty()) {
         return;
     }
-    m_unreadChatCount = 0;
-    m_latestUnreadChatDisplayName.clear();
-    m_latestUnreadChatText.clear();
+    unreadChatCountValue = 0;
+    latestUnreadChatDisplayNameValue.clear();
+    latestUnreadChatTextValue.clear();
     emit chatActivityChanged();
 }
 
 void
 ArenaSession::endResultPresentation(const QString& roundId)
 {
-    if (!m_resultPresentationActive || roundId.isEmpty() ||
-        m_presentedResult.roundId() != roundId) {
+    if (!resultPresentationActiveValue || roundId.isEmpty() ||
+        presentedResultValue.roundId() != roundId) {
         return;
     }
     setChatOpen(false);
-    m_resultPresentationActive = false;
-    m_presentedResult.clear();
+    resultPresentationActiveValue = false;
+    presentedResultValue.clear();
     emit competitionChanged();
 }
 
 void
 ArenaSession::handleDisconnected(ArenaTransport::Generation generation)
 {
-    if (!m_active || generation != m_currentTransportGeneration) {
+    if (!activeValue || generation != currentTransportGeneration) {
         return;
     }
-    m_currentTransportGeneration = ArenaTransport::InvalidGeneration;
-    m_protocolReady = false;
-    m_handshakeKind = HandshakeKind::None;
-    if (m_state == State::InRoom) {
+    currentTransportGeneration = ArenaTransport::InvalidGeneration;
+    protocolReady = false;
+    handshakeKind = HandshakeKind::None;
+    if (stateValue == State::InRoom) {
         beginReconnect();
         return;
     }
-    if (m_state == State::Reconnecting) {
+    if (stateValue == State::Reconnecting) {
         scheduleReconnect();
         return;
     }
-    if (m_state == State::ConnectingAuthenticated || getAdmissionPending()) {
+    if (stateValue == State::ConnectingAuthenticated || getAdmissionPending()) {
         restoreAnonymousAfterAdmissionFailure(
           QStringLiteral("transport_remote_closed"),
           QStringLiteral("arena.error.remoteClosed"));
@@ -4078,19 +4084,19 @@ void
 ArenaSession::handleTransportError(ArenaTransport::Generation generation,
                                    ArenaTransport::Error error)
 {
-    if (!m_active || generation != m_currentTransportGeneration) {
+    if (!activeValue || generation != currentTransportGeneration) {
         return;
     }
-    if (m_state == State::InRoom) {
+    if (stateValue == State::InRoom) {
         beginReconnect();
         return;
     }
-    if (m_state == State::Reconnecting) {
+    if (stateValue == State::Reconnecting) {
         scheduleReconnect();
         return;
     }
     const auto [code, key] = transportFailureCode(error);
-    if (m_state == State::ConnectingAuthenticated || getAdmissionPending()) {
+    if (stateValue == State::ConnectingAuthenticated || getAdmissionPending()) {
         restoreAnonymousAfterAdmissionFailure(code, key);
         return;
     }
@@ -4108,37 +4114,37 @@ ArenaSession::handleTransportError(ArenaTransport::Generation generation,
 void
 ArenaSession::beginReconnect()
 {
-    if (!m_active || m_roomId.isEmpty() || m_resumeToken.isEmpty()) {
+    if (!activeValue || roomIdValue.isEmpty() || resumeToken.isEmpty()) {
         return;
     }
-    ++m_lifecycleGeneration;
+    ++lifecycleGenerationValue;
     setRoundLaunchCancellationStatusKey({});
     cancelReconnectTasks();
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
-    m_pendingCommands.clear();
-    m_pendingChatCommandIds.clear();
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
+    pendingCommands.clear();
+    pendingChatCommandIds.clear();
     const auto preservePreparedRound =
-      m_preparedRunner != nullptr && m_round && m_loadRequestRound &&
-      sameFrozenRound(*m_round, *m_loadRequestRound);
+      preparedRunner != nullptr && roundValue && loadRequestRound &&
+      sameFrozenRound(*roundValue, *loadRequestRound);
     const auto preserveCompetitionScore =
-      m_round.has_value() && !m_expectedScoreGuid.isEmpty();
+      roundValue.has_value() && !expectedScoreGuid.isEmpty();
     clearRoundTransfers(false, preservePreparedRound, preserveCompetitionScore);
     clearPendingAdmission();
     invalidateTransport();
     setAuthenticated(false);
     setState(State::Reconnecting);
-    m_nextBackoffMs = InitialBackoffMs;
-    const auto now = m_scheduler->monotonicNowMs();
-    m_reconnectDeadlineMs =
+    nextBackoffMs = InitialBackoffMs;
+    const auto now = schedulerValue->monotonicNowMs();
+    reconnectDeadlineMs =
       now <= (std::numeric_limits<qint64>::max)() - ReconnectGraceMs
         ? now + ReconnectGraceMs
         : (std::numeric_limits<qint64>::max)();
-    const auto lifecycle = m_lifecycleGeneration;
-    m_graceTask = m_scheduler->scheduleOnce(
-      m_reconnectDeadlineMs - now, this, [this, lifecycle] {
-          if (m_active && lifecycle == m_lifecycleGeneration &&
-              m_state == State::Reconnecting) {
+    const auto lifecycle = lifecycleGenerationValue;
+    graceTask = schedulerValue->scheduleOnce(
+      reconnectDeadlineMs - now, this, [this, lifecycle] {
+          if (activeValue && lifecycle == lifecycleGenerationValue &&
+              stateValue == State::Reconnecting) {
               failResumeAtDeadline();
           }
       });
@@ -4148,59 +4154,59 @@ ArenaSession::beginReconnect()
 void
 ArenaSession::startResumeAttempt()
 {
-    if (!m_active || m_state != State::Reconnecting) {
+    if (!activeValue || stateValue != State::Reconnecting) {
         return;
     }
-    const auto now = m_scheduler->monotonicNowMs();
-    if (now >= m_reconnectDeadlineMs) {
+    const auto now = schedulerValue->monotonicNowMs();
+    if (now >= reconnectDeadlineMs) {
         failResumeAtDeadline();
         return;
     }
-    cancelTask(m_retryTask);
-    cancelTask(m_attemptTimeoutTask);
+    cancelTask(retryTask);
+    cancelTask(attemptTimeoutTask);
     invalidateTransport();
-    m_currentTicketRequestId = m_nextTicketRequestId++;
-    const auto lifecycle = m_lifecycleGeneration;
+    currentTicketRequestId = nextTicketRequestId++;
+    const auto lifecycle = lifecycleGenerationValue;
     const auto timeout =
-      (std::min)(AttemptTimeoutMs, m_reconnectDeadlineMs - now);
-    m_attemptTimeoutTask =
-      m_scheduler->scheduleOnce(timeout, this, [this, lifecycle] {
-          if (m_active && lifecycle == m_lifecycleGeneration &&
-              m_state == State::Reconnecting) {
+      (std::min)(AttemptTimeoutMs, reconnectDeadlineMs - now);
+    attemptTimeoutTask =
+      schedulerValue->scheduleOnce(timeout, this, [this, lifecycle] {
+          if (activeValue && lifecycle == lifecycleGenerationValue &&
+              stateValue == State::Reconnecting) {
               scheduleReconnect();
           }
       });
-    m_identityProvider->requestTicket(m_currentTicketRequestId);
+    identityProviderValue->requestTicket(currentTicketRequestId);
 }
 
 void
 ArenaSession::scheduleReconnect()
 {
-    if (!m_active || m_state != State::Reconnecting) {
+    if (!activeValue || stateValue != State::Reconnecting) {
         return;
     }
-    cancelTask(m_attemptTimeoutTask);
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
+    cancelTask(attemptTimeoutTask);
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
     invalidateTransport();
-    if (m_retryTask != ArenaScheduler::InvalidTaskId) {
+    if (retryTask != ArenaScheduler::InvalidTaskId) {
         return;
     }
-    const auto now = m_scheduler->monotonicNowMs();
-    if (now >= m_reconnectDeadlineMs) {
+    const auto now = schedulerValue->monotonicNowMs();
+    if (now >= reconnectDeadlineMs) {
         failResumeAtDeadline();
         return;
     }
-    if (m_nextBackoffMs >= m_reconnectDeadlineMs - now) {
+    if (nextBackoffMs >= reconnectDeadlineMs - now) {
         return;
     }
-    const auto delay = m_nextBackoffMs;
-    m_nextBackoffMs = (std::min)(MaximumBackoffMs, m_nextBackoffMs * 2);
-    const auto lifecycle = m_lifecycleGeneration;
-    m_retryTask = m_scheduler->scheduleOnce(delay, this, [this, lifecycle] {
-        m_retryTask = ArenaScheduler::InvalidTaskId;
-        if (m_active && lifecycle == m_lifecycleGeneration &&
-            m_state == State::Reconnecting) {
+    const auto delay = nextBackoffMs;
+    nextBackoffMs = (std::min)(MaximumBackoffMs, nextBackoffMs * 2);
+    const auto lifecycle = lifecycleGenerationValue;
+    retryTask = schedulerValue->scheduleOnce(delay, this, [this, lifecycle] {
+        retryTask = ArenaScheduler::InvalidTaskId;
+        if (activeValue && lifecycle == lifecycleGenerationValue &&
+            stateValue == State::Reconnecting) {
             startResumeAttempt();
         }
     });
@@ -4209,20 +4215,20 @@ ArenaSession::scheduleReconnect()
 auto
 ArenaSession::resumeDeadlineReached() const -> bool
 {
-    return m_state == State::Reconnecting && m_reconnectDeadlineMs > 0 &&
-           m_scheduler->monotonicNowMs() >= m_reconnectDeadlineMs;
+    return stateValue == State::Reconnecting && reconnectDeadlineMs > 0 &&
+           schedulerValue->monotonicNowMs() >= reconnectDeadlineMs;
 }
 
 void
 ArenaSession::failResumeAtDeadline()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
-    ++m_lifecycleGeneration;
+    ++lifecycleGenerationValue;
     cancelReconnectTasks();
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
     invalidateTransport();
     clearPendingAdmission();
     clearRoom();
@@ -4239,39 +4245,40 @@ ArenaSession::cancelTask(ArenaScheduler::TaskId& taskId)
         return;
     }
     const auto old = std::exchange(taskId, ArenaScheduler::InvalidTaskId);
-    m_scheduler->cancel(old);
+    schedulerValue->cancel(old);
 }
 
 void
 ArenaSession::cancelReconnectTasks()
 {
-    cancelTask(m_graceTask);
-    cancelTask(m_attemptTimeoutTask);
-    cancelTask(m_retryTask);
-    m_reconnectDeadlineMs = 0;
+    cancelTask(graceTask);
+    cancelTask(attemptTimeoutTask);
+    cancelTask(retryTask);
+    reconnectDeadlineMs = 0;
 }
 
 void
 ArenaSession::retry()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
-    if (m_state == State::InRoom) {
+    if (stateValue == State::InRoom) {
         clearError();
         requestInventorySnapshot();
-        if (m_availability.state() == ArenaAvailabilityIndex::State::Syncing) {
+        if (availabilityValue.state() ==
+            ArenaAvailabilityIndex::State::Syncing) {
             requestAvailabilityResync();
         }
         return;
     }
-    if (m_state == State::Reconnecting) {
+    if (stateValue == State::Reconnecting) {
         clearError();
-        cancelTask(m_retryTask);
+        cancelTask(retryTask);
         startResumeAttempt();
         return;
     }
-    if (m_state == State::Error) {
+    if (stateValue == State::Error) {
         clearError();
         invalidateTransport();
         openAnonymousBrowsing();
@@ -4281,41 +4288,41 @@ ArenaSession::retry()
 void
 ArenaSession::bestEffortLeave()
 {
-    if (m_state != State::InRoom || !m_protocolReady ||
-        m_currentTransportGeneration == ArenaTransport::InvalidGeneration ||
-        m_roomId.isEmpty()) {
+    if (stateValue != State::InRoom || !protocolReady ||
+        currentTransportGeneration == ArenaTransport::InvalidGeneration ||
+        roomIdValue.isEmpty()) {
         return;
     }
     (void)sendMessage(RoomLeave{
       .requestId = nextRequestId(),
-      .roomId = m_roomId,
-      .roomGeneration = m_roomGeneration,
-      .connectionGeneration = m_connectionGeneration,
+      .roomId = roomIdValue,
+      .roomGeneration = roomGenerationValue,
+      .connectionGeneration = connectionGenerationValue,
     });
 }
 
 void
 ArenaSession::invalidateAsyncWork()
 {
-    ++m_lifecycleGeneration;
+    ++lifecycleGenerationValue;
     cancelReconnectTasks();
     cancelAnonymousBrowseTasks();
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
-    m_pendingTicket.squeeze();
-    m_pendingCommands.clear();
-    m_pendingChatCommandIds.clear();
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
+    pendingTicket.squeeze();
+    pendingCommands.clear();
+    pendingChatCommandIds.clear();
 }
 
 void
 ArenaSession::cleanupForIdentityChange()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
-    const auto keepAnonymous = m_state == State::Browsing && !m_authenticated &&
-                               m_roomId.isEmpty() && m_protocolReady &&
-                               m_directoryReady;
+    const auto keepAnonymous = stateValue == State::Browsing &&
+                               !authenticatedValue && roomIdValue.isEmpty() &&
+                               protocolReady && directoryReadyValue;
     bestEffortLeave();
     invalidateAsyncWork();
     clearPendingAdmission();
@@ -4333,20 +4340,20 @@ ArenaSession::cleanupForIdentityChange()
 void
 ArenaSession::handleActiveProfileChanged()
 {
-    m_lastLoggedIn = m_identityProvider->loggedIn();
-    m_chat.resetSelfMemberIds();
+    lastLoggedIn = identityProviderValue->loggedIn();
+    chat.resetSelfMemberIds();
     cleanupForIdentityChange();
 }
 
 void
 ArenaSession::handleLoginStateChanged()
 {
-    const auto loggedIn = m_identityProvider->loggedIn();
-    const auto wasLoggedIn = std::exchange(m_lastLoggedIn, loggedIn);
+    const auto loggedIn = identityProviderValue->loggedIn();
+    const auto wasLoggedIn = std::exchange(lastLoggedIn, loggedIn);
     if (wasLoggedIn && !loggedIn) {
-        m_chat.resetSelfMemberIds();
+        chat.resetSelfMemberIds();
     }
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
     if (!wasLoggedIn && loggedIn && getAdmissionPending()) {
@@ -4361,7 +4368,7 @@ ArenaSession::handleLoginStateChanged()
 void
 ArenaSession::exitArena()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
     bestEffortLeave();
@@ -4369,11 +4376,11 @@ ArenaSession::exitArena()
     clearPendingAdmission();
     invalidateTransport();
     clearRoom();
-    m_rooms.clear();
-    m_directoryRevision.reset();
-    m_directoryResyncPending = false;
-    m_legacyFallbackAvailable = false;
-    m_legacyBrowseOnly = false;
+    rooms.clear();
+    directoryRevision.reset();
+    directoryResyncPending = false;
+    legacyFallbackAvailable = false;
+    legacyBrowseOnly = false;
     setDirectoryReady(false);
     setAuthenticated(false);
     setLoginRequired(false);
@@ -4393,8 +4400,8 @@ ArenaSession::failProtocol(QString code, QString messageKey)
 {
     cancelReconnectTasks();
     cancelAnonymousBrowseTasks();
-    m_currentTicketRequestId = 0;
-    m_pendingTicket.clear();
+    currentTicketRequestId = 0;
+    pendingTicket.clear();
     clearPendingAdmission();
     invalidateTransport();
     clearRoom();

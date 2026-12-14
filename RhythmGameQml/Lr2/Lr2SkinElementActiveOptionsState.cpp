@@ -5,30 +5,30 @@ Lr2SkinElementActiveOptionsState::Lr2SkinElementActiveOptionsState(QObject* pare
     : QObject(parent) {}
 
 QVariantList Lr2SkinElementActiveOptionsState::activeOptions() const {
-    return m_activeOptions;
+    return currentActiveOptions;
 }
 
 bool Lr2SkinElementActiveOptionsState::isActive() const {
-    return m_active;
+    return activeValue;
 }
 
 QSet<int> Lr2SkinElementActiveOptionsState::activeOptionSet() const {
-    return m_activeOptionSet;
+    return activeOptionSetValue;
 }
 
 bool Lr2SkinElementActiveOptionsState::setActiveOptions(const QVariantList& value, bool active) {
-    if (m_activeOptions == value && m_active == active) {
+    if (currentActiveOptions == value && activeValue == active) {
         return false;
     }
 
-    m_activeOptions = value;
-    m_active = active;
-    m_activeOptionSet.clear();
-    for (const QVariant& option : m_activeOptions) {
+    currentActiveOptions = value;
+    activeValue = active;
+    activeOptionSetValue.clear();
+    for (const QVariant& option : currentActiveOptions) {
         bool ok = false;
         const int optionValue = option.toInt(&ok);
         if (ok) {
-            m_activeOptionSet.insert(optionValue);
+            activeOptionSetValue.insert(optionValue);
         }
     }
     emit activeOptionsChanged();

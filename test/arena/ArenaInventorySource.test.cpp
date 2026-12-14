@@ -64,7 +64,7 @@ createInventoryTable(db::SqliteCppDb& db)
 }
 
 auto
-hexRecord(QString value) -> QByteArray
+hexRecord(const QString& value) -> QByteArray
 {
     return QByteArray::fromHex(value.toLatin1());
 }

@@ -10,7 +10,7 @@
 #include "audio/AudioPlayer.h"
 #include "support/PathToQString.h"
 #include "support/QStringToPath.h"
-#include "../findTestAssetsFolder.h"
+#include "findTestAssetsFolder.h"
 
 #include <zip.h>
 #include <zlib.h>
@@ -49,7 +49,7 @@ struct ZipWriteDeleter
 {
     void operator()(zip_t* value) const
     {
-        if (value) {
+        if (value != nullptr) {
             zip_discard(value);
         }
     }
@@ -198,7 +198,7 @@ makePng(const QSize size = QSize{ 2, 3 }) -> QByteArray
 void
 ensureGuiApplication()
 {
-    if (QCoreApplication::instance()) {
+    if (QCoreApplication::instance() != nullptr) {
         return;
     }
     static auto executable = QByteArray{ "SongAssetStore.test" };
@@ -474,7 +474,7 @@ TEST_CASE("SongAssetStore rejects non-ZIP data disguised as ZIP")
           archivePath,
           { { "song/chart.bms", QByteArray{ "#TITLE Unsupported\n" } } });
         CHECK_THROWS(store.walkArchive(
-          archivePath, [](const auto&) { return true; }, [](auto) {}));
+          archivePath, [](const auto&) { return true; }, [](const auto&) {}));
     }
 
     SECTION("when empty")
@@ -482,7 +482,7 @@ TEST_CASE("SongAssetStore rejects non-ZIP data disguised as ZIP")
         const auto archivePath = root / "empty-disguised.zip";
         writeSevenZip(archivePath, {});
         CHECK_THROWS(store.walkArchive(
-          archivePath, [](const auto&) { return true; }, [](auto) {}));
+          archivePath, [](const auto&) { return true; }, [](const auto&) {}));
     }
 
     SECTION("without rejecting an empty ZIP")
@@ -490,7 +490,7 @@ TEST_CASE("SongAssetStore rejects non-ZIP data disguised as ZIP")
         const auto archivePath = root / "empty.zip";
         writeZip(archivePath, {});
         CHECK_NOTHROW(store.walkArchive(
-          archivePath, [](const auto&) { return true; }, [](auto) {}));
+          archivePath, [](const auto&) { return true; }, [](const auto&) {}));
     }
 }
 
@@ -507,11 +507,11 @@ TEST_CASE("SongAssetStore bounds cached archives without invalidating readers",
                  { { "first.txt", "first" }, { "second.txt", "second" } });
         archives.push_back(path);
     }
-    auto openHandles = []() -> int {
+    auto openHandles = []() -> qsizetype {
 #ifdef _WIN32
         DWORD count{};
         REQUIRE(GetProcessHandleCount(GetCurrentProcess(), &count));
-        return static_cast<int>(count);
+        return static_cast<qsizetype>(count);
 #elif defined(__linux__)
         return QDir("/proc/self/fd")
           .entryList(QDir::AllEntries | QDir::NoDotAndDotDot)
@@ -532,8 +532,9 @@ TEST_CASE("SongAssetStore bounds cached archives without invalidating readers",
             *entry.contents ==
             (entry.virtualPath.filename() == "first.txt" ? "first" : "second"));
           if (++visited == 1) {
-              for (const auto& path : archives)
+              for (const auto& path : archives) {
                   REQUIRE(store.read(path / "first.txt") == "first");
+              }
           }
       });
     CHECK(visited == 2);
@@ -630,7 +631,7 @@ TEST_CASE("SongAssetStore shares concurrent materialization")
     const auto root = support::qStringToPath(temporaryDirectory.path());
     const auto archivePath = root / "songs.zip";
     const auto virtualPath = archivePath / "song" / "preview.ogg";
-    const auto preview = QByteArray(1024 * 1024, 'p');
+    const auto preview = QByteArray(1024LL * 1024, 'p');
     writeZip(archivePath, { { "song/preview.ogg", preview } });
 
     auto store = library::SongAssetStore{};

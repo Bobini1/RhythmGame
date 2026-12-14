@@ -10,6 +10,7 @@
 #include "charts/ChartData.h"
 #include "support/Compress.h"
 #include "support/CreateQmlPropertyMap.h"
+#include "support/NullVariant.h"
 #include "support/PathToQString.h"
 #include "input/GamepadManager.h"
 #include "support/PathToUtfString.h"
@@ -36,8 +37,8 @@
 namespace profiles {
 
 namespace {
-constexpr auto replayDataMigrationVersion = std::tuple{ 1, 3, 1 };
-constexpr auto tableListUrlMigrationVersion = std::tuple{ 1, 4, 0 };
+constexpr auto replayDataMigrationVersion = std::tuple{ 1U, 3U, 1U };
+constexpr auto tableListUrlMigrationVersion = std::tuple{ 1U, 4U, 0U };
 
 auto
 createDb(const std::filesystem::path& dbPath) -> db::SqliteCppDb
@@ -67,8 +68,8 @@ void
 fetchLocalGuids(db::SqliteCppDb& db,
                 QThreadPool& threadPool,
                 QObject* context,
-                std::function<void(QSet<QString>)> onResult,
-                std::function<void(QString)> onError)
+                const std::function<void(QSet<QString>)>& onResult,
+                const std::function<void(QString)>& onError)
 {
     threadPool.start([&db, context, onResult, onError]() mutable {
         try {
@@ -79,8 +80,9 @@ fetchLocalGuids(db::SqliteCppDb& db,
               "WHERE score.source = 0");
             auto rows = stmt.executeAndGetAll<std::string>();
             QSet<QString> localGuids;
-            for (const auto& r : rows)
+            for (const auto& r : rows) {
                 localGuids.insert(QString::fromStdString(r));
+            }
 
             QMetaObject::invokeMethod(
               context,
@@ -106,8 +108,8 @@ fetchServerGuids(QNetworkAccessManager* networkManager,
                  QNetworkRequestFactory& factory,
                  int userId,
                  online::ScoreSyncOperation* op,
-                 std::function<void(QSet<QString>)> onResult,
-                 std::function<void(QString)> onError)
+                 const std::function<void(QSet<QString>)>& onResult,
+                 const std::function<void(QString)>& onError)
 {
     auto request = factory.createRequest(
       QStringLiteral("scores?fields=guid&user=%1").arg(userId));
@@ -135,10 +137,11 @@ fetchServerGuids(QNetworkAccessManager* networkManager,
           }
           QSet<QString> guids;
           for (const auto& v : doc.array()) {
-              if (v.isObject() && v.toObject().contains("guid"))
+              if (v.isObject() && v.toObject().contains("guid")) {
                   guids.insert(v.toObject()["guid"].toString());
-              else
+              } else {
                   spdlog::warn("Skipping invalid score guid entry");
+              }
           }
           onResult(std::move(guids));
       });
@@ -231,7 +234,8 @@ ArenaTicketOperation::attachReply(QNetworkReply* networkReply)
 auto
 ArenaTicketOperation::consumeReplyData() -> bool
 {
-    if (terminal || !reply) {
+    auto* networkReply = reply.data();
+    if (terminal || networkReply == nullptr) {
         return false;
     }
     const auto remaining =
@@ -240,8 +244,12 @@ ArenaTicketOperation::consumeReplyData() -> bool
         fail(Error::MalformedResponse);
         return false;
     }
-    responseBody.append(reply->read(remaining));
-    if (responseBody.size() > MaxResponseBytes || reply->bytesAvailable() > 0) {
+    responseBody.append(networkReply->read(remaining));
+    if (terminal || reply != networkReply) {
+        return false;
+    }
+    if (responseBody.size() > MaxResponseBytes ||
+        networkReply->bytesAvailable() > 0) {
         fail(Error::MalformedResponse);
         return false;
     }
@@ -297,7 +305,7 @@ void
 Profile::loadBearerToken()
 {
     const auto generation = sessionGeneration;
-    auto* job = new QKeychain::ReadPasswordJob(keychainService, this);
+    auto* job = new QKeychain::ReadPasswordJob(keychainService(), this);
     job->setKey(credentialKey(guid));
     connect(job, &QKeychain::Job::finished, this, [this, job, generation]() {
         job->deleteLater();
@@ -376,40 +384,40 @@ Profile::setTachiLoginState(LoginState state)
     emit tachiLoginStateChanged();
 }
 void
-Profile::setOnlineUserData(std::optional<OnlineUserData> userData)
+Profile::setOnlineUserData(const std::optional<OnlineUserData>& newUserData)
 {
-    if (this->userData == userData) {
+    if (this->userData == newUserData) {
         return;
     }
-    this->userData = userData;
+    this->userData = newUserData;
     emit onlineUserDataChanged();
 }
 void
-Profile::setTachiData(std::optional<TachiData> tachiData)
+Profile::setTachiData(const std::optional<TachiData>& newTachiData)
 {
-    if (this->tachiData == tachiData) {
+    if (this->tachiData == newTachiData) {
         return;
     }
-    this->tachiData = tachiData;
+    this->tachiData = newTachiData;
     emit tachiDataChanged();
 }
 Profile::Profile(const std::filesystem::path& mainDbPath,
-                 const std::filesystem::path& dbPath,
+                 const std::filesystem::path& initialDbPath,
                  const QMap<QString, themes::ThemeFamily>& themeFamilies,
                  QList<QString> assetsPaths,
-                 QNetworkAccessManager* networkManager,
-                 library::SongAssetStore* songAssetStore,
+                 QNetworkAccessManager* initialNetworkManager,
+                 library::SongAssetStore* initialSongAssetStore,
                  QObject* parent)
   : QObject(parent)
-  , db(createDb(dbPath))
-  , readDb(db::SqliteCppDb::openReadOnly(dbPath))
-  , dbPath(dbPath)
-  , themeConfig(
-      createConfig(themeFamilies, dbPath.parent_path() / "theme_config.json")
-        .release())
+  , db(createDb(initialDbPath))
+  , readDb(db::SqliteCppDb::openReadOnly(initialDbPath))
+  , dbPath(initialDbPath)
+  , themeConfig(createConfig(themeFamilies,
+                             initialDbPath.parent_path() / "theme_config.json")
+                  .release())
   , vars(this, themeFamilies, std::move(assetsPaths))
-  , networkManager(networkManager)
-  , songAssetStore(songAssetStore)
+  , networkManager(initialNetworkManager)
+  , songAssetStore(initialSongAssetStore)
 {
     themeConfig->setParent(this);
     vars.setParent(this);
@@ -420,7 +428,7 @@ Profile::Profile(const std::filesystem::path& mainDbPath,
                "key TEXT NOT NULL UNIQUE,"
                "value"
                ");");
-    const auto folderName = dbPath.parent_path().filename();
+    const auto folderName = initialDbPath.parent_path().filename();
     auto statement = db.createStatement("INSERT OR IGNORE INTO properties "
                                         "(key, value) VALUES ('guid', ?);");
     statement.bind(1, folderName.string());
@@ -448,7 +456,7 @@ Profile::Profile(const std::filesystem::path& mainDbPath,
         attachStatement.bind(1, support::pathToUtfString(mainDbPath));
         attachStatement.execute();
     }
-    auto configPath = dbPath.parent_path() / "theme_config.json";
+    auto configPath = initialDbPath.parent_path() / "theme_config.json";
     connect(themeConfig,
             &QQmlPropertyMap::valueChanged,
             this,
@@ -459,8 +467,10 @@ Profile::Profile(const std::filesystem::path& mainDbPath,
     auto transaction = db.transaction();
     auto versionStmt =
       db.createStatement("SELECT value FROM properties WHERE key = 'version';");
-    auto version = versionStmt.executeAndGet<int64_t>().transform(
-      [](int64_t v) { return support::unpackVersion(v); });
+    auto version =
+      versionStmt.executeAndGet<int64_t>().transform([](int64_t v) {
+          return support::unpackVersion(static_cast<uint64_t>(v));
+      });
     db.execute("CREATE TABLE IF NOT EXISTS score ("
                "id INTEGER PRIMARY KEY,"
                "guid TEXT NOT NULL UNIQUE,"
@@ -673,12 +683,12 @@ Profile::fetchTachiData(int tachiId)
               setTachiLoginState(LoginState::LoginFailed);
           } else {
               auto body = json["body"].toObject();
-              auto tachiData = TachiData{};
-              tachiData.username = body["username"].toString();
-              tachiData.image = "https://boku.tachi.ac/api/v1/users/" +
-                                QString::number(tachiId) + "/pfp";
-              tachiData.userId = tachiId;
-              setTachiData(std::move(tachiData));
+              auto localTachiData = TachiData{};
+              localTachiData.username = body["username"].toString();
+              localTachiData.image = "https://boku.tachi.ac/api/v1/users/" +
+                                     QString::number(tachiId) + "/pfp";
+              localTachiData.userId = tachiId;
+              setTachiData(std::move(localTachiData));
               if (generation == sessionGeneration) {
                   setTachiLoginState(LoginState::LoggedIn);
               }
@@ -716,7 +726,7 @@ Profile::login(const QString& email, const QString& password)
             auto token = obj["token"].toString();
             if (!token.isEmpty()) {
                 auto* job =
-                  new QKeychain::WritePasswordJob(keychainService, this);
+                  new QKeychain::WritePasswordJob(keychainService(), this);
                 job->setKey(credentialKey(guid));
                 job->setBinaryData(token.toLatin1());
                 connect(job, &QKeychain::Job::finished, [job] {
@@ -747,7 +757,7 @@ Profile::login(const QString& email, const QString& password)
 void
 Profile::logout()
 {
-    auto* job = new QKeychain::DeletePasswordJob(keychainService, this);
+    auto* job = new QKeychain::DeletePasswordJob(keychainService(), this);
     auto request = networkRequestFactory.createRequest("auth/sign-out");
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     const QByteArray logoutBody = QByteArrayLiteral("{}");
@@ -824,8 +834,7 @@ Profile::getTachiLoginState() const -> LoginState
 auto
 Profile::getOnlineUserData() const -> QVariant
 {
-    return userData ? QVariant::fromValue(*userData)
-                    : QVariant::fromValue(nullptr);
+    return userData ? QVariant::fromValue(*userData) : support::nullVariant();
 }
 auto
 Profile::getOnlineUserDataValue() const -> std::optional<OnlineUserData>
@@ -861,8 +870,7 @@ Profile::requestArenaTicket() -> ArenaTicketOperation*
 auto
 Profile::getTachiData() const -> QVariant
 {
-    return tachiData ? QVariant::fromValue(*tachiData)
-                     : QVariant::fromValue(nullptr);
+    return tachiData ? QVariant::fromValue(*tachiData) : support::nullVariant();
 }
 auto
 Profile::submitScore(const scores::BmsScore& score,
@@ -898,19 +906,19 @@ Profile::uploadScores() -> online::ScoreSyncOperation*
       db,
       threadPool,
       this,
-      [this, op, userId](QSet<QString> localGuids) {
+      [this, op, userId](const QSet<QString>& localGuids) {
           if (op->isFinished()) {
               return;
           }
           fetchServerGuids(
             networkManager,
             networkRequestFactory,
-            userId,
+            static_cast<int>(userId),
             op,
-            [this, op, localGuids](QSet<QString> serverGuids) {
+            [this, op, localGuids](const QSet<QString>& serverGuids) {
                 op->start((localGuids - serverGuids).values(),
-                          [this, op](const QString& guid) {
-                              dispatchUpload(op, guid);
+                          [this, op](const QString& newGuid) {
+                              dispatchUpload(op, newGuid);
                           });
             },
             [op](const QString& err) {
@@ -944,19 +952,19 @@ Profile::downloadScores() -> online::ScoreSyncOperation*
       db,
       threadPool,
       this,
-      [this, op, userId](QSet<QString> localGuids) {
+      [this, op, userId](const QSet<QString>& localGuids) {
           if (op->isFinished()) {
               return;
           }
           fetchServerGuids(
             networkManager,
             networkRequestFactory,
-            userId,
+            static_cast<int>(userId),
             op,
-            [this, op, localGuids](QSet<QString> serverGuids) {
+            [this, op, localGuids](const QSet<QString>& serverGuids) {
                 op->start((serverGuids - localGuids).values(),
-                          [this, op](const QString& guid) {
-                              dispatchDownload(op, guid);
+                          [this, op](const QString& newGuid) {
+                              dispatchDownload(op, newGuid);
                           });
             },
             [op](const QString& err) {
@@ -1057,7 +1065,7 @@ Profile::importBokutachiScores() -> online::ScoreSyncOperation*
 
 // Called on a worker for one of the bounded in-flight scores.
 auto
-Profile::buildUploadPayload(const QString& guid) -> std::optional<Payload>
+Profile::buildUploadPayload(const QString& newGuid) -> std::optional<Payload>
 {
     constexpr auto columns =
       "score.max_points, score.max_hits, score.normal_note_count, "
@@ -1079,7 +1087,7 @@ Profile::buildUploadPayload(const QString& guid) -> std::optional<Payload>
       "FROM score JOIN replay_data ON score.guid = replay_data.score_guid "
       "JOIN gauge_history ON score.guid = gauge_history.score_guid "
       "WHERE score.guid = ?");
-    statement.bind(1, guid.toStdString());
+    statement.bind(1, newGuid.toStdString());
     auto row = statement.executeAndGet<Row>();
     if (!row) {
         return {};
@@ -1104,8 +1112,9 @@ Profile::buildUploadPayload(const QString& guid) -> std::optional<Payload>
     chartStmt.bind(1, resultDto.md5);
     const auto chartResults =
       chartStmt.executeAndGetAll<charts::ChartData::DTO>();
-    if (chartResults.empty())
+    if (chartResults.empty()) {
         return {};
+    }
 
     auto chart = charts::ChartData::load(chartResults.front());
 
@@ -1132,27 +1141,27 @@ Profile::buildUploadPayload(const QString& guid) -> std::optional<Payload>
 }
 
 void
-Profile::dispatchUpload(online::ScoreSyncOperation* op, const QString& guid)
+Profile::dispatchUpload(online::ScoreSyncOperation* op, const QString& newGuid)
 {
-    threadPool.start([this, op, guid] {
+    threadPool.start([this, op, newGuid] {
         if (op->isCancelled()) {
             return;
         }
         std::optional<Payload> payload;
         QString error;
         try {
-            payload = buildUploadPayload(guid);
+            payload = buildUploadPayload(newGuid);
             if (!payload) {
                 error =
                   QStringLiteral("Score %1 has no local chart or replay data")
-                    .arg(guid);
+                    .arg(newGuid);
             }
         } catch (const std::exception& exception) {
             error = QString::fromUtf8(exception.what());
         }
         QMetaObject::invokeMethod(
           this,
-          [this, op, guid, payload = std::move(payload), error] {
+          [this, op, newGuid, payload = std::move(payload), error] {
               if (op->isFinished()) {
                   return;
               }
@@ -1169,16 +1178,18 @@ Profile::dispatchUpload(online::ScoreSyncOperation* op, const QString& guid)
                 request,
                 QJsonDocument(payload->json).toJson(QJsonDocument::Compact));
               op->ownReply(reply);
-              connect(reply, &QNetworkReply::finished, op, [reply, op, guid] {
-                  if (op->isFinished()) {
-                      return;
-                  }
-                  if (reply->error() != QNetworkReply::NoError) {
-                      op->reportError(QStringLiteral("Upload failed for %1: %2")
-                                        .arg(guid, reply->errorString()));
-                  }
-                  op->increment();
-              });
+              connect(
+                reply, &QNetworkReply::finished, op, [reply, op, newGuid] {
+                    if (op->isFinished()) {
+                        return;
+                    }
+                    if (reply->error() != QNetworkReply::NoError) {
+                        op->reportError(
+                          QStringLiteral("Upload failed for %1: %2")
+                            .arg(newGuid, reply->errorString()));
+                    }
+                    op->increment();
+                });
           },
           Qt::QueuedConnection);
     });
@@ -1186,59 +1197,63 @@ Profile::dispatchUpload(online::ScoreSyncOperation* op, const QString& guid)
 
 // Called on the main thread. Fires one GET and saves the result.
 void
-Profile::dispatchDownload(online::ScoreSyncOperation* op, const QString& guid)
+Profile::dispatchDownload(online::ScoreSyncOperation* op,
+                          const QString& newGuid)
 {
     auto request = networkRequestFactory.createRequest(
-      QStringLiteral("scores/%1").arg(guid));
+      QStringLiteral("scores/%1").arg(newGuid));
     request.setTransferTimeout(30000);
     auto* reply = networkManager->get(request);
     op->ownReply(reply);
 
-    connect(
-      reply, &QNetworkReply::finished, op, [this, reply, op, guid]() mutable {
-          reply->deleteLater();
-          if (op->isFinished()) {
-              return;
-          }
-          if (reply->error() != QNetworkReply::NoError) {
-              spdlog::error("Score download failed for {}: {}",
-                            guid.toStdString(),
-                            reply->errorString().toStdString());
-              op->reportError(QStringLiteral("Download failed for %1: %2")
-                                .arg(guid, reply->errorString()));
-              op->increment();
-              return;
-          }
-          auto data = reply->readAll();
-          threadPool.start([this, op, guid, data]() mutable {
-              if (op->isCancelled()) {
-                  return;
-              }
-              try {
-                  auto score = scores::BmsScore::fromRemoteJson(data, guid);
-                  score->save(db);
+    connect(reply,
+            &QNetworkReply::finished,
+            op,
+            [this, reply, op, newGuid]() mutable {
+                reply->deleteLater();
+                if (op->isFinished()) {
+                    return;
+                }
+                if (reply->error() != QNetworkReply::NoError) {
+                    spdlog::error("Score download failed for {}: {}",
+                                  newGuid.toStdString(),
+                                  reply->errorString().toStdString());
+                    op->reportError(QStringLiteral("Download failed for %1: %2")
+                                      .arg(newGuid, reply->errorString()));
+                    op->increment();
+                    return;
+                }
+                auto data = reply->readAll();
+                threadPool.start([this, op, newGuid, data]() mutable {
+                    if (op->isCancelled()) {
+                        return;
+                    }
+                    try {
+                        auto score =
+                          scores::BmsScore::fromRemoteJson(data, newGuid);
+                        score->save(db);
 
-                  QMetaObject::invokeMethod(
-                    this,
-                    [this, op, guid]() {
-                        scoreDb.refreshResults({ guid });
-                        op->increment();
-                    },
-                    Qt::QueuedConnection);
-              } catch (const std::exception& e) {
-                  spdlog::error("Error saving downloaded score {}: {}",
-                                guid.toStdString(),
-                                e.what());
-                  QMetaObject::invokeMethod(
-                    this,
-                    [op, msg = std::string(e.what())]() mutable {
-                        op->reportError(QString::fromStdString(msg));
-                        op->increment();
-                    },
-                    Qt::QueuedConnection);
-              }
-          });
-      });
+                        QMetaObject::invokeMethod(
+                          this,
+                          [this, op, newGuid]() {
+                              scoreDb.refreshResults({ newGuid });
+                              op->increment();
+                          },
+                          Qt::QueuedConnection);
+                    } catch (const std::exception& e) {
+                        spdlog::error("Error saving downloaded score {}: {}",
+                                      newGuid.toStdString(),
+                                      e.what());
+                        QMetaObject::invokeMethod(
+                          this,
+                          [op, msg = std::string(e.what())]() mutable {
+                              op->reportError(QString::fromStdString(msg));
+                              op->increment();
+                          },
+                          Qt::QueuedConnection);
+                    }
+                });
+            });
 }
 
 } // namespace profiles

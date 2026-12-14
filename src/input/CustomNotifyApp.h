@@ -25,13 +25,13 @@ class CustomNotifyApp final : public QGuiApplication
     InputTranslator* inputTranslator = nullptr;
 
 #ifdef _WIN32
-    HHOOK m_keyboardHook = nullptr;
+    HHOOK keyboardHook = nullptr;
     // Tracks currently-pressed scan codes to filter out OS auto-repeat
     // messages before they reach handleKeyEvent.
-    std::unordered_set<quint32> m_pressedScanCodes;
+    std::unordered_set<quint32> pressedScanCodes;
 
-    static CustomNotifyApp* s_instance;
-    static LRESULT CALLBACK LowLevelKeyboardProc(int nCode,
+    static CustomNotifyApp* activeInstance;
+    static LRESULT CALLBACK lowLevelKeyboardProc(int nCode,
                                                  WPARAM wParam,
                                                  LPARAM lParam);
     void installHook();

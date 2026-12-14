@@ -88,14 +88,14 @@ ScoreSyncOperation::setFinished(bool value)
     emit finishedChanged();
 }
 void
-ScoreSyncOperation::setTotal(int total)
+ScoreSyncOperation::setTotal(int newTotal)
 {
     if (finishedFlag) {
         return;
     }
-    this->total = total;
+    this->total = newTotal;
     emit progressChanged();
-    if (total == 0) {
+    if (newTotal == 0) {
         setFinished(true);
     }
 }

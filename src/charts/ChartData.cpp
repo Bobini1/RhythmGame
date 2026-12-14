@@ -34,8 +34,9 @@ operator>>(QDataStream& stream, StoredBpmChanges& changes) -> QDataStream&
 {
     quint32 marker{};
     stream >> marker;
-    if (marker == bpmFormat)
+    if (marker == bpmFormat) {
         return stream >> changes.values;
+    }
     if (marker > stream.device()->bytesAvailable() / 32) {
         stream.setStatus(QDataStream::ReadCorruptData);
         return stream;
@@ -48,9 +49,10 @@ operator>>(QDataStream& stream, StoredBpmChanges& changes) -> QDataStream&
         change.time.timestamp = timestamp;
         if (!changes.values.isEmpty()) {
             const auto& previous = changes.values.last();
-            change.time.beatPosition = previous.time.beatPosition +
-                                       (timestamp - previous.time.timestamp) *
-                                         previous.bpm / 60'000'000'000.0;
+            change.time.beatPosition =
+              previous.time.beatPosition +
+              (static_cast<double>(timestamp - previous.time.timestamp)) *
+                previous.bpm / 60'000'000'000.0;
         }
         changes.values.append(change);
     }
@@ -58,80 +60,80 @@ operator>>(QDataStream& stream, StoredBpmChanges& changes) -> QDataStream&
 }
 }
 
-charts::ChartData::ChartData(QString title,
-                             QString artist,
-                             QString subtitle,
-                             QString subartist,
-                             QString genre,
-                             QString stageFile,
-                             QString banner,
-                             QString backBmp,
-                             double rank,
-                             double total,
-                             int playLevel,
-                             int difficulty,
-                             bool isRandom,
-                             QList<qint64> randomSequence,
-                             int normalNoteCount,
-                             int scratchCount,
-                             int lnCount,
-                             int bssCount,
-                             int mineCount,
-                             int64_t length,
+charts::ChartData::ChartData(QString initialTitle,
+                             QString initialArtist,
+                             QString initialSubtitle,
+                             QString initialSubartist,
+                             QString initialGenre,
+                             QString initialStageFile,
+                             QString initialBanner,
+                             QString initialBackBmp,
+                             double initialRank,
+                             double initialTotal,
+                             int initialPlayLevel,
+                             int initialDifficulty,
+                             bool initialIsRandom,
+                             QList<qint64> initialRandomSequence,
+                             int initialNormalNoteCount,
+                             int initialScratchCount,
+                             int initialLnCount,
+                             int initialBssCount,
+                             int initialMineCount,
+                             int64_t initialLength,
                              double bpm,
-                             double maxBpm,
-                             double minBpm,
-                             double mainBpm,
-                             double avgBpm,
-                             double peakDensity,
-                             double avgDensity,
-                             double endDensity,
-                             QString path,
-                             int64_t directory,
-                             QString sha256,
-                             QString md5,
-                             Keymode keymode,
-                             QList<QList<qint64>> histogramData,
-                             QList<BpmChange> bpmChanges,
-                             quint64 gameVersion,
+                             double initialMaxBpm,
+                             double initialMinBpm,
+                             double initialMainBpm,
+                             double initialAvgBpm,
+                             double initialPeakDensity,
+                             double initialAvgDensity,
+                             double initialEndDensity,
+                             QString pathArg,
+                             int64_t initialDirectory,
+                             QString initialSha256,
+                             QString initialMd5,
+                             Keymode initialKeymode,
+                             QList<QList<qint64>> initialHistogramData,
+                             QList<BpmChange> initialBpmChanges,
+                             quint64 initialGameVersion,
                              QObject* parent)
   : QObject(parent)
-  , title(std::move(title))
-  , artist(std::move(artist))
-  , subtitle(std::move(subtitle))
-  , subartist(std::move(subartist))
-  , genre(std::move(genre))
-  , stageFile(std::move(stageFile))
-  , banner(std::move(banner))
-  , backBmp(std::move(backBmp))
-  , randomSequence(std::move(randomSequence))
-  , rank(rank)
-  , total(total)
-  , playLevel(playLevel)
-  , difficulty(difficulty)
-  , isRandom(isRandom)
-  , normalNoteCount(normalNoteCount)
-  , scratchCount(scratchCount)
-  , lnCount(lnCount)
-  , bssCount(bssCount)
-  , mineCount(mineCount)
-  , length(length)
+  , title(std::move(initialTitle))
+  , artist(std::move(initialArtist))
+  , subtitle(std::move(initialSubtitle))
+  , subartist(std::move(initialSubartist))
+  , genre(std::move(initialGenre))
+  , stageFile(std::move(initialStageFile))
+  , banner(std::move(initialBanner))
+  , backBmp(std::move(initialBackBmp))
+  , randomSequence(std::move(initialRandomSequence))
+  , rank(initialRank)
+  , total(initialTotal)
+  , playLevel(initialPlayLevel)
+  , difficulty(initialDifficulty)
+  , isRandom(initialIsRandom)
+  , normalNoteCount(initialNormalNoteCount)
+  , scratchCount(initialScratchCount)
+  , lnCount(initialLnCount)
+  , bssCount(initialBssCount)
+  , mineCount(initialMineCount)
+  , length(initialLength)
   , initialBpm(bpm)
-  , maxBpm(maxBpm)
-  , minBpm(minBpm)
-  , mainBpm(mainBpm)
-  , avgBpm(avgBpm)
-  , peakDensity(peakDensity)
-  , avgDensity(avgDensity)
-  , endDensity(endDensity)
-  , path(std::move(path))
-  , directory(directory)
-  , sha256(std::move(sha256))
-  , md5(std::move(md5))
-  , keymode(keymode)
-  , gameVersion(gameVersion)
-  , histogramData(std::move(histogramData))
-  , bpmChanges(std::move(bpmChanges))
+  , maxBpm(initialMaxBpm)
+  , minBpm(initialMinBpm)
+  , mainBpm(initialMainBpm)
+  , avgBpm(initialAvgBpm)
+  , peakDensity(initialPeakDensity)
+  , avgDensity(initialAvgDensity)
+  , endDensity(initialEndDensity)
+  , path(std::move(pathArg))
+  , directory(initialDirectory)
+  , sha256(std::move(initialSha256))
+  , md5(std::move(initialMd5))
+  , keymode(initialKeymode)
+  , gameVersion(initialGameVersion)
+  , histogramData(std::move(initialHistogramData))
+  , bpmChanges(std::move(initialBpmChanges))
 {
 }
 auto
@@ -263,14 +265,14 @@ charts::ChartData::prepareSave() const -> PreparedData
 }
 
 auto
-charts::ChartData::save(db::SqliteCppDb& db, int64_t directory) const -> void
+charts::ChartData::save(db::SqliteCppDb& db, int64_t newDirectory) const -> void
 {
-    save(db, directory, prepareSave());
+    save(db, newDirectory, prepareSave());
 }
 
 void
 charts::ChartData::save(db::SqliteCppDb& db,
-                        int64_t directory,
+                        int64_t newDirectory,
                         const PreparedData& prepared) const
 {
     if (!hasNotes()) {
@@ -300,8 +302,7 @@ charts::ChartData::save(db::SqliteCppDb& db,
     query.bind(11, playLevel);
     query.bind(12, difficulty);
     query.bind(13, isRandom);
-    query.bind(
-      14, prepared.randomSequence.constData(), prepared.randomSequence.size());
+    query.bindBlob(14, prepared.randomSequence);
     query.bind(15, normalNoteCount);
     query.bind(16, scratchCount);
     query.bind(17, lnCount);
@@ -318,10 +319,10 @@ charts::ChartData::save(db::SqliteCppDb& db,
     query.bind(28, endDensity);
     query.bind(29, path.toStdString());
     query.bind(30, getChartDirectory().toStdString());
-    if (directory == -1) {
+    if (newDirectory == -1) {
         query.bind(31);
     } else {
-        query.bind(31, directory);
+        query.bind(31, newDirectory);
     }
     query.bind(32, sha256.toStdString());
     query.bind(33, md5.toStdString());
@@ -331,9 +332,8 @@ charts::ChartData::save(db::SqliteCppDb& db,
       db.createStatement("INSERT OR REPLACE INTO histogram_data "
                          "(histogram_data, bpms, chart_id) VALUES (?, ?, ?);");
 
-    query2.bind(
-      1, prepared.histogramData.constData(), prepared.histogramData.size());
-    query2.bind(2, prepared.bpmChanges.constData(), prepared.bpmChanges.size());
+    query2.bindBlob(1, prepared.histogramData);
+    query2.bindBlob(2, prepared.bpmChanges);
 
     auto transaction = db.transaction();
     const auto id = query.executeAndGet<int64_t>().value();
@@ -591,8 +591,9 @@ charts::ChartData::toJson() const -> QJsonObject
     QJsonArray histogramJson;
     for (const auto& list : histogramData) {
         QJsonArray sub;
-        for (auto v : list)
+        for (auto v : list) {
             sub.append(static_cast<qint64>(v));
+        }
         histogramJson.append(sub);
     }
     obj["histogramData"] = histogramJson;
@@ -618,8 +619,9 @@ charts::ChartData::getTimingWindows() const -> QVariantList
     QVariantList result;
 
     auto appendIf = [&](gameplay::Judgement j, const QString& name) {
-        if (!hash.contains(j))
+        if (!hash.contains(j)) {
             return;
+        }
         const auto p = hash.value(j);
         const qint64 early = p.first < 0 ? -p.first : p.first;
         const qint64 late = p.second;
@@ -654,10 +656,12 @@ charts::ChartData::getTimingWindowsHash() const
         };
         ret.insert(gameplay::Judgement::EmptyPoor, { -500 * kMs, 175 * kMs });
         window(gameplay::Judgement::Bad, 183000);
-        window(gameplay::Judgement::Good,
-               std::clamp(1170.0 * rank, 20000.0, 183000.0));
-        window(gameplay::Judgement::Great,
-               std::clamp(500.0 * rank, 20000.0, 183000.0));
+        window(
+          gameplay::Judgement::Good,
+          static_cast<qint64>(std::clamp(1170.0 * rank, 20000.0, 183000.0)));
+        window(
+          gameplay::Judgement::Great,
+          static_cast<qint64>(std::clamp(500.0 * rank, 20000.0, 183000.0)));
         window(gameplay::Judgement::Perfect, 20000);
         return ret;
     }
@@ -708,11 +712,13 @@ charts::ChartData::getTimingWindowsHash() const
     constexpr double emptyPoorEarlyMs = 1000.0;
 
     auto effectiveBadMs = badMsBase;
-    if (goodMs > effectiveBadMs)
+    if (goodMs > effectiveBadMs) {
         effectiveBadMs = goodMs;
+    }
     auto effectiveEmptyPoorEarlyMs = emptyPoorEarlyMs;
-    if (effectiveBadMs > effectiveEmptyPoorEarlyMs)
+    if (effectiveBadMs > effectiveEmptyPoorEarlyMs) {
         effectiveEmptyPoorEarlyMs = effectiveBadMs;
+    }
 
     // EmptyPoor: open(-effectiveEmptyPoorEarlyMs, 0ms) -> store as {-earlyNs,
     // 0}

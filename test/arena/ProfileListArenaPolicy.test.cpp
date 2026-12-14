@@ -48,9 +48,9 @@ class StreamingNetworkReply final : public QNetworkReply
         emit finished();
     }
 
-    void append(QByteArray bytes)
+    void append(const QByteArray& bytes)
     {
-        payload.append(std::move(bytes));
+        payload.append(bytes);
         emit readyRead();
     }
 
@@ -75,7 +75,9 @@ class StreamingNetworkReply final : public QNetworkReply
         if (count <= 0) {
             return -1;
         }
-        std::memcpy(data, payload.constData() + position, count);
+        std::memcpy(data,
+                    payload.constData() + position,
+                    static_cast<std::size_t>(count));
         position += count;
         return count;
     }
@@ -219,7 +221,7 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
                      [&](auto error) { failure = error; });
     profiles::ArenaTicketOperationTestAccess::attach(operation, reply);
 
-    reply->append(QByteArray(64 * 1024, 'x'));
+    reply->append(QByteArray(64LL * 1024, 'x'));
     CHECK_FALSE(failure.has_value());
     reply->append(QByteArrayLiteral("x"));
 

@@ -52,25 +52,25 @@ ArenaOpponentTarget::ArenaOpponentTarget(QObject* parent)
 auto
 ArenaOpponentTarget::memberId() const -> const QString&
 {
-    return m_memberId;
+    return currentMemberId;
 }
 
 auto
 ArenaOpponentTarget::displayName() const -> const QString&
 {
-    return m_displayName;
+    return currentDisplayName;
 }
 
 auto
 ArenaOpponentTarget::exScore() const -> qint64
 {
-    return m_exScore;
+    return currentExScore;
 }
 
 auto
 ArenaOpponentTarget::finished() const -> bool
 {
-    return m_finished;
+    return currentFinished;
 }
 
 void
@@ -78,10 +78,10 @@ ArenaOpponentTarget::update(const LiveStandingsSnapshot& snapshot,
                             QStringView selfMemberId,
                             const QHash<QString, PublicIdentity>& identities)
 {
-    const auto sameRound = m_roundId == snapshot.roundId;
+    const auto sameRound = roundId == snapshot.roundId;
     if (snapshot.roundId.isEmpty() || snapshot.standingsRevision < 1 ||
         snapshot.entries.isEmpty() || snapshot.entries.size() > RoomCapacity ||
-        (sameRound && snapshot.standingsRevision <= m_revision)) {
+        (sameRound && snapshot.standingsRevision <= revision)) {
         return;
     }
 
@@ -105,21 +105,18 @@ ArenaOpponentTarget::update(const LiveStandingsSnapshot& snapshot,
 
     std::optional<Candidate> selected{ std::nullopt };
     if (!candidates.isEmpty()) {
-        const auto strongest =
-          std::max_element(candidates.cbegin(),
-                           candidates.cend(),
-                           [](const Candidate& left, const Candidate& right) {
-                               return left.exScore < right.exScore;
-                           });
+        const auto strongest = std::ranges::max_element(
+          std::as_const(candidates),
+          [](const Candidate& left, const Candidate& right) {
+              return left.exScore < right.exScore;
+          });
         selected = *strongest;
-        if (sameRound && !m_memberId.isEmpty()) {
-            const auto retained =
-              std::find_if(candidates.cbegin(),
-                           candidates.cend(),
-                           [&](const Candidate& candidate) {
-                               return candidate.memberId == m_memberId &&
-                                      candidate.exScore == strongest->exScore;
-                           });
+        if (sameRound && !currentMemberId.isEmpty()) {
+            const auto retained = std::ranges::find_if(
+              std::as_const(candidates), [&](const Candidate& candidate) {
+                  return candidate.memberId == currentMemberId &&
+                         candidate.exScore == strongest->exScore;
+              });
             if (retained != candidates.cend()) {
                 selected = *retained;
             }
@@ -130,16 +127,17 @@ ArenaOpponentTarget::update(const LiveStandingsSnapshot& snapshot,
     const auto displayNameValue = selected ? selected->displayName : QString{};
     const auto exScoreValue = selected ? selected->exScore : 0;
     const auto finishedValue = selected && selected->finished;
-    const auto visibleChanged =
-      m_memberId != memberIdValue || m_displayName != displayNameValue ||
-      m_exScore != exScoreValue || m_finished != finishedValue;
+    const auto visibleChanged = currentMemberId != memberIdValue ||
+                                currentDisplayName != displayNameValue ||
+                                currentExScore != exScoreValue ||
+                                currentFinished != finishedValue;
 
-    m_memberId = memberIdValue;
-    m_displayName = displayNameValue;
-    m_exScore = exScoreValue;
-    m_finished = finishedValue;
-    m_roundId = snapshot.roundId;
-    m_revision = snapshot.standingsRevision;
+    currentMemberId = memberIdValue;
+    currentDisplayName = displayNameValue;
+    currentExScore = exScoreValue;
+    currentFinished = finishedValue;
+    roundId = snapshot.roundId;
+    revision = snapshot.standingsRevision;
     if (visibleChanged) {
         emit changed();
     }
@@ -148,15 +146,15 @@ ArenaOpponentTarget::update(const LiveStandingsSnapshot& snapshot,
 void
 ArenaOpponentTarget::clear()
 {
-    const auto visibleChanged = !m_memberId.isEmpty() ||
-                                !m_displayName.isEmpty() || m_exScore != 0 ||
-                                m_finished;
-    m_memberId.clear();
-    m_displayName.clear();
-    m_exScore = 0;
-    m_finished = false;
-    m_roundId.clear();
-    m_revision = 0;
+    const auto visibleChanged = !currentMemberId.isEmpty() ||
+                                !currentDisplayName.isEmpty() ||
+                                currentExScore != 0 || currentFinished;
+    currentMemberId.clear();
+    currentDisplayName.clear();
+    currentExScore = 0;
+    currentFinished = false;
+    roundId.clear();
+    revision = 0;
     if (visibleChanged) {
         emit changed();
     }

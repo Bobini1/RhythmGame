@@ -79,6 +79,7 @@ target_link_libraries(
         Catch2::Catch2WithMain
         Qt6::Test
 )
+target_include_directories(RhythmGame_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(RhythmGame_test PRIVATE cxx_std_20)
 target_compile_definitions(
         RhythmGame_test PRIVATE
@@ -107,6 +108,7 @@ target_link_libraries(RhythmGame_flow_test PRIVATE
         RhythmGame_lib RhythmGame_qml RhythmGame_qmlplugin
         RhythmGame_lr2_qml RhythmGame_lr2_qmlplugin
         dds tga cim Catch2::Catch2 Qt6::Test)
+target_include_directories(RhythmGame_flow_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(RhythmGame_flow_test PRIVATE
         RHYTHMGAME_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 set_target_properties(RhythmGame_flow_test PROPERTIES

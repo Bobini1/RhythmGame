@@ -2,9 +2,9 @@
 #include "InputAttached.h"
 #include "db/DefineDb.h"
 #include "support/QStringToPath.h"
-#include "../arena/FakeArenaIdentityProvider.h"
-#include "../arena/FakeArenaScheduler.h"
-#include "../arena/FakeArenaTransport.h"
+#include "arena/FakeArenaIdentityProvider.h"
+#include "arena/FakeArenaScheduler.h"
+#include "arena/FakeArenaTransport.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <QQmlComponent>
@@ -70,8 +70,9 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
     QQmlEngine engine;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-          for (const auto& error : errors)
+          for (const auto& error : errors) {
               warnings.append(error.toString());
+          }
       });
     QQmlComponent component(&engine);
     component.setData(R"(

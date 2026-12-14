@@ -34,17 +34,17 @@ ArenaChatModel::ArenaChatModel(QObject* parent)
 auto
 ArenaChatModel::rowCount(const QModelIndex& parent) const -> int
 {
-    return parent.isValid() ? 0 : static_cast<int>(m_messages.size());
+    return parent.isValid() ? 0 : static_cast<int>(currentMessages.size());
 }
 
 auto
 ArenaChatModel::data(const QModelIndex& index, int role) const -> QVariant
 {
     if (!index.isValid() || index.parent().isValid() || index.column() != 0 ||
-        index.row() < 0 || index.row() >= m_messages.size()) {
+        index.row() < 0 || index.row() >= currentMessages.size()) {
         return {};
     }
-    const auto& message = m_messages[index.row()];
+    const auto& message = currentMessages[index.row()];
     switch (role) {
         case MessageIdRole:
             return message.messageId;
@@ -58,8 +58,9 @@ ArenaChatModel::data(const QModelIndex& index, int role) const -> QVariant
             return message.sentAtMs;
         case SelfRole:
             return isSelf(message);
+        default:
+            return {};
     }
-    return {};
 }
 
 auto
@@ -78,15 +79,15 @@ ArenaChatModel::replace(QVector<ChatMessage> messages,
     if (!validReplacement(messages)) {
         return false;
     }
-    const auto countChangedValue = messages.size() != m_messages.size();
+    const auto countChangedValue = messages.size() != currentMessages.size();
     beginResetModel();
-    m_messages = std::move(messages);
-    if (m_roomId != roomId) {
-        m_selfMemberIds.clear();
-        m_roomId = std::move(roomId);
+    currentMessages = std::move(messages);
+    if (roomIdValue != roomId) {
+        selfMemberIds.clear();
+        roomIdValue = std::move(roomId);
     }
     if (!selfMemberId.isEmpty()) {
-        m_selfMemberIds.insert(std::move(selfMemberId));
+        selfMemberIds.insert(std::move(selfMemberId));
     }
     endResetModel();
     if (countChangedValue) {
@@ -98,20 +99,20 @@ ArenaChatModel::replace(QVector<ChatMessage> messages,
 auto
 ArenaChatModel::containsMessage(QStringView messageId) const -> bool
 {
-    return std::any_of(
-      m_messages.cbegin(), m_messages.cend(), [&](const ChatMessage& message) {
-          return message.messageId == messageId;
-      });
+    return std::ranges::any_of(std::as_const(currentMessages),
+                               [&](const ChatMessage& message) {
+                                   return message.messageId == messageId;
+                               });
 }
 
 auto
 ArenaChatModel::upsert(ChatMessage message) -> bool
 {
-    const auto found = std::find_if(
-      m_messages.begin(), m_messages.end(), [&](const ChatMessage& row) {
+    const auto found =
+      std::ranges::find_if(currentMessages, [&](const ChatMessage& row) {
           return row.messageId == message.messageId;
       });
-    if (found != m_messages.end()) {
+    if (found != currentMessages.end()) {
         QList<int> changedRoles;
         if (found->authorMemberId != message.authorMemberId) {
             changedRoles.push_back(MemberIdRole);
@@ -134,21 +135,21 @@ ArenaChatModel::upsert(ChatMessage message) -> bool
             return false;
         }
         const auto row =
-          static_cast<int>(std::distance(m_messages.begin(), found));
+          static_cast<int>(std::distance(currentMessages.begin(), found));
         *found = std::move(message);
         emit dataChanged(index(row, 0), index(row, 0), changedRoles);
         return false;
     }
 
-    const auto wasFull = m_messages.size() == MaxWireChatBacklog;
+    const auto wasFull = currentMessages.size() == MaxWireChatBacklog;
     if (wasFull) {
         beginRemoveRows({}, 0, 0);
-        m_messages.removeFirst();
+        currentMessages.removeFirst();
         endRemoveRows();
     }
-    const auto row = static_cast<int>(m_messages.size());
+    const auto row = static_cast<int>(currentMessages.size());
     beginInsertRows({}, row, row);
-    m_messages.push_back(std::move(message));
+    currentMessages.push_back(std::move(message));
     endInsertRows();
     if (!wasFull) {
         emit countChanged();
@@ -159,30 +160,31 @@ ArenaChatModel::upsert(ChatMessage message) -> bool
 auto
 ArenaChatModel::remove(QStringView messageId) -> bool
 {
-    const auto found = std::find_if(
-      m_messages.begin(), m_messages.end(), [&](const ChatMessage& message) {
+    const auto found =
+      std::ranges::find_if(currentMessages, [&](const ChatMessage& message) {
           return message.messageId == messageId;
       });
-    if (found == m_messages.end()) {
+    if (found == currentMessages.end()) {
         return false;
     }
-    const auto row = static_cast<int>(std::distance(m_messages.begin(), found));
+    const auto row =
+      static_cast<int>(std::distance(currentMessages.begin(), found));
     beginRemoveRows({}, row, row);
-    m_messages.erase(found);
+    currentMessages.erase(found);
     endRemoveRows();
     emit countChanged();
     return true;
 }
 
 void
-ArenaChatModel::setSelfMemberId(QString memberId)
+ArenaChatModel::setSelfMemberId(const QString& memberId)
 {
-    if (memberId.isEmpty() || m_selfMemberIds.contains(memberId)) {
+    if (memberId.isEmpty() || selfMemberIds.contains(memberId)) {
         return;
     }
-    m_selfMemberIds.insert(memberId);
-    for (qsizetype i = 0; i < m_messages.size(); ++i) {
-        const auto& author = m_messages[i].authorMemberId;
+    selfMemberIds.insert(memberId);
+    for (qsizetype i = 0; i < currentMessages.size(); ++i) {
+        const auto& author = currentMessages[i].authorMemberId;
         if (author == memberId) {
             emit dataChanged(index(static_cast<int>(i), 0),
                              index(static_cast<int>(i), 0),
@@ -194,15 +196,15 @@ ArenaChatModel::setSelfMemberId(QString memberId)
 void
 ArenaChatModel::resetSelfMemberIds()
 {
-    if (m_selfMemberIds.isEmpty() && m_roomId.isEmpty()) {
+    if (selfMemberIds.isEmpty() && roomIdValue.isEmpty()) {
         return;
     }
-    const auto hadSelfMemberIds = !m_selfMemberIds.isEmpty();
-    m_selfMemberIds.clear();
-    m_roomId.clear();
-    if (hadSelfMemberIds && !m_messages.isEmpty()) {
+    const auto hadSelfMemberIds = !selfMemberIds.isEmpty();
+    selfMemberIds.clear();
+    roomIdValue.clear();
+    if (hadSelfMemberIds && !currentMessages.isEmpty()) {
         emit dataChanged(index(0, 0),
-                         index(static_cast<int>(m_messages.size() - 1), 0),
+                         index(static_cast<int>(currentMessages.size() - 1), 0),
                          { SelfRole });
     }
 }
@@ -210,17 +212,17 @@ ArenaChatModel::resetSelfMemberIds()
 auto
 ArenaChatModel::isSelf(const ChatMessage& message) const -> bool
 {
-    return m_selfMemberIds.contains(message.authorMemberId);
+    return selfMemberIds.contains(message.authorMemberId);
 }
 
 void
 ArenaChatModel::clear()
 {
-    if (m_messages.isEmpty()) {
+    if (currentMessages.isEmpty()) {
         return;
     }
     beginResetModel();
-    m_messages.clear();
+    currentMessages.clear();
     endResetModel();
     emit countChanged();
 }

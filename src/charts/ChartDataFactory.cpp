@@ -42,14 +42,14 @@ ChartDataFactory::loadChartData(library::SongAssetStore& assets,
                                 RandomGenerator randomGenerator,
                                 std::atomic_bool* stop) const -> ChartComponents
 {
-    if (stop && *stop) {
+    if ((stop != nullptr) && *stop) {
         throw std::runtime_error("Chart loading cancelled");
     }
     if (!assets.isVirtual(path)) {
         return loadChartData(path, std::move(randomGenerator));
     }
     const auto contents = assets.read(path, stop);
-    if (stop && *stop) {
+    if ((stop != nullptr) && *stop) {
         throw std::runtime_error("Chart loading cancelled");
     }
     return loadChartData(std::string_view(contents.constData(),
@@ -59,14 +59,14 @@ ChartDataFactory::loadChartData(library::SongAssetStore& assets,
 }
 
 ChartDataFactory::ChartComponents::ChartComponents(
-  std::unique_ptr<charts::ChartData> chartData,
-  charts::BmsNotesData notesData,
-  std::unordered_map<uint64_t, std::filesystem::path> wavs,
-  std::unordered_map<uint64_t, std::filesystem::path> bmps)
-  : chartData(std::move(chartData))
-  , notesData(std::move(notesData))
-  , wavs(std::move(wavs))
-  , bmps(std::move(bmps))
+  std::unique_ptr<charts::ChartData> initialChartData,
+  charts::BmsNotesData initialNotesData,
+  std::unordered_map<uint64_t, std::filesystem::path> initialWavs,
+  std::unordered_map<uint64_t, std::filesystem::path> initialBmps)
+  : chartData(std::move(initialChartData))
+  , notesData(std::move(initialNotesData))
+  , wavs(std::move(initialWavs))
+  , bmps(std::move(initialBmps))
 {
 }
 ChartDataFactory::ChartComponents::ChartComponents(const ChartComponents& other)
@@ -74,14 +74,6 @@ ChartDataFactory::ChartComponents::ChartComponents(const ChartComponents& other)
   , notesData(other.notesData)
   , wavs(other.wavs)
   , bmps(other.bmps)
-{
-}
-ChartDataFactory::ChartComponents::ChartComponents(
-  ChartComponents&& other) noexcept
-  : chartData(std::move(other.chartData))
-  , notesData(std::move(other.notesData))
-  , wavs(std::move(other.wavs))
-  , bmps(std::move(other.bmps))
 {
 }
 ChartDataFactory::ChartComponents&
@@ -92,17 +84,6 @@ ChartDataFactory::ChartComponents::operator=(const ChartComponents& other)
         notesData = other.notesData;
         wavs = other.wavs;
         bmps = other.bmps;
-    }
-    return *this;
-}
-ChartDataFactory::ChartComponents&
-ChartDataFactory::ChartComponents::operator=(ChartComponents&& other) noexcept
-{
-    if (this != &other) {
-        chartData = std::move(other.chartData);
-        notesData = std::move(other.notesData);
-        wavs = std::move(other.wavs);
-        bmps = std::move(other.bmps);
     }
     return *this;
 }
@@ -129,7 +110,7 @@ ChartDataFactory::convertToQList(
   const std::vector<charts::BmsNotesData::Note>& column) -> QList<charts::Note>
 {
     auto columnNotes = QList<charts::Note>{};
-    columnNotes.reserve(column.size());
+    columnNotes.reserve(static_cast<qsizetype>(column.size()));
     for (const auto& note : column) {
         auto type = charts::Note::Type::Normal;
         switch (note.noteType) {
@@ -169,7 +150,7 @@ withMappedFile(const std::filesystem::path& path, Func&& func)
     auto length = mfh.maximum_extent().value();
     auto content = std::string_view{ reinterpret_cast<char*>(mfh.address()),
                                      static_cast<unsigned long>(length) };
-    return func(content);
+    return std::forward<Func>(func)(content);
 #else
     auto fileHandle = wil::unique_handle(CreateFileW(path.c_str(),
                                                      GENERIC_READ,
@@ -182,17 +163,19 @@ withMappedFile(const std::filesystem::path& path, Func&& func)
         throw std::filesystem::filesystem_error(
           "Could not open chart",
           path,
-          std::error_code(GetLastError(), std::system_category()));
+          std::error_code(static_cast<int>(GetLastError()),
+                          std::system_category()));
     }
     LARGE_INTEGER fileSize{};
     if (!GetFileSizeEx(fileHandle.get(), &fileSize)) {
         throw std::filesystem::filesystem_error(
           "Could not get chart size",
           path,
-          std::error_code(GetLastError(), std::system_category()));
+          std::error_code(static_cast<int>(GetLastError()),
+                          std::system_category()));
     }
     if (fileSize.QuadPart == 0) {
-        return func(std::string_view{});
+        return std::forward<Func>(func)(std::string_view{});
     }
     auto fileMapping = wil::unique_handle(CreateFileMappingW(
       fileHandle.get(), nullptr, PAGE_READONLY, 0, 0, nullptr));
@@ -200,7 +183,8 @@ withMappedFile(const std::filesystem::path& path, Func&& func)
         throw std::filesystem::filesystem_error(
           "Could not create chart mapping",
           path,
-          std::error_code(GetLastError(), std::system_category()));
+          std::error_code(static_cast<int>(GetLastError()),
+                          std::system_category()));
     }
     auto mapView = wil::unique_mapview_ptr<void>{ MapViewOfFile(
       fileMapping.get(), FILE_MAP_READ, 0, 0, 0) };
@@ -208,11 +192,12 @@ withMappedFile(const std::filesystem::path& path, Func&& func)
         throw std::filesystem::filesystem_error(
           "Could not map chart",
           path,
-          std::error_code(GetLastError(), std::system_category()));
+          std::error_code(static_cast<int>(GetLastError()),
+                          std::system_category()));
     }
     auto content = std::string_view{ reinterpret_cast<char*>(mapView.get()),
                                      static_cast<size_t>(fileSize.QuadPart) };
-    return func(content);
+    return std::forward<Func>(func)(content);
 #endif
 }
 
@@ -245,10 +230,10 @@ createHistogram(const charts::BmsNotesData& calculatedNotesData,
                 size_t numBuckets)
 {
     auto histogram = QList<QList<qint64>>{};
-    histogram.resize(
-      magic_enum::enum_count<charts::ChartData::HistogramNoteType>());
+    histogram.resize(static_cast<qsizetype>(
+      magic_enum::enum_count<charts::ChartData::HistogramNoteType>()));
     for (auto& column : histogram) {
-        column.resize(numBuckets, 0);
+        column.resize(static_cast<qsizetype>(numBuckets), 0);
     }
     if (lastNoteTimestamp != 0ns) {
         for (const auto& [columnIndex, column] :
@@ -258,7 +243,8 @@ createHistogram(const charts::BmsNotesData& calculatedNotesData,
                 auto typeIndex = 0;
                 auto position =
                   static_cast<double>(note.time.timestamp.count()) /
-                  static_cast<double>(lastNoteTimestamp.count()) * numBuckets;
+                  static_cast<double>(lastNoteTimestamp.count()) *
+                  static_cast<double>(numBuckets);
                 auto positionIndex = static_cast<size_t>(position);
                 // Include the last note(s) in the last bucket
                 if (positionIndex == numBuckets) {
@@ -293,11 +279,12 @@ createHistogram(const charts::BmsNotesData& calculatedNotesData,
                     for (auto index = lastLnBeginPosition;
                          index <= positionIndex;
                          index++) {
-                        histogram[-typeIndex][index]++;
+                        histogram[-typeIndex][static_cast<qsizetype>(index)]++;
                     }
                 } else if (typeIndex != 2 && typeIndex != 3) {
                     if (positionIndex < numBuckets) {
-                        histogram[typeIndex][positionIndex]++;
+                        histogram[typeIndex]
+                                 [static_cast<qsizetype>(positionIndex)]++;
                     }
                 }
             }
@@ -322,15 +309,17 @@ ChartDataFactory::handleImplicitSubtitle(QString& title,
 
     auto selectedDelim = U'\0';
     for (const auto& delimiter : delimiters) {
-        if (u32.back() == delimiter)
+        if (u32.back() == delimiter) {
             selectedDelim = delimiter;
+        }
     }
-    if (selectedDelim == U'\0')
+    if (selectedDelim == U'\0') {
         return;
+    }
 
     auto delimIndex =
       std::ranges::find(delimiters, selectedDelim) - delimiters.begin();
-    auto delimStart = delimitersStart[delimIndex];
+    auto delimStart = delimitersStart[static_cast<std::size_t>(delimIndex)];
 
     // For non-paired delimiters (～, -, ") fall back to find_last_of
     // since there's no nesting concept.
@@ -341,9 +330,9 @@ ChartDataFactory::handleImplicitSubtitle(QString& title,
         // Walk backwards, tracking nesting depth to find the matching open.
         int depth = 0;
         for (size_t i = u32.size() - 1; i > 0; --i) {
-            if (u32[i] == selectedDelim)
+            if (u32[i] == selectedDelim) {
                 ++depth;
-            else if (u32[i] == delimStart) {
+            } else if (u32[i] == delimStart) {
                 --depth;
                 if (depth == 0) {
                     openPos = i;
@@ -353,12 +342,14 @@ ChartDataFactory::handleImplicitSubtitle(QString& title,
         }
     }
 
-    if (openPos == std::u32string::npos || openPos == 0)
+    if (openPos == std::u32string::npos || openPos == 0) {
         return;
+    }
     // To avoid weird titles like "(^^)⇒(^^X^^)⇒(^^)) ((^^)"
     for (const auto& [index, delimiter] :
          std::ranges::views::enumerate(delimitersStart)) {
-        if (u32[openPos - 1] == delimiter && delimiter != delimiters[index]) {
+        if (u32[openPos - 1] == delimiter &&
+            delimiter != delimiters[static_cast<std::size_t>(index)]) {
             return;
         }
     }
@@ -368,8 +359,9 @@ ChartDataFactory::handleImplicitSubtitle(QString& title,
     }
 
     auto count = u32.size() - openPos;
-    if (count == 2)
+    if (count == 2) {
         return;
+    }
 
     auto subTitleU32 = std::u32string(u32.data() + openPos, count);
     auto remainderU32 = std::u32string(u32.data(), openPos);
@@ -382,8 +374,9 @@ ChartDataFactory::handleImplicitSubtitle(QString& title,
     QString innerSubtitle;
     handleImplicitSubtitle(title, innerSubtitle);
 
-    if (!innerSubtitle.isEmpty())
+    if (!innerSubtitle.isEmpty()) {
         subtitle = innerSubtitle + titleSpaces + subtitle;
+    }
 }
 auto
 ChartDataFactory::loadChartData(const std::filesystem::path& chartPath,
@@ -468,8 +461,9 @@ ChartDataFactory::loadChartData(std::string_view chart,
         lanes[7].clear();
         lanes[8] = std::move(lanes[11]);
         lanes[9] = std::move(lanes[12]);
-        for (size_t i = 10; i < lanes.size(); ++i)
+        for (size_t i = 10; i < lanes.size(); ++i) {
             lanes[i].clear();
+        }
     }
 
     return buildChartComponents(std::move(calculatedNotesData),
@@ -541,7 +535,7 @@ ChartDataFactory::loadBmsonChartData(
     // BmsonSliceInfo::channelIndex)
     std::unordered_map<uint64_t, std::filesystem::path> wavs;
     auto soundChannels = bmson["sound_channels"].toArray();
-    for (uint64_t idx = 0; idx < soundChannels.size(); ++idx) {
+    for (qsizetype idx = 0; idx < soundChannels.size(); ++idx) {
         auto channelObj = soundChannels[idx].toObject();
         auto name = channelObj["name"].toString().toStdString();
         wavs.emplace(idx, std::filesystem::path{ name });
@@ -643,7 +637,7 @@ ChartDataFactory::buildChartComponents(
     auto totalBpm = 0.0;
     auto totalDuration = 0ns;
     for (const auto& [bpm, duration] : bpms) {
-        totalBpm += bpm * duration.count();
+        totalBpm += bpm * static_cast<double>(duration.count());
         totalDuration += duration;
     }
     // find main bpm, which is the bpm with the longest duration
@@ -657,7 +651,7 @@ ChartDataFactory::buildChartComponents(
     }
     auto avgBpm = totalBpm;
     if (totalDuration.count() > 0) {
-        avgBpm /= totalDuration.count();
+        avgBpm /= static_cast<double>(totalDuration.count());
     }
     auto normalNotes = 0;
     auto scratchNotes = 0;
@@ -698,10 +692,11 @@ ChartDataFactory::buildChartComponents(
         keymode = charts::ChartData::Keymode::K9;
         const auto baseTotal =
           std::max(260.0, 7.605 * totalNotes / (0.01 * totalNotes + 6.5));
-        if (total <= 0)
+        if (total <= 0) {
             total = baseTotal;
-        else if (bmson)
+        } else if (bmson) {
             total *= baseTotal / 100;
+        }
         if (bmson) {
             // The 0.8.9 BMSON decoder treats 0-4 as legacy #RANK values.
             // Larger values are already percentages, unlike #DEFEXRANK.
@@ -740,10 +735,12 @@ ChartDataFactory::buildChartComponents(
         numSeconds++;
     }
     auto histogramForStats =
-      createHistogram(calculatedNotesData, lastNoteTimestamp, numSeconds);
+      createHistogram(calculatedNotesData,
+                      lastNoteTimestamp,
+                      static_cast<std::size_t>(numSeconds));
     auto summedNoteNumberBins = QList<int64_t>{};
     summedNoteNumberBins.reserve(histogramForStats[0].size());
-    for (size_t i = 0; i < histogramForStats[0].size(); i++) {
+    for (qsizetype i = 0; i < histogramForStats[0].size(); i++) {
         auto sum = int64_t{ 0 };
         sum += histogramForStats[0][i];
         sum += histogramForStats[1][i];
@@ -755,7 +752,7 @@ ChartDataFactory::buildChartComponents(
     auto avg = std::accumulate(summedNoteNumberBins.begin(),
                                summedNoteNumberBins.end(),
                                0.0) /
-               summedNoteNumberBins.size();
+               static_cast<double>(summedNoteNumberBins.size());
     auto peak = *std::ranges::max_element(summedNoteNumberBins);
     auto last = summedNoteNumberBins.back();
     auto chartData =

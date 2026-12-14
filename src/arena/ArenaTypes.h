@@ -18,11 +18,11 @@ inline constexpr auto RoundsCapability = "rounds-v1";
 inline constexpr auto CompetitionCapability = "competition-v1";
 inline constexpr auto RequiredCapability = RoomsCapability;
 
-inline constexpr qsizetype MaxClientMessageBytes = 64 * 1024;
-inline constexpr qsizetype MaxServerMessageBytes = 4 * 1024 * 1024;
-inline constexpr qsizetype MaxStandingsMessageBytes = 64 * 1024;
-inline constexpr qsizetype MaxResultSnapshotBytes = 256 * 1024;
-inline constexpr qsizetype MaxFinalizationMessageBytes = 512 * 1024;
+inline constexpr qsizetype MaxClientMessageBytes = 64LL * 1024;
+inline constexpr qsizetype MaxServerMessageBytes = 4LL * 1024 * 1024;
+inline constexpr qsizetype MaxStandingsMessageBytes = 64LL * 1024;
+inline constexpr qsizetype MaxResultSnapshotBytes = 256LL * 1024;
+inline constexpr qsizetype MaxFinalizationMessageBytes = 512LL * 1024;
 inline constexpr int MaxCapabilities = 16;
 inline constexpr int MaxCapabilityCharacters = 64;
 inline constexpr int MaxClientVersionCodePoints = 64;
@@ -387,7 +387,7 @@ struct LiveStandingEntry
 {
     QString memberId;
     MemberStatus connectionStatus{ MemberStatus::Connected };
-    LiveStandingState state;
+    LiveStandingState state{};
     bool operator==(const LiveStandingEntry&) const = default;
 };
 
@@ -398,7 +398,7 @@ struct LiveStandingsSnapshot
     QString roundId;
     QString launchAttemptId;
     qint64 standingsRevision{};
-    QVector<LiveStandingEntry> entries;
+    QVector<LiveStandingEntry> entries{};
     bool operator==(const LiveStandingsSnapshot&) const = default;
 };
 
@@ -423,7 +423,7 @@ struct FinalStandingEntry
     QString memberId;
     PublicIdentity identity;
     std::optional<qint64> lobbyWinsAfter{ std::nullopt };
-    FinalStandingState state;
+    FinalStandingState state{};
     bool operator==(const FinalStandingEntry&) const = default;
 };
 
@@ -435,8 +435,8 @@ struct RoundResultSnapshot
     qint64 finalizedAtServerMs{};
     int participantCount{};
     SelectionSnapshot selection;
-    QVector<QString> winnerMemberIds;
-    QVector<FinalStandingEntry> entries;
+    QVector<QString> winnerMemberIds{};
+    QVector<FinalStandingEntry> entries{};
     bool operator==(const RoundResultSnapshot&) const = default;
 };
 
@@ -444,7 +444,7 @@ struct Member
 {
     QString memberId;
     PublicIdentity identity;
-    MemberStatus status;
+    MemberStatus status{};
     qint64 lobbyWins{};
     bool ready{};
     InventoryState inventoryState{ InventoryState::Missing };
@@ -475,13 +475,13 @@ struct RoomMemberPreview
 struct RoomSummary
 {
     QString roomId;
-    QString name;
+    QString name{};
     RoomPhase phase{ RoomPhase::Selecting };
     bool hasPassword{};
     int connectedCount{};
     int reservedCount{};
     int maxCount{ RoomCapacity };
-    QVector<RoomMemberPreview> members;
+    QVector<RoomMemberPreview> members{};
     bool operator==(const RoomSummary&) const = default;
 };
 
@@ -927,15 +927,15 @@ struct AvailabilityTransferBegin
 
     qint64 resetCount{};
     qint64 resetChunkCount{};
-    QString resetDigest;
+    QString resetDigest{};
 
     qint64 baseRevision{};
     qint64 addedCount{};
     qint64 addedChunkCount{};
-    QString addedDigest;
+    QString addedDigest{};
     qint64 removedCount{};
     qint64 removedChunkCount{};
-    QString removedDigest;
+    QString removedDigest{};
     bool operator==(const AvailabilityTransferBegin&) const = default;
 };
 
@@ -963,7 +963,7 @@ struct SelectionRejected
 {
     QString requestId;
     SelectionRejectionReason reason{ SelectionRejectionReason::Stale };
-    QVector<QString> missingMemberIds;
+    QVector<QString> missingMemberIds{};
     bool operator==(const SelectionRejected&) const = default;
 };
 
@@ -1041,7 +1041,7 @@ struct RoundFinalized
     QString roundId;
     QString launchAttemptId;
     RoundResultSnapshot result;
-    QVector<Member> members;
+    QVector<Member> members{};
     bool operator==(const RoundFinalized&) const = default;
 };
 

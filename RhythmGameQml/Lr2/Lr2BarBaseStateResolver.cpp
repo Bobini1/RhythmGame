@@ -46,16 +46,16 @@ QVariant normalizedVariant(const QVariant& value) {
 Lr2BarBaseStateResolver::Lr2BarBaseStateResolver(QObject* parent) : QObject(parent) {}
 
 QVariantList Lr2BarBaseStateResolver::barRows() const {
-    return m_barRows;
+    return currentBarRows;
 }
 
 void Lr2BarBaseStateResolver::setBarRows(const QVariantList& rows) {
     const QVariantList nextRows = normalizedList(rows);
-    if (m_barRows == nextRows) {
+    if (currentBarRows == nextRows) {
         return;
     }
 
-    m_barRows = nextRows;
+    currentBarRows = nextRows;
     rebuildRows();
     updateAnimationLimit();
     emit barRowsChanged();
@@ -63,35 +63,35 @@ void Lr2BarBaseStateResolver::setBarRows(const QVariantList& rows) {
 }
 
 int Lr2BarBaseStateResolver::selectedRow() const {
-    return m_selectedRow;
+    return selectedRowValue;
 }
 
 void Lr2BarBaseStateResolver::setSelectedRow(int row) {
-    if (m_selectedRow == row) {
+    if (selectedRowValue == row) {
         return;
     }
 
-    m_selectedRow = row;
+    selectedRowValue = row;
     emit selectedRowChanged();
     rebuildBaseStates();
 }
 
 int Lr2BarBaseStateResolver::skinTime() const {
-    return m_requestedSkinTime;
+    return requestedSkinTime;
 }
 
 void Lr2BarBaseStateResolver::setSkinTime(int time) {
     time = std::max(0, time);
     const int nextEffective = effectiveSkinTime(time);
-    const bool requestedChanged = m_requestedSkinTime != time;
-    const bool effectiveChanged = m_effectiveSkinTime != nextEffective;
+    const bool requestedChanged = requestedSkinTime != time;
+    const bool effectiveChanged = effectiveSkinTimeValue != nextEffective;
 
     if (!requestedChanged && !effectiveChanged) {
         return;
     }
 
-    m_requestedSkinTime = time;
-    m_effectiveSkinTime = nextEffective;
+    requestedSkinTime = time;
+    effectiveSkinTimeValue = nextEffective;
 
     if (requestedChanged) {
         emit skinTimeChanged();
@@ -102,31 +102,31 @@ void Lr2BarBaseStateResolver::setSkinTime(int time) {
 }
 
 QVariant Lr2BarBaseStateResolver::timers() const {
-    return m_timers;
+    return currentTimers;
 }
 
 void Lr2BarBaseStateResolver::setTimers(const QVariant& timers) {
     const QVariant nextTimers = normalizedVariant(timers);
-    if (m_timers == nextTimers) {
+    if (currentTimers == nextTimers) {
         return;
     }
 
-    m_timers = nextTimers;
+    currentTimers = nextTimers;
     emit timersChanged();
     rebuildBaseStates();
 }
 
 QVariant Lr2BarBaseStateResolver::activeOptions() const {
-    return m_activeOptions;
+    return currentActiveOptions;
 }
 
 void Lr2BarBaseStateResolver::setActiveOptions(const QVariant& options) {
     const QVariant nextOptions = normalizedVariant(options);
-    if (m_activeOptions == nextOptions) {
+    if (currentActiveOptions == nextOptions) {
         return;
     }
 
-    m_activeOptions = nextOptions;
+    currentActiveOptions = nextOptions;
     rebuildActiveOptionSet();
     emit activeOptionsChanged();
     rebuildBaseStates();
@@ -134,8 +134,8 @@ void Lr2BarBaseStateResolver::setActiveOptions(const QVariant& options) {
 
 QVariantList Lr2BarBaseStateResolver::baseStates() const {
     QVariantList result;
-    result.reserve(m_baseStates.size());
-    for (const State& state : m_baseStates) {
+    result.reserve(currentBaseStates.size());
+    for (const State& state : currentBaseStates) {
         result.append(QVariant::fromValue(state));
     }
     return result;
@@ -143,8 +143,8 @@ QVariantList Lr2BarBaseStateResolver::baseStates() const {
 
 QVariantList Lr2BarBaseStateResolver::positionlessBaseStates() const {
     QVariantList result;
-    result.reserve(m_baseStates.size());
-    for (const State& state : m_baseStates) {
+    result.reserve(currentBaseStates.size());
+    for (const State& state : currentBaseStates) {
         if (!state.valid) {
             result.append(QVariant::fromValue(State {}));
             continue;
@@ -160,31 +160,31 @@ QVariantList Lr2BarBaseStateResolver::positionlessBaseStates() const {
 
 QVariantList Lr2BarBaseStateResolver::interpolationNeededByRow() const {
     QVariantList result;
-    result.reserve(m_baseStates.size());
-    for (int row = 0; row < m_baseStates.size(); ++row) {
+    result.reserve(currentBaseStates.size());
+    for (int row = 0; row < currentBaseStates.size(); ++row) {
         result.append(stateNeedsInterpolationAt(row));
     }
     return result;
 }
 
 int Lr2BarBaseStateResolver::animationLimit() const {
-    return m_animationLimit;
+    return animationLimitValue;
 }
 
 bool Lr2BarBaseStateResolver::fastScrollActive() const {
-    return m_fastScrollActive;
+    return fastScrollActiveValue;
 }
 
 qreal Lr2BarBaseStateResolver::fastScrollDx() const {
-    return m_fastScrollDx;
+    return fastScrollDxValue;
 }
 
 qreal Lr2BarBaseStateResolver::fastScrollDy() const {
-    return m_fastScrollDy;
+    return fastScrollDyValue;
 }
 
 int Lr2BarBaseStateResolver::stateCount() const {
-    return m_baseStates.size();
+    return static_cast<int>(currentBaseStates.size());
 }
 
 Lr2TimelineStateValue Lr2BarBaseStateResolver::stateAt(int row) const {
@@ -192,16 +192,16 @@ Lr2TimelineStateValue Lr2BarBaseStateResolver::stateAt(int row) const {
 }
 
 Lr2TimelineStateValue Lr2BarBaseStateResolver::stateValueAt(int row) const {
-    return row >= 0 && row < m_baseStates.size() ? m_baseStates.at(row) : Lr2TimelineStateValue {};
+    return row >= 0 && row < currentBaseStates.size() ? currentBaseStates.at(row) : Lr2TimelineStateValue {};
 }
 
 bool Lr2BarBaseStateResolver::stateNeedsInterpolationAt(int row) const {
-    if (row <= 0 || row >= m_baseStates.size()) {
+    if (row <= 0 || row >= currentBaseStates.size()) {
         return false;
     }
 
-    const State& fromState = m_baseStates.at(row);
-    const State& toState = m_baseStates.at(row - 1);
+    const State& fromState = currentBaseStates.at(row);
+    const State& toState = currentBaseStates.at(row - 1);
     if (!fromState.valid || !toState.valid) {
         return false;
     }
@@ -220,11 +220,11 @@ bool Lr2BarBaseStateResolver::stateNeedsInterpolationAt(int row) const {
 }
 
 Lr2TimelineStateValue Lr2BarBaseStateResolver::positionlessStateAt(int row) const {
-    if (row < 0 || row >= m_baseStates.size()) {
+    if (row < 0 || row >= currentBaseStates.size()) {
         return {};
     }
 
-    State state = m_baseStates.at(row);
+    State state = currentBaseStates.at(row);
     if (!state.valid) {
         return {};
     }
@@ -235,61 +235,61 @@ Lr2TimelineStateValue Lr2BarBaseStateResolver::positionlessStateAt(int row) cons
 }
 
 bool Lr2BarBaseStateResolver::stateValidAt(int row) const {
-    return row >= 0 && row < m_baseStates.size() && m_baseStates.at(row).valid;
+    return row >= 0 && row < currentBaseStates.size() && currentBaseStates.at(row).valid;
 }
 
 qreal Lr2BarBaseStateResolver::stateXAt(int row) const {
-    return row >= 0 && row < m_baseStates.size() ? m_baseStates.at(row).x : 0.0;
+    return row >= 0 && row < currentBaseStates.size() ? currentBaseStates.at(row).x : 0.0;
 }
 
 qreal Lr2BarBaseStateResolver::stateYAt(int row) const {
-    return row >= 0 && row < m_baseStates.size() ? m_baseStates.at(row).y : 0.0;
+    return row >= 0 && row < currentBaseStates.size() ? currentBaseStates.at(row).y : 0.0;
 }
 
 void Lr2BarBaseStateResolver::rebuildRows() {
-    m_rows.clear();
-    m_rows.reserve(m_barRows.size());
+    currentRows.clear();
+    currentRows.reserve(currentBarRows.size());
 
-    for (const QVariant& rowValue : m_barRows) {
+    for (const QVariant& rowValue : currentBarRows) {
         Row row;
         row.offDsts = rt::readDsts(rowField(rowValue, QStringLiteral("offDsts")));
         row.onDsts = rt::readDsts(rowField(rowValue, QStringLiteral("onDsts")));
-        m_rows.append(row);
+        currentRows.append(row);
     }
 }
 
 void Lr2BarBaseStateResolver::rebuildActiveOptionSet() {
-    m_activeOptionSet = rt::activeOptionSet(m_activeOptions);
+    activeOptionSetValue = rt::activeOptionSet(currentActiveOptions);
 }
 
 void Lr2BarBaseStateResolver::rebuildBaseStates() {
     QVector<State> next;
-    next.reserve(m_rows.size());
+    next.reserve(currentRows.size());
 
-    for (qsizetype rowIndex = 0; rowIndex < m_rows.size(); ++rowIndex) {
-        const Row& row = m_rows[rowIndex];
-        const bool useOn = rowIndex == m_selectedRow && !row.onDsts.isEmpty();
+    for (qsizetype rowIndex = 0; rowIndex < currentRows.size(); ++rowIndex) {
+        const Row& row = currentRows[rowIndex];
+        const bool useOn = rowIndex == selectedRowValue && !row.onDsts.isEmpty();
         const QVector<Dst>& primary = useOn ? row.onDsts : row.offDsts;
         const QVector<Dst>& dsts = primary.isEmpty() ? row.onDsts : primary;
         next.append(rt::currentState(
             dsts,
-            m_effectiveSkinTime,
+            effectiveSkinTimeValue,
             timerFire(0),
-            m_activeOptionSet));
+            activeOptionSetValue));
     }
 
-    const bool statesChanged = !statesEqual(m_baseStates, next);
-    const bool wasFastScrollActive = m_fastScrollActive;
-    const qreal oldFastScrollDx = m_fastScrollDx;
-    const qreal oldFastScrollDy = m_fastScrollDy;
+    const bool statesChanged = !statesEqual(currentBaseStates, next);
+    const bool wasFastScrollActive = fastScrollActiveValue;
+    const qreal oldFastScrollDx = fastScrollDxValue;
+    const qreal oldFastScrollDy = fastScrollDyValue;
     if (statesChanged) {
-        m_baseStates = std::move(next);
+        currentBaseStates = std::move(next);
     }
     rebuildFastScrollStep();
     if (!statesChanged
-            && wasFastScrollActive == m_fastScrollActive
-            && std::abs(oldFastScrollDx - m_fastScrollDx) <= 0.000001
-            && std::abs(oldFastScrollDy - m_fastScrollDy) <= 0.000001) {
+            && wasFastScrollActive == fastScrollActiveValue
+            && std::abs(oldFastScrollDx - fastScrollDxValue) <= 0.000001
+            && std::abs(oldFastScrollDy - fastScrollDyValue) <= 0.000001) {
         return;
     }
 
@@ -297,20 +297,20 @@ void Lr2BarBaseStateResolver::rebuildBaseStates() {
 }
 
 void Lr2BarBaseStateResolver::rebuildFastScrollStep() {
-    m_fastScrollActive = false;
-    m_fastScrollDx = 0.0;
-    m_fastScrollDy = 0.0;
+    fastScrollActiveValue = false;
+    fastScrollDxValue = 0.0;
+    fastScrollDyValue = 0.0;
 
-    if (m_baseStates.size() < 2) {
+    if (currentBaseStates.size() < 2) {
         return;
     }
 
     bool haveStep = false;
     qreal dx = 0.0;
     qreal dy = 0.0;
-    for (int row = 1; row < m_baseStates.size(); ++row) {
-        const State& previous = m_baseStates.at(row - 1);
-        const State& current = m_baseStates.at(row);
+    for (int row = 1; row < currentBaseStates.size(); ++row) {
+        const State& previous = currentBaseStates.at(row - 1);
+        const State& current = currentBaseStates.at(row);
         if (!previous.valid || !current.valid) {
             continue;
         }
@@ -340,16 +340,16 @@ void Lr2BarBaseStateResolver::rebuildFastScrollStep() {
         }
     }
 
-    m_fastScrollActive = haveStep && (std::abs(dx) > 0.001 || std::abs(dy) > 0.001);
-    m_fastScrollDx = m_fastScrollActive ? dx : 0.0;
-    m_fastScrollDy = m_fastScrollActive ? dy : 0.0;
+    fastScrollActiveValue = haveStep && (std::abs(dx) > 0.001 || std::abs(dy) > 0.001);
+    fastScrollDxValue = fastScrollActiveValue ? dx : 0.0;
+    fastScrollDyValue = fastScrollActiveValue ? dy : 0.0;
 }
 
 void Lr2BarBaseStateResolver::updateAnimationLimit() {
     int nextLimit = 0;
     bool live = false;
 
-    for (const Row& row : m_rows) {
+    for (const Row& row : currentRows) {
         const int offEnd = rt::animationLimitFor(row.offDsts);
         const int onEnd = rt::animationLimitFor(row.onDsts);
         if (offEnd < 0 || onEnd < 0) {
@@ -363,22 +363,22 @@ void Lr2BarBaseStateResolver::updateAnimationLimit() {
         nextLimit = -1;
     }
 
-    if (m_animationLimit == nextLimit) {
-        m_effectiveSkinTime = effectiveSkinTime(m_requestedSkinTime);
+    if (animationLimitValue == nextLimit) {
+        effectiveSkinTimeValue = effectiveSkinTime(requestedSkinTime);
         return;
     }
 
-    m_animationLimit = nextLimit;
-    m_effectiveSkinTime = effectiveSkinTime(m_requestedSkinTime);
+    animationLimitValue = nextLimit;
+    effectiveSkinTimeValue = effectiveSkinTime(requestedSkinTime);
     emit animationLimitChanged();
 }
 
 int Lr2BarBaseStateResolver::effectiveSkinTime(int requestedTime) const {
-    return m_animationLimit < 0 ? requestedTime : std::min(requestedTime, m_animationLimit);
+    return animationLimitValue < 0 ? requestedTime : std::min(requestedTime, animationLimitValue);
 }
 
 qreal Lr2BarBaseStateResolver::timerFire(int timerIdx) const {
-    return rt::timerValue(m_timers, timerIdx);
+    return rt::timerValue(currentTimers, timerIdx);
 }
 
 QVariant Lr2BarBaseStateResolver::rowField(const QVariant& row, const QString& name) {

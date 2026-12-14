@@ -26,7 +26,7 @@ class GaugeHistoryEntry
 
   public:
     GaugeHistoryEntry() = default;
-    GaugeHistoryEntry(int64_t offsetFromStart, double gauge);
+    GaugeHistoryEntry(int64_t initialOffsetFromStart, double initialGauge);
     [[nodiscard]] auto getOffsetFromStart() const -> int64_t;
     [[nodiscard]] auto getGauge() const -> double;
 
@@ -66,7 +66,7 @@ class BmsGauge : public QObject
      */
     Q_PROPERTY(double threshold READ getThreshold CONSTANT)
     /**
-    * @brief The history of the gauge.
+     * @brief The history of the gauge.
      * @details A list of entries that record the value of the gauge at the
      * timestamps when it changed.
      */
@@ -74,19 +74,19 @@ class BmsGauge : public QObject
                  getGaugeHistory NOTIFY gaugeChanged)
     QString name;
 
-    double gaugeMax;
+    double gaugeMax{};
     double threshold = 0;
     QList<GaugeHistoryEntry> gaugeHistory;
-    bool courseGauge;
+    bool courseGauge{};
 
     BmsGauge() = default;
 
   public:
-    explicit BmsGauge(QString name,
-                      double gaugeMax,
+    explicit BmsGauge(QString initialName,
+                      double initialGaugeMax,
                       double initialValue,
-                      double threshold,
-                      bool courseGauge,
+                      double initialThreshold,
+                      bool initialCourseGauge,
                       QObject* parent = nullptr);
     auto getGauge() const -> double;
     auto getGaugeMax() const -> double;

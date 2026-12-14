@@ -7,9 +7,9 @@
 #include <ranges>
 #include <spdlog/spdlog.h>
 namespace gameplay {
-CoursePlayer::CoursePlayer(QString guid, QObject* parent)
+CoursePlayer::CoursePlayer(QString initialGuid, QObject* parent)
   : QObject(parent)
-  , guid(std::move(guid))
+  , guid(std::move(initialGuid))
 {
 }
 QString
@@ -68,7 +68,7 @@ CourseRunner::connectChart()
             &BmsLiveScore::comboDropped,
             this,
             [this] { coursePlayer1->setCombo(0); });
-    if (coursePlayer2) {
+    if (coursePlayer2 != nullptr) {
         connect(currentChart->getPlayer2()->getScore(),
                 &BmsLiveScore::comboIncreased,
                 this,
@@ -87,26 +87,26 @@ CourseRunner::connectChart()
             this,
             [this] { emit inputMappingChanged(); });
 }
-CourseRunner::CourseRunner(CoursePlayer* coursePlayer1,
-                           CoursePlayer* coursePlayer2,
-                           library::Course course,
-                           QList<charts::ChartData*> chartDatas,
-                           LoadChart loadChart,
+CourseRunner::CourseRunner(CoursePlayer* initialCoursePlayer1,
+                           CoursePlayer* initialCoursePlayer2,
+                           library::Course initialCourse,
+                           QList<charts::ChartData*> initialChartDatas,
+                           LoadChart initialLoadChart,
                            QObject* parent)
   : QObject(parent)
-  , chartDatas(std::move(chartDatas))
-  , course(std::move(course))
-  , coursePlayer1(coursePlayer1)
-  , coursePlayer2(coursePlayer2)
-  , loadChart(std::move(loadChart))
+  , chartDatas(std::move(initialChartDatas))
+  , course(std::move(initialCourse))
+  , coursePlayer1(initialCoursePlayer1)
+  , coursePlayer2(initialCoursePlayer2)
+  , loadChart(std::move(initialLoadChart))
   , currentChart(this->loadChart())
 {
     for (const auto& chartData : this->chartDatas) {
         chartData->setParent(this);
     }
-    coursePlayer1->setParent(this);
-    if (coursePlayer2) {
-        coursePlayer2->setParent(this);
+    initialCoursePlayer1->setParent(this);
+    if (initialCoursePlayer2 != nullptr) {
+        initialCoursePlayer2->setParent(this);
     }
     connectChart();
 }
@@ -184,16 +184,18 @@ CourseRunner::proceed() -> QList<scores::BmsScore*>
 auto
 CourseRunner::finishStage() -> QList<scores::BmsScore*>
 {
-    if (finishingStage)
+    if (finishingStage) {
         return {};
-    if (!stageScores.isEmpty())
+    }
+    if (!stageScores.isEmpty()) {
         return stageScores;
+    }
     QScopedValueRollback busy(finishingStage, true);
     auto scores = QList<scores::BmsScore*>{};
     if (currentChart) {
         scores = currentChart->finish();
         clear1 = QStringLiteral("FAILED");
-        if (scores.size() > 0) {
+        if (!scores.empty()) {
             scores1.append(scores[0]);
             for (const auto* gauge :
                  currentChart->getPlayer1()->getScore()->getGauges()) {
@@ -215,7 +217,7 @@ CourseRunner::finishStage() -> QList<scores::BmsScore*>
             }
         }
         for (auto* score : scores) {
-            if (score) {
+            if (score != nullptr) {
                 score->setParent(this);
             }
         }
@@ -228,14 +230,19 @@ bool
 CourseRunner::nextStage()
 {
     if (finishingStage || stageScores.isEmpty() ||
-        currentChartIndex + 1 >= chartDatas.size())
+        currentChartIndex + 1 >= chartDatas.size()) {
         return false;
+    }
     const auto* p2 = getPlayer2();
-    if (!getPlayer1()->getProfile() || (p2 && !p2->getProfile()))
+    if ((getPlayer1()->getProfile() == nullptr) ||
+        ((p2 != nullptr) && (p2->getProfile() == nullptr))) {
         return false;
+    }
     auto next = loadChart();
-    if (!next || !next->getPlayer1() || bool(p2) != bool(next->getPlayer2()))
+    if (!next || (next->getPlayer1() == nullptr) ||
+        (p2 != nullptr) != (next->getPlayer2() != nullptr)) {
         return false;
+    }
     auto currentInputMapping = currentChart->getInputMapping();
     ++currentChartIndex;
     stageScores.clear();
@@ -262,15 +269,18 @@ CourseRunner::nextStage()
 auto
 CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
 {
-    if (finishingStage || finishingCourse)
+    if (finishingStage || finishingCourse) {
         return {};
-    if (!courseScores.isEmpty())
+    }
+    if (!courseScores.isEmpty()) {
         return courseScores;
+    }
     QScopedValueRollback busy(finishingCourse, true);
     while (currentChartIndex < chartDatas.size() - 1) {
         finishStage();
-        if (!nextStage())
+        if (!nextStage()) {
             return {};
+        }
     }
     finishStage();
     auto scores = QList<scores::BmsScoreCourse*>{};
@@ -321,7 +331,7 @@ CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
     }
     scores.append(score1.release());
 
-    if (coursePlayer2) {
+    if (coursePlayer2 != nullptr) {
         if (std::ranges::all_of(scores2, satisfiesMax)) {
             clear2 = QStringLiteral("MAX");
         } else if (std::ranges::all_of(scores2, satisfiesPerfect)) {

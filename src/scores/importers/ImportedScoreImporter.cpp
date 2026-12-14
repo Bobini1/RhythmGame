@@ -43,8 +43,8 @@ struct ChartMetadata
 struct ImportedResult
 {
     QString sourceKey;
-    QString sha256;
-    QString md5;
+    QString sha256{};
+    QString md5{};
     QString clearType;
     int perfect{};
     int great{};
@@ -175,10 +175,12 @@ clearTypeForBokutachi(int lamp,
                       int poor) -> QString
 {
     if (lamp == 7) {
-        if (great == 0 && good == 0 && bad == 0 && poor == 0)
+        if (great == 0 && good == 0 && bad == 0 && poor == 0) {
             return QStringLiteral("MAX");
-        if (good == 0 && bad == 0 && poor == 0)
+        }
+        if (good == 0 && bad == 0 && poor == 0) {
             return QStringLiteral("PERFECT");
+        }
         return QStringLiteral("FC");
     }
     switch (lamp) {
@@ -206,11 +208,13 @@ saveImportedResult(db::SqliteCppDb& database,
                    const ImportedResult& imported)
 {
     const auto chart = findChart(database, imported.sha256, imported.md5);
-    if (!chart)
+    if (!chart) {
         throw std::out_of_range(
           "Chart hash was not found in the song database");
+    }
 
-    auto judgements = QList<int>(magic_enum::enum_count<gameplay::Judgement>());
+    auto judgements = QList<int>(
+      static_cast<qsizetype>(magic_enum::enum_count<gameplay::Judgement>()));
     judgements[static_cast<int>(gameplay::Judgement::Poor)] = imported.poor;
     judgements[static_cast<int>(gameplay::Judgement::EmptyPoor)] =
       imported.emptyPoor;
@@ -366,8 +370,9 @@ importLocalScoreDatabase(db::SqliteCppDb& targetDb,
     auto sourceDb = SQLite::Database(path.toStdString(),
                                      SQLite::OPEN_READONLY |
                                        SQLite::OPEN_FULLMUTEX); // NOLINT
-    if (!sourceDb.tableExists("score"))
+    if (!sourceDb.tableExists("score")) {
         throw std::runtime_error("The selected database has no score table");
+    }
 
     if (hasColumn(sourceDb, "score", "hash") &&
         hasColumn(sourceDb, "score", "perfect")) {
@@ -391,8 +396,9 @@ importBokutachiPersonalBests(db::SqliteCppDb& targetDb,
 {
     QJsonParseError error;
     const auto document = QJsonDocument::fromJson(response, &error);
-    if (error.error != QJsonParseError::NoError || !document.isObject())
+    if (error.error != QJsonParseError::NoError || !document.isObject()) {
         throw std::runtime_error("Invalid Bokutachi score response");
+    }
 
     const auto body =
       document.object().value(QStringLiteral("body")).toObject();
@@ -412,8 +418,9 @@ importBokutachiPersonalBests(db::SqliteCppDb& targetDb,
         const auto chartId = pb.value(QStringLiteral("chartID")).toString();
         const auto hash = hashes.value(chartId);
         if (chartId.isEmpty() ||
-            (hash.first.isEmpty() && hash.second.isEmpty()))
+            (hash.first.isEmpty() && hash.second.isEmpty())) {
             continue;
+        }
 
         const auto scoreData = pb.value(QStringLiteral("scoreData")).toObject();
         const auto judgements =
@@ -453,6 +460,7 @@ importBokutachiPersonalBests(db::SqliteCppDb& targetDb,
             ++importedCount;
         } catch (const std::out_of_range&) {
             // Bokutachi may contain charts that are not installed locally.
+            continue;
         }
     }
     return importedCount;

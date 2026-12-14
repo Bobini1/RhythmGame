@@ -5,7 +5,7 @@
 #include "Lr2HitValues.h"
 auto
 gameplay::rules::lr2_hit_values::getLr2HitValue(
-  std::chrono::nanoseconds offset,
+  std::chrono::nanoseconds /*offset*/,
   const gameplay::Judgement judgement) -> double
 {
     switch (judgement) {

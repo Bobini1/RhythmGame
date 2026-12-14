@@ -51,9 +51,9 @@ SqliteArenaInventorySource::SqliteArenaInventorySource(
   std::filesystem::path songDbPath,
   QObject* parent)
   : ArenaInventorySource(parent)
-  , m_songDbPath(std::move(songDbPath))
+  , songDbPathValue(std::move(songDbPath))
 {
-    connect(&m_watcher,
+    connect(&watcher,
             &QFutureWatcher<BuildResult>::finished,
             this,
             &SqliteArenaInventorySource::handleBuildFinished);
@@ -61,71 +61,71 @@ SqliteArenaInventorySource::SqliteArenaInventorySource(
 
 SqliteArenaInventorySource::~SqliteArenaInventorySource()
 {
-    disconnect(&m_watcher, nullptr, this, nullptr);
-    if (m_watcher.isRunning()) {
-        m_watcher.waitForFinished();
+    disconnect(&watcher, nullptr, this, nullptr);
+    if (watcher.isRunning()) {
+        watcher.waitForFinished();
     }
 }
 
 auto
 SqliteArenaInventorySource::generation() const -> qint64
 {
-    return m_generation;
+    return generationValue;
 }
 
 void
 SqliteArenaInventorySource::requestSnapshot(quint64 requestId)
 {
     auto request =
-      BuildRequest{ .requestId = requestId, .generation = m_generation };
-    if (!m_active) {
+      BuildRequest{ .requestId = requestId, .generation = generationValue };
+    if (!activeValue) {
         startBuild(request);
         return;
     }
-    m_active->superseded = true;
+    activeValue->superseded = true;
     setPending(request);
 }
 
 void
 SqliteArenaInventorySource::cancel(quint64 requestId)
 {
-    if (m_active && m_active->requestId == requestId) {
-        m_active->cancelled = true;
+    if (activeValue && activeValue->requestId == requestId) {
+        activeValue->cancelled = true;
     }
-    if (m_pending && m_pending->requestId == requestId) {
-        m_pending.reset();
+    if (pending && pending->requestId == requestId) {
+        pending.reset();
     }
 }
 
 void
 SqliteArenaInventorySource::commitLibraryMutation()
 {
-    ++m_generation;
-    if (m_active && !m_active->cancelled) {
-        m_active->superseded = true;
-        if (m_pending) {
-            m_pending->generation = m_generation;
+    ++generationValue;
+    if (activeValue && !activeValue->cancelled) {
+        activeValue->superseded = true;
+        if (pending) {
+            pending->generation = generationValue;
         } else {
-            setPending(BuildRequest{ .requestId = m_active->requestId,
-                                     .generation = m_generation });
+            setPending(BuildRequest{ .requestId = activeValue->requestId,
+                                     .generation = generationValue });
         }
     }
-    emit generationChanged(m_generation);
+    emit generationChanged(generationValue);
 }
 
 void
 SqliteArenaInventorySource::setPending(BuildRequest request)
 {
-    m_pending = request;
+    pending = request;
 }
 
 void
 SqliteArenaInventorySource::startBuild(BuildRequest request)
 {
-    m_active = request;
-    const auto path = m_songDbPath;
+    activeValue = request;
+    const auto path = songDbPathValue;
     const auto capturedGeneration = request.generation;
-    m_watcher.setFuture(QtConcurrent::run([path, capturedGeneration] {
+    watcher.setFuture(QtConcurrent::run([path, capturedGeneration] {
         return buildSnapshot(path, capturedGeneration);
     }));
 }
@@ -133,15 +133,15 @@ SqliteArenaInventorySource::startBuild(BuildRequest request)
 void
 SqliteArenaInventorySource::handleBuildFinished()
 {
-    if (!m_active) {
+    if (!activeValue) {
         return;
     }
-    const auto request = *m_active;
-    const auto result = m_watcher.result();
-    m_active.reset();
+    const auto request = *activeValue;
+    const auto result = watcher.result();
+    activeValue.reset();
 
     if (!request.cancelled && !request.superseded &&
-        result.generation == m_generation) {
+        result.generation == generationValue) {
         if (result.failure) {
             emit snapshotFailed(request.requestId, *result.failure);
         } else {
@@ -150,15 +150,15 @@ SqliteArenaInventorySource::handleBuildFinished()
               ArenaInventorySnapshot{ .libraryGeneration = result.generation,
                                       .packedSha256 = result.packedSha256 });
         }
-    } else if (!request.cancelled && !m_pending &&
-               result.generation != m_generation) {
+    } else if (!request.cancelled && !pending &&
+               result.generation != generationValue) {
         setPending(BuildRequest{ .requestId = request.requestId,
-                                 .generation = m_generation });
+                                 .generation = generationValue });
     }
 
-    if (m_pending) {
-        const auto next = *m_pending;
-        m_pending.reset();
+    if (pending) {
+        const auto next = *pending;
+        pending.reset();
         startBuild(next);
     }
 }

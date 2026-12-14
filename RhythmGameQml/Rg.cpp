@@ -6,46 +6,48 @@
 
 namespace qml {
 Rg::Rg(
-  app::ProgramSettings* programSettings,
-  input::InputTranslator* inputTranslator,
-  gameplay::ChartLoader* chartLoader,
-  library::RootSongFoldersConfig* rootSongFoldersConfig,
-  library::SongFolderFactory* songFolderFactory,
-  library::SongDirectoryFilePathFetcher* songDirectoryFilePathFetcher,
-  platform::FileQuery* fileQuery,
-  themes::Themes* themes,
-  input::GamepadManager* gamepadManager,
-  profiles::ProfileList* profileList,
-  arena::ArenaSession* arenaSession,
-  arena::ArenaSession* arenaDirectorySession,
-  library::Tables* tables,
-  app::Languages* languages,
-  audio::AudioEngine* audioEngine,
-  online::OnlineScores* onlineScores,
-  library::SongAssetStore* songAssets,
+  app::ProgramSettings* initialProgramSettings,
+  input::InputTranslator* initialInputTranslator,
+  gameplay::ChartLoader* initialChartLoader,
+  library::RootSongFoldersConfig* initialRootSongFoldersConfig,
+  library::SongFolderFactory* initialSongFolderFactory,
+  library::SongDirectoryFilePathFetcher* initialSongDirectoryFilePathFetcher,
+  platform::FileQuery* initialFileQuery,
+  themes::Themes* initialThemes,
+  input::GamepadManager* initialGamepadManager,
+  profiles::ProfileList* initialProfileList,
+  arena::ArenaSession* initialArenaSession,
+  arena::ArenaSession* initialArenaDirectorySession,
+  library::Tables* initialTables,
+  app::Languages* initialLanguages,
+  audio::AudioEngine* initialAudioEngine,
+  online::OnlineScores* initialOnlineScores,
+  library::SongAssetStore* initialSongAssets,
   QObject* parent)
   : QObject(parent)
-  , programSettings(programSettings)
-  , inputTranslator(inputTranslator)
-  , chartLoader(chartLoader)
-  , rootSongFoldersConfig(rootSongFoldersConfig)
-  , songFolderFactory(songFolderFactory)
-  , songDirectoryFilePathFetcher(songDirectoryFilePathFetcher)
-  , fileQuery(fileQuery)
-  , themes(themes)
-  , gamepadManager(gamepadManager)
-  , profileList(profileList)
-  , arenaSession(arenaSession)
-  , arenaDirectorySession(arenaDirectorySession)
-  , tables(tables)
-  , languages(languages)
-  , audioEngine(audioEngine)
-  , onlineScores(onlineScores)
-  , songAssets(songAssets)
+  , programSettings(initialProgramSettings)
+  , inputTranslator(initialInputTranslator)
+  , chartLoader(initialChartLoader)
+  , rootSongFoldersConfig(initialRootSongFoldersConfig)
+  , songFolderFactory(initialSongFolderFactory)
+  , songDirectoryFilePathFetcher(initialSongDirectoryFilePathFetcher)
+  , fileQuery(initialFileQuery)
+  , themes(initialThemes)
+  , gamepadManager(initialGamepadManager)
+  , profileList(initialProfileList)
+  , arenaSession(initialArenaSession)
+  , arenaDirectorySession(initialArenaDirectorySession)
+  , tables(initialTables)
+  , languages(initialLanguages)
+  , audioEngine(initialAudioEngine)
+  , onlineScores(initialOnlineScores)
+  , songAssets(initialSongAssets)
 {
-    for (auto* session : { arenaSession, arenaDirectorySession }) {
-        if (!session)
+    for (auto* session :
+         { initialArenaSession, initialArenaDirectorySession }) {
+        if (session == nullptr) {
             continue;
+        }
         connect(session,
                 &arena::ArenaSession::activeChanged,
                 this,
@@ -68,17 +70,18 @@ Rg::Rg(
 auto
 Rg::arenaRoomCount() const -> int
 {
-    auto* session = arenaSession && arenaSession->getActive()
+    auto* session = (arenaSession != nullptr) && arenaSession->getActive()
                       ? arenaSession
                       : arenaDirectorySession;
-    if (!session || !session->getDirectoryReady() ||
+    if ((session == nullptr) || !session->getDirectoryReady() ||
         (session->getState() != arena::ArenaSession::State::Browsing &&
-         session->getState() != arena::ArenaSession::State::InRoom))
+         session->getState() != arena::ArenaSession::State::InRoom)) {
         return -1;
+    }
     return session->getRooms()->rowCount();
 }
 Rg*
-Rg::create(QQmlEngine* qmlEngine, QJSEngine*)
+Rg::create(QQmlEngine* /*qmlEngine*/, QJSEngine*)
 {
     QQmlEngine::setObjectOwnership(instance, QQmlEngine::CppOwnership);
     return instance;

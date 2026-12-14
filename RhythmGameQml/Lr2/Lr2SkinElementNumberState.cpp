@@ -11,30 +11,30 @@ Lr2SkinElementNumberState::Lr2SkinElementNumberState(QObject* parent)
 int
 Lr2SkinElementNumberState::dependencyMask() const
 {
-    return m_dependencyMask;
+    return dependencyMaskValue;
 }
 
 int
 Lr2SkinElementNumberState::revision() const
 {
-    return m_revision;
+    return revisionValue;
 }
 
 void
 Lr2SkinElementNumberState::setDependencyMask(int dependencyMask)
 {
-    if (m_dependencyMask == dependencyMask) {
+    if (dependencyMaskValue == dependencyMask) {
         return;
     }
-    m_dependencyMask = dependencyMask;
+    dependencyMaskValue = dependencyMask;
     emit dependencyMaskChanged();
 }
 
 void
 Lr2SkinElementNumberState::refresh()
 {
-    m_revision =
-      m_revision == std::numeric_limits<int>::max() ? 0 : m_revision + 1;
+    revisionValue =
+      revisionValue == std::numeric_limits<int>::max() ? 0 : revisionValue + 1;
     emit revisionChanged();
 }
 } // namespace qml::lr2

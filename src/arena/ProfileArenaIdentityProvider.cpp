@@ -32,18 +32,18 @@ ProfileArenaIdentityProvider::ProfileArenaIdentityProvider(
   profiles::ProfileList* profileList,
   QObject* parent)
   : ArenaIdentityProvider(parent)
-  , m_profileList(profileList)
+  , profileListValue(profileList)
 {
     Q_ASSERT(profileList != nullptr);
-    m_ticketOperations.reserve(1);
+    ticketOperations.reserve(1);
     connect(
       profileList, &profiles::ProfileList::mainProfileChanged, this, [this] {
-          for (const auto& connection : std::as_const(m_profileConnections)) {
+          for (const auto& connection : std::as_const(profileConnections)) {
               disconnect(connection);
           }
-          m_profileConnections.clear();
+          profileConnections.clear();
           cancelTicketOperations();
-          m_profile.clear();
+          profile.clear();
           bindActiveProfile();
           emit activeProfileChanged();
       });
@@ -52,10 +52,10 @@ ProfileArenaIdentityProvider::ProfileArenaIdentityProvider(
 
 ProfileArenaIdentityProvider::~ProfileArenaIdentityProvider()
 {
-    if (!m_ticketOperations.isEmpty()) {
+    if (!ticketOperations.isEmpty()) {
         cancelTicketOperations();
     }
-    for (const auto& connection : std::as_const(m_profileConnections)) {
+    for (const auto& connection : std::as_const(profileConnections)) {
         disconnect(connection);
     }
 }
@@ -63,27 +63,27 @@ ProfileArenaIdentityProvider::~ProfileArenaIdentityProvider()
 void
 ProfileArenaIdentityProvider::bindActiveProfile()
 {
-    if (!m_profileList) {
+    if (!profileListValue) {
         return;
     }
-    m_profile = m_profileList->getMainProfile();
-    if (!m_profile) {
+    profile = profileListValue->getMainProfile();
+    if (!profile) {
         return;
     }
-    m_profileConnections.push_back(
-      connect(m_profile, &profiles::Profile::loginStateChanged, this, [this] {
+    profileConnections.push_back(
+      connect(profile, &profiles::Profile::loginStateChanged, this, [this] {
           emit loginStateChanged();
       }));
-    m_profileConnections.push_back(connect(
-      m_profile, &profiles::Profile::onlineUserDataChanged, this, [this] {
+    profileConnections.push_back(
+      connect(profile, &profiles::Profile::onlineUserDataChanged, this, [this] {
           emit identityChanged();
       }));
-    const QPointer<profiles::Profile> boundProfile(m_profile);
-    m_profileConnections.push_back(
-      connect(m_profile, &QObject::destroyed, this, [this, boundProfile] {
-          if (m_profile == boundProfile) {
+    const QPointer<profiles::Profile> boundProfile(profile);
+    profileConnections.push_back(
+      connect(profile, &QObject::destroyed, this, [this, boundProfile] {
+          if (profile == boundProfile) {
               cancelTicketOperations();
-              m_profile.clear();
+              profile.clear();
               emit loginStateChanged();
               emit identityChanged();
           }
@@ -93,17 +93,17 @@ ProfileArenaIdentityProvider::bindActiveProfile()
 auto
 ProfileArenaIdentityProvider::loggedIn() const -> bool
 {
-    return m_profile && m_profile->getLoginState() ==
-                          profiles::Profile::LoginState::LoggedIn;
+    return profile &&
+           profile->getLoginState() == profiles::Profile::LoginState::LoggedIn;
 }
 
 auto
 ProfileArenaIdentityProvider::identity() const -> std::optional<PublicIdentity>
 {
-    if (!m_profile) {
+    if (!profile) {
         return std::nullopt;
     }
-    const auto data = m_profile->getOnlineUserDataValue();
+    const auto data = profile->getOnlineUserDataValue();
     if (!data) {
         return std::nullopt;
     }
@@ -119,7 +119,7 @@ ProfileArenaIdentityProvider::identity() const -> std::optional<PublicIdentity>
 void
 ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
 {
-    if (!m_profile || !loggedIn()) {
+    if (!profile || !loggedIn()) {
         QMetaObject::invokeMethod(
           this,
           [this, requestId] {
@@ -128,19 +128,19 @@ ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
           Qt::QueuedConnection);
         return;
     }
-    if (!m_ticketOperations.isEmpty()) {
+    if (!ticketOperations.isEmpty()) {
         cancelTicketOperations();
     }
-    const QPointer<profiles::Profile> profileAtRequest(m_profile);
-    auto* operation = m_profile->requestArenaTicket();
-    m_ticketOperations.push_back(operation);
+    const QPointer<profiles::Profile> profileAtRequest(profile);
+    auto* operation = profile->requestArenaTicket();
+    ticketOperations.push_back(operation);
     connect(
       operation,
       &profiles::ArenaTicketOperation::succeeded,
       this,
       [this, operation, profileAtRequest, requestId](const QString& ticket) {
           removeTicketOperation(operation);
-          if (!m_profile || m_profile != profileAtRequest) {
+          if (!profile || profile != profileAtRequest) {
               return;
           }
           emit ticketReady(requestId, ticket);
@@ -151,7 +151,7 @@ ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
             [this, operation, profileAtRequest, requestId](
               profiles::ArenaTicketOperation::Error error) {
                 removeTicketOperation(operation);
-                if (!m_profile || m_profile != profileAtRequest) {
+                if (!profile || profile != profileAtRequest) {
                     return;
                 }
                 emit ticketFailed(requestId, mapTicketFailure(error));
@@ -162,10 +162,9 @@ void
 ProfileArenaIdentityProvider::removeTicketOperation(
   profiles::ArenaTicketOperation* operation)
 {
-    for (auto it = m_ticketOperations.begin();
-         it != m_ticketOperations.end();) {
+    for (auto it = ticketOperations.begin(); it != ticketOperations.end();) {
         if (!*it || *it == operation) {
-            it = m_ticketOperations.erase(it);
+            it = ticketOperations.erase(it);
         } else {
             ++it;
         }
@@ -176,7 +175,7 @@ void
 ProfileArenaIdentityProvider::cancelTicketOperations()
 {
     const auto operations = std::exchange(
-      m_ticketOperations, QVector<QPointer<profiles::ArenaTicketOperation>>{});
+      ticketOperations, QVector<QPointer<profiles::ArenaTicketOperation>>{});
     for (const auto& operation : operations) {
         if (operation) {
             operation->cancel();

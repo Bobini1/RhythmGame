@@ -5,37 +5,37 @@ Lr2SkinElementTimerState::Lr2SkinElementTimerState(QObject* parent)
     : QObject(parent) {}
 
 bool Lr2SkinElementTimerState::dstTimerCanFire() const {
-    return m_dstTimerCanFire;
+    return dstTimerCanFireValue;
 }
 
 bool Lr2SkinElementTimerState::srcTimerCanFire() const {
-    return m_srcTimerCanFire;
+    return srcTimerCanFireValue;
 }
 
 int Lr2SkinElementTimerState::dstTimerFire() const {
-    return m_dstTimerFire;
+    return dstTimerFireValue;
 }
 
 int Lr2SkinElementTimerState::srcTimerFire() const {
-    return m_srcTimerFire;
+    return srcTimerFireValue;
 }
 
 void Lr2SkinElementTimerState::setSnapshot(bool dstCanFire,
                                            int dstFire,
                                            bool srcCanFire,
                                            int srcFire) {
-    const bool dstCanFireChanged = m_dstTimerCanFire != dstCanFire;
-    const bool srcCanFireChanged = m_srcTimerCanFire != srcCanFire;
-    const bool dstFireChanged = m_dstTimerFire != dstFire;
-    const bool srcFireChanged = m_srcTimerFire != srcFire;
+    const bool dstCanFireChanged = dstTimerCanFireValue != dstCanFire;
+    const bool srcCanFireChanged = srcTimerCanFireValue != srcCanFire;
+    const bool dstFireChanged = dstTimerFireValue != dstFire;
+    const bool srcFireChanged = srcTimerFireValue != srcFire;
     if (!dstCanFireChanged && !srcCanFireChanged && !dstFireChanged && !srcFireChanged) {
         return;
     }
 
-    m_dstTimerCanFire = dstCanFire;
-    m_srcTimerCanFire = srcCanFire;
-    m_dstTimerFire = dstFire;
-    m_srcTimerFire = srcFire;
+    dstTimerCanFireValue = dstCanFire;
+    srcTimerCanFireValue = srcCanFire;
+    dstTimerFireValue = dstFire;
+    srcTimerFireValue = srcFire;
 
     if (dstCanFireChanged) {
         emit dstTimerCanFireChanged();

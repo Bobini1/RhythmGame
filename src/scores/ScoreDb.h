@@ -74,15 +74,15 @@ class ScoreDb final : public QObject
     void deliverScore(const support::PendingReplySource<QVariant>& source,
                       const QObject* score);
     auto getScoreSummaryForMd5Impl(const QList<QString>& md5s,
-                                   std::stop_token stopToken) const
+                                   const std::stop_token& stopToken) const
       -> QVariantMap;
     auto getFolderScoreSummaryImpl(const QString& folder,
-                                   std::stop_token stopToken) const
+                                   const std::stop_token& stopToken) const
       -> QVariantMap;
     auto makeStoppedReply() -> support::PendingReply*;
 
   public:
-    explicit ScoreDb(db::SqliteCppDb* scoreDb);
+    explicit ScoreDb(db::SqliteCppDb* initialScoreDb);
     ~ScoreDb() override;
     /**
      * Loads a BmsScore or BmsScoreCourse for a result from this profile.

@@ -43,8 +43,8 @@ class BmsReplayData final : public QObject
     QString guid;
 
   public:
-    explicit BmsReplayData(QList<gameplay::HitEvent> hitEvents,
-                           QString guid,
+    explicit BmsReplayData(QList<gameplay::HitEvent> initialHitEvents,
+                           QString initialGuid,
                            QObject* parent = nullptr);
     auto getHitEvents() const -> const QList<gameplay::HitEvent>&;
     auto getEarlyTimingCounts() const -> QList<int>;
@@ -55,7 +55,7 @@ class BmsReplayData final : public QObject
 
     struct DTO
     {
-        int64_t id;
+        int64_t id{};
         std::string guid;
         std::string hitEvents;
     };
@@ -66,7 +66,8 @@ class BmsReplayData final : public QObject
     static auto load(const DTO& dto) -> std::unique_ptr<BmsReplayData>;
     static void migrateStoredReplayData(db::SqliteCppDb& db);
     auto toJsonArray() const -> QJsonArray;
-    static auto fromJsonArray(const QJsonArray& array) -> QList<gameplay::HitEvent>;
+    static auto fromJsonArray(const QJsonArray& array)
+      -> QList<gameplay::HitEvent>;
     void updateTimingCounts();
     auto clone() const -> std::unique_ptr<BmsReplayData>;
 };

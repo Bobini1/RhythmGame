@@ -71,9 +71,9 @@ TEST_CASE("Database wrapper can be passed to another thread", "[SqliteCppDb]")
     REQUIRE(x == 1);
     REQUIRE(y == "TestName"s);
     auto thread = std::thread{ [&db]() {
-        auto stmt = db.createStatement("SELECT * FROM Test WHERE ID = 1"s);
-        auto row = stmt.executeAndGet<std::tuple<int, std::string>>();
-        auto& [z, w] = row.value();
+        auto localStmt = db.createStatement("SELECT * FROM Test WHERE ID = 1"s);
+        auto localRow = localStmt.executeAndGet<std::tuple<int, std::string>>();
+        auto& [z, w] = localRow.value();
         REQUIRE(z == 1);
         REQUIRE(w == "TestName"s);
     } };
@@ -86,7 +86,7 @@ TEST_CASE("Values can be inserted into custom aggregate structs",
     using namespace std::string_literals;
     struct TestStruct
     {
-        int x;
+        int x{};
         std::string y;
     };
     static_assert(std::is_aggregate_v<TestStruct>);
@@ -137,7 +137,9 @@ TEST_CASE("Concurrent inserts return their own generated IDs", "[SqliteCppDb]")
       "CREATE TABLE entries (id INTEGER PRIMARY KEY, value TEXT)");
     using Inserted = std::pair<int64_t, std::string>;
     std::vector<std::future<std::vector<Inserted>>> workers;
-    for (int worker = 0; worker < 4; ++worker) {
+    constexpr int workerCount = 4;
+    workers.reserve(workerCount);
+    for (int worker = 0; worker < workerCount; ++worker) {
         workers.push_back(std::async(std::launch::async, [&, worker] {
             auto insert = database.createStatement(
               "INSERT INTO entries (value) VALUES (?) RETURNING id");

@@ -26,7 +26,7 @@ namespace {
 void
 ensureApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "DiscordPresence.test";
         static char* argv[] = { name, nullptr };
@@ -39,7 +39,7 @@ frame(quint32 opcode, const QByteArray& payload)
 {
     QByteArray bytes(8, Qt::Uninitialized);
     qToLittleEndian(opcode, bytes.data());
-    qToLittleEndian(quint32(payload.size()), bytes.data() + 4);
+    qToLittleEndian(static_cast<quint32>(payload.size()), bytes.data() + 4);
     return bytes + payload;
 }
 

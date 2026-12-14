@@ -73,53 +73,57 @@ charts::ParsedBmsChart::mergeTags(Tags& first, Tags second) -> void
     appendMoved(first.bmps, second.bmps);
     for (auto& [key, measure] : second.measures) {
         auto& firstMeasure = first.measures[key];
-        for (auto column = 0; column < measure.p1VisibleNotes.size();
+        for (std::size_t column = 0; column < measure.p1VisibleNotes.size();
              ++column) {
             for (auto& definition : measure.p1VisibleNotes[column]) {
                 firstMeasure.p1VisibleNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p2VisibleNotes.size();
+        for (std::size_t column = 0; column < measure.p2VisibleNotes.size();
              ++column) {
             for (auto& definition : measure.p2VisibleNotes[column]) {
                 firstMeasure.p2VisibleNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p1InvisibleNotes.size();
+        for (std::size_t column = 0; column < measure.p1InvisibleNotes.size();
              ++column) {
             for (auto& definition : measure.p1InvisibleNotes[column]) {
                 firstMeasure.p1InvisibleNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p2InvisibleNotes.size();
+        for (std::size_t column = 0; column < measure.p2InvisibleNotes.size();
              ++column) {
             for (auto& definition : measure.p2InvisibleNotes[column]) {
                 firstMeasure.p2InvisibleNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p1LongNotes.size(); ++column) {
+        for (std::size_t column = 0; column < measure.p1LongNotes.size();
+             ++column) {
             for (auto& definition : measure.p1LongNotes[column]) {
                 firstMeasure.p1LongNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p2LongNotes.size(); ++column) {
+        for (std::size_t column = 0; column < measure.p2LongNotes.size();
+             ++column) {
             for (auto& definition : measure.p2LongNotes[column]) {
                 firstMeasure.p2LongNotes[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p1Landmines.size(); ++column) {
+        for (std::size_t column = 0; column < measure.p1Landmines.size();
+             ++column) {
             for (auto& definition : measure.p1Landmines[column]) {
                 firstMeasure.p1Landmines[column].push_back(
                   std::move(definition));
             }
         }
-        for (auto column = 0; column < measure.p2Landmines.size(); ++column) {
+        for (std::size_t column = 0; column < measure.p2Landmines.size();
+             ++column) {
             for (auto& definition : measure.p2Landmines[column]) {
                 firstMeasure.p2Landmines[column].push_back(
                   std::move(definition));

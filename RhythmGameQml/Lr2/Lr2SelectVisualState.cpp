@@ -7,7 +7,7 @@ namespace qml::lr2 {
 Lr2SelectVisualState::Lr2SelectVisualState(QObject* parent) : QObject(parent) {}
 
 qreal Lr2SelectVisualState::visualIndex() const {
-    return m_visualIndex;
+    return visualIndexValue;
 }
 
 void Lr2SelectVisualState::setVisualIndex(qreal value) {
@@ -16,76 +16,76 @@ void Lr2SelectVisualState::setVisualIndex(qreal value) {
 }
 
 void Lr2SelectVisualState::setVisualIndexValue(qreal value) {
-    if (m_visualIndex == value) {
+    if (visualIndexValue == value) {
         return;
     }
-    m_visualIndex = value;
+    visualIndexValue = value;
     emit visualIndexChanged();
     recompute();
 }
 
 int Lr2SelectVisualState::logicalCount() const {
-    return m_logicalCount;
+    return logicalCountValue;
 }
 
 void Lr2SelectVisualState::setLogicalCount(int value) {
     value = std::max(0, value);
-    if (m_logicalCount == value) {
+    if (logicalCountValue == value) {
         return;
     }
-    m_logicalCount = value;
+    logicalCountValue = value;
     emit logicalCountChanged();
     recompute();
 }
 
 int Lr2SelectVisualState::scrollDirection() const {
-    return m_scrollDirection;
+    return scrollDirectionValue;
 }
 
 void Lr2SelectVisualState::setScrollDirection(int value) {
-    if (m_scrollDirection == value) {
+    if (scrollDirectionValue == value) {
         return;
     }
-    m_scrollDirection = value;
+    scrollDirectionValue = value;
     emit scrollDirectionChanged();
     recompute();
 }
 
 int Lr2SelectVisualState::scrollDownDirection() const {
-    return m_scrollDownDirection;
+    return scrollDownDirectionValue;
 }
 
 void Lr2SelectVisualState::setScrollDownDirection(int value) {
-    if (m_scrollDownDirection == value) {
+    if (scrollDownDirectionValue == value) {
         return;
     }
-    m_scrollDownDirection = value;
+    scrollDownDirectionValue = value;
     emit scrollDownDirectionChanged();
     recompute();
 }
 
 int Lr2SelectVisualState::fixed() const {
-    return m_fixed;
+    return fixedValue;
 }
 
 int Lr2SelectVisualState::rawFixed() const {
-    return m_rawFixed;
+    return rawFixedValue;
 }
 
 int Lr2SelectVisualState::baseIndex() const {
-    return m_baseIndex;
+    return baseIndexValue;
 }
 
 int Lr2SelectVisualState::cursorBaseIndex() const {
-    return m_cursorBaseIndex;
+    return cursorBaseIndexValue;
 }
 
 qreal Lr2SelectVisualState::offset() const {
-    return m_offset;
+    return offsetValue;
 }
 
 bool Lr2SelectVisualState::animationRunning() const {
-    return m_animationRunning;
+    return animationRunningValue;
 }
 
 void Lr2SelectVisualState::jumpTo(qreal value) {
@@ -101,13 +101,13 @@ void Lr2SelectVisualState::startAnimation(qreal from, qreal to, int durationMs, 
         return;
     }
 
-    m_animationFrom = from;
-    m_animationTo = to;
-    m_animationStartMs = nowMs;
-    m_animationEndMs = nowMs + durationMs;
+    animationFrom = from;
+    animationTo = to;
+    animationStartMs = nowMs;
+    animationEndMs = nowMs + durationMs;
 
-    const bool wasRunning = m_animationRunning;
-    m_animationRunning = true;
+    const bool wasRunning = animationRunningValue;
+    animationRunningValue = true;
     setVisualIndexValue(from);
     if (!wasRunning) {
         emit animationRunningChanged();
@@ -116,29 +116,29 @@ void Lr2SelectVisualState::startAnimation(qreal from, qreal to, int durationMs, 
 }
 
 bool Lr2SelectVisualState::advanceAnimation(qreal nowMs) {
-    if (!m_animationRunning) {
+    if (!animationRunningValue) {
         return false;
     }
 
-    if (nowMs >= m_animationEndMs) {
-        m_animationRunning = false;
-        setVisualIndexValue(m_animationTo);
+    if (nowMs >= animationEndMs) {
+        animationRunningValue = false;
+        setVisualIndexValue(animationTo);
         emit animationRunningChanged();
         emit animationFinished();
         return true;
     }
 
-    const qreal duration = std::max<qreal>(1.0, m_animationEndMs - m_animationStartMs);
-    const qreal progress = std::clamp((nowMs - m_animationStartMs) / duration, 0.0, 1.0);
-    setVisualIndexValue(m_animationFrom + (m_animationTo - m_animationFrom) * progress);
+    const qreal duration = std::max<qreal>(1.0, animationEndMs - animationStartMs);
+    const qreal progress = std::clamp((nowMs - animationStartMs) / duration, 0.0, 1.0);
+    setVisualIndexValue(animationFrom + (animationTo - animationFrom) * progress);
     return true;
 }
 
 void Lr2SelectVisualState::stopAnimation() {
-    if (!m_animationRunning) {
+    if (!animationRunningValue) {
         return;
     }
-    m_animationRunning = false;
+    animationRunningValue = false;
     emit animationRunningChanged();
 }
 
@@ -149,30 +149,30 @@ void Lr2SelectVisualState::recompute() {
     int nextCursorBaseIndex = 0;
     qreal nextOffset = 0.0;
 
-    if (m_logicalCount > 0) {
-        const auto span = static_cast<qint64>(m_logicalCount) * 1000;
-        const auto rounded = static_cast<qint64>(std::floor(m_visualIndex * 1000.0 + 0.5));
+    if (logicalCountValue > 0) {
+        const auto span = static_cast<qint64>(logicalCountValue) * 1000;
+        const auto rounded = static_cast<qint64>(std::floor(visualIndexValue * 1000.0 + 0.5));
         nextRawFixed = static_cast<int>(rounded);
         nextFixed = static_cast<int>(((rounded % span) + span) % span);
         nextBaseIndex = nextFixed / 1000;
         nextOffset = nextFixed / 1000.0 - nextBaseIndex;
         nextCursorBaseIndex = nextBaseIndex;
-        if (nextFixed % 1000 != 0 && m_scrollDirection == m_scrollDownDirection) {
+        if (nextFixed % 1000 != 0 && scrollDirectionValue == scrollDownDirectionValue) {
             ++nextCursorBaseIndex;
         }
     }
 
-    const bool nextFixedChanged = m_fixed != nextFixed;
-    const bool nextRawFixedChanged = m_rawFixed != nextRawFixed;
-    const bool nextBaseChanged = m_baseIndex != nextBaseIndex;
-    const bool nextCursorChanged = m_cursorBaseIndex != nextCursorBaseIndex;
-    const bool nextOffsetChanged = m_offset != nextOffset;
+    const bool nextFixedChanged = fixedValue != nextFixed;
+    const bool nextRawFixedChanged = rawFixedValue != nextRawFixed;
+    const bool nextBaseChanged = baseIndexValue != nextBaseIndex;
+    const bool nextCursorChanged = cursorBaseIndexValue != nextCursorBaseIndex;
+    const bool nextOffsetChanged = offsetValue != nextOffset;
 
-    m_fixed = nextFixed;
-    m_rawFixed = nextRawFixed;
-    m_baseIndex = nextBaseIndex;
-    m_cursorBaseIndex = nextCursorBaseIndex;
-    m_offset = nextOffset;
+    fixedValue = nextFixed;
+    rawFixedValue = nextRawFixed;
+    baseIndexValue = nextBaseIndex;
+    cursorBaseIndexValue = nextCursorBaseIndex;
+    offsetValue = nextOffset;
 
     if (nextFixedChanged) {
         emit fixedChanged();

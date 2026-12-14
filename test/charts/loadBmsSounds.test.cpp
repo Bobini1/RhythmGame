@@ -8,7 +8,7 @@
 #include <catch2/catch_approx.hpp>
 
 #include "charts/loadBmsSounds.h"
-#include "../findTestAssetsFolder.h"
+#include "findTestAssetsFolder.h"
 #include "charts/ReadBmsFile.h"
 #include "audio/AudioEngine.h"
 #include "audio/NormalSound.h"
@@ -25,16 +25,6 @@
 #include <support/QStringToPath.h>
 
 // Exercise the case-sensitive filesystem resolver on Windows builds too.
-namespace charts {
-auto
-createLowerCaseFilesMap(std::filesystem::path directory)
-  -> std::unordered_map<std::string, std::filesystem::path>;
-auto
-getActualPath(
-  const std::unordered_map<std::string, std::filesystem::path>& files,
-  const std::filesystem::path& path) -> std::optional<std::filesystem::path>;
-}
-
 TEST_CASE(
   "Case-sensitive sound lookup keeps directories and handles short paths",
   "[loadBmsSounds]")

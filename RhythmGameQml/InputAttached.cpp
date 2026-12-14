@@ -14,14 +14,14 @@ InputAttached::isEnabled() const -> bool
 {
     auto p = parent();
     const QQuickItem* current = nullptr;
-    while (p) {
+    while (p != nullptr) {
         if (const auto item = qobject_cast<QQuickItem*>(p)) {
             current = item;
             break;
         }
         p = p->parent();
     }
-    return current && current->isEnabled();
+    return (current != nullptr) && current->isEnabled();
 }
 InputAttached::InputAttached(QObject* obj)
   : QObject(obj)

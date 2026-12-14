@@ -63,19 +63,19 @@ private:
     void setVisualIndexValue(qreal value);
     void recompute();
 
-    qreal m_visualIndex = 0.0;
-    int m_logicalCount = 0;
-    int m_scrollDirection = 0;
-    int m_scrollDownDirection = 2;
-    int m_fixed = 0;
-    int m_rawFixed = 0;
-    int m_baseIndex = 0;
-    int m_cursorBaseIndex = 0;
-    qreal m_offset = 0.0;
-    bool m_animationRunning = false;
-    qreal m_animationFrom = 0.0;
-    qreal m_animationTo = 0.0;
-    qreal m_animationStartMs = 0.0;
-    qreal m_animationEndMs = 0.0;
+    qreal visualIndexValue = 0.0;
+    int logicalCountValue = 0;
+    int scrollDirectionValue = 0;
+    int scrollDownDirectionValue = 2;
+    int fixedValue = 0;
+    int rawFixedValue = 0;
+    int baseIndexValue = 0;
+    int cursorBaseIndexValue = 0;
+    qreal offsetValue = 0.0;
+    bool animationRunningValue = false;
+    qreal animationFrom = 0.0;
+    qreal animationTo = 0.0;
+    qreal animationStartMs = 0.0;
+    qreal animationEndMs = 0.0;
 };
 } // namespace qml::lr2

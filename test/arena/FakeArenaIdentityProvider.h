@@ -46,9 +46,9 @@ class FakeArenaIdentityProvider final : public ArenaIdentityProvider
         identityValue = std::move(identity);
         emit activeProfileChanged();
     }
-    void succeedTicket(quint64 requestId, QString ticket)
+    void succeedTicket(quint64 requestId, const QString& ticket)
     {
-        emit ticketReady(requestId, std::move(ticket));
+        emit ticketReady(requestId, ticket);
     }
     void failTicket(quint64 requestId, TicketFailure failure)
     {

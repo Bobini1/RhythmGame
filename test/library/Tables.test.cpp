@@ -19,7 +19,7 @@ namespace {
 void
 ensureApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "Tables.test";
         static char* argv[] = { name, nullptr };
@@ -59,9 +59,12 @@ class Reply final : public QNetworkReply
     qint64 readData(char* buffer, qint64 size) override
     {
         const auto count = std::min(size, bytes.size() - position);
-        if (count <= 0)
+        if (count <= 0) {
             return -1;
-        std::memcpy(buffer, bytes.constData() + position, count);
+        }
+        std::memcpy(buffer,
+                    bytes.constData() + position,
+                    static_cast<std::size_t>(count));
         position += count;
         return count;
     }
@@ -263,10 +266,11 @@ TEST_CASE("Mixed table levels have a stable order", "[tables]")
         network.requests.back()->complete(header({}));
         network.requests.back()->complete(data(levels));
         auto names = QStringList{};
-        for (const auto& level : tableAt(tables).levels)
+        for (const auto& level : tableAt(tables).levels) {
             names.append(level.name);
+        }
         CHECK(names == QStringList{ "9", "10", "10+" });
-    } while (std::next_permutation(levels.begin(), levels.end()));
+    } while (std::ranges::next_permutation(levels).found);
 }
 
 TEST_CASE("Table search accepts MD5 and SHA-256 identifiers after download and "

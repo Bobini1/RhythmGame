@@ -120,9 +120,9 @@ TextState stateFromTimelineState(const Lr2TimelineStateValue& value) {
 
 QColor colorFromState(const TextState& state) {
     return QColor::fromRgbF(
-        std::clamp(state.r, 0.0, 255.0) / 255.0,
-        std::clamp(state.g, 0.0, 255.0) / 255.0,
-        std::clamp(state.b, 0.0, 255.0) / 255.0,
+      static_cast<float>(std::clamp(state.r, 0.0, 255.0) / 255.0),
+      static_cast<float>(std::clamp(state.g, 0.0, 255.0) / 255.0),
+      static_cast<float>(std::clamp(state.b, 0.0, 255.0) / 255.0),
         1.0);
 }
 
@@ -166,9 +166,9 @@ QSizeF sceneScaleForItem(const QQuickItem& item)
 
 bool colorNeedsTint(const QColor& color)
 {
-    return std::abs(color.redF() - 1.0) > 0.001
-        || std::abs(color.greenF() - 1.0) > 0.001
-        || std::abs(color.blueF() - 1.0) > 0.001;
+    return std::abs(static_cast<double>(color.redF()) - 1.0) > 0.001
+        || std::abs(static_cast<double>(color.greenF()) - 1.0) > 0.001
+        || std::abs(static_cast<double>(color.blueF()) - 1.0) > 0.001;
 }
 
 QImage tintedImage(QImage image, const QColor& color)
@@ -210,23 +210,23 @@ void clearChildren(QSGNode* node) {
 
 Lr2BarTextItem::Lr2BarTextItem(QQuickItem* parent)
     : QQuickItem(parent),
-      m_timeline(this) {
+      timeline(this) {
     setFlag(ItemHasContents, true);
-    connect(&m_timeline, &Lr2TimelineState::analysisChanged, this, &Lr2BarTextItem::updateSupported);
+    connect(&timeline, &Lr2TimelineState::analysisChanged, this, &Lr2BarTextItem::updateSupported);
 }
 
 Lr2BarTextItem::~Lr2BarTextItem() = default;
 
 QVariantList Lr2BarTextItem::dsts() const {
-    return m_dsts;
+    return currentDsts;
 }
 
 void Lr2BarTextItem::setDsts(const QVariantList& value) {
-    if (m_dsts == value) {
+    if (currentDsts == value) {
         return;
     }
-    m_dsts = value;
-    m_hasUnsupportedBlend = containsUnsupportedBlend(m_dsts);
+    currentDsts = value;
+    hasUnsupportedBlend = containsUnsupportedBlend(currentDsts);
     updateTimelineDsts();
     emit dstsChanged();
     updateSupported();
@@ -234,70 +234,70 @@ void Lr2BarTextItem::setDsts(const QVariantList& value) {
 }
 
 QVariant Lr2BarTextItem::srcData() const {
-    return m_srcData;
+    return srcDataValue;
 }
 
 void Lr2BarTextItem::setSrcData(const QVariant& value) {
-    if (m_srcData == value) {
+    if (srcDataValue == value) {
         return;
     }
-    m_srcData = value;
+    srcDataValue = value;
     parseSource();
-    m_textImageCache.clear();
+    textImageCache.clear();
     emit srcDataChanged();
     updateSupported();
     requestSceneUpdate();
 }
 
 QVariantList Lr2BarTextItem::barCells() const {
-    return m_barCellValues;
+    return barCellValues;
 }
 
 void Lr2BarTextItem::setBarCells(const QVariantList& value) {
-    if (m_barCellValues == value) {
+    if (barCellValues == value) {
         return;
     }
-    m_barCellValues = value;
+    barCellValues = value;
     reconnectCells();
     emit barCellsChanged();
     requestSceneUpdate();
 }
 
 Lr2BarPositionMap* Lr2BarTextItem::barPositionMap() const {
-    return m_barPositionMap;
+    return barPositionMapValue;
 }
 
 void Lr2BarTextItem::setBarPositionMap(Lr2BarPositionMap* value) {
-    if (m_barPositionMap == value) {
+    if (barPositionMapValue == value) {
         return;
     }
-    m_barPositionMap = value;
+    barPositionMapValue = value;
     reconnectPositionMap();
     emit barPositionMapChanged();
     requestSceneUpdate();
 }
 
 qreal Lr2BarTextItem::scaleOverride() const {
-    return m_scaleOverride;
+    return scaleOverrideValue;
 }
 
 void Lr2BarTextItem::setScaleOverride(qreal value) {
-    if (std::abs(m_scaleOverride - value) <= 0.000001) {
+    if (std::abs(scaleOverrideValue - value) <= 0.000001) {
         return;
     }
-    m_scaleOverride = value;
+    scaleOverrideValue = value;
     emit scaleOverrideChanged();
     requestSceneUpdate();
 }
 
 bool Lr2BarTextItem::isSupported() const {
-    return m_supported;
+    return supported;
 }
 
 void Lr2BarTextItem::parseSource() {
     Source source;
     rt::Source parsed;
-    if (rt::readSource(m_srcData, parsed)) {
+    if (rt::readSource(srcDataValue, parsed)) {
         source.titleType = parsed.titleType;
         source.align = parsed.align;
         source.fontSize = parsed.fontSize;
@@ -308,38 +308,38 @@ void Lr2BarTextItem::parseSource() {
         source.fontFamily = parsed.fontFamily;
     }
     source.isLr2Font = source.bitmapFont || source.fontPath.endsWith(QStringLiteral(".lr2font"), Qt::CaseInsensitive);
-    m_source = source;
+    sourceValue = source;
 }
 
 void Lr2BarTextItem::updateTimelineDsts() {
-    m_timelineDsts = m_dsts;
-    if (!m_timelineDsts.isEmpty()) {
-        m_timelineDsts[0] = firstDstWithClearedTitleOps(m_timelineDsts.front());
+    timelineDsts = currentDsts;
+    if (!timelineDsts.isEmpty()) {
+        timelineDsts[0] = firstDstWithClearedTitleOps(timelineDsts.front());
     }
-    m_timeline.setDsts(m_timelineDsts);
+    timeline.setDsts(timelineDsts);
 }
 
 void Lr2BarTextItem::reconnectCells() {
-    for (const QMetaObject::Connection& connection : m_cellConnections) {
+    for (const QMetaObject::Connection& connection : cellConnections) {
         disconnect(connection);
     }
-    m_cellConnections.clear();
-    m_barCells.clear();
-    m_barCells.reserve(m_barCellValues.size());
+    cellConnections.clear();
+    currentBarCells.clear();
+    currentBarCells.reserve(barCellValues.size());
 
-    for (const QVariant& value : m_barCellValues) {
+    for (const QVariant& value : barCellValues) {
         auto* cell = qobject_cast<Lr2SelectBarCell*>(value.value<QObject*>());
-        m_barCells.append(cell);
-        if (!cell) {
+        currentBarCells.append(cell);
+        if (cell == nullptr) {
             continue;
         }
-        m_cellConnections.append(connect(
+        cellConnections.append(connect(
             cell,
             &Lr2SelectBarCell::coreChanged,
             this,
             [this]() {
-                if (m_textImageCache.size() > 512) {
-                    m_textImageCache.clear();
+                if (textImageCache.size() > 512) {
+                    textImageCache.clear();
                 }
                 requestSceneUpdate();
             }));
@@ -347,49 +347,49 @@ void Lr2BarTextItem::reconnectCells() {
 }
 
 void Lr2BarTextItem::reconnectPositionMap() {
-    if (m_positionCoordinatesConnection) {
-        disconnect(m_positionCoordinatesConnection);
+    if (positionCoordinatesConnection != nullptr) {
+        disconnect(positionCoordinatesConnection);
     }
-    if (m_positionSlotOffsetConnection) {
-        disconnect(m_positionSlotOffsetConnection);
+    if (positionSlotOffsetConnection != nullptr) {
+        disconnect(positionSlotOffsetConnection);
     }
-    if (m_positionSlotCountConnection) {
-        disconnect(m_positionSlotCountConnection);
+    if (positionSlotCountConnection != nullptr) {
+        disconnect(positionSlotCountConnection);
     }
 
-    if (!m_barPositionMap) {
-        m_positionCoordinatesConnection = {};
-        m_positionSlotOffsetConnection = {};
-        m_positionSlotCountConnection = {};
+    if (!barPositionMapValue) {
+        positionCoordinatesConnection = {};
+        positionSlotOffsetConnection = {};
+        positionSlotCountConnection = {};
         return;
     }
 
-    m_positionCoordinatesConnection = connect(
-        m_barPositionMap,
+    positionCoordinatesConnection = connect(
+        barPositionMapValue,
         &Lr2BarPositionMap::coordinatesChanged,
         this,
         &Lr2BarTextItem::requestSceneUpdate);
-    m_positionSlotOffsetConnection = connect(
-        m_barPositionMap,
+    positionSlotOffsetConnection = connect(
+        barPositionMapValue,
         &Lr2BarPositionMap::slotOffsetChanged,
         this,
         &Lr2BarTextItem::requestSceneUpdate);
-    m_positionSlotCountConnection = connect(
-        m_barPositionMap,
+    positionSlotCountConnection = connect(
+        barPositionMapValue,
         &Lr2BarPositionMap::slotCountChanged,
         this,
         &Lr2BarTextItem::requestSceneUpdate);
 }
 
 void Lr2BarTextItem::updateSupported() {
-    const bool next = m_source.titleType >= 0
-        && !m_dsts.isEmpty()
-        && m_timeline.canUseStaticState()
-        && !m_hasUnsupportedBlend;
-    if (m_supported == next) {
+    const bool next = sourceValue.titleType >= 0
+        && !currentDsts.isEmpty()
+        && timeline.canUseStaticState()
+        && !hasUnsupportedBlend;
+    if (supported == next) {
         return;
     }
-    m_supported = next;
+    supported = next;
     emit supportedChanged();
 }
 
@@ -406,31 +406,31 @@ Lr2BarTextItem::TextImage Lr2BarTextItem::textImageFor(const QString& text,
     }
 
     const int basePixelSize = std::max(1, static_cast<int>(std::lround(
-        m_source.fontSize > 0 ? m_source.fontSize : boxHeight)));
-    const QString key = QString::number(m_source.isLr2Font)
-        + u'\x1f' + m_source.fontPath
-        + u'\x1f' + m_source.fontFamily
-        + u'\x1f' + QString::number(m_source.fontSize)
-        + u'\x1f' + QString::number(m_source.fontThickness)
-        + u'\x1f' + QString::number(m_source.fontType)
+        sourceValue.fontSize > 0 ? sourceValue.fontSize : boxHeight)));
+    const QString key = QString::number(static_cast<int>(sourceValue.isLr2Font))
+        + u'\x1f' + sourceValue.fontPath
+        + u'\x1f' + sourceValue.fontFamily
+        + u'\x1f' + QString::number(sourceValue.fontSize)
+        + u'\x1f' + QString::number(sourceValue.fontThickness)
+        + u'\x1f' + QString::number(sourceValue.fontType)
         + u'\x1f' + QString::number(basePixelSize)
         + u'\x1f' + colorKey(color)
         + u'\x1f' + text;
 
-    if (const auto it = m_textImageCache.constFind(key); it != m_textImageCache.constEnd()) {
+    if (const auto it = textImageCache.constFind(key); it != textImageCache.constEnd()) {
         return *it;
     }
 
     TextImage result;
-    if (m_source.isLr2Font) {
+    if (sourceValue.isLr2Font) {
         const auto rendered =
-          qml::providers::Lr2FontImageProvider::renderedText(m_source.fontPath, text);
+          qml::providers::Lr2FontImageProvider::renderedText(sourceValue.fontPath, text);
         result.image = tintedImage(rendered.image, color);
         result.naturalSize = rendered.naturalSize;
     } else {
-        QFont font(m_source.fontFamily.isEmpty() ? m_source.fontPath : m_source.fontFamily);
+        QFont font(sourceValue.fontFamily.isEmpty() ? sourceValue.fontPath : sourceValue.fontFamily);
         font.setPixelSize(basePixelSize);
-        font.setWeight(fontWeightForThickness(m_source.fontThickness));
+        font.setWeight(fontWeightForThickness(sourceValue.fontThickness));
         font.setHintingPreference(QFont::PreferFullHinting);
 
         const QFontMetricsF metrics(font);
@@ -467,10 +467,10 @@ Lr2BarTextItem::TextImage Lr2BarTextItem::textImageFor(const QString& text,
         result.naturalSize = QSizeF(advance, height);
     }
 
-    if (m_textImageCache.size() > 512) {
-        m_textImageCache.clear();
+    if (textImageCache.size() > 512) {
+        textImageCache.clear();
     }
-    m_textImageCache.insert(key, result);
+    textImageCache.insert(key, result);
     return result;
 }
 
@@ -479,76 +479,76 @@ QImage Lr2BarTextItem::scaledLr2TextImageFor(const QString& text,
                                              const QSize& targetSize,
                                              bool smooth)
 {
-    if (!m_source.isLr2Font || text.isEmpty() || targetSize.isEmpty()) {
+    if (!sourceValue.isLr2Font || text.isEmpty() || targetSize.isEmpty()) {
         return {};
     }
 
-    const QString key = m_source.fontPath
+    const QString key = sourceValue.fontPath
         + u'\x1f' + QString::number(targetSize.width())
         + u'x' + QString::number(targetSize.height())
         + u'\x1f' + colorKey(color)
         + u'\x1f' + QString::number(smooth ? 1 : 0)
         + u'\x1f' + text;
-    if (const auto it = m_scaledTextImageCache.constFind(key); it != m_scaledTextImageCache.constEnd()) {
+    if (const auto it = scaledTextImageCache.constFind(key); it != scaledTextImageCache.constEnd()) {
         return *it;
     }
 
     QImage image =
         qml::providers::Lr2FontImageProvider::scaledTextImage(
-          m_source.fontPath,
+          sourceValue.fontPath,
           text,
           targetSize,
           smooth);
     image = tintedImage(std::move(image), color);
 
-    if (m_scaledTextImageCache.size() > 512) {
-        m_scaledTextImageCache.clear();
+    if (scaledTextImageCache.size() > 512) {
+        scaledTextImageCache.clear();
     }
-    m_scaledTextImageCache.insert(key, image);
+    scaledTextImageCache.insert(key, image);
     return image;
 }
 
 QSGNode* Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*) {
-    if (!window() || !m_supported || !m_barPositionMap || m_barCells.isEmpty()) {
+    if ((window() == nullptr) || !supported || !barPositionMapValue || currentBarCells.isEmpty()) {
         delete oldNode;
         return nullptr;
     }
 
-    const TextState state = stateFromTimelineState(m_timeline.staticState());
-    const qreal boxW = std::min(std::abs(state.w * m_scaleOverride), maxLayerSize);
-    const qreal boxH = std::min(std::abs(state.h * m_scaleOverride), maxLayerSize);
+    const TextState state = stateFromTimelineState(timeline.staticState());
+    const qreal boxW = std::min(std::abs(state.w * scaleOverrideValue), maxLayerSize);
+    const qreal boxH = std::min(std::abs(state.h * scaleOverrideValue), maxLayerSize);
     if (!state.valid || state.a <= 0.0 || boxW <= 0.0 || boxH <= 0.0) {
         delete oldNode;
         return nullptr;
     }
 
-    auto* root = oldNode ? oldNode : new QSGNode;
+    auto* root = (oldNode != nullptr) ? oldNode : new QSGNode;
     clearChildren(root);
 
     const QColor textColor = colorFromState(state);
     const qreal opacity = std::clamp(state.a / 255.0, 0.0, 1.0);
-    const bool hasEdge = (m_source.fontType & 1) != 0;
-    const auto filtering = m_source.isLr2Font && state.filter == 0
+    const bool hasEdge = (sourceValue.fontType & 1) != 0;
+    const auto filtering = sourceValue.isLr2Font && state.filter == 0
         ? QSGTexture::Nearest
         : QSGTexture::Linear;
-    const qreal anchorOffsetX = m_source.align == 1
+    const qreal anchorOffsetX = sourceValue.align == 1
         ? -boxW * 0.5
-        : (m_source.align == 2 ? -boxW : 0.0);
+        : (sourceValue.align == 2 ? -boxW : 0.0);
     const QSizeF sceneScale = sceneScaleForItem(*this);
 
-    for (int slot = 0; slot < m_barCells.size(); ++slot) {
-        const auto* cell = m_barCells.at(slot).data();
-        if (!cell) {
+    for (int slot = 0; slot < currentBarCells.size(); ++slot) {
+        const auto* cell = currentBarCells.at(slot).data();
+        if (cell == nullptr) {
             continue;
         }
 
-        const int row = m_barPositionMap->rowForSlot(slot);
-        if (row <= 0 || row >= m_barPositionMap->count()
-            || !m_barPositionMap->validAt(row)) {
+        const int row = barPositionMapValue->rowForSlot(slot);
+        if (row <= 0 || row >= barPositionMapValue->count()
+            || !barPositionMapValue->validAt(row)) {
             continue;
         }
 
-        const QString text = cell->textForTitleType(m_source.titleType);
+        const QString text = cell->textForTitleType(sourceValue.titleType);
         if (text.isEmpty()) {
             continue;
         }
@@ -558,30 +558,30 @@ QSGNode* Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
             continue;
         }
 
-        const qreal scaleY = m_source.isLr2Font
+        const qreal scaleY = sourceValue.isLr2Font
             ? boxH / rendered.naturalSize.height()
-            : boxH / std::max<qreal>(1.0, m_source.fontSize > 0 ? m_source.fontSize : boxH);
+            : boxH / std::max<qreal>(1.0, sourceValue.fontSize > 0 ? sourceValue.fontSize : boxH);
         const qreal fitScaleX = rendered.naturalSize.width() > boxW && rendered.naturalSize.width() > 0.0
             ? boxW / rendered.naturalSize.width()
             : 1.0;
         const qreal scaleX = scaleY * fitScaleX;
         const qreal drawnW = rendered.naturalSize.width() * scaleX;
-        const qreal drawnH = m_source.isLr2Font
+        const qreal drawnH = sourceValue.isLr2Font
             ? rendered.image.height() * scaleY
             : rendered.naturalSize.height() * scaleY;
-        const qreal alignedX = m_source.align == 1
+        const qreal alignedX = sourceValue.align == 1
             ? (boxW - drawnW) * 0.5
-            : (m_source.align == 2 ? boxW - drawnW : 0.0);
+            : (sourceValue.align == 2 ? boxW - drawnW : 0.0);
 
-        const qreal x = (m_barPositionMap->xAt(row) + state.x) * m_scaleOverride
+        const qreal x = (barPositionMapValue->xAt(row) + state.x) * scaleOverrideValue
             + anchorOffsetX + alignedX;
-        const qreal y = (m_barPositionMap->yAt(row) + state.y) * m_scaleOverride;
+        const qreal y = (barPositionMapValue->yAt(row) + state.y) * scaleOverrideValue;
         if (drawnW <= 0.0 || drawnH <= 0.0) {
             continue;
         }
 
         QImage textureImage = rendered.image;
-        if (m_source.isLr2Font) {
+        if (sourceValue.isLr2Font) {
             const QSize targetSize(
                 std::max(1, static_cast<int>(std::lround(drawnW * sceneScale.width()))),
                 std::max(1, static_cast<int>(std::lround(drawnH * sceneScale.height()))));
@@ -593,7 +593,7 @@ QSGNode* Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
         }
 
         auto* texture = window()->createTextureFromImage(textureImage);
-        if (!texture) {
+        if (texture == nullptr) {
             continue;
         }
         texture->setFiltering(filtering);
@@ -616,7 +616,7 @@ QSGNode* Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
         }
     }
 
-    if (!root->firstChild()) {
+    if (root->firstChild() == nullptr) {
         delete root;
         return nullptr;
     }

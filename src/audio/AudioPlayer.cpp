@@ -90,16 +90,18 @@ AudioPlayer::setSource(const QString& value)
         length = 0.0f;
         emit lengthChanged();
     }
-    if (value.isEmpty())
+    if (value.isEmpty()) {
         stop();
+    }
     emit sourceChanged();
-    if (generation != sourceGeneration)
+    if (generation != sourceGeneration) {
         return;
+    }
     if (value.isEmpty()) {
         return;
     }
     if (library::SongAssetStore::isAudioUrl(value)) {
-        if (!assetStore) {
+        if (assetStore == nullptr) {
             spdlog::error(
               "Cannot load archived sound before the song asset store is set");
             stop();
@@ -186,8 +188,9 @@ void
 AudioPlayer::finishLoadingSound(const float previousLength)
 {
     ma_sound_set_looping(sound.get(), looping ? MA_TRUE : MA_FALSE);
-    ma_sound_set_volume(sound.get(), volume);
-    ma_sound_set_fade_in_milliseconds(sound.get(), 0, volume, fadeInMillis);
+    ma_sound_set_volume(sound.get(), static_cast<float>(volume));
+    ma_sound_set_fade_in_milliseconds(
+      sound.get(), 0, static_cast<float>(volume), fadeInMillis);
     ma_sound_get_length_in_seconds(sound.get(), &length);
     playingFinishedTimer.setInterval(static_cast<int>(length * 1000));
     setLoaded(true);
@@ -336,7 +339,8 @@ AudioPlayer::play()
     if (sound) {
         stop();
         ma_sound_seek_to_pcm_frame(sound.get(), 0);
-        ma_sound_set_fade_in_milliseconds(sound.get(), 0, volume, fadeInMillis);
+        ma_sound_set_fade_in_milliseconds(
+          sound.get(), 0, static_cast<float>(volume), fadeInMillis);
         if (ma_sound_start(sound.get()) != MA_SUCCESS) {
             spdlog::error("Failed to play sound: {}", source.toStdString());
         }
@@ -373,9 +377,9 @@ AudioPlayer::playOverlapping() -> bool
         return false;
     }
     ma_sound_set_looping(instance.sound.get(), MA_FALSE);
-    ma_sound_set_volume(instance.sound.get(), volume);
+    ma_sound_set_volume(instance.sound.get(), static_cast<float>(volume));
     ma_sound_set_fade_in_milliseconds(
-      instance.sound.get(), 0, volume, fadeInMillis);
+      instance.sound.get(), 0, static_cast<float>(volume), fadeInMillis);
     ma_sound_seek_to_pcm_frame(instance.sound.get(), 0);
     if (ma_sound_start(instance.sound.get()) != MA_SUCCESS) {
         spdlog::error("Failed to play sound: {}", source.toStdString());
@@ -409,15 +413,15 @@ AudioPlayer::stop()
 auto
 AudioPlayer::getVolume() const -> float
 {
-    return volume;
+    return static_cast<float>(volume);
 }
 void
 AudioPlayer::setVolume(float value)
 {
-    if (volume == value) {
+    if (volume == static_cast<double>(value)) {
         return;
     }
-    volume = value;
+    volume = static_cast<double>(value);
     if (sound) {
         ma_sound_set_volume(sound.get(), value);
     }

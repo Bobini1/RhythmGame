@@ -27,26 +27,26 @@ ThemeFamily::getScreens() const -> const QMap<QString, Screen>&
 {
     return screens;
 }
-ThemeFamily::ThemeFamily(QString path,
-                         QMap<QString, Screen> screens,
-                         QMap<QString, QUrl> translations)
-  : path(std::move(path))
-  , screens(std::move(screens))
-  , translations(std::move(translations))
+ThemeFamily::ThemeFamily(QString pathArg,
+                         QMap<QString, Screen> initialScreens,
+                         QMap<QString, QUrl> initialTranslations)
+  : path(std::move(pathArg))
+  , screens(std::move(initialScreens))
+  , translations(std::move(initialTranslations))
 {
 }
-Screen::Screen(QUrl script,
-               QUrl settings,
-               QString settingsData,
-               QUrl settingsScript,
-               bool aliased,
-               QString csvPath)
-  : script(std::move(script))
-  , settings(std::move(settings))
-  , settingsData(std::move(settingsData))
-  , settingsScript(std::move(settingsScript))
-  , aliased(aliased)
-  , csvPath(std::move(csvPath))
+Screen::Screen(QUrl initialScript,
+               QUrl initialSettings,
+               QString initialSettingsData,
+               QUrl initialSettingsScript,
+               bool initialAliased,
+               QString initialCsvPath)
+  : script(std::move(initialScript))
+  , settings(std::move(initialSettings))
+  , settingsData(std::move(initialSettingsData))
+  , settingsScript(std::move(initialSettingsScript))
+  , aliased(initialAliased)
+  , csvPath(std::move(initialCsvPath))
 {
 }
 auto

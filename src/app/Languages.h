@@ -31,8 +31,9 @@ class Languages final : public QObject
      * @brief The currently selected language.
      * @details This is the language code of the currently selected language.
      * It will change the language for the whole application.
-     * @note You can't set this property from QML, set profiles::GeneralVars::language
-     * on the profiles::ProfileList::mainProfile instead.
+     * @note You can't set this property from QML, set
+     * profiles::GeneralVars::language on the profiles::ProfileList::mainProfile
+     * instead.
      */
     Q_PROPERTY(QString selectedLanguage READ getSelectedLanguage NOTIFY
                  selectedLanguageChanged)
@@ -48,7 +49,7 @@ class Languages final : public QObject
 
   public:
     explicit Languages(
-      const QMap<QString, themes::ThemeFamily>& availableThemes,
+      const QMap<QString, themes::ThemeFamily>& initialAvailableThemes,
       QQmlEngine* qmlEngine,
       QObject* parent = nullptr);
     auto getLanguages() const -> const QStringList&;

@@ -7,6 +7,7 @@
 
 #include "charts/BmsNotes.h"
 #include "HitEvent.h"
+#include "support/NullVariant.h"
 
 #include <QAbstractProxyModel>
 #include <boost/icl/interval_map.hpp>
@@ -36,9 +37,9 @@ class NoteState
     Q_PROPERTY(bool belowBottom MEMBER belowBottom)
   public:
     charts::Note note;
-    qint64 index;
-    QVariant hitData = QVariant::fromValue(nullptr);
-    QVariant otherEndHitData = QVariant::fromValue(nullptr);
+    qint64 index{};
+    QVariant hitData = support::nullVariant();
+    QVariant otherEndHitData = support::nullVariant();
     bool hit = false;
     bool otherEndHit = false;
     bool belowBottom = false;
@@ -63,8 +64,8 @@ class ColumnState final : public QAbstractListModel
     int64_t elapsed{};
     bool pressed = false;
     bool holdingLongNote = false;
-    void setPressed(bool pressed);
-    void setHoldingLongNote(bool holdingLongNote);
+    void setPressed(bool newPressed);
+    void setHoldingLongNote(bool newHoldingLongNote);
 
   public:
     enum Role
@@ -80,7 +81,8 @@ class ColumnState final : public QAbstractListModel
         StaticLongNoteCandidateRole,
     };
 
-    explicit ColumnState(QList<NoteState> notes, QObject* parent = nullptr);
+    explicit ColumnState(QList<NoteState> initialNotes,
+                         QObject* parent = nullptr);
     auto rowCount(const QModelIndex& parent) const -> int override;
     auto data(const QModelIndex& index, int role) const -> QVariant override;
     auto roleNames() const -> QHash<int, QByteArray> override;
@@ -107,7 +109,7 @@ class BarLineState
 
   public:
     charts::Time time;
-    qint64 index;
+    qint64 index{};
 };
 
 /**
@@ -120,7 +122,7 @@ class BarLinesState final : public QAbstractListModel
     QList<BarLineState> barLines;
 
   public:
-    explicit BarLinesState(QList<BarLineState> barLines,
+    explicit BarLinesState(QList<BarLineState> initialBarLines,
                            QObject* parent = nullptr);
     auto rowCount(const QModelIndex& parent) const -> int override;
     auto data(const QModelIndex& index, int role) const -> QVariant override;
@@ -156,13 +158,13 @@ class Filter : public QAbstractProxyModel
     int endRow = 0;
     bool pressed = false;
     bool holdingLongNote = false;
-    void setPressed(bool pressed);
-    void setHoldingLongNote(bool holdingLongNote);
+    void setPressed(bool newPressed);
+    void setHoldingLongNote(bool newHoldingLongNote);
     ColumnState* columnState;
     void setRows(int first, int end);
 
   public:
-    explicit Filter(ColumnState* columnState, QObject* parent = nullptr);
+    explicit Filter(ColumnState* initialColumnState, QObject* parent = nullptr);
 
     auto getTopPosition() const -> double { return topPosition; }
     void setTopPosition(double value);
@@ -266,8 +268,8 @@ class GameplayState final : public QObject
     void updateVisibleRanges();
 
   public:
-    GameplayState(QList<ColumnState*> columnStates,
-                  BarLinesState* barLinesState,
+    GameplayState(QList<ColumnState*> initialColumnStates,
+                  BarLinesState* initialBarLinesState,
                   QObject* parent = nullptr);
     auto getColumnStates() -> QList<ColumnState*>;
     auto getColumnFilters() -> QList<Filter*>;

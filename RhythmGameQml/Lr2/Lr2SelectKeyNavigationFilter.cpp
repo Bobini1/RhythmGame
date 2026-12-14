@@ -12,49 +12,49 @@ Lr2SelectKeyNavigationFilter::~Lr2SelectKeyNavigationFilter() {
 }
 
 QObject* Lr2SelectKeyNavigationFilter::target() const {
-    return m_target;
+    return targetValue;
 }
 
 void Lr2SelectKeyNavigationFilter::setTarget(QObject* target) {
-    if (m_target == target) {
+    if (targetValue == target) {
         return;
     }
 
     uninstallTargetFilter();
-    m_target = target;
+    targetValue = target;
     installTargetFilter();
     emit targetChanged();
 }
 
 bool Lr2SelectKeyNavigationFilter::selectScrollReady() const {
-    return m_selectScrollReady;
+    return selectScrollReadyValue;
 }
 
 void Lr2SelectKeyNavigationFilter::setSelectScrollReady(bool ready) {
-    if (m_selectScrollReady == ready) {
+    if (selectScrollReadyValue == ready) {
         return;
     }
 
-    m_selectScrollReady = ready;
+    selectScrollReadyValue = ready;
     emit selectScrollReadyChanged();
 }
 
 Lr2SelectNavigationController* Lr2SelectKeyNavigationFilter::navigationController() const {
-    return m_navigationController;
+    return navigationControllerValue;
 }
 
 void Lr2SelectKeyNavigationFilter::setNavigationController(Lr2SelectNavigationController* controller) {
-    if (m_navigationController == controller) {
+    if (navigationControllerValue == controller) {
         return;
     }
 
-    m_navigationController = controller;
+    navigationControllerValue = controller;
     emit navigationControllerChanged();
 }
 
 bool Lr2SelectKeyNavigationFilter::eventFilter(QObject* watched, QEvent* event) {
-    Lr2SelectNavigationController* controller = m_navigationController.data();
-    if (watched != m_target || event->type() != QEvent::KeyPress || !controller || !selectScrollReady()) {
+    Lr2SelectNavigationController* controller = navigationControllerValue.data();
+    if (watched != targetValue || event->type() != QEvent::KeyPress || (controller == nullptr) || !selectScrollReady()) {
         return QObject::eventFilter(watched, event);
     }
 
@@ -74,14 +74,14 @@ bool Lr2SelectKeyNavigationFilter::eventFilter(QObject* watched, QEvent* event) 
 }
 
 void Lr2SelectKeyNavigationFilter::uninstallTargetFilter() {
-    if (m_target) {
-        m_target->removeEventFilter(this);
+    if (targetValue) {
+        targetValue->removeEventFilter(this);
     }
 }
 
 void Lr2SelectKeyNavigationFilter::installTargetFilter() {
-    if (m_target) {
-        m_target->installEventFilter(this);
+    if (targetValue) {
+        targetValue->installEventFilter(this);
     }
 }
 } // namespace qml::lr2

@@ -151,7 +151,7 @@ class ArenaSession final : public QObject
     [[nodiscard]] auto getRoundLaunchCancellationStatusKey() const -> QString;
 
     [[nodiscard]] auto getRoomId() const -> QString;
-    [[nodiscard]] auto roomCapacity() const -> int { return m_roomCapacity; }
+    [[nodiscard]] auto roomCapacity() const -> int { return roomCapacityValue; }
     [[nodiscard]] auto getRoomName() const -> QString;
     [[nodiscard]] auto getRoomGeneration() const -> qint64;
     [[nodiscard]] auto getSelfMemberId() const -> QString;
@@ -202,8 +202,7 @@ class ArenaSession final : public QObject
     Q_INVOKABLE void selectChart(charts::ChartData* chart);
     Q_INVOKABLE void setReady(bool ready);
     Q_INVOKABLE bool submitLocalResult(scores::BmsScore* score);
-    Q_INVOKABLE void releasePreparedGameplay(
-      gameplay::ChartRunner* runner);
+    Q_INVOKABLE void releasePreparedGameplay(gameplay::ChartRunner* runner);
     Q_INVOKABLE void abandonCurrentRound();
     Q_INVOKABLE void setChatOpen(bool open);
     Q_INVOKABLE void toggleChat();
@@ -276,7 +275,7 @@ class ArenaSession final : public QObject
     {
         PendingCommandKind kind;
         quint64 lifecycleGeneration{};
-        QString relatedMemberId;
+        QString relatedMemberId{};
     };
 
     static constexpr qint64 ReconnectGraceMs = 60'000;
@@ -284,118 +283,118 @@ class ArenaSession final : public QObject
     static constexpr qint64 InitialBackoffMs = 500;
     static constexpr qint64 MaximumBackoffMs = 8'000;
 
-    ArenaTransport* m_transport;
-    ArenaIdentityProvider* m_identityProvider;
-    ArenaScheduler* m_scheduler;
-    ArenaInventorySource* m_inventorySource;
-    ArenaRoundLoader* m_roundLoader;
-    ArenaGameplaySource* m_gameplaySource;
-    QUrl m_endpoint;
-    QString m_clientVersion;
+    ArenaTransport* transportValue;
+    ArenaIdentityProvider* identityProviderValue;
+    ArenaScheduler* schedulerValue;
+    ArenaInventorySource* inventorySourceValue;
+    ArenaRoundLoader* roundLoaderValue;
+    ArenaGameplaySource* gameplaySourceValue;
+    QUrl endpointValue;
+    QString clientVersionValue;
 
-    ArenaRoomListModel m_rooms;
-    ArenaMemberListModel m_members;
-    ArenaChatModel m_chat;
-    ArenaAvailabilityIndex m_availability;
-    ArenaStandingsModel m_liveStandings;
-    ArenaResultModel m_lastResult;
-    ArenaResultModel m_presentedResult;
-    ArenaOpponentTarget m_opponentTarget;
+    ArenaRoomListModel rooms;
+    ArenaMemberListModel currentMembers;
+    ArenaChatModel chat;
+    ArenaAvailabilityIndex availabilityValue;
+    ArenaStandingsModel currentLiveStandings;
+    ArenaResultModel lastResultValue;
+    ArenaResultModel presentedResultValue;
+    ArenaOpponentTarget opponentTargetValue;
 
-    State m_state{ State::Disconnected };
+    State stateValue{ State::Disconnected };
     [[nodiscard]] auto canParticipateInSelection() const -> bool;
-    bool m_active{};
-    bool m_authenticated{};
-    bool m_loginRequired{};
-    bool m_directoryReady{};
-    bool m_roundsAvailable{};
-    bool m_competitionAvailable{};
-    QString m_errorCode;
-    QString m_errorMessageKey;
-    QString m_roundLaunchCancellationStatusKey;
+    bool activeValue{};
+    bool authenticatedValue{};
+    bool loginRequiredValue{};
+    bool directoryReadyValue{};
+    bool roundsAvailableValue{};
+    bool competitionAvailableValue{};
+    QString errorCode;
+    QString errorMessageKeyValue;
+    QString roundLaunchCancellationStatusKeyValue;
 
-    QString m_roomId;
-    QString m_roomName;
-    int m_roomCapacity{};
-    qint64 m_roomGeneration{};
-    qint64 m_connectionGeneration{};
-    QString m_selfMemberId;
-    std::optional<QString> m_ownerMemberId{ std::nullopt };
-    QString m_resumeToken;
-    RoomPhase m_roomPhase{ RoomPhase::Selecting };
-    std::optional<SelectionSnapshot> m_selection;
-    QString m_selectedByMemberId;
-    qint64 m_selectionRevision{};
-    qint64 m_roomAvailabilityRevision{};
-    std::optional<FrozenRound> m_round;
-    bool m_selfReady{};
-    InventoryState m_selfInventoryState{ InventoryState::Missing };
-    qint64 m_selfInventoryRevision{};
-    qint64 m_selfAvailabilityAppliedRevision{};
+    QString roomIdValue;
+    QString roomNameValue;
+    int roomCapacityValue{};
+    qint64 roomGenerationValue{};
+    qint64 connectionGenerationValue{};
+    QString selfMemberIdValue;
+    std::optional<QString> ownerMemberIdValue{ std::nullopt };
+    QString resumeToken;
+    RoomPhase roomPhase{ RoomPhase::Selecting };
+    std::optional<SelectionSnapshot> selectionValue;
+    QString selectedByMemberIdValue;
+    qint64 selectionRevisionValue{};
+    qint64 roomAvailabilityRevision{};
+    std::optional<FrozenRound> roundValue;
+    bool selfReady{};
+    InventoryState selfInventoryState{ InventoryState::Missing };
+    qint64 selfInventoryRevision{};
+    qint64 selfAvailabilityAppliedRevision{};
 
-    PendingAdmission m_pendingAdmission{};
-    QString m_pendingAdmissionRequestId;
-    QHash<QString, PendingCommand> m_pendingCommands;
-    QVector<QString> m_pendingChatCommandIds;
-    std::optional<qint64> m_directoryRevision{ std::nullopt };
-    bool m_directoryResyncPending{};
-    bool m_legacyFallbackAvailable{};
-    bool m_legacyBrowseOnly{};
+    PendingAdmission pendingAdmission{};
+    QString pendingAdmissionRequestId;
+    QHash<QString, PendingCommand> pendingCommands;
+    QVector<QString> pendingChatCommandIds;
+    std::optional<qint64> directoryRevision{ std::nullopt };
+    bool directoryResyncPending{};
+    bool legacyFallbackAvailable{};
+    bool legacyBrowseOnly{};
 
-    HandshakeKind m_handshakeKind{ HandshakeKind::None };
-    bool m_protocolReady{};
-    quint64 m_lifecycleGeneration{ 1 };
-    ArenaTransport::Generation m_currentTransportGeneration{};
-    ArenaTransport::Generation m_nextTransportGeneration{ 1 };
-    quint64 m_nextRequestId{ 1 };
-    quint64 m_nextTicketRequestId{ 1 };
-    quint64 m_currentTicketRequestId{};
-    QString m_pendingTicket;
-    bool m_lastLoggedIn{};
+    HandshakeKind handshakeKind{ HandshakeKind::None };
+    bool protocolReady{};
+    quint64 lifecycleGenerationValue{ 1 };
+    ArenaTransport::Generation currentTransportGeneration{};
+    ArenaTransport::Generation nextTransportGeneration{ 1 };
+    quint64 nextRequestIdValue{ 1 };
+    quint64 nextTicketRequestId{ 1 };
+    quint64 currentTicketRequestId{};
+    QString pendingTicket;
+    bool lastLoggedIn{};
 
-    ArenaScheduler::TaskId m_graceTask{};
-    ArenaScheduler::TaskId m_attemptTimeoutTask{};
-    ArenaScheduler::TaskId m_retryTask{};
-    qint64 m_reconnectDeadlineMs{};
-    qint64 m_nextBackoffMs{ InitialBackoffMs };
-    ArenaScheduler::TaskId m_browseAttemptTimeoutTask{};
-    ArenaScheduler::TaskId m_browseRetryTask{};
-    qint64 m_nextBrowseBackoffMs{ InitialBackoffMs };
+    ArenaScheduler::TaskId graceTask{};
+    ArenaScheduler::TaskId attemptTimeoutTask{};
+    ArenaScheduler::TaskId retryTask{};
+    qint64 reconnectDeadlineMs{};
+    qint64 nextBackoffMs{ InitialBackoffMs };
+    ArenaScheduler::TaskId browseAttemptTimeoutTask{};
+    ArenaScheduler::TaskId browseRetryTask{};
+    qint64 nextBrowseBackoffMs{ InitialBackoffMs };
 
     struct PendingInventoryUpload
     {
         ArenaInventorySnapshot snapshot;
         QString beginRequestId;
-        QString commitRequestId;
-        QString uploadId;
-        QString digest;
+        QString commitRequestId{};
+        QString uploadId{};
+        QString digest{};
     };
 
     struct PendingAvailabilityTransfer
     {
         AvailabilityTransferBegin declaration;
         QByteArray transferId;
-        QByteArray reset;
-        QByteArray added;
-        QByteArray removed;
+        QByteArray reset{};
+        QByteArray added{};
+        QByteArray removed{};
         quint32 resetChunks{};
         quint32 addedChunks{};
         quint32 removedChunks{};
     };
 
-    quint64 m_nextInventorySourceRequestId{ 1 };
-    quint64 m_inventorySourceRequestId{};
-    qint64 m_inventorySourceRequestGeneration{};
-    qint64 m_lastPublishedLibraryGeneration{};
-    qint64 m_uncertainCommittedGeneration{};
-    qint64 m_uncertainBaseInventoryRevision{};
-    QString m_availabilityResyncRequestId;
-    QString m_availabilityAppliedRequestId;
-    QString m_readyRequestId;
-    std::optional<bool> m_requestedReady;
-    QString m_selectionRequestId;
-    std::optional<SelectionSnapshot> m_requestedSelection;
-    std::optional<SelectionSnapshot> m_queuedSelection;
+    quint64 nextInventorySourceRequestId{ 1 };
+    quint64 inventorySourceRequestId{};
+    qint64 inventorySourceRequestGeneration{};
+    qint64 lastPublishedLibraryGeneration{};
+    qint64 uncertainCommittedGeneration{};
+    qint64 uncertainBaseInventoryRevision{};
+    QString availabilityResyncRequestId;
+    QString availabilityAppliedRequestId;
+    QString readyRequestId;
+    std::optional<bool> requestedReady;
+    QString selectionRequestId;
+    std::optional<SelectionSnapshot> requestedSelection;
+    std::optional<SelectionSnapshot> queuedSelection;
 
     enum class RoundLoaderOperation
     {
@@ -403,47 +402,47 @@ class ArenaSession final : public QObject
         Probe,
         Load,
     };
-    quint64 m_nextRoundLoaderRequestId{ 1 };
-    quint64 m_roundLoaderRequestId{};
-    RoundLoaderOperation m_roundLoaderOperation{ RoundLoaderOperation::None };
-    std::optional<RoundProbeRequested> m_probeRequest;
-    std::optional<FrozenRound> m_loadRequestRound;
-    QPointer<gameplay::ChartRunner> m_preparedRunner;
-    QMetaObject::Connection m_preparedStartConnection;
-    QPointer<gameplay::ChartRunner> m_retainedGameplayRunner;
-    quint64 m_retainedGameplayLoadRequestId{};
-    bool m_preparedGameplayExposed{};
-    bool m_roundRunnerStartedEmitted{};
-    ArenaScheduler::TaskId m_roundStartTask{};
-    QString m_probeResultRequestId;
-    QString m_loadResultRequestId;
-    std::optional<PendingInventoryUpload> m_pendingInventoryUpload;
-    std::optional<PendingAvailabilityTransfer> m_pendingAvailabilityTransfer;
+    quint64 nextRoundLoaderRequestId{ 1 };
+    quint64 roundLoaderRequestId{};
+    RoundLoaderOperation roundLoaderOperation{ RoundLoaderOperation::None };
+    std::optional<RoundProbeRequested> probeRequest;
+    std::optional<FrozenRound> loadRequestRound;
+    QPointer<gameplay::ChartRunner> preparedRunner;
+    QMetaObject::Connection preparedStartConnection;
+    QPointer<gameplay::ChartRunner> retainedGameplayRunner;
+    quint64 retainedGameplayLoadRequestId{};
+    bool preparedGameplayExposed{};
+    bool roundRunnerStartedEmitted{};
+    ArenaScheduler::TaskId roundStartTask{};
+    QString probeResultRequestId;
+    QString loadResultRequestId;
+    std::optional<PendingInventoryUpload> pendingInventoryUpload;
+    std::optional<PendingAvailabilityTransfer> pendingAvailabilityTransfer;
 
     struct PendingTerminal
     {
         std::variant<RoundResultSubmit, RoundAbandon> message;
     };
 
-    QHash<QString, PublicIdentity> m_competitionIdentities;
-    QPointer<gameplay::ChartRunner> m_arenaRunner;
-    QMetaObject::Connection m_arenaRunnerStatusConnection;
-    bool m_gameplaySourceAttached{};
-    bool m_arenaGameplayActive{};
-    bool m_resultPresentationActive{};
-    bool m_chatOpen{};
-    int m_unreadChatCount{};
-    QString m_latestUnreadChatDisplayName;
-    QString m_latestUnreadChatText;
-    bool m_localRoundAbandoned{};
-    bool m_localTerminalSubmitted{};
-    QString m_arenaOptionsSummary;
-    QString m_expectedScoreGuid;
-    ArenaScheduler::TaskId m_telemetryTask{};
-    qint64 m_nextTelemetryDueMs{};
-    quint32 m_nextTelemetrySequence{ 1 };
-    std::optional<RoundTelemetry> m_pendingTelemetry;
-    std::optional<PendingTerminal> m_pendingTerminal;
+    QHash<QString, PublicIdentity> competitionIdentities;
+    QPointer<gameplay::ChartRunner> arenaRunnerValue;
+    QMetaObject::Connection arenaRunnerStatusConnection;
+    bool gameplaySourceAttached{};
+    bool arenaGameplayActiveValue{};
+    bool resultPresentationActiveValue{};
+    bool chatOpenValue{};
+    int unreadChatCountValue{};
+    QString latestUnreadChatDisplayNameValue;
+    QString latestUnreadChatTextValue;
+    bool localRoundAbandoned{};
+    bool localTerminalSubmitted{};
+    QString arenaOptionsSummaryValue;
+    QString expectedScoreGuid;
+    ArenaScheduler::TaskId telemetryTask{};
+    qint64 nextTelemetryDueMs{};
+    quint32 nextTelemetrySequence{ 1 };
+    std::optional<RoundTelemetry> pendingTelemetry;
+    std::optional<PendingTerminal> pendingTerminal;
 
     void setState(State state);
     void setActive(bool active);
@@ -527,7 +526,7 @@ class ArenaSession final : public QObject
     void applySelection(std::optional<SelectionSnapshot> selection,
                         qint64 selectionRevision,
                         qint64 availabilityRevision,
-                        std::optional<QString> selectedByMemberId);
+                        const std::optional<QString>& selectedByMemberId);
     void sendSelection(SelectionSnapshot selection);
     void requestAvailabilityResync();
     void clearRoundTransfers(bool abandonSeat = true,
@@ -536,9 +535,8 @@ class ArenaSession final : public QObject
     void cancelRoundLoader();
     void handleProbeRequested(const RoundProbeRequested& requested);
     void handleLoadRequested(const RoundLoadRequested& requested);
-    void handleProbeFinished(quint64 requestId, ArenaProbeResult result);
-    void handleLoadFinished(quint64 requestId,
-                            gameplay::ChartRunner* runner);
+    void handleProbeFinished(quint64 requestId, const ArenaProbeResult& result);
+    void handleLoadFinished(quint64 requestId, gameplay::ChartRunner* runner);
     void reportPreparedRound();
     void handleLoadFailed(quint64 requestId, ArenaLoadFailure failure);
     void handleRoundStartScheduled(const RoundStartScheduled& scheduled);

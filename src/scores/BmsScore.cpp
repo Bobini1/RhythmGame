@@ -38,7 +38,8 @@ scores::BmsScore::fromRemoteJson(const QByteArray& data,
         }
     }
     auto counts = object["judgementCounts"].toArray();
-    constexpr auto count = magic_enum::enum_count<gameplay::Judgement>();
+    constexpr qsizetype count =
+      static_cast<qsizetype>(magic_enum::enum_count<gameplay::Judgement>());
     // Older responses may contain only the six scoring judgements.
     if (counts.size() < 6 || counts.size() > count) {
         throw std::runtime_error("Invalid score judgement counts");
@@ -74,34 +75,34 @@ scores::BmsScore::fromRemoteJson(const QByteArray& data,
       std::move(result), std::move(replay), std::move(gauges));
 }
 
-scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> result,
-                           std::unique_ptr<BmsReplayData> replayData,
-                           std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> resultArg,
+                           std::unique_ptr<BmsReplayData> initialReplayData,
+                           std::unique_ptr<BmsGaugeHistory> initialGaugeHistory,
                            QObject* parent)
-  : BmsScore(std::move(result),
-             std::move(replayData),
-             std::move(gaugeHistory),
+  : BmsScore(std::move(resultArg),
+             std::move(initialReplayData),
+             std::move(initialGaugeHistory),
              parent,
              Source::RhythmGame,
              LongNoteMode::Ln)
 {
 }
-scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> result,
-                           std::unique_ptr<BmsReplayData> replayData,
-                           std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> resultArg,
+                           std::unique_ptr<BmsReplayData> initialReplayData,
+                           std::unique_ptr<BmsGaugeHistory> initialGaugeHistory,
                            QObject* parent,
-                           Source source,
-                           LongNoteMode longNoteMode)
+                           Source sourceArg,
+                           LongNoteMode initialLongNoteMode)
   : QObject(parent)
-  , result(result.release())
-  , replayData(replayData.release())
-  , gaugeHistory(gaugeHistory.release())
-  , source(source)
-  , longNoteMode(longNoteMode)
+  , result(resultArg.release())
+  , replayData(initialReplayData.release())
+  , gaugeHistory(initialGaugeHistory.release())
+  , source(sourceArg)
+  , longNoteMode(initialLongNoteMode)
 {
     this->result->setStoredData(this->replayData != nullptr,
                                 this->gaugeHistory != nullptr,
-                                source != Source::RhythmGame,
+                                sourceArg != Source::RhythmGame,
                                 getSourceName());
     this->result->setParent(this);
     if (this->replayData != nullptr) {
@@ -133,10 +134,11 @@ scores::BmsScore::clone(QObject* parent) const -> std::unique_ptr<BmsScore>
 {
     auto copy = std::make_unique<BmsScore>(
       result->clone(),
-      replayData ? replayData->clone() : nullptr,
-      gaugeHistory ? std::make_unique<BmsGaugeHistory>(
-                       gaugeHistory->getGaugeInfo(), gaugeHistory->getGuid())
-                   : nullptr,
+      (replayData != nullptr) ? replayData->clone() : nullptr,
+      (gaugeHistory != nullptr)
+        ? std::make_unique<BmsGaugeHistory>(gaugeHistory->getGaugeInfo(),
+                                            gaugeHistory->getGuid())
+        : nullptr,
       parent,
       source,
       longNoteMode);
@@ -208,8 +210,9 @@ scores::BmsScore::prepareSave() const -> PreparedData
         return {};
     }
     return { result->serializeRandomSequence(),
-             replayData ? replayData->serialize() : QByteArray{},
-             gaugeHistory ? gaugeHistory->serialize() : QByteArray{} };
+             (replayData != nullptr) ? replayData->serialize() : QByteArray{},
+             (gaugeHistory != nullptr) ? gaugeHistory->serialize()
+                                       : QByteArray{} };
 }
 
 void

@@ -9,21 +9,27 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2BitmapFontTexture : public QQuickItem {
+class Lr2BitmapFontTexture : public QQuickItem
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QString fontPath READ fontPath WRITE setFontPath NOTIFY fontPathChanged)
+    Q_PROPERTY(
+      QString fontPath READ fontPath WRITE setFontPath NOTIFY fontPathChanged)
     Q_PROPERTY(QString text READ text WRITE setText NOTIFY textChanged)
-    Q_PROPERTY(QColor textColor READ textColor WRITE setTextColor NOTIFY textColorChanged)
-    Q_PROPERTY(int textureFilter READ textureFilter WRITE setTextureFilter NOTIFY textureFilterChanged)
-    Q_PROPERTY(int alignment READ alignment WRITE setAlignment NOTIFY alignmentChanged)
-    Q_PROPERTY(bool uppercase READ uppercase WRITE setUppercase NOTIFY uppercaseChanged)
+    Q_PROPERTY(QColor textColor READ textColor WRITE setTextColor NOTIFY
+                 textColorChanged)
+    Q_PROPERTY(int textureFilter READ textureFilter WRITE setTextureFilter
+                 NOTIFY textureFilterChanged)
+    Q_PROPERTY(
+      int alignment READ alignment WRITE setAlignment NOTIFY alignmentChanged)
+    Q_PROPERTY(
+      bool uppercase READ uppercase WRITE setUppercase NOTIFY uppercaseChanged)
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(qreal naturalWidth READ naturalWidth NOTIFY naturalSizeChanged)
     Q_PROPERTY(qreal naturalHeight READ naturalHeight NOTIFY naturalSizeChanged)
     Q_PROPERTY(qreal textureHeight READ textureHeight NOTIFY naturalSizeChanged)
 
-public:
+  public:
     explicit Lr2BitmapFontTexture(QQuickItem* parent = nullptr);
 
     QString fontPath() const;
@@ -51,7 +57,7 @@ public:
     qreal naturalHeight() const;
     qreal textureHeight() const;
 
-signals:
+  signals:
     void fontPathChanged();
     void textChanged();
     void textColorChanged();
@@ -61,28 +67,29 @@ signals:
     void activeChanged();
     void naturalSizeChanged();
 
-protected:
+  protected:
     QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*) override;
-    void geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) override;
+    void geometryChange(const QRectF& newGeometry,
+                        const QRectF& oldGeometry) override;
 
-private:
+  private:
     QRectF renderRect() const;
     bool updateRenderedText();
     void rebuildImage();
     static bool colorNeedsTint(const QColor& color);
     static QImage tintedImage(const QImage& image, const QColor& color);
 
-    QString m_fontPath;
-    QString m_text;
-    QString m_renderedText;
-    QImage m_baseImage;
-    QColor m_textColor = Qt::white;
-    QImage m_image;
-    QSizeF m_naturalSize;
-    int m_textureFilter = 1;
-    int m_alignment = 0;
-    bool m_uppercase = false;
-    bool m_active = true;
-    bool m_textureDirty = true;
+    QString fontPathValue;
+    QString textValue;
+    QString renderedTextValue;
+    QImage baseImage;
+    QColor textColorValue = Qt::white;
+    QImage imageValue;
+    QSizeF naturalSize;
+    int textureFilterValue = 1;
+    int alignmentValue = 0;
+    bool uppercaseValue = false;
+    bool activeValue = true;
+    bool textureDirty = true;
 };
 } // namespace qml::lr2

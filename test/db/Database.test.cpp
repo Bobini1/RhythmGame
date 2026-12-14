@@ -32,7 +32,7 @@ struct Catalog
 
     Catalog()
     {
-        if (!QCoreApplication::instance()) {
+        if (QCoreApplication::instance() == nullptr) {
             static int argc = 1;
             static char name[] = "Database.test";
             static char* argv[] = { name, nullptr };
@@ -57,8 +57,9 @@ void
 deleteCharts(const QVariantList& charts)
 {
     for (const auto& chart : charts) {
-        if (chart.canConvert<charts::ChartData*>())
+        if (chart.canConvert<charts::ChartData*>()) {
             delete chart.value<charts::ChartData*>();
+        }
     }
 }
 
@@ -354,8 +355,9 @@ TEST_CASE(
     scanner.scanDirectory(
       support::qStringToPath(catalog.directory.path()),
       [&](const QString& scanned) {
-          if (scanned == path)
+          if (scanned == path) {
               QFile::remove(path);
+          }
       },
       &stop);
     CHECK(catalog.database.createStatement("SELECT title FROM charts")
@@ -414,10 +416,11 @@ struct LegacyBpms
 QDataStream&
 operator<<(QDataStream& stream, const LegacyBpms& changes)
 {
-    stream << quint32(changes.values.size());
-    for (const auto& change : changes.values)
-        stream << qint64(change.time.timestamp) << change.time.position
-               << change.bpm << change.scroll;
+    stream << static_cast<quint32>(changes.values.size());
+    for (const auto& change : changes.values) {
+        stream << static_cast<qint64>(change.time.timestamp)
+               << change.time.position << change.bpm << change.scroll;
+    }
     return stream;
 }
 }

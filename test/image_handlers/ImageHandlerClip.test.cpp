@@ -10,19 +10,6 @@
 
 namespace {
 
-const QByteArray ddsFixture = QByteArray::fromBase64(
-  "RERTIHwAAAAHEAoABAAAAAQAAAAQAAAAAAAAAAMAAABJTUFHRU1BR0lDSwAAAAAAAAAA"
-  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFhUNQAAAAAAAAAAAAAAAAAA"
-  "AAAAAAAACBBAAAAAAAAAAAAAAAAAAAAAAAAABf//////////APj19QoKAAU/8AMAAADb"
-  "viS5raKqqgAFBwAAAAAA+98KUquqqqo=");
-
-const QByteArray tgaFixture = QByteArray::fromBase64(
-  "AAACAAAAAAAAAAAABAAEACAoAAD//wAA//8A/wD/AP8A/wAA//8AAP//AP8A/wD/AP//"
-  "AAD//wAA/////////////wAA//8AAP///////////w==");
-
-const QByteArray cimFixture =
-  QByteArray::fromBase64("eJxjYGBgYYDi/wwM/0EYBtH5UC4coPMBZ1wn5Q==");
-
 template<typename Handler>
 QImage
 readFixture(const QByteArray& fixture,
@@ -72,15 +59,22 @@ checkClipOptions(const QByteArray& fixture)
 
 TEST_CASE("DDS decoder honors source clip rectangles", "[image][dds][lr2]")
 {
-    checkClipOptions<DdsHandler>(ddsFixture);
+    checkClipOptions<DdsHandler>(QByteArray::fromBase64(
+      "RERTIHwAAAAHEAoABAAAAAQAAAAQAAAAAAAAAAMAAABJTUFHRU1BR0lDSwAAAAAAAAAA"
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFhUNQAAAAAAAAAAAAAAAAAA"
+      "AAAAAAAACBBAAAAAAAAAAAAAAAAAAAAAAAAABf//////////APj19QoKAAU/8AMAAADb"
+      "viS5raKqqgAFBwAAAAAA+98KUquqqqo="));
 }
 
 TEST_CASE("TGA decoder honors source clip rectangles", "[image][tga][lr2]")
 {
-    checkClipOptions<TgaHandler>(tgaFixture);
+    checkClipOptions<TgaHandler>(QByteArray::fromBase64(
+      "AAACAAAAAAAAAAAABAAEACAoAAD//wAA//8A/wD/AP8A/wAA//8AAP//AP8A/wD/AP//"
+      "AAD//wAA/////////////wAA//8AAP///////////w=="));
 }
 
 TEST_CASE("CIM decoder honors source clip rectangles", "[image][cim][lr2]")
 {
-    checkClipOptions<CimHandler>(cimFixture);
+    checkClipOptions<CimHandler>(
+      QByteArray::fromBase64("eJxjYGBgYYDi/wwM/0EYBtH5UC4coPMBZ1wn5Q=="));
 }

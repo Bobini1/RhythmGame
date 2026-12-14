@@ -133,8 +133,9 @@ class PendingReply final : public QObject
     template<typename T>
     friend class PendingReplySource;
 
-    explicit PendingReply(std::shared_ptr<detail::PendingReplyState> state,
-                          QObject* parent);
+    explicit PendingReply(
+      std::shared_ptr<detail::PendingReplyState> initialState,
+      QObject* parent);
     bool settle(bool success, QVariant value, bool requestCancellation);
     bool settleOwned(QVariant value, std::unique_ptr<QObject> object);
     void retainOwnedResult() const;
@@ -215,13 +216,15 @@ class PendingReplySource
     {
         detail::assertApplicationThread();
         auto* pendingReply = state->reply;
-        if (!pendingReply)
+        if (pendingReply == nullptr) {
             return false;
-        if constexpr (std::is_same_v<std::remove_cv_t<T>, QVariant>)
+        }
+        if constexpr (std::is_same_v<std::remove_cv_t<T>, QVariant>) {
             return pendingReply->settle(true, value, false);
-        else
+        } else {
             return pendingReply->settle(
               true, QVariant::fromValue(value), false);
+        }
     }
 
     /** Transfers an independent QObject result. A QML caller can retain either
@@ -236,8 +239,9 @@ class PendingReplySource
     {
         detail::assertApplicationThread();
         auto* pendingReply = state->reply;
-        if (!pendingReply)
+        if (!pendingReply) {
             return false;
+        }
         auto value = QVariant::fromValue(object.get());
         return pendingReply->settleOwned(std::move(value), std::move(object));
     }
@@ -253,7 +257,8 @@ class PendingReplySource
     {
         detail::assertApplicationThread();
         auto* pendingReply = state->reply;
-        return pendingReply && pendingReply->settle(false, QVariant{}, false);
+        return (pendingReply != nullptr) &&
+               pendingReply->settle(false, QVariant{}, false);
     }
 
     /**
@@ -283,12 +288,14 @@ class PendingReplySource
     {
         detail::assertApplicationThread();
         if (state->stopSource.stop_requested()) {
-            if (handler)
+            if (handler) {
                 handler();
+            }
             return;
         }
-        if (!state->reply || state->reply->isResultAvailable())
+        if ((state->reply == nullptr) || state->reply->isResultAvailable()) {
             return;
+        }
         state->cancellationHandler = std::move(handler);
     }
 

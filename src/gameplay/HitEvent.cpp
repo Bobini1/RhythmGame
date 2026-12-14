@@ -30,20 +30,20 @@ HitEvent::getColumn() const -> int
 {
     return column;
 }
-HitEvent::HitEvent(int column,
-                   std::optional<input::BmsKey> key,
-                   std::optional<int> noteIndex,
-                   DeltaTime offsetFromStart,
-                   std::optional<BmsPoints> points,
-                   Action action,
-                   bool noteRemoved)
-  : offsetFromStart(offsetFromStart)
-  , points(points)
-  , noteIndex(noteIndex)
-  , column(column)
-  , key(key)
-  , action(action)
-  , noteRemoved(noteRemoved)
+HitEvent::HitEvent(int initialColumn,
+                   std::optional<input::BmsKey> keyArg,
+                   std::optional<int> initialNoteIndex,
+                   DeltaTime initialOffsetFromStart,
+                   std::optional<BmsPoints> initialPoints,
+                   Action initialAction,
+                   bool initialNoteRemoved)
+  : offsetFromStart(initialOffsetFromStart)
+  , points(initialPoints)
+  , noteIndex(initialNoteIndex)
+  , column(initialColumn)
+  , key(keyArg)
+  , action(initialAction)
+  , noteRemoved(initialNoteRemoved)
 {
 }
 auto
@@ -103,13 +103,13 @@ operator<<(QDataStream& stream, const HitEvent& tap) -> QDataStream&
 auto
 operator>>(QDataStream& stream, HitEvent& tap) -> QDataStream&
 {
-    qint64 offsetFromStart;
+    qint64 offsetFromStart{};
     QVariant points;
-    int column;
-    int key;
-    int noteIndex;
-    HitEvent::Action action;
-    bool noteRemoved;
+    int column{};
+    int key{};
+    int noteIndex{};
+    HitEvent::Action action{};
+    bool noteRemoved{};
     stream >> offsetFromStart >> points >> column >> key >> noteIndex >>
       action >> noteRemoved;
     tap.offsetFromStart = offsetFromStart;

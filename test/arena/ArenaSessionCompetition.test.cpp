@@ -199,7 +199,7 @@ gaugeInfo() -> scores::BmsGaugeInfo
 }
 
 auto
-makeScore(QString guid = QStringLiteral("arena-score-guid"))
+makeScore(const QString& guid = QStringLiteral("arena-score-guid"))
   -> std::unique_ptr<scores::BmsScore>
 {
     auto result =
@@ -235,10 +235,10 @@ makeScore(QString guid = QStringLiteral("arena-score-guid"))
 }
 
 auto
-compact(QJsonObject value) -> QString
+compact(const QJsonObject& value) -> QString
 {
     return QString::fromUtf8(
-      QJsonDocument(std::move(value)).toJson(QJsonDocument::Compact));
+      QJsonDocument(value).toJson(QJsonDocument::Compact));
 }
 
 auto
@@ -957,8 +957,7 @@ TEST_CASE("ArenaSessionCompetition: negotiates competition and permits one "
         data.insert(QStringLiteral("round"), round);
         loading.insert(QStringLiteral("data"), data);
         fixture.transport.injectText(
-          fixture.transport.connectCalls.back().generation,
-          compact(std::move(loading)));
+          fixture.transport.connectCalls.back().generation, compact(loading));
 
         CHECK(fixture.session.getState() == arena::ArenaSession::State::Error);
         CHECK(fixture.session.getErrorCode() ==
@@ -1062,8 +1061,9 @@ TEST_CASE("ArenaSessionCompetition: reconnect preserves presentation readiness",
                      &arena::ArenaSession::preparedGameplayChanged,
                      &observer,
                      [&](auto* value) {
-                         if (value)
+                         if (value) {
                              ++presentations;
+                         }
                      });
     fixture.loadRound(runner.runner.get(), false, false);
 
@@ -1246,7 +1246,7 @@ TEST_CASE("ArenaSessionCompetition: samples at anchored 200 ms cadence and "
             return std::unexpected(
               arena::ArenaGameplayCaptureFailure::InvalidNumber);
         }
-        return telemetryValue(sequence, calls * 10);
+        return telemetryValue(sequence, calls * 10LL);
     };
     fixture.loadRound(runner.runner.get(), true);
     fixture.startRound();
@@ -1305,7 +1305,7 @@ TEST_CASE("ArenaSessionCompetition: coalesces disconnected telemetry and "
     fixture.gameplaySource.sampleHandler = [](quint32 sequence) {
         return std::expected<arena::TelemetrySnapshot,
                              arena::ArenaGameplayCaptureFailure>{
-            telemetryValue(sequence, sequence * 10)
+            telemetryValue(sequence, sequence * 10LL)
         };
     };
     fixture.loadRound(runner.runner.get());

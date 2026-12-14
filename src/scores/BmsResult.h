@@ -111,8 +111,8 @@ class BmsResult final : public QObject
     Q_PROPERTY(int64_t length READ getLength NOTIFY changed)
     /**
      * @brief The unique identifier for the score.
-     * @details This GUID is generated when the gameplay::BmsLiveScore instance is
-     * created and can be used to uniquely identify the score instance.
+     * @details This GUID is generated when the gameplay::BmsLiveScore instance
+     * is created and can be used to uniquely identify the score instance.
      */
     Q_PROPERTY(QString guid READ getGuid CONSTANT)
     /**
@@ -157,8 +157,7 @@ class BmsResult final : public QObject
      * gameplay.
      * @see profiles::DpOptions
      */
-    Q_PROPERTY(
-      profiles::DpOptions dpOptions READ getDpOptions NOTIFY changed)
+    Q_PROPERTY(profiles::DpOptions dpOptions READ getDpOptions NOTIFY changed)
     /**
      * @brief The keymode of the chart.
      * @details Can be different from the keymode of chartData when
@@ -211,8 +210,8 @@ class BmsResult final : public QObject
     int bssCount;
     int mineCount;
     QString clearType;
-    QList<int> judgementCounts =
-      QList<int>(magic_enum::enum_count<gameplay::Judgement>());
+    QList<int> judgementCounts = QList<int>(
+      static_cast<qsizetype>(magic_enum::enum_count<gameplay::Judgement>()));
     QList<qint64> randomSequence;
     QString guid;
     QString sha256;
@@ -234,64 +233,63 @@ class BmsResult final : public QObject
   public:
     struct DTO
     {
-        double maxPoints;
-        int maxHits;
-        int normalNoteCount;
-        int scratchCount;
-        int lnCount;
-        int bssCount;
-        int mineCount;
+        double maxPoints{};
+        int maxHits{};
+        int normalNoteCount{};
+        int scratchCount{};
+        int lnCount{};
+        int bssCount{};
+        int mineCount{};
         std::string clearType;
-        double points;
-        int maxCombo;
-        int poorCount;
-        int emptyPoorCount;
-        int badCount;
-        int goodCount;
-        int greatCount;
-        int perfectCount;
-        int mineHits;
+        double points{};
+        int maxCombo{};
+        int poorCount{};
+        int emptyPoorCount{};
+        int badCount{};
+        int goodCount{};
+        int greatCount{};
+        int perfectCount{};
+        int mineHits{};
         std::string guid;
         std::string sha256;
         std::string md5;
-        int64_t unixTimestamp;
-        int64_t length;
+        int64_t unixTimestamp{};
+        int64_t length{};
         std::string randomSequence;
-        int64_t randomSeed;
-        int noteOrderAlgorithm;
-        int noteOrderAlgorithmP2;
-        int dpOptions;
-        int keymode;
-        int64_t gameVersion;
+        int64_t randomSeed{};
+        int noteOrderAlgorithm{};
+        int noteOrderAlgorithmP2{};
+        int dpOptions{};
+        int keymode{};
+        int64_t gameVersion{};
         std::string owner;
     };
-    explicit BmsResult(
-      double maxPoints,
-      int maxHits,
-      int normalNoteCount,
-      int scratchCount,
-      int lnCount,
-      int bssCount,
-      int mineCount,
-      QString clearType,
-      QList<int> judgementCounts,
-      int mineHits,
-      double points,
-      int maxCombo,
-      int64_t unixTimestamp,
-      int64_t length,
-      QList<qint64> randomSequence,
-      uint64_t randomSeed,
-      profiles::NoteOrderAlgorithm noteOrderAlgorithm,
-      profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
-      profiles::DpOptions dpOptions,
-      charts::ChartData::Keymode keymode,
-      QString guid,
-      QString sha256,
-      QString md5,
-      uint64_t gameVersion = support::currentVersion,
-      QString owner = QStringLiteral(""),
-      QObject* parent = nullptr);
+    explicit BmsResult(double initialMaxPoints,
+                       int initialMaxHits,
+                       int initialNormalNoteCount,
+                       int initialScratchCount,
+                       int initialLnCount,
+                       int initialBssCount,
+                       int initialMineCount,
+                       QString initialClearType,
+                       QList<int> initialJudgementCounts,
+                       int initialMineHits,
+                       double initialPoints,
+                       int initialMaxCombo,
+                       int64_t initialUnixTimestamp,
+                       int64_t initialLength,
+                       QList<qint64> initialRandomSequence,
+                       uint64_t initialRandomSeed,
+                       profiles::NoteOrderAlgorithm initialNoteOrderAlgorithm,
+                       profiles::NoteOrderAlgorithm initialNoteOrderAlgorithmP2,
+                       profiles::DpOptions initialDpOptions,
+                       charts::ChartData::Keymode initialKeymode,
+                       QString initialGuid,
+                       QString initialSha256,
+                       QString initialMd5,
+                       uint64_t initialGameVersion = support::currentVersion,
+                       QString ownerArg = QStringLiteral(""),
+                       QObject* parent = nullptr);
 
     auto getMaxPoints() const -> double;
     auto getMaxHits() const -> int;
@@ -313,8 +311,7 @@ class BmsResult final : public QObject
     auto getMd5() const -> QString;
     auto getRandomSeed() const -> uint64_t;
     auto getNoteOrderAlgorithm() const -> profiles::NoteOrderAlgorithm;
-    auto getNoteOrderAlgorithmP2() const
-      -> profiles::NoteOrderAlgorithm;
+    auto getNoteOrderAlgorithmP2() const -> profiles::NoteOrderAlgorithm;
     auto getDpOptions() const -> profiles::DpOptions;
     auto getKeymode() const -> charts::ChartData::Keymode;
     auto getPermutation() const -> const QList<int>&;

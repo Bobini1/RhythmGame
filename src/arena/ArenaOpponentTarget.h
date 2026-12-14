@@ -36,12 +36,12 @@ class ArenaOpponentTarget : public QObject
     void changed();
 
   private:
-    QString m_memberId{};
-    QString m_displayName{};
-    qint64 m_exScore{};
-    bool m_finished{};
-    QString m_roundId{};
-    qint64 m_revision{};
+    QString currentMemberId{};
+    QString currentDisplayName{};
+    qint64 currentExScore{};
+    bool currentFinished{};
+    QString roundId{};
+    qint64 revision{};
 };
 
 } // namespace arena

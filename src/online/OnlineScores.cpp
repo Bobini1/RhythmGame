@@ -30,8 +30,8 @@ namespace {
 class BmsScoreDelivery
 {
   public:
-    explicit BmsScoreDelivery(std::unique_ptr<scores::BmsScore> score)
-      : score(std::move(score))
+    explicit BmsScoreDelivery(std::unique_ptr<scores::BmsScore> initialScore)
+      : score(std::move(initialScore))
     {
         this->score->moveToThread(nullptr);
         if (this->score->thread() != nullptr) {
@@ -73,15 +73,18 @@ OnlineScores::~OnlineScores()
       findChildren<support::PendingReply*>(Qt::FindDirectChildrenOnly);
     auto replies = QList<QPointer<support::PendingReply>>{};
     replies.reserve(replyChildren.size());
-    for (auto* reply : replyChildren)
+    for (auto* reply : replyChildren) {
         replies.append(reply);
+    }
 
     for (const auto& reply : replies) {
-        if (!reply)
+        if (!reply) {
             continue;
+        }
         reply->cancel();
-        if (reply)
+        if (reply) {
             reply->setParent(this);
+        }
     }
     threadPool.clear();
     threadPool.waitForDone();
@@ -109,8 +112,9 @@ OnlineScores::resolveTachiChartId(const QString& md5) const
                 md5,
                 attemptIndex,
                 weakTryNext]() {
-        if (!handle || !manager)
+        if (!handle || !manager) {
             return;
+        }
 
         const auto idx = *attemptIndex;
         if (idx >= games.size()) {
@@ -136,12 +140,14 @@ OnlineScores::resolveTachiChartId(const QString& md5) const
         Q_ASSERT(nextAttempt);
 
         connect(handle, &TachiResolveHandle::cancel, reply, [reply] {
-            if (reply->isRunning())
+            if (reply->isRunning()) {
                 reply->abort();
+            }
         });
         connect(handle, &QObject::destroyed, reply, [reply] {
-            if (reply->isRunning())
+            if (reply->isRunning()) {
                 reply->abort();
+            }
             reply->deleteLater();
         });
 
@@ -155,11 +161,13 @@ OnlineScores::resolveTachiChartId(const QString& md5) const
            tryNext = std::move(nextAttempt)]() mutable {
               reply->deleteLater();
 
-              if (reply->error() == QNetworkReply::OperationCanceledError)
+              if (reply->error() == QNetworkReply::OperationCanceledError) {
                   return; // handle stays alive; caller decides cleanup
+              }
 
-              if (!handle)
+              if (!handle) {
                   return;
+              }
 
               if (reply->error() != QNetworkReply::NoError) {
                   ++(*attemptIndex);
@@ -252,8 +260,9 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
     QNetworkReply* networkReply = networkManager->get(req);
     source.setCancellationHandler(
       [reply = QPointer<QNetworkReply>(networkReply)] {
-          if (reply)
-              reply->abort();
+          if (auto* pending = reply.data()) {
+              pending->abort();
+          }
       });
     connect(
       networkReply,
@@ -276,23 +285,25 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
           auto data = networkReply->readAll();
           networkReply->deleteLater();
           source.setCancellationHandler({});
-          auto parserDeliveryQueuedHook = this->parserDeliveryQueuedHook;
+          auto localParserDeliveryQueuedHook = this->parserDeliveryQueuedHook;
 
           // Parse and construct BmsScore objects on the thread pool to
           // avoid blocking the main thread.
           threadPool.start([source,
                             guid,
                             data = std::move(data),
-                            parserDeliveryQueuedHook =
-                              std::move(parserDeliveryQueuedHook)]() mutable {
+                            parserDeliveryQueuedHook = std::move(
+                              localParserDeliveryQueuedHook)]() mutable {
               const auto stopToken = source.stopToken();
-              if (stopToken.stop_requested())
+              if (stopToken.stop_requested()) {
                   return;
+              }
 
               try {
                   auto score = scores::BmsScore::fromRemoteJson(data, guid);
-                  if (stopToken.stop_requested())
+                  if (stopToken.stop_requested()) {
                       return;
+                  }
                   score->setSubmissionState(
                     scores::BmsScore::SubmissionState::Submitted);
                   auto delivery =
@@ -303,8 +314,9 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
                     QMetaObject::invokeMethod(
                       application,
                       [source, delivery]() mutable {
-                          if (source.stopToken().stop_requested())
+                          if (source.stopToken().stop_requested()) {
                               return;
+                          }
 
                           auto* currentApplication =
                             QCoreApplication::instance();
@@ -322,8 +334,9 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
                           (void)source.succeed(delivery->take());
                       },
                       Qt::QueuedConnection);
-                  if (queued && parserDeliveryQueuedHook)
+                  if (queued && parserDeliveryQueuedHook) {
                       parserDeliveryQueuedHook();
+                  }
                   if (!queued && !stopToken.stop_requested()) {
                       spdlog::error("Error parsing getScoreByGuid response: "
                                     "failed to queue parsed score");
@@ -354,9 +367,9 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
     return operation;
 }
 auto
-OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
+OnlineScores::getRankingEntryAtTimestamp(const QString& webApiUrl,
                                          qint64 userId,
-                                         QString md5,
+                                         const QString& md5,
                                          qint64 timestamp,
                                          OnlineRankingModel::Provider provider)
   -> support::PendingReply*
@@ -388,8 +401,9 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
             QNetworkReply* networkReply = networkManager->get(request);
             source.setCancellationHandler(
               [reply = QPointer<QNetworkReply>(networkReply)] {
-                  if (reply)
-                      reply->abort();
+                  if (auto* pending = reply.data()) {
+                      pending->abort();
+                  }
               });
 
             connect(
@@ -429,13 +443,15 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
                   }
 
                   for (const auto& item : doc.array()) {
-                      if (!item.isObject())
+                      if (!item.isObject()) {
                           continue;
+                      }
                       const auto obj = item.toObject();
 
                       auto entry = rhythmGameRankingEntryFromJson(obj);
-                      if (entry.userId != userId)
+                      if (entry.userId != userId) {
                           continue;
+                      }
 
                       (void)source.succeed(
                         QVariant::fromValue(std::move(entry)));
@@ -458,8 +474,9 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
             handle->setParent(this);
             source.setCancellationHandler(
               [handle = QPointer<TachiResolveHandle>(handle)] {
-                  if (!handle)
+                  if (!handle) {
                       return;
+                  }
                   emit handle->cancel();
                   handle->deleteLater();
               });
@@ -554,13 +571,15 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
                         int scoreCount = 0;
 
                         for (const auto& sv : scoresArr) {
-                            if (!sv.isObject())
+                            if (!sv.isObject()) {
                                 continue;
+                            }
                             const auto s = sv.toObject();
 
                             const qint64 ta = s["timeAchieved"].toInteger();
-                            if (ta > timestampMs)
+                            if (ta > timestampMs) {
                                 continue;
+                            }
 
                             ++scoreCount;
                             anyScore = true;
@@ -621,11 +640,14 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
                           online::convertTachiClearType(bestLamp.lamp);
                         if (bestClearType == "FC") {
                             for (const auto& sv : scoresArr) {
-                                if (!sv.isObject())
+                                if (!sv.isObject()) {
                                     continue;
+                                }
                                 const auto s = sv.toObject();
-                                if (s["scoreID"].toString() != bestLamp.scoreId)
+                                if (s["scoreID"].toString() !=
+                                    bestLamp.scoreId) {
                                     continue;
+                                }
                                 const auto judg = s["scoreData"]
                                                     .toObject()["judgements"]
                                                     .toObject();
@@ -678,8 +700,9 @@ OnlineScores::getRankingEntryAtTimestamp(QString webApiUrl,
                     });
                   source.setCancellationHandler(
                     [reply = QPointer<QNetworkReply>(scoresReply)] {
-                        if (reply)
-                            reply->abort();
+                        if (auto* pending = reply.data()) {
+                            pending->abort();
+                        }
                     });
               });
 

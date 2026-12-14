@@ -51,9 +51,9 @@ QtWebSocketArenaTransport::~QtWebSocketArenaTransport()
 void
 QtWebSocketArenaTransport::retireCurrent()
 {
-    const auto socket = m_socket;
-    m_socket.clear();
-    m_generation = InvalidGeneration;
+    const auto socket = socketValue;
+    socketValue.clear();
+    generationValue = InvalidGeneration;
     if (!socket) {
         return;
     }
@@ -70,8 +70,8 @@ QtWebSocketArenaTransport::connectTo(Generation generation, const QUrl& url)
     retireCurrent();
     auto* socket =
       new QWebSocket(QString{}, QWebSocketProtocol::VersionLatest, this);
-    m_socket = socket;
-    m_generation = generation;
+    socketValue = socket;
+    generationValue = generation;
     socket->setMaxAllowedIncomingFrameSize(
       static_cast<quint64>(MaxServerMessageBytes));
     socket->setMaxAllowedIncomingMessageSize(
@@ -126,34 +126,34 @@ void
 QtWebSocketArenaTransport::sendText(Generation generation,
                                     const QString& message)
 {
-    if (generation != m_generation || generation == InvalidGeneration ||
-        !m_socket) {
+    if (generation != generationValue || generation == InvalidGeneration ||
+        !socketValue) {
         return;
     }
-    m_socket->sendTextMessage(message);
+    socketValue->sendTextMessage(message);
 }
 
 void
 QtWebSocketArenaTransport::sendBinary(Generation generation,
                                       const QByteArray& bytes)
 {
-    if (generation != m_generation || generation == InvalidGeneration ||
-        !m_socket) {
+    if (generation != generationValue || generation == InvalidGeneration ||
+        !socketValue) {
         return;
     }
-    m_socket->sendBinaryMessage(bytes);
+    socketValue->sendBinaryMessage(bytes);
 }
 
 void
 QtWebSocketArenaTransport::close(Generation generation)
 {
-    if (generation != m_generation || generation == InvalidGeneration ||
-        !m_socket) {
+    if (generation != generationValue || generation == InvalidGeneration ||
+        !socketValue) {
         return;
     }
-    const auto socket = m_socket;
-    m_socket.clear();
-    m_generation = InvalidGeneration;
+    const auto socket = socketValue;
+    socketValue.clear();
+    generationValue = InvalidGeneration;
     socket->close();
     socket->deleteLater();
 }

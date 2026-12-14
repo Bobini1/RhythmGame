@@ -47,7 +47,7 @@ QmlUtilsAttached::folderName(const QString& path) const -> QString
 void
 QmlUtilsAttached::adopt(QObject* object) const
 {
-    if (object) {
+    if (object != nullptr) {
         object->setParent(parent());
     }
 }

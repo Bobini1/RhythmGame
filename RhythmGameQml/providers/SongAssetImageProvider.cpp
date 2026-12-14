@@ -20,12 +20,12 @@ class SongAssetImageResponse final
   , public QRunnable
 {
   public:
-    SongAssetImageResponse(library::SongAssetStore* store,
-                           QString id,
-                           QSize requestedSize)
-      : store(store)
-      , id(std::move(id))
-      , requestedSize(requestedSize)
+    SongAssetImageResponse(library::SongAssetStore* initialStore,
+                           QString idArg,
+                           QSize initialRequestedSize)
+      : store(initialStore)
+      , id(std::move(idArg))
+      , requestedSize(initialRequestedSize)
     {
         setAutoDelete(false);
     }
@@ -95,8 +95,9 @@ class SongAssetImageResponse final
 
 } // namespace
 
-SongAssetImageProvider::SongAssetImageProvider(library::SongAssetStore* store)
-  : store(store)
+SongAssetImageProvider::SongAssetImageProvider(
+  library::SongAssetStore* initialStore)
+  : store(initialStore)
 {
     threadPool.setMaxThreadCount(1);
 }

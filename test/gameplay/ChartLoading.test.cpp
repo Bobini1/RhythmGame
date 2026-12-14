@@ -1,3 +1,4 @@
+#include <cstring>
 #include "gameplay/ChartFactory.h"
 #include "library/SongAssetStore.h"
 #include "db/DefineDb.h"
@@ -27,17 +28,11 @@
 #include <QTest>
 #include <atomic>
 
-namespace gameplay {
-auto
-loadBmpVideo(const std::filesystem::path& path, std::stop_token stop)
-  -> std::unique_ptr<QMediaPlayer>;
-}
-
 namespace {
 void
 ensureApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "ChartLoading.test";
         static char* argv[] = { name, nullptr };
@@ -111,10 +106,11 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     const auto restore = qScopeGuard([&] {
         QSettings().clear();
         QCoreApplication::setOrganizationName(organization);
-        if (previous.isNull())
+        if (previous.isNull()) {
             qunsetenv("RHYTHMGAME_AUDIO_BACKEND");
-        else
+        } else {
             qputenv("RHYTHMGAME_AUDIO_BACKEND", previous);
+        }
     });
 
     ma_backend enabled[MA_BACKEND_COUNT]{};
@@ -122,11 +118,14 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     REQUIRE(ma_get_enabled_backends(enabled, MA_BACKEND_COUNT, &count) ==
             MA_SUCCESS);
     std::vector<ma_backend> physical;
-    for (size_t i = 0; i < count; ++i)
-        if (enabled[i] != ma_backend_null && enabled[i] != ma_backend_custom)
+    for (size_t i = 0; i < count; ++i) {
+        if (enabled[i] != ma_backend_null && enabled[i] != ma_backend_custom) {
             physical.push_back(enabled[i]);
-    if (physical.empty())
+        }
+    }
+    if (physical.empty()) {
         SKIP("No physical audio backend compiled in");
+    }
     const auto preferred = physical.back();
     const auto name = QString::fromUtf8(ma_get_backend_name(preferred));
     const auto key = "audio/" + name + "/device";
@@ -134,7 +133,8 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     settings.setValue("audio/backend", name);
     settings.setValue(key, "Headphones");
 
-    // Use real miniaudio callbacks and clocks without needing host hardware.
+    // Use real miniaudio callbacks and clocks without needing host
+    // hardware.
     std::atomic_bool available = false;
     std::atomic_int attempts = 0;
     struct Device
@@ -154,8 +154,9 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
         constexpr auto silent = ma_backend_null;
         if (*backend != silent) {
             ++attempts;
-            if (*backend != preferred && !allowOthers)
+            if (*backend != preferred && !allowOthers) {
                 return MA_NO_DEVICE;
+            }
         }
         auto result = ma_context_init(&silent, 1, config, context);
         if (result == MA_SUCCESS && *backend == preferred) {
@@ -164,12 +165,15 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
               [](ma_context* ctx,
                  ma_enum_devices_callback_proc callback,
                  void* data) {
-                  ma_device_info speakers{ .name = "Speakers",
-                                           .isDefault = MA_TRUE };
+                  ma_device_info speakers{};
+                  std::memcpy(speakers.name, "Speakers", sizeof("Speakers"));
+                  speakers.isDefault = MA_TRUE;
                   speakers.id.nullbackend = 1;
                   if (callback(ctx, ma_device_type_playback, &speakers, data) &&
                       static_cast<Device*>(ctx->pUserData)->connected) {
-                      ma_device_info headphones{ .name = "Headphones" };
+                      ma_device_info headphones{};
+                      std::memcpy(
+                        headphones.name, "Headphones", sizeof("Headphones"));
                       callback(ctx, ma_device_type_playback, &headphones, data);
                   }
                   return MA_SUCCESS;
@@ -192,16 +196,17 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
                         static_cast<Device*>(device->pContext->pUserData);
                       if (cfg->playback.pDeviceID) {
                           ++state->namedAttempts;
-                          if (state->rejectNamed)
+                          if (state->rejectNamed) {
                               return MA_NO_DEVICE;
+                          }
                       }
                       if (state->stallFirst && !state->opened) {
                           device->onData = [](ma_device* output,
                                               void* frames,
                                               const void*,
-                                              ma_uint32 count) {
+                                              ma_uint32 newCount) {
                               ma_silence_pcm_frames(frames,
-                                                    count,
+                                                    newCount,
                                                     ma_format_f32,
                                                     output->playback.channels);
                           };
@@ -232,8 +237,9 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
     }
     SECTION("A working lower priority backend wins over silent playback")
     {
-        if (physical.size() < 2)
+        if (physical.size() < 2) {
             SKIP("Only one physical backend compiled in");
+        }
         allowOthers = true;
         auto audio = audio::AudioEngineTest::create(init);
         CHECK(audio.getBackend() == ma_get_backend_name(physical.front()));
@@ -368,12 +374,13 @@ TEST_CASE("Audio selection keeps preferences and recovers during a chart",
         auto audio = audio::AudioEngineTest::create(init);
         REQUIRE(audio.getBackend() == "Null");
         auto* mixer = audio.getEngine();
-        const auto config = ma_waveform_config_init(ma_format_f32,
-                                                    2,
-                                                    audio.getSampleRate(),
-                                                    ma_waveform_type_sine,
-                                                    0,
-                                                    440);
+        const auto config =
+          ma_waveform_config_init(ma_format_f32,
+                                  2,
+                                  static_cast<ma_uint32>(audio.getSampleRate()),
+                                  ma_waveform_type_sine,
+                                  0,
+                                  440);
         ma_waveform wave{};
         REQUIRE(ma_waveform_init(&config, &wave) == MA_SUCCESS);
         const auto freeWave = qScopeGuard([&] { ma_waveform_uninit(&wave); });
@@ -501,7 +508,8 @@ TEST_CASE("Cancelling chart loading does not wait for GUI callbacks",
                               playerData(),
                               std::nullopt,
                               2.0);
-        // Allow the worker to queue video setup without dispatching GUI events.
+        // Allow the worker to queue video setup without dispatching GUI
+        // events.
         QThread::msleep(50);
         runner.reset();
     }
@@ -525,7 +533,8 @@ TEST_CASE("Video BGA loading accepts cancellation during media setup",
       support::qStringToPath(directory.filePath("missing.mp4")),
       stop.get_token());
     CHECK_FALSE(video);
-    // FFmpeg loads asynchronously, so the timer fires in the media wait loop.
+    // FFmpeg loads asynchronously, so the timer fires in the media wait
+    // loop.
     CHECK(stop.stop_requested());
 }
 
@@ -572,7 +581,7 @@ TEST_CASE("Replay remains valid after its source score is destroyed",
     CHECK(player->getReplayedScore()->getSubmissionState() ==
           scores::BmsScore::SubmissionState::Submitted);
     player->update(std::chrono::seconds(2), false);
-    CHECK(player->getScore()->getReplayData()->getHitEvents().size() > 0);
+    CHECK(!player->getScore()->getReplayData()->getHitEvents().empty());
 }
 
 TEST_CASE("Course replay owns the scores for stages loaded later",
@@ -807,8 +816,9 @@ TEST_CASE("Chart metadata lookup accepts MD5 and SHA256 identifiers together",
     const auto results = loader.loadChartDataFromDb(
       { md5.toLower(), "SHA256/" + sha.toLower(), "missing" });
     const auto cleanup = qScopeGuard([&] {
-        for (const auto& result : results)
+        for (const auto& result : results) {
             delete result.value<charts::ChartData*>();
+        }
     });
     REQUIRE(results.size() == 2);
     CHECK(results.value(md5).value<charts::ChartData*>()->getSha256() == sha);
@@ -844,8 +854,8 @@ TEST_CASE("PMS maps nine buttons without a scratch, including sparse charts",
     auto& lanes = chart.notesData.notes;
     for (int i = 0; i < 9; ++i) {
         auto col = i < 7 ? i : i + 1;
-        REQUIRE_FALSE(lanes[col].empty());
-        CHECK(lanes[col].front().sound == i + 1);
+        REQUIRE_FALSE(lanes[static_cast<std::size_t>(col)].empty());
+        CHECK(lanes[static_cast<std::size_t>(col)].front().sound == i + 1);
     }
     CHECK(lanes[5].size() == 2);
     auto mirror = gameplay::shufflePopn(
@@ -871,7 +881,8 @@ TEST_CASE("PMS tap and release boundaries match beatoraja at every BMS rank",
     using namespace gameplay;
     using namespace std::chrono_literals;
     using rules::HitRules;
-    // JudgeProperty.PMS.getJudgeWindow at 100% window rates, in microseconds.
+    // JudgeProperty.PMS.getJudgeWindow at 100% window rates, in
+    // microseconds.
     struct Windows
     {
         int great, good, endGreat, endGood;
@@ -932,7 +943,7 @@ TEST_CASE("PMS tap and release boundaries match beatoraja at every BMS rank",
 TEST_CASE("PMS uses the last valid rank tag and scales DEFEXRANK from Normal",
           "[pms]")
 {
-    const auto load = [](std::string tags, const char* path = "a.pms") {
+    const auto load = [](const std::string& tags, const char* path = "a.pms") {
         return charts::ChartDataFactory{}.loadChartData(
           "#BPM 120\n" + tags + "\n#00111:01\n", path, [](auto) { return 1; });
     };
@@ -963,7 +974,7 @@ TEST_CASE("PMS uses the last valid rank tag and scales DEFEXRANK from Normal",
 TEST_CASE("Popn BMSON accepts legacy rank indices and direct percentages",
           "[pms]")
 {
-    const auto rank = [](std::string value) {
+    const auto rank = [](const std::string& value) {
         const auto chart = charts::ChartDataFactory{}.loadChartData(
           R"({"version":"1.0.0","info":{"mode_hint":"popn-9k","judge_rank":)" +
             value +
@@ -1018,12 +1029,20 @@ TEST_CASE("OpenLR2 mines require a fresh press strictly inside GREAT",
             return judge.press(notes, 0, time, input::BmsKey::Col11, mines)
               .front();
         };
-        CHECK_FALSE(press(1s - great[rank]).getPointsOptional());
-        CHECK(
-          judge.processMines(mines, 0, 1s - great[rank], true, nullptr, notes)
-            .empty());
-        judge.release(notes, 0, 1s - great[rank] + 1us);
-        const auto hit = press(1s - great[rank] + 2us);
+        CHECK_FALSE(press(1s - great[static_cast<std::size_t>(rank)])
+                      .getPointsOptional());
+        CHECK(judge
+                .processMines(mines,
+                              0,
+                              1s - great[static_cast<std::size_t>(rank)],
+                              true,
+                              nullptr,
+                              notes)
+                .empty());
+        judge.release(
+          notes, 0, 1s - great[static_cast<std::size_t>(rank)] + 1us);
+        const auto hit =
+          press(1s - great[static_cast<std::size_t>(rank)] + 2us);
         CHECK(hit.getJudgement() == int(Judgement::MineHit));
         CHECK(hit.getAction() == HitEvent::Action::Press);
         CHECK_FALSE(notes.front().hit);

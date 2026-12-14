@@ -10,13 +10,18 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2BarInterpolatedState : public QObject {
+class Lr2BarInterpolatedState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2BarBaseStateResolver* baseStateResolver READ baseStateResolver WRITE setBaseStateResolver NOTIFY baseStateResolverChanged)
-    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarBaseStateResolver* baseStateResolver READ
+                 baseStateResolver WRITE setBaseStateResolver NOTIFY
+                   baseStateResolverChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE
+                 setPositionMap NOTIFY positionMapChanged)
     Q_PROPERTY(int row READ row WRITE setRow NOTIFY rowChanged)
-    Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(
+      bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool valid READ isValid NOTIFY stateChanged)
     Q_PROPERTY(qreal x READ x NOTIFY stateChanged)
     Q_PROPERTY(qreal y READ y NOTIFY stateChanged)
@@ -36,7 +41,7 @@ class Lr2BarInterpolatedState : public QObject {
     Q_PROPERTY(qreal op3 READ op3 NOTIFY stateChanged)
     Q_PROPERTY(qreal op4 READ op4 NOTIFY stateChanged)
 
-public:
+  public:
     explicit Lr2BarInterpolatedState(QObject* parent = nullptr);
 
     Lr2BarBaseStateResolver* baseStateResolver() const;
@@ -70,30 +75,32 @@ public:
     qreal op3() const;
     qreal op4() const;
 
-signals:
+  signals:
     void baseStateResolverChanged();
     void positionMapChanged();
     void rowChanged();
     void enabledChanged();
     void stateChanged();
 
-private:
+  private:
     using State = Lr2TimelineStateValue;
 
     static bool sameReal(qreal lhs, qreal rhs);
     static State hiddenState();
     static State visibleState(const State& state);
-    static State interpolate(const State& from, const State& to, qreal progress);
+    static State interpolate(const State& from,
+                             const State& to,
+                             qreal progress);
 
     void updateState();
     bool assignState(const State& state);
 
-    QPointer<Lr2BarPositionMap> m_positionMap;
-    QMetaObject::Connection m_coordinatesConnection;
-    QPointer<Lr2BarBaseStateResolver> m_baseStateResolver;
-    QMetaObject::Connection m_baseStateResolverConnection;
-    State m_state;
-    int m_row = -1;
-    bool m_enabled = true;
+    QPointer<Lr2BarPositionMap> positionMapValue;
+    QMetaObject::Connection coordinatesConnection;
+    QPointer<Lr2BarBaseStateResolver> baseStateResolverValue;
+    QMetaObject::Connection baseStateResolverConnection;
+    State stateValue;
+    int rowValue = -1;
+    bool enabledValue = true;
 };
 } // namespace qml::lr2

@@ -14,43 +14,53 @@
 
 namespace support {
 
-template <typename Mutex>
-class QtSink : public spdlog::sinks::base_sink<Mutex> {
-public:
-    QtSink(QObject *qt_object, std::string meta_method)
-        : qt_object_(qt_object),
-          meta_method_(std::move(meta_method)) {
-        if (!qt_object_) {
+template<typename Mutex>
+class QtSink : public spdlog::sinks::base_sink<Mutex>
+{
+  public:
+    QtSink(QObject* qtObject, std::string metaMethod)
+      : target(qtObject)
+      , method(std::move(metaMethod))
+    {
+        if (target == nullptr) {
             spdlog::throw_spdlog_ex("qt_sink: qt_object is null");
         }
     }
 
-    ~QtSink() override { QtSink::flush_(); }
+    ~QtSink() override = default;
 
-protected:
-    void sink_it_(const spdlog::details::log_msg &msg) override {
+  protected:
+    void sink_it_(const spdlog::details::log_msg& msg) override
+    {
         spdlog::memory_buf_t formatted;
         spdlog::sinks::base_sink<Mutex>::formatter_->format(msg, formatted);
-        const auto str = spdlog::string_view_t(formatted.data(), formatted.size());
+        const auto str =
+          spdlog::string_view_t(formatted.data(), formatted.size());
         QMetaObject::invokeMethod(
-            qt_object_, meta_method_.c_str(), Qt::AutoConnection,
-            Q_ARG(QString, QString::fromUtf8(str.data(), static_cast<int>(str.size())).trimmed()));
+          target,
+          method.c_str(),
+          Qt::AutoConnection,
+          Q_ARG(QString,
+                QString::fromUtf8(str.data(), static_cast<int>(str.size()))
+                  .trimmed()));
     }
 
     void flush_() override {}
 
-private:
-    QObject *qt_object_ = nullptr;
-    std::string meta_method_;
+  private:
+    QObject* target = nullptr;
+    std::string method;
 };
 
 using QtSinkMt = QtSink<std::mutex>;
 
-template <typename Factory = spdlog::synchronous_factory>
-inline std::shared_ptr<spdlog::logger> qtLoggerMt(const std::string &logger_name,
-                                            QObject *qt_object,
-                                            const std::string &meta_method) {
-    return Factory::template create<QtSinkMt>(logger_name, qt_object, meta_method);
+template<typename Factory = spdlog::synchronous_factory>
+inline std::shared_ptr<spdlog::logger>
+qtLoggerMt(const std::string& loggerName,
+           QObject* qtObject,
+           const std::string& metaMethod)
+{
+    return Factory::template create<QtSinkMt>(loggerName, qtObject, metaMethod);
 }
 
 } // namespace support

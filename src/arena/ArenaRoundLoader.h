@@ -43,7 +43,7 @@ struct ArenaProbeResult
 {
     ArenaProbeFailure failure{ ArenaProbeFailure::None };
     /** Raw digest for local diagnostics; wire failures must omit it. */
-    QByteArray observedSha256;
+    QByteArray observedSha256{};
     bool operator==(const ArenaProbeResult&) const = default;
 };
 
@@ -59,7 +59,7 @@ enum class ArenaLoadFailure
 
 struct ArenaRoundPlayConfig
 {
-    QList<qint64> randomSequence;
+    QList<qint64> randomSequence{};
     NoteOrder noteOrderP1{ NoteOrder::NormalOrMirror };
     NoteOrder noteOrderP2{ NoteOrder::NormalOrMirror };
     DpMode dpMode{ DpMode::Off };

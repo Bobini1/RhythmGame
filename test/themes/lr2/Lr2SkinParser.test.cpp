@@ -421,8 +421,9 @@ TEST_CASE("POMYU resolves per-player folders, layers, palettes and loops",
         QImage atlas(64, 32, QImage::Format_ARGB32);
         atlas.fill(Qt::red);
         atlas.setPixelColor(63, 31, Qt::cyan);
-        for (const auto* filename : { "a.png", "b.png", "tex.png" })
+        for (const auto* filename : { "a.png", "b.png", "tex.png" }) {
             REQUIRE(atlas.save(support::pathToQString(folder / filename)));
+        }
         writeSkinFile(folder / "Pack.chP",
                       "#CharBMP\ta.png\n#CharBMP2P\tb.png\n"
                       "#CharTex\ttex.png\n#CharTex2P\ttex.png\n"

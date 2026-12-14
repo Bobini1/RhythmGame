@@ -19,12 +19,12 @@ class Lr2Gauge : public BmsGauge
   public:
     explicit Lr2Gauge(
       QString gaugeName,
-      double gaugeMax,
+      double newGaugeMax,
       double initialValue,
-      double threshold,
-      bool permanentDeath,
-      bool courseGauge,
-      std::function<double(double, Judgement)> judgementValueFactory,
+      double newThreshold,
+      bool initialPermanentDeath,
+      bool newCourseGauge,
+      std::function<double(double, Judgement)> initialJudgementValueFactory,
       QObject* parent = nullptr);
     void addHit(std::chrono::nanoseconds offsetFromStart,
                 std::chrono::nanoseconds hitOffset,
@@ -39,7 +39,8 @@ class Lr2Gauge : public BmsGauge
     static auto getGauges(double total, int noteCount)
       -> std::vector<std::unique_ptr<BmsGauge>>;
 
-    static auto getDanGauges(const QHash<QString, double>& initialValues) -> std::vector<std::unique_ptr<BmsGauge>>;
+    static auto getDanGauges(const QHash<QString, double>& initialValues)
+      -> std::vector<std::unique_ptr<BmsGauge>>;
 };
 
 } // namespace gameplay::rules

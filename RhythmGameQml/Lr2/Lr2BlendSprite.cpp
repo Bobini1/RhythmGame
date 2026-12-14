@@ -217,20 +217,20 @@ class Lr2BlendNode final
 {
   public:
     explicit Lr2BlendNode(QSGTextureProvider* provider)
-      : m_provider(provider)
+      : providerValue(provider)
     {
         setFlag(UsePreprocess, true);
-        m_material = new Lr2BlendMaterial;
-        m_geometryNode.setMaterial(m_material);
-        m_geometryNode.setFlag(QSGNode::OwnsMaterial);
-        m_geometryNode.setGeometry(
+        materialValue = new Lr2BlendMaterial;
+        geometryNode.setMaterial(materialValue);
+        geometryNode.setFlag(QSGNode::OwnsMaterial);
+        geometryNode.setGeometry(
           new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 4));
-        m_geometryNode.setFlag(QSGNode::OwnsGeometry);
+        geometryNode.setFlag(QSGNode::OwnsGeometry);
         connect(
-          m_provider.data(),
+          providerValue.data(),
           &QSGTextureProvider::textureChanged,
           this,
-          [this]() { m_geometryNode.markDirty(QSGNode::DirtyMaterial); },
+          [this]() { geometryNode.markDirty(QSGNode::DirtyMaterial); },
           Qt::DirectConnection);
     }
 
@@ -242,71 +242,73 @@ class Lr2BlendNode final
                   bool smooth,
                   int blendMode)
     {
-        if (m_targetRect != targetRect || m_sourceRect != sourceRect) {
-            m_targetRect = targetRect;
-            m_sourceRect = sourceRect;
-            m_geometryDirty = true;
+        if (targetRectValue != targetRect || sourceRectValue != sourceRect) {
+            targetRectValue = targetRect;
+            sourceRectValue = sourceRect;
+            geometryDirty = true;
         }
 
-        if (m_material->tint != tint || m_material->transColor != transColor ||
-            m_material->colorKeyEnabled != colorKeyEnabled ||
-            m_material->smooth != smooth ||
-            m_material->blendMode != blendMode) {
-            m_material->tint = tint;
-            m_material->transColor = transColor;
-            m_material->colorKeyEnabled = colorKeyEnabled;
-            m_material->smooth = smooth;
-            m_material->blendMode = blendMode;
-            m_geometryNode.markDirty(QSGNode::DirtyMaterial);
+        if (materialValue->tint != tint ||
+            materialValue->transColor != transColor ||
+            materialValue->colorKeyEnabled != colorKeyEnabled ||
+            materialValue->smooth != smooth ||
+            materialValue->blendMode != blendMode) {
+            materialValue->tint = tint;
+            materialValue->transColor = transColor;
+            materialValue->colorKeyEnabled = colorKeyEnabled;
+            materialValue->smooth = smooth;
+            materialValue->blendMode = blendMode;
+            geometryNode.markDirty(QSGNode::DirtyMaterial);
         }
     }
 
     void preprocess() override
     {
-        auto* texture = m_provider ? m_provider->texture() : nullptr;
+        auto* provider = providerValue.data();
+        auto* texture = provider != nullptr ? provider->texture() : nullptr;
         if (auto* dynamicTexture = qobject_cast<QSGDynamicTexture*>(texture)) {
             dynamicTexture->updateTexture();
         }
 
         if (texture == nullptr) {
-            if (m_geometryNode.parent() != nullptr) {
-                removeChildNode(&m_geometryNode);
+            if (geometryNode.parent() != nullptr) {
+                removeChildNode(&geometryNode);
             }
-            m_material->texture = nullptr;
+            materialValue->texture = nullptr;
             return;
         }
 
-        texture->setFiltering(m_material->smooth ? QSGTexture::Linear
-                                                 : QSGTexture::Nearest);
+        texture->setFiltering(materialValue->smooth ? QSGTexture::Linear
+                                                    : QSGTexture::Nearest);
         texture->setMipmapFiltering(QSGTexture::None);
         texture->setHorizontalWrapMode(QSGTexture::ClampToEdge);
         texture->setVerticalWrapMode(QSGTexture::ClampToEdge);
 
-        if (m_material->texture != texture) {
-            m_material->texture = texture;
-            m_geometryDirty = true;
-            m_geometryNode.markDirty(QSGNode::DirtyMaterial);
+        if (materialValue->texture != texture) {
+            materialValue->texture = texture;
+            geometryDirty = true;
+            geometryNode.markDirty(QSGNode::DirtyMaterial);
         }
-        if (m_geometryDirty) {
+        if (geometryDirty) {
             const auto textureRect =
-              texture->convertToNormalizedSourceRect(m_sourceRect);
+              texture->convertToNormalizedSourceRect(sourceRectValue);
             QSGGeometry::updateTexturedRectGeometry(
-              m_geometryNode.geometry(), m_targetRect, textureRect);
-            m_geometryNode.markDirty(QSGNode::DirtyGeometry);
-            m_geometryDirty = false;
+              geometryNode.geometry(), targetRectValue, textureRect);
+            geometryNode.markDirty(QSGNode::DirtyGeometry);
+            geometryDirty = false;
         }
-        if (m_geometryNode.parent() == nullptr) {
-            appendChildNode(&m_geometryNode);
+        if (geometryNode.parent() == nullptr) {
+            appendChildNode(&geometryNode);
         }
     }
 
   private:
-    QPointer<QSGTextureProvider> m_provider;
-    Lr2BlendMaterial* m_material = nullptr;
-    QSGGeometryNode m_geometryNode;
-    QRectF m_targetRect;
-    QRectF m_sourceRect;
-    bool m_geometryDirty = true;
+    QPointer<QSGTextureProvider> providerValue;
+    Lr2BlendMaterial* materialValue = nullptr;
+    QSGGeometryNode geometryNode;
+    QRectF targetRectValue;
+    QRectF sourceRectValue;
+    bool geometryDirty = true;
 };
 
 } // namespace
@@ -320,17 +322,17 @@ Lr2BlendSprite::Lr2BlendSprite(QQuickItem* parent)
 QQuickItem*
 Lr2BlendSprite::source() const
 {
-    return m_source;
+    return sourceValue;
 }
 
 void
 Lr2BlendSprite::setSource(QQuickItem* source)
 {
-    if (m_source == source) {
+    if (sourceValue == source) {
         return;
     }
-    m_source = source;
-    m_sourceChanged = true;
+    sourceValue = source;
+    sourceChangedValue = true;
     emit sourceChanged();
     update();
 }
@@ -338,16 +340,16 @@ Lr2BlendSprite::setSource(QQuickItem* source)
 QRectF
 Lr2BlendSprite::sourceRect() const
 {
-    return m_sourceRect;
+    return sourceRectValue;
 }
 
 void
 Lr2BlendSprite::setSourceRect(const QRectF& sourceRect)
 {
-    if (m_sourceRect == sourceRect) {
+    if (sourceRectValue == sourceRect) {
         return;
     }
-    m_sourceRect = sourceRect;
+    sourceRectValue = sourceRect;
     emit sourceRectChanged();
     update();
 }
@@ -355,16 +357,16 @@ Lr2BlendSprite::setSourceRect(const QRectF& sourceRect)
 QColor
 Lr2BlendSprite::tint() const
 {
-    return m_tint;
+    return tintValue;
 }
 
 void
 Lr2BlendSprite::setTint(const QColor& tint)
 {
-    if (m_tint == tint) {
+    if (tintValue == tint) {
         return;
     }
-    m_tint = tint;
+    tintValue = tint;
     emit tintChanged();
     update();
 }
@@ -372,16 +374,16 @@ Lr2BlendSprite::setTint(const QColor& tint)
 QColor
 Lr2BlendSprite::transColor() const
 {
-    return m_transColor;
+    return transColorValue;
 }
 
 void
 Lr2BlendSprite::setTransColor(const QColor& transColor)
 {
-    if (m_transColor == transColor) {
+    if (transColorValue == transColor) {
         return;
     }
-    m_transColor = transColor;
+    transColorValue = transColor;
     emit transColorChanged();
     update();
 }
@@ -389,33 +391,33 @@ Lr2BlendSprite::setTransColor(const QColor& transColor)
 bool
 Lr2BlendSprite::colorKeyEnabled() const
 {
-    return m_colorKeyEnabled;
+    return colorKeyEnabledValue;
 }
 
 void
 Lr2BlendSprite::setColorKeyEnabled(bool enabled)
 {
-    if (m_colorKeyEnabled == enabled) {
+    if (colorKeyEnabledValue == enabled) {
         return;
     }
-    m_colorKeyEnabled = enabled;
+    colorKeyEnabledValue = enabled;
     emit colorKeyEnabledChanged();
     update();
 }
 
 bool
-Lr2BlendSprite::smooth() const
+Lr2BlendSprite::textureSmooth() const
 {
-    return m_smooth;
+    return smoothValue;
 }
 
 void
-Lr2BlendSprite::setSmooth(bool smooth)
+Lr2BlendSprite::setTextureSmooth(bool smooth)
 {
-    if (m_smooth == smooth) {
+    if (smoothValue == smooth) {
         return;
     }
-    m_smooth = smooth;
+    smoothValue = smooth;
     emit smoothChanged();
     update();
 }
@@ -423,16 +425,16 @@ Lr2BlendSprite::setSmooth(bool smooth)
 int
 Lr2BlendSprite::blendMode() const
 {
-    return m_blendMode;
+    return blendModeValue;
 }
 
 void
 Lr2BlendSprite::setBlendMode(int blendMode)
 {
-    if (m_blendMode == blendMode) {
+    if (blendModeValue == blendMode) {
         return;
     }
-    m_blendMode = blendMode;
+    blendModeValue = blendMode;
     emit blendModeChanged();
     update();
 }
@@ -440,7 +442,7 @@ Lr2BlendSprite::setBlendMode(int blendMode)
 bool
 Lr2BlendSprite::supportedBlendMode() const
 {
-    return supportsBlendMode(m_blendMode);
+    return supportsBlendMode(blendModeValue);
 }
 
 bool
@@ -453,29 +455,29 @@ Lr2BlendSprite::supportsBlendMode(int blendMode)
 QObject*
 Lr2BlendSprite::animationFrameState() const
 {
-    return m_animationFrameState;
+    return animationFrameStateValue;
 }
 
 void
 Lr2BlendSprite::setAnimationFrameState(QObject* state)
 {
     auto* typedState = qobject_cast<Lr2AnimationFrameState*>(state);
-    if (m_animationFrameState == typedState) {
+    if (animationFrameStateValue == typedState) {
         return;
     }
-    if (m_animationFrameConnection) {
-        QObject::disconnect(m_animationFrameConnection);
+    if (animationFrameConnection != nullptr) {
+        QObject::disconnect(animationFrameConnection);
     }
-    m_animationFrameState = typedState;
-    if (m_animationFrameState) {
-        m_animationFrameConnection = QObject::connect(
-          m_animationFrameState,
+    animationFrameStateValue = typedState;
+    if (animationFrameStateValue) {
+        animationFrameConnection = QObject::connect(
+          animationFrameStateValue,
           &Lr2AnimationFrameState::effectiveSourceClipRectChanged,
           this,
           &Lr2BlendSprite::updateSourceRectFromAnimationState);
         updateSourceRectFromAnimationState();
     } else {
-        m_animationFrameConnection = {};
+        animationFrameConnection = {};
     }
     emit animationFrameStateChanged();
 }
@@ -483,29 +485,29 @@ Lr2BlendSprite::setAnimationFrameState(QObject* state)
 QObject*
 Lr2BlendSprite::timelineFrameState() const
 {
-    return m_timelineFrameState;
+    return timelineFrameStateValue;
 }
 
 void
 Lr2BlendSprite::setTimelineFrameState(QObject* state)
 {
     auto* typedState = qobject_cast<Lr2TimelineFrameState*>(state);
-    if (m_timelineFrameState == typedState) {
+    if (timelineFrameStateValue == typedState) {
         return;
     }
-    if (m_timelineFrameConnection) {
-        QObject::disconnect(m_timelineFrameConnection);
+    if (timelineFrameConnection != nullptr) {
+        QObject::disconnect(timelineFrameConnection);
     }
-    m_timelineFrameState = typedState;
-    if (m_timelineFrameState) {
-        m_timelineFrameConnection = QObject::connect(
-          m_timelineFrameState,
-          &Lr2TimelineFrameState::colorChanged,
-          this,
-          &Lr2BlendSprite::updateTintFromTimelineState);
+    timelineFrameStateValue = typedState;
+    if (timelineFrameStateValue) {
+        timelineFrameConnection =
+          QObject::connect(timelineFrameStateValue,
+                           &Lr2TimelineFrameState::colorChanged,
+                           this,
+                           &Lr2BlendSprite::updateTintFromTimelineState);
         updateTintFromTimelineState();
     } else {
-        m_timelineFrameConnection = {};
+        timelineFrameConnection = {};
     }
     emit timelineFrameStateChanged();
 }
@@ -513,44 +515,45 @@ Lr2BlendSprite::setTimelineFrameState(QObject* state)
 void
 Lr2BlendSprite::updateSourceRectFromAnimationState()
 {
-    if (m_animationFrameState) {
-        setSourceRect(m_animationFrameState->effectiveSourceClipRect());
+    if (animationFrameStateValue) {
+        setSourceRect(animationFrameStateValue->effectiveSourceClipRect());
     }
 }
 
 void
 Lr2BlendSprite::updateTintFromTimelineState()
 {
-    if (m_timelineFrameState) {
-        setTint(m_timelineFrameState->tintColor());
+    if (timelineFrameStateValue) {
+        setTint(timelineFrameStateValue->tintColor());
     }
 }
 
 QSGNode*
 Lr2BlendSprite::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
 {
-    if (!m_source || !m_source->isTextureProvider() ||
-        !supportsBlendMode(m_blendMode)) {
+    auto* sourceItem = sourceValue.data();
+    if (sourceItem == nullptr || !sourceItem->isTextureProvider() ||
+        !supportsBlendMode(blendModeValue)) {
         delete oldNode;
         return nullptr;
     }
 
     auto* node = static_cast<Lr2BlendNode*>(oldNode);
-    if (m_sourceChanged) {
+    if (sourceChangedValue) {
         delete node;
         node = nullptr;
-        m_sourceChanged = false;
+        sourceChangedValue = false;
     }
     if (node == nullptr) {
-        node = new Lr2BlendNode(m_source->textureProvider());
+        node = new Lr2BlendNode(sourceItem->textureProvider());
     }
     node->setState(boundingRect(),
-                   m_sourceRect,
-                   m_tint,
-                   m_transColor,
-                   m_colorKeyEnabled,
-                   m_smooth,
-                   m_blendMode);
+                   sourceRectValue,
+                   tintValue,
+                   transColorValue,
+                   colorKeyEnabledValue,
+                   smoothValue,
+                   blendModeValue);
     return node;
 }
 } // namespace qml::lr2

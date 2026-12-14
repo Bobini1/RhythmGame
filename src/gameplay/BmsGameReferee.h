@@ -49,6 +49,7 @@ class BmsGameReferee
   public:
     using Position = double;
 
+    ~BmsGameReferee() = default;
     BmsGameReferee(const BmsGameReferee&) = delete;
     BmsGameReferee& operator=(const BmsGameReferee&) = delete;
     BmsGameReferee(BmsGameReferee&&) = default;
@@ -63,15 +64,15 @@ class BmsGameReferee
   public:
     explicit BmsGameReferee(
       std::array<std::vector<charts::BmsNotesData::Note>,
-                 charts::BmsNotesData::columnNumber> notes,
+                 charts::BmsNotesData::columnNumber> initialNotes,
       const std::vector<std::pair<charts::BmsNotesData::Time, uint64_t>>&
         bgmNotes,
-      std::vector<charts::BmsNotesData::BpmChangeValues> bpmChanges,
-      std::vector<charts::BmsNotesData::SpeedChange> speedChanges,
-      std::shared_ptr<audio::Sound> mineHitSound,
-      BmsLiveScore* score,
-      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>> sounds,
-      rules::HitRules hitRules);
+      std::vector<charts::BmsNotesData::BpmChangeValues> initialBpmChanges,
+      std::vector<charts::BmsNotesData::SpeedChange> initialSpeedChanges,
+      std::shared_ptr<audio::Sound> initialMineHitSound,
+      BmsLiveScore* initialScore,
+      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>> initialSounds,
+      rules::HitRules initialHitRules);
     /**
      * @brief Update the internal state of the referee
      * @param offsetFromStart The current time offset from the start of the
@@ -107,7 +108,7 @@ class BmsGameReferee
      * chart
      * @return The position in the chart
      */
-    static auto getPosition(charts::BmsNotesData::BpmChangeValues bpm,
+    static auto getPosition(charts::BmsNotesData::BpmChangeValues bpmChange,
                             std::chrono::nanoseconds offsetFromStart)
       -> PositionInfo;
 

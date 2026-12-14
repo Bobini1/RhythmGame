@@ -83,9 +83,10 @@ DiscordIpcClient::DiscordIpcClient(QObject* parent)
 {
 }
 
-DiscordIpcClient::DiscordIpcClient(QStringList endpoints, QObject* parent)
+DiscordIpcClient::DiscordIpcClient(QStringList initialEndpoints,
+                                   QObject* parent)
   : QObject(parent)
-  , endpoints(std::move(endpoints))
+  , endpoints(std::move(initialEndpoints))
 {
     reconnect.setSingleShot(true);
     handshakeTimeout.setSingleShot(true);

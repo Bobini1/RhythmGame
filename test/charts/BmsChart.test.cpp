@@ -73,8 +73,9 @@ TEST_CASE("SPEED interpolates time keyframes without altering chart timing",
         CHECK(BmsNotesData::speedMultiplierAt(chart.speedChanges, 3500ms) ==
               2.5);
         REQUIRE(chart.notes[0].size() == plain.notes[0].size());
-        for (size_t i = 0; i < chart.notes[0].size(); ++i)
+        for (size_t i = 0; i < chart.notes[0].size(); ++i) {
             CHECK(chart.notes[0][i].time == plain.notes[0][i].time);
+        }
         REQUIRE(chart.bpmChanges.size() == plain.bpmChanges.size());
         for (size_t i = 0; i < chart.bpmChanges.size(); ++i) {
             CHECK(chart.bpmChanges[i].timestamp ==

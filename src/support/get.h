@@ -7,6 +7,7 @@
 
 #include <boost/pfr/tuple_size.hpp>
 #include <boost/pfr/core.hpp>
+#include <utility>
 
 namespace support {
 /**
@@ -18,10 +19,10 @@ namespace support {
  */
 template<std::size_t N, typename T>
 constexpr auto
-get(T&& t) -> auto&
+get(T&& t) -> decltype(auto)
     requires requires { std::get<N>(std::declval<T>()); }
 {
-    return std::get<N>(t);
+    return std::get<N>(std::forward<T>(t));
 }
 
 /**

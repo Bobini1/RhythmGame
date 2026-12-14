@@ -190,8 +190,9 @@ TEST_CASE(
     const auto root = makeThemesRoot(tempDir);
     const auto json =
       R"({"type":4,"name":"beatoraja default","note":{"dst":[{},{},{},{},{},{},{},{},{}],"note":[0,1,2,3,4,5,6,7,8]}})";
-    for (const auto* origin : { "bundled", "user" })
+    for (const auto* origin : { "bundled", "user" }) {
         writeLr2SkinBytes(root / origin / "Default9" / "play9.json", json);
+    }
 
     const auto single = themes::scanThemes(root / "bundled");
     const QString key = "beatoraja default (play9.json)";
@@ -442,7 +443,9 @@ TEST_CASE("LR2 screen discovery preserves roles and CSV paths", "[themes][lr2]")
         INFO(role.key.toStdString());
         const auto familyName = role.key + " (" + role.key + ".lr2skin)";
         REQUIRE(themes.contains(familyName));
-        const auto& screens = themes.constFind(familyName).value().getScreens();
+        const auto family = themes.constFind(familyName);
+        REQUIRE(family != themes.cend());
+        const auto& screens = family.value().getScreens();
         REQUIRE(screens.contains(role.key));
         const auto& screen = screens[role.key];
         CHECK(screen.getScript().isValid());

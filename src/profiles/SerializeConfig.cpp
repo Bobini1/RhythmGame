@@ -96,26 +96,27 @@ ConfigWriter::write(const std::filesystem::path& path,
     running = true;
     pool.start([this] {
         while (true) {
-            QString path;
+            QString filePath;
             PendingWrite write;
             {
-                const auto lock = std::lock_guard(mutex);
+                const auto localLock = std::lock_guard(mutex);
                 if (pending.isEmpty()) {
                     running = false;
                     return;
                 }
                 auto first = pending.begin();
-                path = first.key();
+                filePath = first.key();
                 write = std::move(first.value());
                 pending.erase(first);
             }
             try {
-                writeJsonConfig(support::qStringToPath(path),
+                writeJsonConfig(support::qStringToPath(filePath),
                                 std::move(write.values),
                                 write.merge);
             } catch (const std::exception& error) {
-                spdlog::error(
-                  "Failed to save {}: {}", path.toStdString(), error.what());
+                spdlog::error("Failed to save {}: {}",
+                              filePath.toStdString(),
+                              error.what());
             }
         }
     });

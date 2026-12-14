@@ -82,7 +82,7 @@ bool jsHas(const QJSValue& value, const QString& name) {
 }
 
 bool objectHas(QObject* object, const char* name) {
-    if (!object) {
+    if (object == nullptr) {
         return false;
     }
     const QVariant field = object->property(name);
@@ -90,7 +90,7 @@ bool objectHas(QObject* object, const char* name) {
 }
 
 qreal objectReal(QObject* object, const char* name, qreal fallback) {
-    if (!object) {
+    if (object == nullptr) {
         return fallback;
     }
     const QVariant field = object->property(name);
@@ -98,7 +98,7 @@ qreal objectReal(QObject* object, const char* name, qreal fallback) {
 }
 
 int objectInt(QObject* object, const char* name, int fallback) {
-    if (!object) {
+    if (object == nullptr) {
         return fallback;
     }
     const QVariant field = object->property(name);
@@ -175,7 +175,7 @@ bool readStateJsValue(const QJSValue& value, qml::lr2::runtime::State& state) {
 }
 
 bool readStateObject(QObject* object, qml::lr2::runtime::State& state) {
-    if (!object) {
+    if (object == nullptr) {
         return false;
     }
     if (objectHas(object, "valid") && !object->property("valid").toBool()) {
@@ -328,7 +328,7 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
 namespace runtime {
 
 QVariantList readVariantList(const QVariant& value) {
-    const QVariantList list = value.toList();
+    QVariantList list = value.toList();
     if (!list.isEmpty()) {
         return list;
     }
@@ -391,17 +391,17 @@ bool readDst(const QVariant& value, Dst& dst) {
     if (value.canConvert<Lr2TimelineStateValue>()) {
         const auto state = value.value<Lr2TimelineStateValue>();
         dst.valid = state.valid;
-        dst.x = state.x;
-        dst.y = state.y;
-        dst.w = state.w;
-        dst.h = state.h;
-        dst.a = state.a;
-        dst.r = state.r;
-        dst.g = state.g;
-        dst.b = state.b;
-        dst.angle = state.angle;
+        dst.x = static_cast<int>(state.x);
+        dst.y = static_cast<int>(state.y);
+        dst.w = static_cast<int>(state.w);
+        dst.h = static_cast<int>(state.h);
+        dst.a = static_cast<int>(state.a);
+        dst.r = static_cast<int>(state.r);
+        dst.g = static_cast<int>(state.g);
+        dst.b = static_cast<int>(state.b);
+        dst.angle = static_cast<int>(state.angle);
         dst.center = state.center;
-        dst.sortId = state.sortId;
+        dst.sortId = static_cast<int>(state.sortId);
         dst.blend = state.blend;
         dst.filter = state.filter;
         dst.op1 = state.op1;
@@ -533,8 +533,8 @@ bool readSource(const QVariant& value, Source& source) {
         source.y = parsed.y;
         source.w = parsed.w;
         source.h = parsed.h;
-        source.divX = std::max(1, parsed.div_x);
-        source.divY = std::max(1, parsed.div_y);
+        source.divX = std::max(1, parsed.divX);
+        source.divY = std::max(1, parsed.divY);
         source.cycle = parsed.cycle;
         source.timer = parsed.timer;
         source.resultChartType = parsed.resultChartType;
@@ -574,8 +574,8 @@ bool readSource(const QVariant& value, Source& source) {
         source.y = parsed.y;
         source.w = parsed.w;
         source.h = parsed.h;
-        source.divX = std::max(1, parsed.div_x);
-        source.divY = std::max(1, parsed.div_y);
+        source.divX = std::max(1, parsed.divX);
+        source.divY = std::max(1, parsed.divY);
         source.cycle = parsed.cycle;
         source.timer = parsed.timer;
         source.side = parsed.side;
@@ -592,8 +592,8 @@ bool readSource(const QVariant& value, Source& source) {
         source.y = parsed.y;
         source.w = parsed.w;
         source.h = parsed.h;
-        source.divX = std::max(1, parsed.div_x);
-        source.divY = std::max(1, parsed.div_y);
+        source.divX = std::max(1, parsed.divX);
+        source.divY = std::max(1, parsed.divY);
         source.cycle = parsed.cycle;
         source.timer = parsed.timer;
         source.specialType = parsed.specialType;
@@ -931,11 +931,13 @@ QVariantList activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOpt
         return {};
     }
 
-    std::sort(ids, ids + count);
+    std::ranges::sort(ids);
     QVariantList result;
     result.reserve(count);
-    for (int i = 0; i < count; ++i) {
-        result.append(ids[i]);
+    for (int id : ids) {
+        if (id != 0) {
+            result.append(id);
+        }
     }
     return result;
 }

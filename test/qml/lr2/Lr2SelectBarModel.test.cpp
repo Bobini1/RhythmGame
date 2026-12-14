@@ -48,29 +48,28 @@ itemWithLampDistribution(QString key, QVariantList lamps)
 }
 
 QVariantMap
-itemWithFlatLampDistribution(QString key, QVariantList lamps)
+itemWithFlatLampDistribution(QString key, const QVariantList& lamps)
 {
     QVariantMap value = item(std::move(key));
-    value.insert(QStringLiteral("folderGraphLamps"), std::move(lamps));
+    value.insert(QStringLiteral("folderGraphLamps"), lamps);
     value.insert(QStringLiteral("folderGraphRanks"), QVariantList{});
     return value;
 }
 
 QVariantMap
-chartItemWithFlatLampDistribution(QString key, QVariantList lamps)
+chartItemWithFlatLampDistribution(QString key, const QVariantList& lamps)
 {
-    QVariantMap value =
-      itemWithFlatLampDistribution(std::move(key), std::move(lamps));
+    QVariantMap value = itemWithFlatLampDistribution(std::move(key), lamps);
     value.insert(QStringLiteral("type"), QStringLiteral("chart"));
     return value;
 }
 
 QVariantMap
-chartItem(QString key, QString md5)
+chartItem(QString key, const QString& md5)
 {
     QVariantMap value = item(std::move(key));
     value.insert(QStringLiteral("type"), QStringLiteral("chart"));
-    value.insert(QStringLiteral("md5"), std::move(md5));
+    value.insert(QStringLiteral("md5"), md5);
     return value;
 }
 
@@ -81,7 +80,7 @@ paddedItems(int logicalCount, int minimumCount)
     for (int i = 0; i < logicalCount; ++i) {
         values.append(item(QStringLiteral("item%1").arg(i)));
     }
-    const int originalCount = values.size();
+    const int originalCount = static_cast<int>(values.size());
     for (int i = originalCount; i < minimumCount; ++i) {
         values.append(values.at(i % originalCount));
     }

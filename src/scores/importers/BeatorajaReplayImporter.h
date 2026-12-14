@@ -27,7 +27,7 @@ void
 startBeatorajaReplayImport(profiles::Profile* profile,
                            library::SongAssetStore* songAssetStore,
                            const QString& folderPath,
-                           ReplayImportOperation* operation);
+                           ReplayImportOperation* op);
 
 } // namespace scores::importers
 

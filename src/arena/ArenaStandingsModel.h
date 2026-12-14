@@ -83,7 +83,7 @@ class ArenaStandingsModel : public QAbstractListModel
         QString displayName;
         QString avatarUrl;
         bool connected{};
-        QString competitionState;
+        QString competitionState{};
         int rank{};
         bool hasScore{};
         qint64 exScore{};
@@ -96,11 +96,11 @@ class ArenaStandingsModel : public QAbstractListModel
         qint64 bad{};
         qint64 poor{};
         qint64 emptyPoor{};
-        QString gaugeType;
+        QString gaugeType{};
         qint64 gaugeValueMilli{};
-        QString clearType;
+        QString clearType{};
         qint64 lobbyWinsAfter{ -1 };
-        QString dnfReason;
+        QString dnfReason{};
     };
 
     static auto liveRows(const LiveStandingsSnapshot& snapshot,
@@ -116,10 +116,10 @@ class ArenaStandingsModel : public QAbstractListModel
                  qint64 revision,
                  SnapshotKind kind);
 
-    QVector<StandingRow> m_rows{};
-    QString m_roundId{};
-    qint64 m_revision{};
-    SnapshotKind m_kind{ SnapshotKind::None };
+    QVector<StandingRow> currentRows{};
+    QString roundIdValue{};
+    qint64 revisionValue{};
+    SnapshotKind kindValue{ SnapshotKind::None };
 };
 
 } // namespace arena

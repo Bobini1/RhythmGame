@@ -17,9 +17,9 @@
 #include "gameplay/rules/TimingWindowsFromHash.h"
 #include "audio/AudioPlayer.h"
 #include "support/QStringToPath.h"
-#include "../arena/FakeArenaIdentityProvider.h"
-#include "../arena/FakeArenaScheduler.h"
-#include "../arena/FakeArenaTransport.h"
+#include "arena/FakeArenaIdentityProvider.h"
+#include "arena/FakeArenaScheduler.h"
+#include "arena/FakeArenaTransport.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -244,8 +244,10 @@ Lr2SpriteRenderer {
     for (qsizetype i = 0; i < children.size(); ++i) {
         auto* child = children.at(i);
         children.append(child->childItems());
-        if (child->property("sourceClipRect").toRectF() == QRectF(0, 0, 16, 16))
+        if (child->property("sourceClipRect").toRectF() ==
+            QRectF(0, 0, 16, 16)) {
             croppedImage = child;
+        }
     }
     REQUIRE(croppedImage);
     QSignalSpy cropChanges(croppedImage, SIGNAL(sourceClipRectChanged()));
@@ -362,8 +364,9 @@ checkLegacyGameplay(bool autoplay, bool popn)
             while (!header.atEnd()) {
                 const auto row = header.readLine().trimmed().split(',');
                 if (row.first() != "#CUSTOMOPTION" &&
-                    row.first() != "#CUSTOMFILE")
+                    row.first() != "#CUSTOMFILE") {
                     continue;
+                }
                 REQUIRE(index < items.size());
                 const auto item = items.at(index++).toObject();
                 const auto id = item["id"].toString();
@@ -403,8 +406,9 @@ checkLegacyGameplay(bool autoplay, bool popn)
                 for (const auto& element : selected.elements) {
                     const auto src =
                       element.src.value<themes::lr2::Lr2SrcImage>();
-                    if (src.gr == group && src.source.endsWith(file))
+                    if (src.gr == group && src.source.endsWith(file)) {
                         return true;
+                    }
                 }
                 return false;
             };
@@ -467,8 +471,9 @@ checkLegacyGameplay(bool autoplay, bool popn)
         frame.fill(QColor("#285690"));
         REQUIRE(frame.save(directory.filePath("panel.png")));
         profile->getVars()->getGeneralVars()->setBgaSize(autoplay ? 1 : 0);
-        if (lightPop)
+        if (lightPop) {
             profile->getVars()->getGeneralVars()->setScoreGraphEnabled(false);
+        }
     }
     gameplay::ChartFactory factory(&audio, &input, &assets);
     auto components = charts::ChartDataFactory{}.loadChartData(
@@ -573,13 +578,14 @@ checkLegacyGameplay(bool autoplay, bool popn)
                 .arg(445 + region)
                 .toUtf8());
         }
-        for (int lane = 1; lane <= 9; ++lane)
+        for (int lane = 1; lane <= 9; ++lane) {
             skin.write(QString("#SRC_NOTE,%1,0,0,0,10,10,1,1,0,0\n#DST_NOTE,%1,"
                                "0,%2,400,30,10,0,255,255,255,255,1,0,0,0\n")
                          .arg(lane)
                          .arg(lane * 30)
                          .toUtf8());
-    } else
+        }
+    } else {
         skin.write(
           "#INFORMATION,0,Test,Test\n#LOADEND,1\n#PLAYSTART,1\n"
           "#IMAGE,atlas.png\n"
@@ -605,6 +611,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
           "#DST_IMAGE,3,0,80,0,10,10,0,255,255,255,255,1,0,0,0,0,73\n"
           "#SRC_IMAGE,4,0,0,0,10,10,1,1,0,0\n"
           "#DST_IMAGE,4,0,90,0,10,10,0,255,255,255,255,1,0,0,0,0,0,274,275\n");
+    }
     skin.close();
     QImage atlas(100, 10, QImage::Format_RGBA8888);
     atlas.fill(Qt::white);
@@ -613,8 +620,9 @@ checkLegacyGameplay(bool autoplay, bool popn)
     QStringList warnings;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-          for (const auto& error : errors)
+          for (const auto& error : errors) {
               warnings.append(error.toString());
+          }
       });
     QQmlComponent component(&engine);
     component.setData(R"(
@@ -726,8 +734,10 @@ Item {
                 auto* child = children.at(i);
                 children.append(child->childItems());
                 auto* sink = child->property("baseSink").value<QVideoSink*>();
-                if (!sink || !child->property("hasRenderableState").toBool())
+                if ((sink == nullptr) ||
+                    !child->property("hasRenderableState").toBool()) {
                     continue;
+                }
                 ++activePanels;
                 CHECK(sink->videoFrame().isValid());
             }
@@ -746,16 +756,18 @@ Item {
                     children.append(child->childItems());
                     if (child->isVisible() && child->width() > 0 &&
                         child->property("placement").isValid() &&
-                        child->property("frameIndex").isValid())
+                        child->property("frameIndex").isValid()) {
                         ++count;
+                    }
                 }
                 return count;
             };
             CHECK(QTest::qWaitFor([&] { return visibleLayers() >= 2; }, 200));
         }
         const int regions = eval("skinModelRef.judgeRegions");
-        if (external.isEmpty() || ec || external.endsWith("/play9.json"))
+        if (external.isEmpty() || ec || external.endsWith("/play9.json")) {
             CHECK(regions == 3);
+        }
         for (int lane = 1; lane <= 9; ++lane) {
             const int column = lane <= 7 ? lane - 1 : lane;
             CAPTURE(lane, column);
@@ -787,8 +799,9 @@ Item {
                             !child->property("hiddenByNowCombo").toBool() &&
                             child->property("currentNumberValue").toInt() ==
                               2 &&
-                            child->isVisible())
+                            child->isVisible()) {
                             return true;
+                        }
                     }
                     return false;
                 };
@@ -837,11 +850,13 @@ Item {
             for (int i = 0; i < children.size(); ++i) {
                 auto* child = children.at(i);
                 children.append(child->childItems());
-                if (child->property("tipAlpha").isValid())
+                if (child->property("tipAlpha").isValid()) {
                     gauge = child;
+                }
                 if (child->property("nodeIndex").isValid() &&
-                    child->property("overlay").toBool())
+                    child->property("overlay").toBool()) {
                     tip = child;
+                }
             }
             REQUIRE(gauge);
             REQUIRE(tip);
@@ -1002,14 +1017,18 @@ Item {
     QObject* lateBadBomb = nullptr;
     for (auto* child : children) {
         const auto timer = child->property("dstTimer");
-        if (timer.isValid() && timer.toInt() == 51)
+        if (timer.isValid() && timer.toInt() == 51) {
             hitBomb = child;
-        if (timer.isValid() && timer.toInt() == 71)
+        }
+        if (timer.isValid() && timer.toInt() == 71) {
             longNoteBomb = child;
-        if (timer.isValid() && timer.toInt() == 72)
+        }
+        if (timer.isValid() && timer.toInt() == 72) {
             earlyBadBomb = child;
-        if (timer.isValid() && timer.toInt() == 73)
+        }
+        if (timer.isValid() && timer.toInt() == 73) {
             lateBadBomb = child;
+        }
     }
     REQUIRE(hitBomb);
     REQUIRE(longNoteBomb);

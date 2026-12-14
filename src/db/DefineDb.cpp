@@ -16,14 +16,15 @@ defineDb(db::SqliteCppDb& db)
                "value"
                ");");
 
-    auto version = std::optional<std::tuple<int, int, int>>{};
+    std::optional<decltype(support::unpackVersion(0))> version;
     {
         auto versionStmt = db.createStatement(
           "SELECT value FROM properties WHERE key = 'version';");
-        version = versionStmt.executeAndGet<int64_t>().transform(
-          [](int64_t v) { return support::unpackVersion(v); });
+        version = versionStmt.executeAndGet<int64_t>().transform([](int64_t v) {
+            return support::unpackVersion(static_cast<uint64_t>(v));
+        });
     }
-    if (version && *version < std::tuple{ 1, 3, 0 }) {
+    if (version && *version < std::tuple{ 1U, 3U, 0U }) {
         db.execute("DROP TABLE IF EXISTS note_data;");
         db.execute("DROP TABLE IF EXISTS histogram_data;");
         db.execute("DROP TABLE IF EXISTS charts_fts;");
@@ -164,7 +165,7 @@ defineDb(db::SqliteCppDb& db)
                "FROM charts)");
 #endif
 
-    if (!version || *version < std::tuple{ 1, 3, 6 }) {
+    if (!version || *version < std::tuple{ 1U, 3U, 6U }) {
         db.execute("UPDATE charts SET rank = CASE rank "
                    "WHEN 0 THEN 25 "
                    "WHEN 1 THEN 50 "

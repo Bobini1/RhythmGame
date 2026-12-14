@@ -13,7 +13,7 @@
 
 namespace {
 
-constexpr qsizetype MaxDecompressedBytes = 512 * 1024 * 1024;
+constexpr qsizetype MaxDecompressedBytes = 512LL * 1024 * 1024;
 
 auto
 looksLikeZlib(const QByteArray& header) -> bool
@@ -45,7 +45,7 @@ decompressZlib(const QByteArray& compressed) -> QByteArray
     const auto cleanup = qScopeGuard([&stream] { zng_inflateEnd(&stream); });
 
     QByteArray output;
-    std::array<char, 64 * 1024> buffer{};
+    std::array<char, 64LL * 1024> buffer{};
     int rc = Z_OK;
     do {
         stream.next_out = reinterpret_cast<uint8_t*>(buffer.data());
@@ -147,7 +147,7 @@ CimHandler::canRead() const
 bool
 CimHandler::canRead(QIODevice* device)
 {
-    if (!device) {
+    if (device == nullptr) {
         return false;
     }
     return looksLikeZlib(device->peek(2));
@@ -156,7 +156,7 @@ CimHandler::canRead(QIODevice* device)
 bool
 CimHandler::read(QImage* image)
 {
-    if (!image || !device()) {
+    if ((image == nullptr) || (device() == nullptr)) {
         return false;
     }
 
@@ -195,14 +195,14 @@ CimHandler::read(QImage* image)
         const QImage wrapped(pixels,
                              imageWidth,
                              imageHeight,
-                             imageWidth * 4,
+                             qsizetype{ imageWidth } * 4,
                              QImage::Format_RGBA8888);
         result = wrapped.copy();
     } else if (bpp == 3) {
         const QImage wrapped(pixels,
                              imageWidth,
                              imageHeight,
-                             imageWidth * 3,
+                             qsizetype{ imageWidth } * 3,
                              QImage::Format_RGB888);
         result = wrapped.copy();
     } else {
@@ -218,11 +218,11 @@ CimHandler::read(QImage* image)
         }
     }
 
-    if (m_clipRect.isValid()) {
-        result = result.copy(m_clipRect);
+    if (clipRect.isValid()) {
+        result = result.copy(clipRect);
     }
-    if (m_scaledClipRect.isValid()) {
-        result = result.copy(m_scaledClipRect);
+    if (scaledClipRect.isValid()) {
+        result = result.copy(scaledClipRect);
     }
 
     *image = result;
@@ -233,10 +233,10 @@ QVariant
 CimHandler::option(const ImageOption option) const
 {
     if (option == ClipRect) {
-        return m_clipRect;
+        return clipRect;
     }
     if (option == ScaledClipRect) {
-        return m_scaledClipRect;
+        return scaledClipRect;
     }
     return {};
 }
@@ -245,9 +245,9 @@ void
 CimHandler::setOption(const ImageOption option, const QVariant& value)
 {
     if (option == ClipRect) {
-        m_clipRect = value.toRect();
+        clipRect = value.toRect();
     } else if (option == ScaledClipRect) {
-        m_scaledClipRect = value.toRect();
+        scaledClipRect = value.toRect();
     }
 }
 

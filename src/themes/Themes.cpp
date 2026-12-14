@@ -12,9 +12,9 @@ Themes::getAvailableThemeFamilies() const -> const QVariantMap&
 {
     return themes;
 }
-Themes::Themes(QMap<QString, ThemeFamily> themes)
+Themes::Themes(QMap<QString, ThemeFamily> initialThemes)
 {
-    for (const auto& [key, value] : themes.asKeyValueRange()) {
+    for (const auto& [key, value] : initialThemes.asKeyValueRange()) {
         this->themes.insert(key, QVariant::fromValue(value));
     }
 }

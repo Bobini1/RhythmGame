@@ -60,8 +60,11 @@ readyFuture(T value) -> QFuture<T>
 class FixedGauge final : public gameplay::rules::BmsGauge
 {
   public:
-    FixedGauge(QString name, double maximum, double value, double threshold)
-      : BmsGauge(std::move(name), maximum, value, threshold, false)
+    FixedGauge(QString newName,
+               double maximum,
+               double value,
+               double newThreshold)
+      : BmsGauge(std::move(newName), maximum, value, newThreshold, false)
     {
     }
 
@@ -238,7 +241,7 @@ gaugeInfo(QString name, double maximum, double threshold, double finalValue)
 }
 
 auto
-makeFinalScore(QString guid = QStringLiteral("arena-score-guid"),
+makeFinalScore(const QString& guid = QStringLiteral("arena-score-guid"),
                QString clearType = QStringLiteral("NORMAL"),
                double points = 5.0,
                QList<int> judgements = { 1, 1, 1, 1, 1, 2 },

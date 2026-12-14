@@ -18,7 +18,7 @@ class FakeArenaScheduler final : public ArenaScheduler
 
     [[nodiscard]] auto monotonicNowMs() const -> qint64 override
     {
-        return m_nowMs;
+        return nowMs;
     }
 
     [[nodiscard]] auto scheduleOnce(qint64 delayMs,
@@ -27,12 +27,11 @@ class FakeArenaScheduler final : public ArenaScheduler
       -> TaskId override
     {
         if (delayMs < 0 || context == nullptr || !callback ||
-            delayMs > (std::numeric_limits<qint64>::max)() - m_nowMs) {
+            delayMs > (std::numeric_limits<qint64>::max)() - nowMs) {
             return InvalidTaskId;
         }
-        const auto id = m_nextId++;
-        m_tasks.push_back(
-          { id, m_nowMs + delayMs, context, std::move(callback) });
+        const auto id = nextId++;
+        tasks.push_back({ id, nowMs + delayMs, context, std::move(callback) });
         return id;
     }
 
@@ -41,66 +40,64 @@ class FakeArenaScheduler final : public ArenaScheduler
         if (taskId == InvalidTaskId) {
             return;
         }
-        const auto firstRemoved = std::remove_if(
-          m_tasks.begin(), m_tasks.end(), [taskId](const Task& task) {
+        const auto firstRemoved =
+          std::ranges::remove_if(tasks, [taskId](const Task& task) {
               return task.id == taskId;
-          });
-        m_tasks.erase(firstRemoved, m_tasks.end());
+          }).begin();
+        tasks.erase(firstRemoved, tasks.end());
     }
 
     void advanceBy(qint64 milliseconds)
     {
         if (milliseconds >= 0 &&
-            milliseconds <= (std::numeric_limits<qint64>::max)() - m_nowMs) {
-            advanceTo(m_nowMs + milliseconds);
+            milliseconds <= (std::numeric_limits<qint64>::max)() - nowMs) {
+            advanceTo(nowMs + milliseconds);
         }
     }
 
     void advanceTo(qint64 targetMs)
     {
-        if (targetMs < m_nowMs) {
+        if (targetMs < nowMs) {
             return;
         }
         while (true) {
-            auto next =
-              std::min_element(m_tasks.begin(),
-                               m_tasks.end(),
-                               [](const Task& lhs, const Task& rhs) {
-                                   return std::pair{ lhs.dueMs, lhs.id } <
-                                          std::pair{ rhs.dueMs, rhs.id };
-                               });
-            if (next == m_tasks.end() || next->dueMs > targetMs) {
+            auto next = std::ranges::min_element(
+              tasks, [](const Task& lhs, const Task& rhs) {
+                  return std::pair{ lhs.dueMs, lhs.id } <
+                         std::pair{ rhs.dueMs, rhs.id };
+              });
+            if (next == tasks.end() || next->dueMs > targetMs) {
                 break;
             }
             auto task = std::move(*next);
-            m_tasks.erase(next);
-            m_nowMs = task.dueMs;
+            tasks.erase(next);
+            nowMs = task.dueMs;
             if (task.context) {
                 task.callback();
             }
         }
-        m_nowMs = targetMs;
+        nowMs = targetMs;
     }
 
     void setNowWithoutRunningTasks(qint64 targetMs)
     {
-        if (targetMs >= m_nowMs) {
-            m_nowMs = targetMs;
+        if (targetMs >= nowMs) {
+            nowMs = targetMs;
         }
     }
 
     auto runNextAtCurrentTime() -> bool
     {
-        const auto next = std::min_element(
-          m_tasks.begin(), m_tasks.end(), [](const Task& lhs, const Task& rhs) {
+        const auto next =
+          std::ranges::min_element(tasks, [](const Task& lhs, const Task& rhs) {
               return std::pair{ lhs.dueMs, lhs.id } <
                      std::pair{ rhs.dueMs, rhs.id };
           });
-        if (next == m_tasks.end() || next->dueMs > m_nowMs) {
+        if (next == tasks.end() || next->dueMs > nowMs) {
             return false;
         }
         auto task = std::move(*next);
-        m_tasks.erase(next);
+        tasks.erase(next);
         if (task.context) {
             task.callback();
         }
@@ -109,7 +106,7 @@ class FakeArenaScheduler final : public ArenaScheduler
 
     [[nodiscard]] auto pendingCount() const -> qsizetype
     {
-        return m_tasks.size();
+        return tasks.size();
     }
 
   private:
@@ -121,9 +118,9 @@ class FakeArenaScheduler final : public ArenaScheduler
         std::function<void()> callback;
     };
 
-    qint64 m_nowMs{};
-    TaskId m_nextId{ 1 };
-    QVector<Task> m_tasks{};
+    qint64 nowMs{};
+    TaskId nextId{ 1 };
+    QVector<Task> tasks{};
 };
 
 } // namespace arena::test

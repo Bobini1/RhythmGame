@@ -6,9 +6,9 @@
 #include "gameplay/rules/Lr2TimingWindows.h"
 #include "audio/AudioPlayer.h"
 #include "support/QStringToPath.h"
-#include "../arena/FakeArenaIdentityProvider.h"
-#include "../arena/FakeArenaScheduler.h"
-#include "../arena/FakeArenaTransport.h"
+#include "arena/FakeArenaIdentityProvider.h"
+#include "arena/FakeArenaScheduler.h"
+#include "arena/FakeArenaTransport.h"
 
 #include <catch2/catch_session.hpp>
 #include <catch2/catch_approx.hpp>
@@ -130,8 +130,9 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
     QStringList warnings;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-          for (const auto& error : errors)
+          for (const auto& error : errors) {
               warnings.append(error.toString());
+          }
       });
     {
         // Exercise the real profile, chart metadata and native filtered models.
@@ -527,7 +528,7 @@ Item {
     REQUIRE(component.isReady());
     std::unique_ptr<QObject> object(component.create());
     REQUIRE(object);
-    const auto invite = [&](QString room) {
+    const auto invite = [&](const QString& room) {
         REQUIRE(QMetaObject::invokeMethod(
           object.get(), "receive", Q_ARG(QVariant, room)));
         QCoreApplication::processEvents();
@@ -574,7 +575,7 @@ Item {
       "a room switch waits for departure and joins without another prompt")
     {
         using State = arena::ArenaSession::State;
-        object->setProperty("arenaState", int(State::InRoom));
+        object->setProperty("arenaState", static_cast<int>(State::InRoom));
         object->setProperty("roomId", "old");
         object->setProperty("ready", true);
         invite("room-2");
@@ -582,16 +583,17 @@ Item {
         CHECK(object->property("browserOpens").toInt() == 0);
         const auto reconnect = GENERATE(false, true);
         if (reconnect) {
-            object->setProperty("arenaState", int(State::Reconnecting));
+            object->setProperty("arenaState",
+                                static_cast<int>(State::Reconnecting));
             QCoreApplication::processEvents();
             invite("room-3");
             REQUIRE(object->property("leaveRequests").toInt() == 1);
-            object->setProperty("arenaState", int(State::InRoom));
+            object->setProperty("arenaState", static_cast<int>(State::InRoom));
             REQUIRE(QTest::qWaitFor(
               [&] { return object->property("leaveRequests").toInt() == 2; }));
         }
         object->setProperty("roomId", "");
-        object->setProperty("arenaState", int(State::Browsing));
+        object->setProperty("arenaState", static_cast<int>(State::Browsing));
         REQUIRE(QTest::qWaitFor([&] {
             return object->property("joined").toString() ==
                    (reconnect ? "room-3" : "room-2");

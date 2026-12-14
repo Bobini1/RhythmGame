@@ -5,12 +5,13 @@
 #include "Bga.h"
 #include <QVideoFrameFormat>
 gameplay::Bga::Bga(
-  std::vector<std::pair<std::chrono::nanoseconds, QMediaPlayer*>> videoFiles,
-  std::vector<std::pair<std::chrono::nanoseconds, QVideoFrame*>> images,
+  std::vector<std::pair<std::chrono::nanoseconds, QMediaPlayer*>>
+    initialVideoFiles,
+  std::vector<std::pair<std::chrono::nanoseconds, QVideoFrame*>> initialImages,
   QObject* parent)
   : QObject(parent)
-  , videoFiles(std::move(videoFiles))
-  , images(std::move(images))
+  , videoFiles(std::move(initialVideoFiles))
+  , images(std::move(initialImages))
 {
 }
 
@@ -20,17 +21,17 @@ getEmptyVideoFrame() -> QVideoFrame*
     static auto frame = []() {
         auto format = QVideoFrameFormat{ QSize{ 256, 256 },
                                          QVideoFrameFormat::Format_RGBA8888 };
-        auto frame = QVideoFrame{ format };
-        frame.map(QVideoFrame::WriteOnly);
-        auto* data = frame.bits(0);
+        auto currentFrame = QVideoFrame{ format };
+        currentFrame.map(QVideoFrame::WriteOnly);
+        auto* data = currentFrame.bits(0);
         for (int i = 0; i < 256 * 256; i++) {
             data[i * 4 + 0] = 0;
             data[i * 4 + 1] = 0;
             data[i * 4 + 2] = 0;
             data[i * 4 + 3] = 255;
         }
-        frame.unmap();
-        return frame;
+        currentFrame.unmap();
+        return currentFrame;
     }();
     return &frame;
 }
@@ -58,17 +59,21 @@ gameplay::Bga::setVideoSink(QVideoSink* newVideoSink)
 void
 gameplay::Bga::addVideoSink(QVideoSink* output)
 {
-    if (!output || outputs.contains(output))
+    if ((output == nullptr) || outputs.contains(output)) {
         return;
-    if (!sharedSink)
+    }
+    if (sharedSink == nullptr) {
         sharedSink = new QVideoSink(this);
-    if (outputs.isEmpty())
+    }
+    if (outputs.isEmpty()) {
         setVideoSink(sharedSink);
+    }
     outputs.insert(output,
                    connect(output, &QObject::destroyed, this, [this, output] {
                        outputs.remove(output);
-                       if (outputs.isEmpty() && videoSink == sharedSink)
+                       if (outputs.isEmpty() && videoSink == sharedSink) {
                            setVideoSink(nullptr);
+                       }
                    }));
     connect(sharedSink,
             &QVideoSink::videoFrameChanged,
@@ -80,15 +85,17 @@ gameplay::Bga::addVideoSink(QVideoSink* output)
 void
 gameplay::Bga::removeVideoSink(QVideoSink* output)
 {
-    if (!outputs.contains(output))
+    if (!outputs.contains(output)) {
         return;
+    }
     disconnect(outputs.take(output));
     disconnect(sharedSink,
                &QVideoSink::videoFrameChanged,
                output,
                &QVideoSink::setVideoFrame);
-    if (outputs.isEmpty() && videoSink == sharedSink)
+    if (outputs.isEmpty() && videoSink == sharedSink) {
         setVideoSink(nullptr);
+    }
 }
 
 void
@@ -138,14 +145,14 @@ gameplay::Bga::update(std::chrono::nanoseconds offsetFromStart)
     }
 }
 gameplay::BgaContainer::BgaContainer(
-  QList<Bga*> layers,
-  std::vector<QMediaPlayer*> videoFiles,
-  std::vector<std::unique_ptr<QVideoFrame>> images,
+  QList<Bga*> initialLayers,
+  std::vector<QMediaPlayer*> initialVideoFiles,
+  std::vector<std::unique_ptr<QVideoFrame>> initialImages,
   QObject* parent)
   : QObject(parent)
-  , layers(std::move(layers))
-  , videoFiles(std::move(videoFiles))
-  , images(std::move(images))
+  , layers(std::move(initialLayers))
+  , videoFiles(std::move(initialVideoFiles))
+  , images(std::move(initialImages))
 {
     for (auto& bga : this->layers) {
         bga->setParent(this);

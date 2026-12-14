@@ -7,58 +7,58 @@ namespace qml::lr2 {
 Lr2SelectInfoTimerBridge::Lr2SelectInfoTimerBridge(QObject* parent) : QObject(parent) {}
 
 Lr2SelectNavigationController* Lr2SelectInfoTimerBridge::navigationController() const {
-    return m_navigationController;
+    return navigationControllerValue;
 }
 
 void Lr2SelectInfoTimerBridge::setNavigationController(Lr2SelectNavigationController* controller) {
-    if (m_navigationController == controller) {
+    if (navigationControllerValue == controller) {
         return;
     }
 
-    if (m_focusedStateConnection) {
-        disconnect(m_focusedStateConnection);
+    if (focusedStateConnection != nullptr) {
+        disconnect(focusedStateConnection);
     }
 
-    m_navigationController = controller;
-    if (m_navigationController) {
-        m_focusedStateConnection = connect(
-            m_navigationController,
+    navigationControllerValue = controller;
+    if (navigationControllerValue) {
+        focusedStateConnection = connect(
+            navigationControllerValue,
             &Lr2SelectNavigationController::focusedStateChanged,
             this,
             &Lr2SelectInfoTimerBridge::restartFromFocusChange);
     } else {
-        m_focusedStateConnection = {};
+        focusedStateConnection = {};
     }
     emit navigationControllerChanged();
 }
 
 Lr2SkinClock* Lr2SelectInfoTimerBridge::clock() const {
-    return m_clock;
+    return clockValue;
 }
 
 void Lr2SelectInfoTimerBridge::setClock(Lr2SkinClock* clock) {
-    if (m_clock == clock) {
+    if (clockValue == clock) {
         return;
     }
-    m_clock = clock;
+    clockValue = clock;
     emit clockChanged();
 }
 
 bool Lr2SelectInfoTimerBridge::isActive() const {
-    return m_active;
+    return activeValue;
 }
 
 void Lr2SelectInfoTimerBridge::setActive(bool active) {
-    if (m_active == active) {
+    if (activeValue == active) {
         return;
     }
-    m_active = active;
+    activeValue = active;
     emit activeChanged();
 }
 
 void Lr2SelectInfoTimerBridge::restartFromFocusChange() {
-    if (m_active && m_clock) {
-        m_clock->restartSelectInfoTimer();
+    if (activeValue && clockValue) {
+        clockValue->restartSelectInfoTimer();
     }
 }
 } // namespace qml::lr2

@@ -24,7 +24,7 @@ class JudgementCounts : public QAbstractListModel
     Q_OBJECT
 
     QList<int> judgementCounts =
-      QList<int>(magic_enum::enum_count<Judgement>());
+      QList<int>(static_cast<qsizetype>(magic_enum::enum_count<Judgement>()));
 
   public:
     explicit JudgementCounts(QObject* parent = nullptr);
@@ -189,8 +189,7 @@ class BmsLiveScore final : public QObject
      * regardless, so pay attention to that.
      * @see Keymode
      */
-    Q_PROPERTY(
-      charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
+    Q_PROPERTY(charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
 
     double maxHitValue;
     double maxPoints;
@@ -227,27 +226,27 @@ class BmsLiveScore final : public QObject
 
   public:
     void addHit(const HitEvent& tap);
-    BmsLiveScore(int normalNoteCount,
-                 int scratchCount,
-                 int lnCount,
-                 int bssCount,
-                 int mineCount,
-                 int maxHits,
-                 double maxHitValue,
-                 QList<rules::BmsGauge*> gauges,
-                 QList<qint64> randomSequence,
-                 profiles::NoteOrderAlgorithm noteOrderAlgorithm,
-                 profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
-                 profiles::DpOptions dpOptions,
-                 QList<int> permutation,
+    BmsLiveScore(int initialNormalNoteCount,
+                 int initialScratchCount,
+                 int initialLnCount,
+                 int initialBssCount,
+                 int initialMineCount,
+                 int initialMaxHits,
+                 double initialMaxHitValue,
+                 QList<rules::BmsGauge*> initialGauges,
+                 QList<qint64> initialRandomSequence,
+                 profiles::NoteOrderAlgorithm initialNoteOrderAlgorithm,
+                 profiles::NoteOrderAlgorithm initialNoteOrderAlgorithmP2,
+                 profiles::DpOptions initialDpOptions,
+                 QList<int> initialPermutation,
                  uint64_t seed,
-                 int64_t length,
-                 QString sha256,
-                 QString md5,
-                 charts::ChartData::Keymode keymode,
-                 int64_t savedTimestamp, // for replays
-                 QString guid = QUuid::createUuid().toString(),
-                 scores::BmsScore::SubmissionState submissionState =
+                 int64_t initialLength,
+                 QString initialSha256,
+                 QString initialMd5,
+                 charts::ChartData::Keymode initialKeymode,
+                 int64_t initialSavedTimestamp, // for replays
+                 QString initialGuid = QUuid::createUuid().toString(),
+                 scores::BmsScore::SubmissionState initialSubmissionState =
                    scores::BmsScore::SubmissionState::NotSubmitted,
                  QObject* parent = nullptr);
 
@@ -271,8 +270,7 @@ class BmsLiveScore final : public QObject
     auto getGauges() const -> QList<rules::BmsGauge*>;
     auto getRandomSequence() const -> const QList<qint64>&;
     auto getNoteOrderAlgorithm() const -> profiles::NoteOrderAlgorithm;
-    auto getNoteOrderAlgorithmP2() const
-      -> profiles::NoteOrderAlgorithm;
+    auto getNoteOrderAlgorithmP2() const -> profiles::NoteOrderAlgorithm;
     auto getDpOptions() const -> profiles::DpOptions;
     auto getPermutation() const -> const QList<int>&;
     auto getRandomSeed() const -> uint64_t;

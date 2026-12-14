@@ -27,7 +27,8 @@ profiles::ProfileList::saveMainProfile()
 void
 profiles::ProfileList::saveActiveProfiles()
 {
-    if (!battleProfiles.player1Profile || !battleProfiles.player2Profile) {
+    if ((battleProfiles.player1Profile == nullptr) ||
+        (battleProfiles.player2Profile == nullptr)) {
         setBattleActive(/*active=*/false);
     }
     auto statement =
@@ -48,22 +49,22 @@ profiles::ProfileList::saveActiveProfiles()
 }
 
 profiles::ProfileList::ProfileList(
-  std::filesystem::path mainDbPath,
-  db::SqliteCppDb* songDb,
-  const QMap<QString, themes::ThemeFamily>& themeFamilies,
-  std::filesystem::path profilesFolder,
-  QList<QString> assetsPaths,
-  QNetworkAccessManager* networkAccessManager,
-  library::SongAssetStore* songAssetStore,
+  std::filesystem::path initialMainDbPath,
+  db::SqliteCppDb* initialSongDb,
+  const QMap<QString, themes::ThemeFamily>& initialThemeFamilies,
+  std::filesystem::path initialProfilesFolder,
+  QList<QString> initialAssetsPaths,
+  QNetworkAccessManager* initialNetworkAccessManager,
+  library::SongAssetStore* initialSongAssetStore,
   QObject* parent)
   : QObject(parent)
-  , profilesFolder(std::move(profilesFolder))
-  , mainDbPath(std::move(mainDbPath))
-  , songDb(songDb)
-  , themeFamilies(themeFamilies)
-  , assetsPaths(std::move(assetsPaths))
-  , networkAccessManager(networkAccessManager)
-  , songAssetStore(songAssetStore)
+  , profilesFolder(std::move(initialProfilesFolder))
+  , mainDbPath(std::move(initialMainDbPath))
+  , songDb(initialSongDb)
+  , themeFamilies(initialThemeFamilies)
+  , assetsPaths(std::move(initialAssetsPaths))
+  , networkAccessManager(initialNetworkAccessManager)
+  , songAssetStore(initialSongAssetStore)
 {
     if (!exists(this->profilesFolder)) {
         create_directory(this->profilesFolder);
@@ -78,10 +79,10 @@ profiles::ProfileList::ProfileList(
                 auto* profile =
                   new profiles::Profile(this->mainDbPath,
                                         entry.path() / "profile.sqlite",
-                                        themeFamilies,
+                                        initialThemeFamilies,
                                         this->assetsPaths,
-                                        networkAccessManager,
-                                        songAssetStore,
+                                        initialNetworkAccessManager,
+                                        initialSongAssetStore,
                                         this);
                 QQmlEngine::setObjectOwnership(profile,
                                                QQmlEngine::CppOwnership);
@@ -101,7 +102,7 @@ profiles::ProfileList::ProfileList(
     }
 
     const auto dbActiveProfiles =
-      songDb
+      initialSongDb
         ->createStatement(
           "SELECT value FROM properties WHERE key = 'active_profiles'")
         .executeAndGet<std::string>()
@@ -131,7 +132,7 @@ profiles::ProfileList::ProfileList(
     }
 
     const auto dbCurrentProfile =
-      songDb
+      initialSongDb
         ->createStatement(
           "SELECT value FROM properties WHERE key = 'main_profile'")
         .executeAndGet<std::string>();
@@ -192,8 +193,8 @@ profiles::ProfileList::removeProfile(profiles::Profile* profile)
         return;
     }
     if (profiles.size() == 1) {
-        auto* profile = createProfile();
-        if (profile == nullptr) {
+        auto* currentProfile = createProfile();
+        if (currentProfile == nullptr) {
             return;
         }
     }
@@ -223,7 +224,7 @@ profiles::ProfileList::removeProfile(profiles::Profile* profile)
           }
 
           auto* job = new QKeychain::DeletePasswordJob(
-            profiles::Profile::keychainService, this);
+            profiles::Profile::keychainService(), this);
           job->setKey(profiles::Profile::credentialKey(guid));
           job->start();
       });
@@ -268,8 +269,8 @@ profiles::ProfileList::setBattleActive(bool active)
     if (active == battleActive) {
         return;
     }
-    if (active &&
-        !(battleProfiles.player1Profile && battleProfiles.player2Profile)) {
+    if (active && !((battleProfiles.player1Profile != nullptr) &&
+                    (battleProfiles.player2Profile != nullptr))) {
         spdlog::warn("Can't start battle mode before setting battle profiles");
         return;
     }
@@ -299,7 +300,8 @@ profiles::ProfileList::setBattleAllowed(bool allowed)
 void
 profiles::BattleProfiles::setPlayer1Profile(profiles::Profile* profile)
 {
-    if (profile == player1Profile || profile == player2Profile && profile) {
+    if (profile == player1Profile ||
+        (profile == player2Profile && (profile != nullptr))) {
         return;
     }
     player1Profile = profile;
@@ -313,7 +315,8 @@ profiles::BattleProfiles::getPlayer1Profile() const -> profiles::Profile*
 void
 profiles::BattleProfiles::setPlayer2Profile(profiles::Profile* profile)
 {
-    if (profile == player2Profile || profile == player1Profile && profile) {
+    if (profile == player2Profile ||
+        (profile == player1Profile && (profile != nullptr))) {
         return;
     }
     player2Profile = profile;

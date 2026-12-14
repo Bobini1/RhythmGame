@@ -87,7 +87,7 @@ TEST_CASE("An import can fail before discovering its input",
 TEST_CASE("Profile import workers finish without synchronous GUI calls",
           "[ImportedScoreImporter][Profile]")
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "ImportTests";
         static char* argv[] = { name, nullptr };

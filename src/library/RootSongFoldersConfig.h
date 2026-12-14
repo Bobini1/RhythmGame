@@ -37,7 +37,7 @@ class RootSongFolder final
     Status status;
 
   public:
-    RootSongFolder(QString name, Status status);
+    RootSongFolder(QString initialName, Status initialStatus);
     auto getName() const -> QString;
     auto getStatus() const -> Status;
     void updateStatus(Status newStatus);
@@ -65,8 +65,8 @@ class RootSongFolders final : public QAbstractListModel
       -> int override;
     auto data(const QModelIndex& index = QModelIndex(),
               int role = Qt::DisplayRole) const -> QVariant override;
-    explicit RootSongFolders(db::SqliteCppDb* db,
-                             ScanningQueue* scanningQueue,
+    explicit RootSongFolders(db::SqliteCppDb* dbArg,
+                             ScanningQueue* initialScanningQueue,
                              QObject* parent = nullptr);
     Q_INVOKABLE bool add(const QString& folder);
     Q_INVOKABLE void remove(int index);
@@ -111,8 +111,8 @@ class ScanningQueue final : public QAbstractListModel
       -> int override;
     auto data(const QModelIndex& index = QModelIndex(),
               int role = Qt::DisplayRole) const -> QVariant override;
-    explicit ScanningQueue(db::SqliteCppDb* db,
-                           library::SongDbScanner scanner,
+    explicit ScanningQueue(db::SqliteCppDb* dbArg,
+                           library::SongDbScanner initialScanner,
                            QObject* parent = nullptr);
     Q_INVOKABLE void remove(int index);
     Q_INVOKABLE QVariant at(int index) const;
@@ -135,8 +135,8 @@ class RootSongFoldersConfig final : public QObject
     ScanningQueue* scanningQueue;
 
   public:
-    explicit RootSongFoldersConfig(RootSongFolders* folders,
-                                   ScanningQueue* scanningQueue,
+    explicit RootSongFoldersConfig(RootSongFolders* initialFolders,
+                                   ScanningQueue* initialScanningQueue,
                                    QObject* parent = nullptr);
     auto getFolders() const -> RootSongFolders*;
     auto getScanningQueue() const -> ScanningQueue*;

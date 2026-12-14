@@ -65,17 +65,17 @@ ArenaMemberListModel::ArenaMemberListModel(QObject* parent)
 auto
 ArenaMemberListModel::rowCount(const QModelIndex& parent) const -> int
 {
-    return parent.isValid() ? 0 : static_cast<int>(m_members.size());
+    return parent.isValid() ? 0 : static_cast<int>(currentMembers.size());
 }
 
 auto
 ArenaMemberListModel::data(const QModelIndex& index, int role) const -> QVariant
 {
     if (!index.isValid() || index.parent().isValid() || index.column() != 0 ||
-        index.row() < 0 || index.row() >= m_members.size()) {
+        index.row() < 0 || index.row() >= currentMembers.size()) {
         return {};
     }
-    const auto& member = m_members[index.row()];
+    const auto& member = currentMembers[index.row()];
     switch (role) {
         case MemberIdRole:
             return member.memberId;
@@ -86,9 +86,9 @@ ArenaMemberListModel::data(const QModelIndex& index, int role) const -> QVariant
         case ConnectedRole:
             return member.status == MemberStatus::Connected;
         case OwnerRole:
-            return m_ownerMemberId && member.memberId == *m_ownerMemberId;
+            return ownerMemberIdValue && member.memberId == *ownerMemberIdValue;
         case SelfRole:
-            return member.memberId == m_selfMemberId;
+            return member.memberId == selfMemberIdValue;
         case LobbyWinsRole:
             return member.lobbyWins;
         case ReadyRole:
@@ -101,8 +101,9 @@ ArenaMemberListModel::data(const QModelIndex& index, int role) const -> QVariant
             return member.availabilityAppliedRevision;
         case RoundStateRole:
             return roundStateName(member.roundState);
+        default:
+            return {};
     }
-    return {};
 }
 
 auto
@@ -128,11 +129,11 @@ auto
 ArenaMemberListModel::displayNameForMemberId(QStringView memberId) const
   -> QString
 {
-    const auto found = std::find_if(
-      m_members.cbegin(), m_members.cend(), [&](const Member& member) {
-          return member.memberId == memberId;
-      });
-    return found == m_members.cend() ? QString{} : found->identity.displayName;
+    const auto found = std::ranges::find_if(
+      std::as_const(currentMembers),
+      [&](const Member& member) { return member.memberId == memberId; });
+    return found == currentMembers.cend() ? QString{}
+                                          : found->identity.displayName;
 }
 
 auto
@@ -143,11 +144,11 @@ ArenaMemberListModel::replace(QVector<Member> members,
     if (!uniqueMemberIds(members)) {
         return false;
     }
-    const auto countChangedValue = members.size() != m_members.size();
+    const auto countChangedValue = members.size() != currentMembers.size();
     beginResetModel();
-    m_members = std::move(members);
-    m_ownerMemberId = std::move(ownerMemberId);
-    m_selfMemberId = std::move(selfMemberId);
+    currentMembers = std::move(members);
+    ownerMemberIdValue = std::move(ownerMemberId);
+    selfMemberIdValue = std::move(selfMemberId);
     endResetModel();
     if (countChangedValue) {
         emit countChanged();
@@ -159,13 +160,13 @@ void
 ArenaMemberListModel::upsert(Member member)
 {
     const auto found =
-      std::find_if(m_members.begin(), m_members.end(), [&](const Member& row) {
+      std::ranges::find_if(currentMembers, [&](const Member& row) {
           return row.memberId == member.memberId;
       });
-    if (found == m_members.end()) {
-        const auto row = static_cast<int>(m_members.size());
+    if (found == currentMembers.end()) {
+        const auto row = static_cast<int>(currentMembers.size());
         beginInsertRows({}, row, row);
-        m_members.push_back(std::move(member));
+        currentMembers.push_back(std::move(member));
         endInsertRows();
         emit countChanged();
         return;
@@ -206,7 +207,8 @@ ArenaMemberListModel::upsert(Member member)
         found->identity.userId = std::move(member.identity.userId);
         return;
     }
-    const auto row = static_cast<int>(std::distance(m_members.begin(), found));
+    const auto row =
+      static_cast<int>(std::distance(currentMembers.begin(), found));
     *found = std::move(member);
     emit dataChanged(index(row, 0), index(row, 0), changedRoles);
 }
@@ -214,16 +216,17 @@ ArenaMemberListModel::upsert(Member member)
 auto
 ArenaMemberListModel::remove(QStringView memberId) -> bool
 {
-    const auto found = std::find_if(
-      m_members.begin(), m_members.end(), [&](const Member& member) {
+    const auto found =
+      std::ranges::find_if(currentMembers, [&](const Member& member) {
           return member.memberId == memberId;
       });
-    if (found == m_members.end()) {
+    if (found == currentMembers.end()) {
         return false;
     }
-    const auto row = static_cast<int>(std::distance(m_members.begin(), found));
+    const auto row =
+      static_cast<int>(std::distance(currentMembers.begin(), found));
     beginRemoveRows({}, row, row);
-    m_members.erase(found);
+    currentMembers.erase(found);
     endRemoveRows();
     emit countChanged();
     return true;
@@ -232,15 +235,15 @@ ArenaMemberListModel::remove(QStringView memberId) -> bool
 void
 ArenaMemberListModel::setOwnerMemberId(std::optional<QString> memberId)
 {
-    if (m_ownerMemberId == memberId) {
+    if (ownerMemberIdValue == memberId) {
         return;
     }
-    const auto old = m_ownerMemberId;
-    m_ownerMemberId = std::move(memberId);
-    for (qsizetype i = 0; i < m_members.size(); ++i) {
-        const auto& id = m_members[i].memberId;
+    const auto old = ownerMemberIdValue;
+    ownerMemberIdValue = std::move(memberId);
+    for (qsizetype i = 0; i < currentMembers.size(); ++i) {
+        const auto& id = currentMembers[i].memberId;
         if ((old && id == *old) ||
-            (m_ownerMemberId && id == *m_ownerMemberId)) {
+            (ownerMemberIdValue && id == *ownerMemberIdValue)) {
             emit dataChanged(index(static_cast<int>(i), 0),
                              index(static_cast<int>(i), 0),
                              { OwnerRole });
@@ -251,14 +254,14 @@ ArenaMemberListModel::setOwnerMemberId(std::optional<QString> memberId)
 void
 ArenaMemberListModel::setSelfMemberId(QString memberId)
 {
-    if (m_selfMemberId == memberId) {
+    if (selfMemberIdValue == memberId) {
         return;
     }
-    const auto old = m_selfMemberId;
-    m_selfMemberId = std::move(memberId);
-    for (qsizetype i = 0; i < m_members.size(); ++i) {
-        const auto& id = m_members[i].memberId;
-        if (id == old || id == m_selfMemberId) {
+    const auto old = selfMemberIdValue;
+    selfMemberIdValue = std::move(memberId);
+    for (qsizetype i = 0; i < currentMembers.size(); ++i) {
+        const auto& id = currentMembers[i].memberId;
+        if (id == old || id == selfMemberIdValue) {
             emit dataChanged(index(static_cast<int>(i), 0),
                              index(static_cast<int>(i), 0),
                              { SelfRole });
@@ -269,15 +272,15 @@ ArenaMemberListModel::setSelfMemberId(QString memberId)
 void
 ArenaMemberListModel::clear()
 {
-    if (m_members.isEmpty()) {
-        m_ownerMemberId.reset();
-        m_selfMemberId.clear();
+    if (currentMembers.isEmpty()) {
+        ownerMemberIdValue.reset();
+        selfMemberIdValue.clear();
         return;
     }
     beginResetModel();
-    m_members.clear();
-    m_ownerMemberId.reset();
-    m_selfMemberId.clear();
+    currentMembers.clear();
+    ownerMemberIdValue.reset();
+    selfMemberIdValue.clear();
     endResetModel();
     emit countChanged();
 }

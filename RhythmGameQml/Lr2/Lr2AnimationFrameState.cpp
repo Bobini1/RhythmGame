@@ -11,163 +11,163 @@ namespace rt = qml::lr2::runtime;
 Lr2AnimationFrameState::Lr2AnimationFrameState(QObject* parent) : QObject(parent) {}
 
 QObject* Lr2AnimationFrameState::skinClock() const {
-    return m_skinClock;
+    return skinClockValue;
 }
 
 void Lr2AnimationFrameState::setSkinClock(QObject* clock) {
     auto* typedClock = qobject_cast<Lr2SkinClock*>(clock);
-    if (m_skinClock == typedClock) {
+    if (skinClockValue == typedClock) {
         return;
     }
 
-    m_skinClock = typedClock;
+    skinClockValue = typedClock;
     reconnectClock();
     emit skinClockChanged();
 }
 
 int Lr2AnimationFrameState::clockMode() const {
-    return m_clockMode;
+    return clockModeValue;
 }
 
 void Lr2AnimationFrameState::setClockMode(int mode) {
     mode = std::clamp(mode, static_cast<int>(ManualClock), static_cast<int>(SelectInfoClock));
-    if (m_clockMode == mode) {
+    if (clockModeValue == mode) {
         return;
     }
 
-    m_clockMode = mode;
+    clockModeValue = mode;
     reconnectClock();
     emit clockModeChanged();
 }
 
 bool Lr2AnimationFrameState::isEnabled() const {
-    return m_enabled;
+    return enabledValue;
 }
 
 void Lr2AnimationFrameState::setEnabled(bool enabled) {
-    if (m_enabled == enabled) {
+    if (enabledValue == enabled) {
         return;
     }
 
-    m_enabled = enabled;
+    enabledValue = enabled;
     reconnectClock();
     emit enabledChanged();
     updateFrameIndex();
 }
 
 QVariant Lr2AnimationFrameState::sourceData() const {
-    return m_sourceData;
+    return sourceDataValue;
 }
 
 void Lr2AnimationFrameState::setSourceData(const QVariant& sourceData) {
-    if (m_sourceData == sourceData) {
+    if (sourceDataValue == sourceData) {
         return;
     }
 
-    m_sourceData = sourceData;
+    sourceDataValue = sourceData;
     rebuildSource();
     emit sourceDataChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::skinTime() const {
-    return m_skinTime;
+    return skinTimeValue;
 }
 
 void Lr2AnimationFrameState::setSkinTime(int skinTime) {
     skinTime = std::max(0, skinTime);
-    if (m_skinTime == skinTime) {
+    if (skinTimeValue == skinTime) {
         return;
     }
 
-    m_skinTime = skinTime;
+    skinTimeValue = skinTime;
     emit skinTimeChanged();
     updateFrameIndex();
 }
 
 QVariant Lr2AnimationFrameState::timers() const {
-    return m_timers;
+    return currentTimers;
 }
 
 void Lr2AnimationFrameState::setTimers(const QVariant& timers) {
-    if (m_timers == timers) {
+    if (currentTimers == timers) {
         return;
     }
 
-    m_timers = timers;
+    currentTimers = timers;
     emit timersChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::timerFire() const {
-    return m_timerFire;
+    return timerFireValue;
 }
 
 void Lr2AnimationFrameState::setTimerFire(int timerFire) {
-    if (m_timerFire == timerFire) {
+    if (timerFireValue == timerFire) {
         return;
     }
 
-    m_timerFire = timerFire;
+    timerFireValue = timerFire;
     emit timerFireChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::sourceTimeOffset() const {
-    return m_sourceTimeOffset;
+    return sourceTimeOffsetValue;
 }
 
 void Lr2AnimationFrameState::setSourceTimeOffset(int offset) {
     offset = std::max(0, offset);
-    if (m_sourceTimeOffset == offset) {
+    if (sourceTimeOffsetValue == offset) {
         return;
     }
 
-    m_sourceTimeOffset = offset;
+    sourceTimeOffsetValue = offset;
     emit sourceTimeOffsetChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::frameOverride() const {
-    return m_frameOverride;
+    return frameOverrideValue;
 }
 
 void Lr2AnimationFrameState::setFrameOverride(int frameOverride) {
-    if (m_frameOverride == frameOverride) {
+    if (frameOverrideValue == frameOverride) {
         return;
     }
 
-    m_frameOverride = frameOverride;
+    frameOverrideValue = frameOverride;
     emit frameOverrideChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::frameGroupSize() const {
-    return m_frameGroupSize;
+    return frameGroupSizeValue;
 }
 
 void Lr2AnimationFrameState::setFrameGroupSize(int frameGroupSize) {
     frameGroupSize = std::max(1, frameGroupSize);
-    if (m_frameGroupSize == frameGroupSize) {
+    if (frameGroupSizeValue == frameGroupSize) {
         return;
     }
 
-    m_frameGroupSize = frameGroupSize;
+    frameGroupSizeValue = frameGroupSize;
     emit frameGroupSizeChanged();
     updateFrameIndex();
 }
 
 int Lr2AnimationFrameState::textureWidth() const {
-    return m_textureWidth;
+    return textureWidthValue;
 }
 
 void Lr2AnimationFrameState::setTextureWidth(int textureWidth) {
     textureWidth = std::max(0, textureWidth);
-    if (m_textureWidth == textureWidth) {
+    if (textureWidthValue == textureWidth) {
         return;
     }
 
-    m_textureWidth = textureWidth;
+    textureWidthValue = textureWidth;
     emit textureWidthChanged();
     emit textureSizeChanged();
     updateSourceRegionExceedsTextureBounds();
@@ -175,16 +175,16 @@ void Lr2AnimationFrameState::setTextureWidth(int textureWidth) {
 }
 
 int Lr2AnimationFrameState::textureHeight() const {
-    return m_textureHeight;
+    return textureHeightValue;
 }
 
 void Lr2AnimationFrameState::setTextureHeight(int textureHeight) {
     textureHeight = std::max(0, textureHeight);
-    if (m_textureHeight == textureHeight) {
+    if (textureHeightValue == textureHeight) {
         return;
     }
 
-    m_textureHeight = textureHeight;
+    textureHeightValue = textureHeight;
     emit textureHeightChanged();
     emit textureSizeChanged();
     updateSourceRegionExceedsTextureBounds();
@@ -192,137 +192,137 @@ void Lr2AnimationFrameState::setTextureHeight(int textureHeight) {
 }
 
 QVector2D Lr2AnimationFrameState::textureSize() const {
-    return QVector2D(static_cast<float>(std::max(1, m_textureWidth)),
-                     static_cast<float>(std::max(1, m_textureHeight)));
+    return QVector2D(static_cast<float>(std::max(1, textureWidthValue)),
+                     static_cast<float>(std::max(1, textureHeightValue)));
 }
 
 qreal Lr2AnimationFrameState::sourceHeightRatio() const {
-    return m_sourceHeightRatio;
+    return sourceHeightRatioValue;
 }
 
 void Lr2AnimationFrameState::setSourceHeightRatio(qreal ratio) {
     ratio = std::clamp(ratio, 0.0, 1.0);
-    if (qFuzzyCompare(m_sourceHeightRatio, ratio)) {
+    if (qFuzzyCompare(sourceHeightRatioValue, ratio)) {
         return;
     }
-    m_sourceHeightRatio = ratio;
+    sourceHeightRatioValue = ratio;
     emit sourceHeightRatioChanged();
     updateEffectiveSourceRects();
 }
 
 int Lr2AnimationFrameState::frameIndex() const {
-    return m_frameIndex;
+    return frameIndexValue;
 }
 
 QVector4D Lr2AnimationFrameState::sourceRect() const {
-    return m_sourceRect;
+    return sourceRectValue;
 }
 
 QRectF Lr2AnimationFrameState::sourceClipRect() const {
-    return m_sourceClipRect;
+    return sourceClipRectValue;
 }
 
 QVector4D Lr2AnimationFrameState::effectiveSourceRect() const {
-    return m_effectiveSourceRect;
+    return effectiveSourceRectValue;
 }
 
 QRectF Lr2AnimationFrameState::effectiveSourceClipRect() const {
-    return m_effectiveSourceClipRect;
+    return effectiveSourceClipRectValue;
 }
 
 bool Lr2AnimationFrameState::sourceRegionExceedsTextureBounds() const {
-    return m_sourceRegionExceedsTextureBounds;
+    return currentSourceRegionExceedsTextureBounds;
 }
 
 void Lr2AnimationFrameState::rebuildSource() {
     Source next;
-    rt::readSource(m_sourceData, next);
-    m_source = next;
+    rt::readSource(sourceDataValue, next);
+    sourceValue = next;
     updateSourceRegionExceedsTextureBounds();
 }
 
 void Lr2AnimationFrameState::updateSourceRegionExceedsTextureBounds() {
-    const bool next = m_source.valid
-        && m_source.w > 0
-        && m_source.h > 0
-        && m_textureWidth > 0
-        && m_textureHeight > 0
-        && (m_source.x < 0
-            || m_source.y < 0
-            || static_cast<qint64>(m_source.x) + m_source.w > m_textureWidth
-            || static_cast<qint64>(m_source.y) + m_source.h > m_textureHeight);
-    if (m_sourceRegionExceedsTextureBounds == next) {
+    const bool next = sourceValue.valid
+        && sourceValue.w > 0
+        && sourceValue.h > 0
+        && textureWidthValue > 0
+        && textureHeightValue > 0
+        && (sourceValue.x < 0
+            || sourceValue.y < 0
+            || static_cast<qint64>(sourceValue.x) + sourceValue.w > textureWidthValue
+            || static_cast<qint64>(sourceValue.y) + sourceValue.h > textureHeightValue);
+    if (currentSourceRegionExceedsTextureBounds == next) {
         return;
     }
-    m_sourceRegionExceedsTextureBounds = next;
+    currentSourceRegionExceedsTextureBounds = next;
     emit sourceRegionExceedsTextureBoundsChanged();
 }
 
 void Lr2AnimationFrameState::updateEffectiveSourceRects() {
-    QVector4D nextRect = m_sourceRect;
-    nextRect.setW(nextRect.w() * static_cast<float>(m_sourceHeightRatio));
-    if (m_effectiveSourceRect != nextRect) {
-        m_effectiveSourceRect = nextRect;
+    QVector4D nextRect = sourceRectValue;
+    nextRect.setW(nextRect.w() * static_cast<float>(sourceHeightRatioValue));
+    if (effectiveSourceRectValue != nextRect) {
+        effectiveSourceRectValue = nextRect;
         emit effectiveSourceRectChanged();
     }
 
-    QRectF nextClipRect = m_sourceClipRect;
-    nextClipRect.setHeight(nextClipRect.height() * m_sourceHeightRatio);
-    if (m_effectiveSourceClipRect != nextClipRect) {
-        m_effectiveSourceClipRect = nextClipRect;
+    QRectF nextClipRect = sourceClipRectValue;
+    nextClipRect.setHeight(nextClipRect.height() * sourceHeightRatioValue);
+    if (effectiveSourceClipRectValue != nextClipRect) {
+        effectiveSourceClipRectValue = nextClipRect;
         emit effectiveSourceClipRectChanged();
     }
 }
 
 void Lr2AnimationFrameState::reconnectClock() {
-    if (m_clockConnection) {
-        QObject::disconnect(m_clockConnection);
-        m_clockConnection = {};
+    if (clockConnection != nullptr) {
+        QObject::disconnect(clockConnection);
+        clockConnection = {};
     }
 
-    if (!m_enabled || !m_skinClock || m_clockMode == ManualClock) {
+    if (!enabledValue || !skinClockValue || clockModeValue == ManualClock) {
         return;
     }
 
-    switch (m_clockMode) {
+    switch (clockModeValue) {
     case RenderClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::renderSkinTimeChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
         break;
     case SelectSourceClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::selectSourceSkinTimeChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
         break;
     case BarClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::barSkinTimeChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
         break;
     case GlobalClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::globalSkinTimeChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
         break;
     case SelectLiveClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::selectLiveSkinTimeChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
         break;
     case SelectInfoClock:
-        m_clockConnection = QObject::connect(
-            m_skinClock,
+        clockConnection = QObject::connect(
+            skinClockValue,
             &Lr2SkinClock::selectInfoElapsedChanged,
             this,
             &Lr2AnimationFrameState::updateSkinTimeFromClock);
@@ -335,7 +335,7 @@ void Lr2AnimationFrameState::reconnectClock() {
 }
 
 void Lr2AnimationFrameState::updateSkinTimeFromClock() {
-    if (!m_skinClock || m_clockMode == ManualClock) {
+    if (!skinClockValue || clockModeValue == ManualClock) {
         return;
     }
 
@@ -344,39 +344,39 @@ void Lr2AnimationFrameState::updateSkinTimeFromClock() {
 
 void Lr2AnimationFrameState::updateFrameIndex() {
     int next = 0;
-    const int frames = frameCount(m_source);
-    const int animationFrames = m_frameGroupSize > 1
-        ? std::max(1, frames / m_frameGroupSize)
+    const int frames = frameCount(sourceValue);
+    const int animationFrames = frameGroupSizeValue > 1
+        ? std::max(1, frames / frameGroupSizeValue)
         : frames;
 
-    if (m_enabled && m_frameOverride >= 0) {
-        next = std::clamp(m_frameOverride, 0, std::max(0, frames - 1));
-    } else if (m_enabled && m_source.valid && animationFrames > 1 && m_source.cycle > 0) {
+    if (enabledValue && frameOverrideValue >= 0) {
+        next = std::clamp(frameOverrideValue, 0, std::max(0, frames - 1));
+    } else if (enabledValue && sourceValue.valid && animationFrames > 1 && sourceValue.cycle > 0) {
         const qreal fire = effectiveTimerFire();
-        const qreal animTime = m_skinTime - fire - m_sourceTimeOffset;
-        const qreal msPerFrame = static_cast<qreal>(m_source.cycle) / animationFrames;
+        const qreal animTime = skinTimeValue - fire - sourceTimeOffsetValue;
+        const qreal msPerFrame = static_cast<qreal>(sourceValue.cycle) / animationFrames;
         if (fire >= 0.0 && animTime >= 0.0 && msPerFrame >= 1.0) {
-            const qreal phase = std::fmod(animTime, static_cast<qreal>(m_source.cycle));
+            const qreal phase = std::fmod(animTime, static_cast<qreal>(sourceValue.cycle));
             next = std::clamp(static_cast<int>(std::floor(phase / msPerFrame)), 0, animationFrames - 1);
         }
     }
 
-    const QVector4D nextRect = sourceRectFor(m_source, next, m_textureWidth, m_textureHeight);
-    const QRectF nextClipRect = sourceClipRectFor(m_source, next);
-    const bool frameChanged = m_frameIndex != next;
-    const bool rectChanged = m_sourceRect != nextRect;
-    const bool clipRectChanged = m_sourceClipRect != nextClipRect;
+    const QVector4D nextRect = sourceRectFor(sourceValue, next, textureWidthValue, textureHeightValue);
+    const QRectF nextClipRect = sourceClipRectFor(sourceValue, next);
+    const bool frameChanged = frameIndexValue != next;
+    const bool rectChanged = sourceRectValue != nextRect;
+    const bool clipRectChanged = sourceClipRectValue != nextClipRect;
 
     if (frameChanged) {
-        m_frameIndex = next;
+        frameIndexValue = next;
         emit frameIndexChanged();
     }
     if (rectChanged) {
-        m_sourceRect = nextRect;
+        sourceRectValue = nextRect;
         emit sourceRectChanged();
     }
     if (clipRectChanged) {
-        m_sourceClipRect = nextClipRect;
+        sourceClipRectValue = nextClipRect;
         emit sourceClipRectChanged();
     }
     if (rectChanged || clipRectChanged) {
@@ -385,36 +385,36 @@ void Lr2AnimationFrameState::updateFrameIndex() {
 }
 
 int Lr2AnimationFrameState::clockSkinTime() const {
-    if (!m_skinClock) {
-        return m_skinTime;
+    if (!skinClockValue) {
+        return skinTimeValue;
     }
 
-    switch (m_clockMode) {
+    switch (clockModeValue) {
     case RenderClock:
-        return m_skinClock->renderSkinTime();
+        return skinClockValue->renderSkinTime();
     case SelectSourceClock:
-        return m_skinClock->selectSourceSkinTime();
+        return skinClockValue->selectSourceSkinTime();
     case BarClock:
-        return m_skinClock->barSkinTime();
+        return skinClockValue->barSkinTime();
     case GlobalClock:
-        return m_skinClock->globalSkinTime();
+        return skinClockValue->globalSkinTime();
     case SelectLiveClock:
-        return m_skinClock->selectLiveSkinTime();
+        return skinClockValue->selectLiveSkinTime();
     case SelectInfoClock:
-        return m_skinClock->selectInfoElapsed();
+        return skinClockValue->selectInfoElapsed();
     default:
-        return m_skinTime;
+        return skinTimeValue;
     }
 }
 
 qreal Lr2AnimationFrameState::effectiveTimerFire() const {
-    if (m_timerFire > -2147483648) {
-        return m_timerFire;
+    if (timerFireValue > -2147483648) {
+        return timerFireValue;
     }
-    if (!m_timers.isValid() || m_timers.isNull()) {
+    if (!currentTimers.isValid() || currentTimers.isNull()) {
         return 0.0;
     }
-    return rt::timerValue(m_timers, m_source.timer);
+    return rt::timerValue(currentTimers, sourceValue.timer);
 }
 
 int Lr2AnimationFrameState::frameCount(const Source& source) {

@@ -52,7 +52,7 @@ class ArenaTicketOperation final : public QObject
   private:
     friend class Profile;
     friend struct ArenaTicketOperationTestAccess;
-    static constexpr qint64 MaxResponseBytes = 64 * 1024;
+    static constexpr qint64 MaxResponseBytes = 64LL * 1024;
     QPointer<QNetworkReply> reply;
     QByteArray responseBody;
     bool terminal{};
@@ -71,7 +71,7 @@ class TachiData
     Q_PROPERTY(QString username MEMBER username CONSTANT)
     Q_PROPERTY(QString image MEMBER image CONSTANT)
   public:
-    qint64 userId;
+    qint64 userId{};
     QString username;
     QString image;
     auto operator<=>(const TachiData&) const = default;
@@ -83,7 +83,7 @@ class OnlineUserData
     Q_PROPERTY(QString username MEMBER username CONSTANT)
     Q_PROPERTY(QString image MEMBER image CONSTANT)
   public:
-    qint64 userId;
+    qint64 userId{};
     QString username;
     QString image;
     auto operator<=>(const OnlineUserData&) const = default;
@@ -117,8 +117,8 @@ class Profile final : public QObject
                  onlineUserDataChanged FINAL)
     Q_PROPERTY(
       QVariant tachiData READ getTachiData NOTIFY tachiDataChanged FINAL)
-    Q_PROPERTY(profiles::Profile::LoginState loginState READ
-                 getLoginState NOTIFY loginStateChanged FINAL)
+    Q_PROPERTY(profiles::Profile::LoginState loginState READ getLoginState
+                 NOTIFY loginStateChanged FINAL)
     Q_PROPERTY(profiles::Profile::LoginState tachiLoginState READ
                  getTachiLoginState NOTIFY tachiLoginStateChanged FINAL)
     Q_PROPERTY(
@@ -156,8 +156,8 @@ class Profile final : public QObject
     void fetchOnlineData();
     void setLoginState(LoginState state);
     void setTachiLoginState(LoginState state);
-    void setOnlineUserData(std::optional<OnlineUserData> userData);
-    void setTachiData(std::optional<TachiData> tachiData);
+    void setOnlineUserData(const std::optional<OnlineUserData>& newUserData);
+    void setTachiData(const std::optional<TachiData>& newTachiData);
     void fetchTachiData(int tachiId);
     struct Payload
     {
@@ -165,14 +165,16 @@ class Profile final : public QObject
         QJsonObject json;
     };
 
-    auto buildUploadPayload(const QString& guid) -> std::optional<Payload>;
-    void dispatchUpload(online::ScoreSyncOperation* op,
-                        const QString& guid);
+    auto buildUploadPayload(const QString& newGuid) -> std::optional<Payload>;
+    void dispatchUpload(online::ScoreSyncOperation* op, const QString& newGuid);
     void dispatchDownload(online::ScoreSyncOperation* op,
-                          const QString& guid);
+                          const QString& newGuid);
 
   public:
-    static inline const QString keychainService = "RhythmGame";
+    static auto keychainService() -> QString
+    {
+        return QStringLiteral("RhythmGame");
+    }
     static auto credentialKey(const QString& guid) -> QString;
     /**
      * @brief Creates a profile object living in the given database.
@@ -184,14 +186,13 @@ class Profile final : public QObject
      * @param networkManager The network manager to use for online operations.
      * @param parent QObject parent.
      */
-    explicit Profile(
-      const std::filesystem::path& mainDbPath,
-      const std::filesystem::path& dbPath,
-      const QMap<QString, themes::ThemeFamily>& themeFamilies,
-      QList<QString> assetsPaths,
-      QNetworkAccessManager* networkManager,
-      library::SongAssetStore* songAssetStore,
-      QObject* parent = nullptr);
+    explicit Profile(const std::filesystem::path& mainDbPath,
+                     const std::filesystem::path& initialDbPath,
+                     const QMap<QString, themes::ThemeFamily>& themeFamilies,
+                     QList<QString> assetsPaths,
+                     QNetworkAccessManager* initialNetworkManager,
+                     library::SongAssetStore* initialSongAssetStore,
+                     QObject* parent = nullptr);
     ~Profile() override;
 
     auto getPath() const -> std::filesystem::path;

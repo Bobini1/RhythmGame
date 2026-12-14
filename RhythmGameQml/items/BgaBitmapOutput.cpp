@@ -57,7 +57,8 @@ class BitmapNode final : public QSGNode
             if (!texture) {
                 return false;
             }
-            const auto cost = qint64(frame.width()) * frame.height() * 4;
+            const auto cost =
+              static_cast<qint64>(frame.width()) * frame.height() * 4;
             textures.push_front({ std::move(frame), std::move(texture), cost });
             bytes += cost;
         }
@@ -65,7 +66,7 @@ class BitmapNode final : public QSGNode
             image->setTexture(textures.front().texture.get());
         }
         image->setRect(rect);
-        constexpr qint64 budget = 32 * 1024 * 1024;
+        constexpr qint64 budget = 32LL * 1024 * 1024;
         while (bytes > budget && textures.size() > 1) {
             bytes -= textures.back().bytes;
             textures.pop_back();
@@ -96,7 +97,7 @@ BgaBitmapOutput::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
 {
     auto* node = static_cast<BitmapNode*>(oldNode);
     if (frame.isValid() && !boundingRect().isEmpty()) {
-        if (!node) {
+        if (node == nullptr) {
             node = new BitmapNode(window());
         }
         if (node->display(frame, window(), boundingRect())) {

@@ -8,27 +8,31 @@
 
 namespace support {
 
-PendingReply::PendingReply(std::shared_ptr<detail::PendingReplyState> state,
-                           QObject* parent)
+PendingReply::PendingReply(
+  std::shared_ptr<detail::PendingReplyState> initialState,
+  QObject* parent)
   : QObject(parent)
-  , state(std::move(state))
+  , state(std::move(initialState))
 {
 }
 
 PendingReply::~PendingReply()
 {
     detail::assertApplicationThread();
-    if (!state || state->reply != this)
+    if (!state || state->reply != this) {
         return;
+    }
 
     state->reply = nullptr;
-    if (resultAvailable)
+    if (resultAvailable) {
         return;
+    }
 
     state->stopSource.request_stop();
     auto handler = std::move(state->cancellationHandler);
-    if (handler)
+    if (handler) {
         handler();
+    }
 }
 
 bool
@@ -53,14 +57,16 @@ PendingReply::value() const
 void
 PendingReply::retainOwnedResult() const
 {
-    if (!ownedResult || !resultAnchor.isUndefined())
+    if (!ownedResult || !resultAnchor.isUndefined()) {
         return;
+    }
     if (auto* engine = qjsEngine(this)) {
         resultAnchor = engine->newQObject(ownedResult);
-        if (ownedResult->parent() == this) {
-            QQmlEngine::setObjectOwnership(ownedResult,
+        auto* object = ownedResult.data();
+        if (object != nullptr && object->parent() == this) {
+            QQmlEngine::setObjectOwnership(object,
                                            QQmlEngine::JavaScriptOwnership);
-            ownedResult->setParent(nullptr);
+            object->setParent(nullptr);
         }
     }
 }
@@ -68,8 +74,9 @@ PendingReply::retainOwnedResult() const
 bool
 PendingReply::settleOwned(QVariant value, std::unique_ptr<QObject> object)
 {
-    if (resultAvailable)
+    if (resultAvailable) {
         return false;
+    }
     if (object) {
         object->setParent(this);
         ownedResult = object.release();
@@ -97,8 +104,9 @@ PendingReply::then(const QJSValue& success, const QJSValue& failed)
 
     successCallback = success;
     failedCallback = failed;
-    if (resultAvailable)
+    if (resultAvailable) {
         invokeCallback(takeCallback());
+    }
 }
 
 void
@@ -112,8 +120,9 @@ bool
 PendingReply::settle(bool success, QVariant value, bool requestCancellation)
 {
     detail::assertApplicationThread();
-    if (resultAvailable)
+    if (resultAvailable) {
         return false;
+    }
 
     resultAvailable = true;
     successful = success;
@@ -127,22 +136,28 @@ PendingReply::settle(bool success, QVariant value, bool requestCancellation)
 
     QPointer replyGuard(this);
     releaseToQml();
-    if (!replyGuard)
+    if (!replyGuard) {
         return true;
+    }
 
-    if (requestCancellation)
+    if (requestCancellation) {
         state->stopSource.request_stop();
-    if (!replyGuard)
+    }
+    if (!replyGuard) {
         return true;
+    }
 
-    if (cancellationHandler)
+    if (cancellationHandler) {
         cancellationHandler();
-    if (!replyGuard)
+    }
+    if (!replyGuard) {
         return true;
+    }
 
     emit finished();
-    if (!replyGuard)
+    if (!replyGuard) {
         return true;
+    }
 
     invokeCallback(std::move(callback));
     return true;
@@ -161,21 +176,23 @@ PendingReply::takeCallback()
 void
 PendingReply::invokeCallback(QJSValue callback)
 {
-    if (callback.isUndefined())
+    if (callback.isUndefined()) {
         return;
+    }
 
     const auto replySuccessful = successful;
     auto* engine = qjsEngine(this);
-    if (!engine) {
+    if (engine == nullptr) {
         qmlWarning(this) << "PendingReply has no associated QJSEngine";
         return;
     }
 
     QJSManagedValue managedCallback(std::move(callback), engine);
-    if (replySuccessful)
+    if (replySuccessful) {
         managedCallback.call({ engine->toScriptValue(value()) });
-    else
+    } else {
         managedCallback.call();
+    }
 }
 
 void

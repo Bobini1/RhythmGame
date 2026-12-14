@@ -19,12 +19,13 @@ class NormalSound : public Sound
     std::unique_ptr<ma_sound> sound = std::make_unique<ma_sound>();
 
   public:
-    NormalSound(AudioEngine* engine, std::shared_ptr<const SoundBuffer> buffer);
+    NormalSound(AudioEngine* initialEngine,
+                std::shared_ptr<const SoundBuffer> initialBuffer);
     ~NormalSound() override;
     auto getBuffer() const -> const std::shared_ptr<const SoundBuffer>&;
     void play() override;
     void stop() override;
-    void setVolume(float volume) override;
+    void setVolume(float v) override;
     auto isPlaying() const -> bool override;
     auto getVolume() const -> float override;
 };

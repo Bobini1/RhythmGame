@@ -236,7 +236,7 @@ assignSettingsItemId(const QString& text,
 }
 
 auto
-normalizeCommand(QString token) -> QString
+normalizeCommand(const QString& token) -> QString
 {
     auto command = token.trimmed().toUpper();
     if (!command.isEmpty() && !command.startsWith(QLatin1Char('#')) &&
@@ -315,7 +315,7 @@ decodeSkinText(const QByteArray& data) -> QString
     }
 
     QStringDecoder utf8Decoder(QStringConverter::Utf8);
-    const QString utf8 = utf8Decoder.decode(data);
+    QString utf8 = utf8Decoder.decode(data);
     if (!utf8Decoder.hasError() && !utf8.contains(QChar(0xFFFD))) {
         return utf8;
     }
@@ -343,6 +343,8 @@ decodeSkinText(const QByteArray& data) -> QString
     }
 
     const auto invalidIconv =
+      // iconv_open specifies (iconv_t)-1 as its error sentinel.
+      // NOLINTNEXTLINE(performance-no-int-to-ptr)
       reinterpret_cast<iconv_t>(static_cast<std::intptr_t>(-1));
     for (const auto* encoding :
          { "CP932", "Windows-31J", "SHIFT_JIS", "Shift-JIS" }) {
@@ -496,46 +498,66 @@ parseDstValue(const QStringList& tokens, const int sortId) -> Lr2Dst
 {
     Lr2Dst dst;
     dst.sortId = sortId;
-    if (tokens.size() > 2 && !tokens[2].isEmpty())
+    if (tokens.size() > 2 && !tokens[2].isEmpty()) {
         dst.time = parseDstInteger(tokens[2]);
-    if (tokens.size() > 3 && !tokens[3].isEmpty())
+    }
+    if (tokens.size() > 3 && !tokens[3].isEmpty()) {
         dst.x = parseDstInteger(tokens[3]);
-    if (tokens.size() > 4 && !tokens[4].isEmpty())
+    }
+    if (tokens.size() > 4 && !tokens[4].isEmpty()) {
         dst.y = parseDstInteger(tokens[4]);
-    if (tokens.size() > 5 && !tokens[5].isEmpty())
+    }
+    if (tokens.size() > 5 && !tokens[5].isEmpty()) {
         dst.w = parseDstInteger(tokens[5]);
-    if (tokens.size() > 6 && !tokens[6].isEmpty())
+    }
+    if (tokens.size() > 6 && !tokens[6].isEmpty()) {
         dst.h = parseDstInteger(tokens[6]);
-    if (tokens.size() > 7 && !tokens[7].isEmpty())
+    }
+    if (tokens.size() > 7 && !tokens[7].isEmpty()) {
         dst.acc = parseDstInteger(tokens[7]);
-    if (tokens.size() > 8 && !tokens[8].isEmpty())
+    }
+    if (tokens.size() > 8 && !tokens[8].isEmpty()) {
         dst.a = parseDstInteger(tokens[8]);
-    if (tokens.size() > 9 && !tokens[9].isEmpty())
+    }
+    if (tokens.size() > 9 && !tokens[9].isEmpty()) {
         dst.r = parseDstInteger(tokens[9]);
-    if (tokens.size() > 10 && !tokens[10].isEmpty())
+    }
+    if (tokens.size() > 10 && !tokens[10].isEmpty()) {
         dst.g = parseDstInteger(tokens[10]);
-    if (tokens.size() > 11 && !tokens[11].isEmpty())
+    }
+    if (tokens.size() > 11 && !tokens[11].isEmpty()) {
         dst.b = parseDstInteger(tokens[11]);
-    if (tokens.size() > 12 && !tokens[12].isEmpty())
+    }
+    if (tokens.size() > 12 && !tokens[12].isEmpty()) {
         dst.blend = parseDstInteger(tokens[12]);
-    if (tokens.size() > 13 && !tokens[13].isEmpty())
+    }
+    if (tokens.size() > 13 && !tokens[13].isEmpty()) {
         dst.filter = parseDstInteger(tokens[13]);
-    if (tokens.size() > 14 && !tokens[14].isEmpty())
+    }
+    if (tokens.size() > 14 && !tokens[14].isEmpty()) {
         dst.angle = parseDstInteger(tokens[14]);
-    if (tokens.size() > 15 && !tokens[15].isEmpty())
+    }
+    if (tokens.size() > 15 && !tokens[15].isEmpty()) {
         dst.center = parseDstInteger(tokens[15]);
-    if (tokens.size() > 16 && !tokens[16].isEmpty())
+    }
+    if (tokens.size() > 16 && !tokens[16].isEmpty()) {
         dst.loop = parseDstInteger(tokens[16]);
-    if (tokens.size() > 17 && !tokens[17].isEmpty())
+    }
+    if (tokens.size() > 17 && !tokens[17].isEmpty()) {
         dst.timer = parseDstInteger(tokens[17]);
-    if (tokens.size() > 18 && !tokens[18].isEmpty())
+    }
+    if (tokens.size() > 18 && !tokens[18].isEmpty()) {
         dst.op1 = parseDstOptionToken(tokens[18]);
-    if (tokens.size() > 19 && !tokens[19].isEmpty())
+    }
+    if (tokens.size() > 19 && !tokens[19].isEmpty()) {
         dst.op2 = parseDstOptionToken(tokens[19]);
-    if (tokens.size() > 20 && !tokens[20].isEmpty())
+    }
+    if (tokens.size() > 20 && !tokens[20].isEmpty()) {
         dst.op3 = parseDstOptionToken(tokens[20]);
-    if (tokens.size() > 21 && !tokens[21].isEmpty())
+    }
+    if (tokens.size() > 21 && !tokens[21].isEmpty()) {
         dst.op4 = parseDstInteger(tokens[21]);
+    }
     dst.offsets = parseDstOffsets(tokens, 21);
     return dst;
 }
@@ -584,33 +606,6 @@ parseBarDst(const QStringList& tokens, ParseState& state, Lr2Element& element)
     element.dsts.append(QVariant::fromValue(dst));
 }
 
-void
-addDstOptionGate(Lr2Dst& dst, const int option)
-{
-    if (option == 0) {
-        return;
-    }
-    if (dst.op1 == 0) {
-        dst.op1 = option;
-    } else if (dst.op2 == 0) {
-        dst.op2 = option;
-    } else if (dst.op3 == 0) {
-        dst.op3 = option;
-    }
-}
-
-void
-parseDstWithOptionGate(const QStringList& tokens,
-                       ParseState& state,
-                       Lr2Element& element,
-                       const int option)
-{
-    auto dst = parseDstValue(tokens, state.sortId);
-    addDstOptionGate(dst, option);
-    recordDstOptions(state, dst, true);
-    element.dsts.append(QVariant::fromValue(dst));
-}
-
 auto
 lr2NowCommandIndex(const QStringList& tokens) -> int
 {
@@ -620,8 +615,9 @@ lr2NowCommandIndex(const QStringList& tokens) -> int
 auto
 lr2NowSide(const QString& command) -> int
 {
-    if (command.endsWith(QStringLiteral("_3P")))
+    if (command.endsWith(QStringLiteral("_3P"))) {
         return 3;
+    }
     return command.endsWith(QStringLiteral("_2P")) ? 2 : 1;
 }
 
@@ -677,7 +673,7 @@ auto
 regularFilePathForSelection(const std::filesystem::path& directory,
                             const QString& selection) -> std::filesystem::path
 {
-    const auto exact = directory / support::qStringToPath(selection);
+    auto exact = directory / support::qStringToPath(selection);
     if (std::filesystem::is_regular_file(exact)) {
         return exact;
     }
@@ -708,7 +704,7 @@ selectedCustomFilePath(const std::filesystem::path& directory,
         return {};
     }
 
-    const auto selectedPath = regularFilePathForSelection(directory, trimmed);
+    auto selectedPath = regularFilePathForSelection(directory, trimmed);
     if (!selectedPath.empty()) {
         return selectedPath;
     }
@@ -942,14 +938,13 @@ resolveRawPath(const std::filesystem::path& currentDir, const QString& token)
           "themes");
         const auto lr2filesRoot = findLr2filesRoot(currentDir);
         const auto relativePath = support::qStringToPath(lr2filesPath);
-        const auto resolved =
-          std::filesystem::absolute(lr2filesRoot / relativePath)
-            .lexically_normal();
+        auto resolved = std::filesystem::absolute(lr2filesRoot / relativePath)
+                          .lexically_normal();
         if (pathOrWildcardParentExists(resolved)) {
             return resolved;
         }
 
-        const auto fallback =
+        auto fallback =
           fallbackToCurrentTheme(currentDir, lr2filesRoot, relativePath);
         if (!fallback.empty() && pathOrWildcardParentExists(fallback)) {
             return fallback;
@@ -985,23 +980,27 @@ resolvePath(const std::filesystem::path& currentDir,
         const auto directory = pattern.parent_path();
         for (const auto& custom : state.customFiles) {
             if (custom.directory != directory ||
-                custom.wildcard.compare(wildcard, Qt::CaseInsensitive) != 0)
+                custom.wildcard.compare(wildcard, Qt::CaseInsensitive) != 0) {
                 continue;
+            }
             auto selected =
               state.settingValues.value(custom.settingId).toString();
-            if (selected.isEmpty())
+            if (selected.isEmpty()) {
                 selected = custom.defaultSelection;
+            }
             const auto folder = support::qStringToPath(selected);
             if (selector) {
                 std::error_code ec;
                 if (!folder.empty() && !folder.has_parent_path() &&
                     folder != ".." &&
-                    std::filesystem::is_directory(directory / folder, ec))
+                    std::filesystem::is_directory(directory / folder, ec)) {
                     return support::pathToQString(directory / folder);
+                }
                 break;
             }
-            if (folder.empty() || folder.has_parent_path() || folder == "..")
+            if (folder.empty() || folder.has_parent_path() || folder == "..") {
                 return {};
+            }
             abs = directory / folder / abs.filename();
             break;
         }
@@ -1048,7 +1047,7 @@ skipConditionalBranch(const std::vector<QStringList>& lines, int& index)
 {
     int depth = 0;
     while (index < static_cast<int>(lines.size())) {
-        const auto& tokens = lines[index];
+        const auto& tokens = lines[static_cast<std::size_t>(index)];
         if (tokens.isEmpty()) {
             ++index;
             continue;
@@ -1171,12 +1170,12 @@ inferSkinCanvas(const QList<Lr2Element>& elements) -> std::pair<int, int>
         if (area < fallbackArea && !safeSmallCanvas) {
             continue;
         }
-        if (!best || area > best->width * best->height) {
+        if ((best == nullptr) || area > best->width * best->height) {
             best = &candidate;
         }
     }
 
-    if (!best) {
+    if (best == nullptr) {
         return { fallbackWidth, fallbackHeight };
     }
     return { best->width, best->height };
@@ -1191,7 +1190,7 @@ parseIfBlock(const std::vector<QStringList>& lines,
     bool branchMatched = false;
 
     while (index < static_cast<int>(lines.size())) {
-        const auto tokens = lines[index];
+        const auto& tokens = lines[static_cast<std::size_t>(index)];
         const auto command = normalizeCommand(tokens[0]);
 
         bool executeBranch = false;
@@ -1216,9 +1215,10 @@ parseIfBlock(const std::vector<QStringList>& lines,
             return;
         }
 
-        const auto nextCommand = lines[index].isEmpty()
-                                   ? QString{}
-                                   : normalizeCommand(lines[index][0]);
+        const auto nextCommand =
+          lines[static_cast<std::size_t>(index)].isEmpty()
+            ? QString{}
+            : normalizeCommand(lines[static_cast<std::size_t>(index)][0]);
         if (nextCommand == "#ENDIF") {
             ++index;
             ++state.sortId;
@@ -1265,32 +1265,45 @@ parseImageSource(const QStringList& tokens,
                  const int grIndex = 2) -> Lr2SrcImage
 {
     Lr2SrcImage src;
-    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty())
+    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty()) {
         src.gr = tokens[grIndex].toInt();
-    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty())
+    }
+    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty()) {
         src.x = tokens[grIndex + 1].toInt();
-    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty())
+    }
+    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty()) {
         src.y = tokens[grIndex + 2].toInt();
-    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty())
+    }
+    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty()) {
         src.w = tokens[grIndex + 3].toInt();
-    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty())
+    }
+    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty()) {
         src.h = tokens[grIndex + 4].toInt();
-    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty())
-        src.div_x = (std::max)(1, tokens[grIndex + 5].toInt());
-    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty())
-        src.div_y = (std::max)(1, tokens[grIndex + 6].toInt());
-    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty())
+    }
+    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty()) {
+        src.divX = (std::max)(1, tokens[grIndex + 5].toInt());
+    }
+    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty()) {
+        src.divY = (std::max)(1, tokens[grIndex + 6].toInt());
+    }
+    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty()) {
         src.cycle = tokens[grIndex + 7].toInt();
-    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty())
+    }
+    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty()) {
         src.timer = tokens[grIndex + 8].toInt();
-    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty())
+    }
+    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty()) {
         src.op1 = tokens[grIndex + 9].toInt();
-    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty())
+    }
+    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty()) {
         src.op2 = tokens[grIndex + 10].toInt();
-    if (tokens.size() > grIndex + 11 && !tokens[grIndex + 11].isEmpty())
+    }
+    if (tokens.size() > grIndex + 11 && !tokens[grIndex + 11].isEmpty()) {
         src.op3 = tokens[grIndex + 11].toInt();
-    if (tokens.size() > grIndex + 12 && !tokens[grIndex + 12].isEmpty())
+    }
+    if (tokens.size() > grIndex + 12 && !tokens[grIndex + 12].isEmpty()) {
         src.op4 = tokens[grIndex + 12].toInt();
+    }
 
     const auto [specialType, source] = sourceForGr(src.gr, src.w, src.h, state);
     src.specialType = specialType;
@@ -1319,12 +1332,15 @@ auto
 parseBgaSource(const QStringList& tokens) -> Lr2SrcBga
 {
     Lr2SrcBga src;
-    if (tokens.size() > 11 && !tokens[11].isEmpty())
+    if (tokens.size() > 11 && !tokens[11].isEmpty()) {
         src.noBase = tokens[11].toInt();
-    if (tokens.size() > 12 && !tokens[12].isEmpty())
+    }
+    if (tokens.size() > 12 && !tokens[12].isEmpty()) {
         src.noLayer = tokens[12].toInt();
-    if (tokens.size() > 13 && !tokens[13].isEmpty())
+    }
+    if (tokens.size() > 13 && !tokens[13].isEmpty()) {
         src.noPoor = tokens[13].toInt();
+    }
     return src;
 }
 
@@ -1361,8 +1377,8 @@ parseImageSetSource(const QStringList& tokens, const ParseState& state)
                 src.y = source.y;
                 src.w = source.w;
                 src.h = source.h;
-                src.div_x = source.div_x;
-                src.div_y = source.div_y;
+                src.divX = source.divX;
+                src.divY = source.divY;
                 src.specialType = source.specialType;
                 src.source = source.source;
                 copiedFallbackSource = true;
@@ -1378,34 +1394,47 @@ parseNumberSource(const QStringList& tokens,
                   const int grIndex = 2) -> Lr2SrcNumber
 {
     Lr2SrcNumber src;
-    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty())
+    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty()) {
         src.gr = tokens[grIndex].toInt();
-    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty())
+    }
+    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty()) {
         src.x = tokens[grIndex + 1].toInt();
-    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty())
+    }
+    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty()) {
         src.y = tokens[grIndex + 2].toInt();
-    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty())
+    }
+    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty()) {
         src.w = tokens[grIndex + 3].toInt();
-    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty())
+    }
+    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty()) {
         src.h = tokens[grIndex + 4].toInt();
-    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty())
-        src.div_x = (std::max)(1, tokens[grIndex + 5].toInt());
-    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty())
-        src.div_y = (std::max)(1, tokens[grIndex + 6].toInt());
-    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty())
+    }
+    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty()) {
+        src.divX = (std::max)(1, tokens[grIndex + 5].toInt());
+    }
+    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty()) {
+        src.divY = (std::max)(1, tokens[grIndex + 6].toInt());
+    }
+    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty()) {
         src.cycle = tokens[grIndex + 7].toInt();
-    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty())
+    }
+    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty()) {
         src.timer = tokens[grIndex + 8].toInt();
-    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty())
+    }
+    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty()) {
         src.num = tokens[grIndex + 9].toInt();
-    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty())
+    }
+    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty()) {
         src.align = tokens[grIndex + 10].toInt();
-    if (tokens.size() > grIndex + 11 && !tokens[grIndex + 11].isEmpty())
+    }
+    if (tokens.size() > grIndex + 11 && !tokens[grIndex + 11].isEmpty()) {
         src.keta = tokens[grIndex + 11].toInt();
-    if (tokens.size() > grIndex + 12 && !tokens[grIndex + 12].isEmpty())
+    }
+    if (tokens.size() > grIndex + 12 && !tokens[grIndex + 12].isEmpty()) {
         src.zeropadding = tokens[grIndex + 12].toInt();
+    }
     src.signWithinDigits =
-      state.jsonSkin && (qint64(src.div_x) * src.div_y) % 24 == 0;
+      state.jsonSkin && (static_cast<qint64>(src.divX) * src.divY) % 24 == 0;
 
     const auto [specialType, source] = sourceForGr(src.gr, src.w, src.h, state);
     if (specialType == Lr2SrcImage::None) {
@@ -1449,28 +1478,39 @@ parseBarGraphSource(const QStringList& tokens,
                     const int grIndex = 2) -> Lr2SrcBarGraph
 {
     Lr2SrcBarGraph src;
-    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty())
+    if (tokens.size() > grIndex && !tokens[grIndex].isEmpty()) {
         src.gr = tokens[grIndex].toInt();
-    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty())
+    }
+    if (tokens.size() > grIndex + 1 && !tokens[grIndex + 1].isEmpty()) {
         src.x = tokens[grIndex + 1].toInt();
-    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty())
+    }
+    if (tokens.size() > grIndex + 2 && !tokens[grIndex + 2].isEmpty()) {
         src.y = tokens[grIndex + 2].toInt();
-    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty())
+    }
+    if (tokens.size() > grIndex + 3 && !tokens[grIndex + 3].isEmpty()) {
         src.w = tokens[grIndex + 3].toInt();
-    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty())
+    }
+    if (tokens.size() > grIndex + 4 && !tokens[grIndex + 4].isEmpty()) {
         src.h = tokens[grIndex + 4].toInt();
-    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty())
-        src.div_x = (std::max)(1, tokens[grIndex + 5].toInt());
-    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty())
-        src.div_y = (std::max)(1, tokens[grIndex + 6].toInt());
-    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty())
+    }
+    if (tokens.size() > grIndex + 5 && !tokens[grIndex + 5].isEmpty()) {
+        src.divX = (std::max)(1, tokens[grIndex + 5].toInt());
+    }
+    if (tokens.size() > grIndex + 6 && !tokens[grIndex + 6].isEmpty()) {
+        src.divY = (std::max)(1, tokens[grIndex + 6].toInt());
+    }
+    if (tokens.size() > grIndex + 7 && !tokens[grIndex + 7].isEmpty()) {
         src.cycle = tokens[grIndex + 7].toInt();
-    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty())
+    }
+    if (tokens.size() > grIndex + 8 && !tokens[grIndex + 8].isEmpty()) {
         src.timer = tokens[grIndex + 8].toInt();
-    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty())
+    }
+    if (tokens.size() > grIndex + 9 && !tokens[grIndex + 9].isEmpty()) {
         src.graphType = tokens[grIndex + 9].toInt();
-    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty())
+    }
+    if (tokens.size() > grIndex + 10 && !tokens[grIndex + 10].isEmpty()) {
         src.direction = tokens[grIndex + 10].toInt();
+    }
 
     const auto [specialType, source] = sourceForGr(src.gr, src.w, src.h, state);
     src.specialType = specialType;
@@ -1482,26 +1522,36 @@ auto
 parseNoteChartSource(const QStringList& tokens) -> Lr2SrcNoteChart
 {
     Lr2SrcNoteChart src;
-    if (tokens.size() > 1 && !tokens[1].isEmpty())
+    if (tokens.size() > 1 && !tokens[1].isEmpty()) {
         src.chartType = tokens[1].toInt();
-    if (tokens.size() > 11 && !tokens[11].isEmpty())
+    }
+    if (tokens.size() > 11 && !tokens[11].isEmpty()) {
         src.fieldW = (std::max)(1, tokens[11].toInt());
-    if (tokens.size() > 12 && !tokens[12].isEmpty())
+    }
+    if (tokens.size() > 12 && !tokens[12].isEmpty()) {
         src.fieldH = (std::max)(1, tokens[12].toInt());
-    if (tokens.size() > 13 && !tokens[13].isEmpty())
+    }
+    if (tokens.size() > 13 && !tokens[13].isEmpty()) {
         src.start = tokens[13].toInt();
-    if (tokens.size() > 14 && !tokens[14].isEmpty())
+    }
+    if (tokens.size() > 14 && !tokens[14].isEmpty()) {
         src.end = tokens[14].toInt();
-    if (tokens.size() > 15 && !tokens[15].isEmpty())
+    }
+    if (tokens.size() > 15 && !tokens[15].isEmpty()) {
         src.delay = tokens[15].toInt();
-    if (tokens.size() > 16 && !tokens[16].isEmpty())
+    }
+    if (tokens.size() > 16 && !tokens[16].isEmpty()) {
         src.backTexOff = tokens[16].toInt();
-    if (tokens.size() > 17 && !tokens[17].isEmpty())
+    }
+    if (tokens.size() > 17 && !tokens[17].isEmpty()) {
         src.orderReverse = tokens[17].toInt();
-    if (tokens.size() > 18 && !tokens[18].isEmpty())
+    }
+    if (tokens.size() > 18 && !tokens[18].isEmpty()) {
         src.noGap = tokens[18].toInt();
-    if (tokens.size() > 19 && !tokens[19].isEmpty())
+    }
+    if (tokens.size() > 19 && !tokens[19].isEmpty()) {
         src.noGapX = tokens[19].toInt();
+    }
     return src;
 }
 
@@ -1526,14 +1576,18 @@ auto
 parseBpmChartSource(const QStringList& tokens) -> Lr2SrcBpmChart
 {
     Lr2SrcBpmChart src;
-    if (tokens.size() > 1 && !tokens[1].isEmpty())
+    if (tokens.size() > 1 && !tokens[1].isEmpty()) {
         src.fieldW = (std::max)(1, tokens[1].toInt());
-    if (tokens.size() > 2 && !tokens[2].isEmpty())
+    }
+    if (tokens.size() > 2 && !tokens[2].isEmpty()) {
         src.fieldH = (std::max)(1, tokens[2].toInt());
-    if (tokens.size() > 3 && !tokens[3].isEmpty())
+    }
+    if (tokens.size() > 3 && !tokens[3].isEmpty()) {
         src.delay = tokens[3].toInt();
-    if (tokens.size() > 4 && !tokens[4].isEmpty())
+    }
+    if (tokens.size() > 4 && !tokens[4].isEmpty()) {
         src.lineWidth = (std::max)(1, tokens[4].toInt());
+    }
     src.mainBpmColor = parseChartColor(tokens, 5, QStringLiteral("00ff00"));
     src.minBpmColor = parseChartColor(tokens, 6, QStringLiteral("0000ff"));
     src.maxBpmColor = parseChartColor(tokens, 7, QStringLiteral("ff0000"));
@@ -1548,12 +1602,15 @@ auto
 parseTimingChartSource(const QStringList& tokens) -> Lr2SrcTimingChart
 {
     Lr2SrcTimingChart src;
-    if (tokens.size() > 4 && !tokens[4].isEmpty())
+    if (tokens.size() > 4 && !tokens[4].isEmpty()) {
         src.fieldW = (std::max)(1, tokens[4].toInt());
-    if (tokens.size() > 5 && !tokens[5].isEmpty())
+    }
+    if (tokens.size() > 5 && !tokens[5].isEmpty()) {
         src.fieldH = (std::max)(1, tokens[5].toInt());
-    if (tokens.size() > 6 && !tokens[6].isEmpty())
+    }
+    if (tokens.size() > 6 && !tokens[6].isEmpty()) {
         src.lineWidth = (std::max)(1, tokens[6].toInt());
+    }
     src.graphColor = parseChartColor(tokens, 7, QStringLiteral("ffffff"));
     src.averageColor = parseChartColor(tokens, 8, QStringLiteral("ff0000"));
     src.devColor = parseChartColor(tokens, 9, QStringLiteral("0000ff"));
@@ -1562,10 +1619,12 @@ parseTimingChartSource(const QStringList& tokens) -> Lr2SrcTimingChart
     src.gdColor = parseChartColor(tokens, 12, QStringLiteral("ffff00"));
     src.bdColor = parseChartColor(tokens, 13, QStringLiteral("ff8800"));
     src.prColor = parseChartColor(tokens, 14, QStringLiteral("ff0000"));
-    if (tokens.size() > 15 && !tokens[15].isEmpty())
+    if (tokens.size() > 15 && !tokens[15].isEmpty()) {
         src.drawAverage = tokens[15].toInt();
-    if (tokens.size() > 16 && !tokens[16].isEmpty())
+    }
+    if (tokens.size() > 16 && !tokens[16].isEmpty()) {
         src.drawDev = tokens[16].toInt();
+    }
     return src;
 }
 
@@ -1573,14 +1632,18 @@ auto
 parseTimingVisualizerSource(const QStringList& tokens) -> Lr2SrcTimingVisualizer
 {
     Lr2SrcTimingVisualizer src;
-    if (tokens.size() > 4 && !tokens[4].isEmpty())
+    if (tokens.size() > 4 && !tokens[4].isEmpty()) {
         src.fieldW = (std::max)(1, tokens[4].toInt());
-    if (tokens.size() > 5 && !tokens[5].isEmpty())
+    }
+    if (tokens.size() > 5 && !tokens[5].isEmpty()) {
         src.fieldH = (std::max)(1, tokens[5].toInt());
-    if (tokens.size() > 6 && !tokens[6].isEmpty())
+    }
+    if (tokens.size() > 6 && !tokens[6].isEmpty()) {
         src.judgeWidthMillis = (std::max)(1, tokens[6].toInt());
-    if (tokens.size() > 7 && !tokens[7].isEmpty())
+    }
+    if (tokens.size() > 7 && !tokens[7].isEmpty()) {
         src.lineWidth = std::clamp(tokens[7].toInt(), 1, 4);
+    }
     src.lineColor = parseChartColor(tokens, 8, QStringLiteral("00ff00ff"));
     src.centerColor = parseChartColor(tokens, 9, QStringLiteral("ffffffff"));
     src.pgColor = parseChartColor(tokens, 10, QStringLiteral("0088ffcc"));
@@ -1588,10 +1651,12 @@ parseTimingVisualizerSource(const QStringList& tokens) -> Lr2SrcTimingVisualizer
     src.gdColor = parseChartColor(tokens, 12, QStringLiteral("ffff00cc"));
     src.bdColor = parseChartColor(tokens, 13, QStringLiteral("ff8800cc"));
     src.prColor = parseChartColor(tokens, 14, QStringLiteral("ff0000cc"));
-    if (tokens.size() > 15 && !tokens[15].isEmpty())
+    if (tokens.size() > 15 && !tokens[15].isEmpty()) {
         src.transparent = tokens[15].toInt();
-    if (tokens.size() > 16 && !tokens[16].isEmpty())
+    }
+    if (tokens.size() > 16 && !tokens[16].isEmpty()) {
         src.drawDecay = tokens[16].toInt();
+    }
     return src;
 }
 
@@ -1621,16 +1686,21 @@ parseTextSource(const QStringList& tokens,
                 const int fontIndex = 2) -> Lr2SrcText
 {
     Lr2SrcText src;
-    if (tokens.size() > fontIndex && !tokens[fontIndex].isEmpty())
+    if (tokens.size() > fontIndex && !tokens[fontIndex].isEmpty()) {
         src.font = tokens[fontIndex].toInt();
-    if (tokens.size() > fontIndex + 1 && !tokens[fontIndex + 1].isEmpty())
+    }
+    if (tokens.size() > fontIndex + 1 && !tokens[fontIndex + 1].isEmpty()) {
         src.st = tokens[fontIndex + 1].toInt();
-    if (tokens.size() > fontIndex + 2 && !tokens[fontIndex + 2].isEmpty())
+    }
+    if (tokens.size() > fontIndex + 2 && !tokens[fontIndex + 2].isEmpty()) {
         src.align = tokens[fontIndex + 2].toInt();
-    if (tokens.size() > fontIndex + 3 && !tokens[fontIndex + 3].isEmpty())
+    }
+    if (tokens.size() > fontIndex + 3 && !tokens[fontIndex + 3].isEmpty()) {
         src.edit = tokens[fontIndex + 3].toInt();
-    if (tokens.size() > fontIndex + 4 && !tokens[fontIndex + 4].isEmpty())
+    }
+    if (tokens.size() > fontIndex + 4 && !tokens[fontIndex + 4].isEmpty()) {
         src.panel = tokens[fontIndex + 4].toInt();
+    }
     applyFont(src, state);
     return src;
 }
@@ -1814,8 +1884,9 @@ parsePomyu(const QString& command,
            const std::filesystem::path& currentDir)
 {
     if (command == "#DST_PM_CHARA_IMAGE") {
-        if (state.hasCurrentElement && state.currentElement.type == 16)
+        if (state.hasCurrentElement && state.currentElement.type == 16) {
             parseDst(tokens, state, state.currentElement);
+        }
         return;
     }
     flushCurrentElement(state);
@@ -1826,12 +1897,14 @@ parsePomyu(const QString& command,
                                                : explicitMotion ? 12
                                                                 : 7),
                                   state);
-    if (path.isEmpty())
+    if (path.isEmpty()) {
         return;
+    }
     auto character = state.characters.constFind(path);
-    if (character == state.characters.cend())
+    if (character == state.characters.cend()) {
         character =
           state.characters.insert(path, PomyuCharacter(path, decodeSkinText));
+    }
     if (image) {
         const auto src =
           character->image(tokens.value(2).toInt(), tokens.value(1).toInt());
@@ -1858,8 +1931,9 @@ parsePomyu(const QString& command,
     }
     const auto color = tokens.value(5).toInt();
     const int offset = tokens.value(explicitMotion ? 11 : 6).toInt();
-    if (offset)
+    if (offset != 0) {
         dst.offsets.append(offset);
+    }
     const auto add =
       [&](int motion, int timer, int op1 = 0, int op2 = 0, int op3 = 0) {
           dst.timer = timer;
@@ -1868,10 +1942,12 @@ parsePomyu(const QString& command,
           dst.op3 = op3;
           for (const auto& layer : character->layers(motion, color)) {
               auto& cycles = state.playOptions.pomyuCycles;
-              if (cycles.isEmpty() && timer >= 900 && timer <= 909)
+              if (cycles.isEmpty() && timer >= 900 && timer <= 909) {
                   cycles = QVariantList(8, QVariant(1));
-              if (!explicitMotion && timer >= 900 && timer < 908)
+              }
+              if (!explicitMotion && timer >= 900 && timer < 908) {
                   cycles[timer - 900] = layer.value("duration");
+              }
               recordDstOptions(state, dst, true);
               state.elements.append(
                 Lr2Element{ 16, layer, { QVariant::fromValue(dst) } });
@@ -1880,12 +1956,13 @@ parsePomyu(const QString& command,
     if (explicitMotion) {
         constexpr int motions[] = { 1, 6, 7, 8, 10, 17, 15, 16, 3, 14 };
         const auto index = tokens.value(6).toInt();
-        if (index >= 0 && index < 10)
+        if (index >= 0 && index < 10) {
             add(motions[index],
                 tokens.value(7).toInt(),
                 tokens.value(8).toInt(),
                 tokens.value(9).toInt(),
                 tokens.value(10).toInt());
+        }
     } else if (command == "#DST_PM_CHARA_1P") {
         add(1, 900);
         add(6, 901);
@@ -2050,9 +2127,11 @@ processCommand(const QStringList& tokens,
               "Random") {
             const auto names =
               PomyuCharacter::choices(support::pathToQString(custom.directory));
-            if (!names.empty())
-                state.settingValues[custom.settingId] = names.at(
-                  QRandomGenerator::global()->bounded(int(names.size())));
+            if (!names.empty()) {
+                state.settingValues[custom.settingId] =
+                  names.at(QRandomGenerator::global()->bounded(
+                    static_cast<int>(names.size())));
+            }
         }
     } else if (command == "#SETOPTION") {
         if (tokens.size() < 3) {
@@ -2104,9 +2183,9 @@ processCommand(const QStringList& tokens,
         if (tokens.size() > 2 && !tokens[2].trimmed().isEmpty()) {
             state.imageSets.append(parseImageSource(tokens, state));
         }
-    } else if (command == "#IMAGE" ||
-               (command.startsWith("#IMAGE") &&
-                !(state.definition && state.definition->beatoraja))) {
+    } else if (command == "#IMAGE" || (command.startsWith("#IMAGE") &&
+                                       !((state.definition != nullptr) &&
+                                         state.definition->beatoraja))) {
         setImageSource(
           state,
           resolvePath(currentDir,
@@ -2214,7 +2293,8 @@ processCommand(const QStringList& tokens,
             src.hoverH = tokens[15].toInt();
         }
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_ONMOUSE") {
+    } else if (command == "#DST_ONMOUSE" || command == "#DST_MOUSECURSOR" ||
+               command == "#DST_BUTTON" || command == "#DST_SLIDER") {
         if (state.hasCurrentElement && state.currentElement.type == 0) {
             parseDst(tokens, state, state.currentElement);
         }
@@ -2239,10 +2319,6 @@ processCommand(const QStringList& tokens,
             }
         }
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_MOUSECURSOR") {
-        if (state.hasCurrentElement && state.currentElement.type == 0) {
-            parseDst(tokens, state, state.currentElement);
-        }
     } else if (command == "#SRC_BUTTON") {
         flushCurrentElement(state);
         state.currentElement = Lr2Element{};
@@ -2276,10 +2352,6 @@ processCommand(const QStringList& tokens,
             }
         }
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_BUTTON" || command == "#DST_SLIDER") {
-        if (state.hasCurrentElement && state.currentElement.type == 0) {
-            parseDst(tokens, state, state.currentElement);
-        }
     } else if (command == "#SRC_NUMBER") {
         flushCurrentElement(state);
         state.currentElement = Lr2Element{};
@@ -2315,8 +2387,9 @@ processCommand(const QStringList& tokens,
             const int index = lr2NowCommandIndex(tokens);
             state.nowJudgeDsts[lr2NowStateKey(side, index)].append(dst);
             state.judgeRegionMask |= 1 << (side - 1);
-            if (side == 3 && index == 6)
+            if (side == 3 && index == 6) {
                 state.playOptions.maxJudge3 = true;
+            }
             dst.timer = lr2NowDisplayTimer(command);
             recordDstOptions(state, dst, true);
             state.currentElement.dsts.append(QVariant::fromValue(dst));
@@ -2330,8 +2403,10 @@ processCommand(const QStringList& tokens,
 
         auto src = parseNowComboSource(tokens, state, lr2NowSide(command));
         src.timer = lr2NowComboDisplayTimer(command, src.timer);
-        if (state.definition && state.definition->beatoraja && src.align == 1)
+        if ((state.definition != nullptr) && state.definition->beatoraja &&
+            src.align == 1) {
             src.align = 2;
+        }
         state.currentElement.src = QVariant::fromValue(src);
     } else if (command == "#DST_NOWCOMBO_1P" || command == "#DST_NOWCOMBO_2P" ||
                command == "#DST_NOWCOMBO_3P") {
@@ -2347,21 +2422,25 @@ processCommand(const QStringList& tokens,
                 const auto& judgeDst = judgeDsts.at(
                   (std::min)(dstIndex, static_cast<int>(judgeDsts.size() - 1)));
                 dst.x += judgeDst.x;
-                if (state.definition && state.definition->beatoraja) {
+                if ((state.definition != nullptr) &&
+                    state.definition->beatoraja) {
                     // Beatoraja anchors the number to the judgement's bottom
                     // edge. JSON has already inverted its local coordinates.
                     const auto src =
                       state.currentElement.src.value<Lr2SrcNumber>();
-                    if (src.align == 2)
+                    if (src.align == 2) {
                         dst.x -= dst.w * src.keta / 2;
+                    }
                     const int y = state.jsonSkin ? dst.y : -dst.y - dst.h;
                     dst.y = judgeDst.y + judgeDst.h + y;
                 } else {
                     // OpenLR2 centers a stationary judge's combo on the first
                     // digit's midpoint, not its left edge.
-                    if (state.definition && state.definition->popn &&
-                        state.stationaryJudges.value(key))
+                    if ((state.definition != nullptr) &&
+                        state.definition->popn &&
+                        state.stationaryJudges.value(key)) {
                         dst.x += dst.w / 2;
+                    }
                     dst.y = judgeDst.y - dst.y;
                 }
             }
@@ -2407,7 +2486,9 @@ processCommand(const QStringList& tokens,
         state.currentElement.src = QVariant::fromValue(parseResultChartSource(
           tokens, state, 1, command.endsWith(QStringLiteral("_2P")) ? 2 : 1));
     } else if (command == "#DST_GAUGECHART_1P" ||
-               command == "#DST_GAUGECHART_2P") {
+               command == "#DST_GAUGECHART_2P" ||
+               command == "#DST_LVF_EXPERIMENTAL_GAUGECHART_MYBEST" ||
+               command == "#DST_SCORECHART") {
         if (state.hasCurrentElement && state.currentElement.type == 10) {
             parseDst(tokens, state, state.currentElement);
         }
@@ -2418,10 +2499,6 @@ processCommand(const QStringList& tokens,
         state.hasCurrentElement = true;
         state.currentElement.src =
           QVariant::fromValue(parseResultChartSource(tokens, state, 1, 3));
-    } else if (command == "#DST_LVF_EXPERIMENTAL_GAUGECHART_MYBEST") {
-        if (state.hasCurrentElement && state.currentElement.type == 10) {
-            parseDst(tokens, state, state.currentElement);
-        }
     } else if (command == "#SRC_SCORECHART") {
         flushCurrentElement(state);
         state.currentElement = Lr2Element{};
@@ -2429,10 +2506,6 @@ processCommand(const QStringList& tokens,
         state.hasCurrentElement = true;
         state.currentElement.src =
           QVariant::fromValue(parseResultChartSource(tokens, state, 2, 1));
-    } else if (command == "#DST_SCORECHART") {
-        if (state.hasCurrentElement && state.currentElement.type == 10) {
-            parseDst(tokens, state, state.currentElement);
-        }
     } else if (command == "#SRC_NOTECHART" || command == "#SRC_NOTECHART_1P" ||
                command == "#SRC_NOTECHART_2P") {
         flushCurrentElement(state);
@@ -2494,7 +2567,7 @@ processCommand(const QStringList& tokens,
 
         state.currentElement.src =
           QVariant::fromValue(parseTextSource(tokens, state));
-    } else if (command == "#DST_TEXT") {
+    } else if (command == "#DST_TEXT" || command == "#DST_README") {
         if (state.hasCurrentElement && state.currentElement.type == 2) {
             parseDst(tokens, state, state.currentElement);
         }
@@ -2517,10 +2590,6 @@ processCommand(const QStringList& tokens,
         }
         applyFont(src, state);
         state.currentElement.src = QVariant::fromValue(src);
-    } else if (command == "#DST_README") {
-        if (state.hasCurrentElement && state.currentElement.type == 2) {
-            parseDst(tokens, state, state.currentElement);
-        }
     } else if (command == "#SRC_NOTE") {
         if (tokens.size() > 1 && !tokens[1].isEmpty()) {
             state.noteSources[tokens[1].toInt()] =
@@ -2602,9 +2671,10 @@ processCommand(const QStringList& tokens,
         src.gaugeAnimationCycle = tokens.value(4).toInt();
         for (qsizetype i = 5; i < tokens.size(); ++i) {
             const int index = tokens[i].toInt();
-            if (index >= 0 && index < state.imageSets.size())
+            if (index >= 0 && index < state.imageSets.size()) {
                 src.imageSetSources.append(
                   QVariant::fromValue(state.imageSets.at(index)));
+            }
         }
         state.currentElement.src = QVariant::fromValue(src);
     } else if (command == "#SRC_GROOVEGAUGE" ||
@@ -2831,7 +2901,7 @@ parseLines(const std::vector<QStringList>& lines,
            bool stopAtConditionalBoundary)
 {
     while (index < static_cast<int>(lines.size())) {
-        const auto& tokens = lines[index];
+        const auto& tokens = lines[static_cast<std::size_t>(index)];
         if (tokens.isEmpty()) {
             ++index;
             continue;
@@ -2866,8 +2936,9 @@ loadLines(const std::filesystem::path& filePath) -> std::vector<QStringList>
     }
 
     std::vector<QStringList> lines;
-    if (filePath.extension() == ".json")
+    if (filePath.extension() == ".json") {
         return popnSkinCommands(file.readAll());
+    }
     const auto text = decodeSkinText(file.readAll());
     const auto rawLines = text.split('\n');
     lines.reserve(static_cast<std::size_t>(rawLines.size()));
@@ -2956,7 +3027,7 @@ parseFileIntoState(const std::filesystem::path& filePath, ParseState& state)
 {
     auto loadedLines = std::vector<QStringList>{};
     const std::vector<QStringList>* lines = nullptr;
-    if (state.definition) {
+    if (state.definition != nullptr) {
         const auto key = support::pathToQString(
           std::filesystem::absolute(filePath).lexically_normal());
         const auto it = state.definition->files.constFind(key);
@@ -2970,7 +3041,7 @@ parseFileIntoState(const std::filesystem::path& filePath, ParseState& state)
         loadedLines = loadLines(filePath);
         lines = &loadedLines;
     }
-    if (!lines || lines->empty()) {
+    if ((lines == nullptr) || lines->empty()) {
         return;
     }
     int index = 0;
@@ -3068,8 +3139,9 @@ parseFile(const std::filesystem::path& filePath,
 
     // In nine-button skins 1P, 2P and 3P can be three regions of one field.
     auto playOptions = state.playOptions;
-    if (state.judgeRegionMask == 7)
+    if (state.judgeRegionMask == 7) {
         playOptions.judgeRegions = 3;
+    }
     return Lr2SkinData{
         .playOptions = playOptions,
         .elements = state.elements,
@@ -3154,8 +3226,9 @@ compileFileGraph(const std::filesystem::path& filePath,
             continue;
         }
         const auto command = normalizeCommand(tokens[0]);
-        if (rootFile && command == "#INFORMATION")
+        if (rootFile && command == "#INFORMATION") {
             definition.popn = tokens.value(1).toInt() == 4;
+        }
         if (rootFile && isBeatorajaHeaderCommand(command)) {
             definition.beatoraja = true;
         }
@@ -3178,8 +3251,9 @@ compileFileGraph(const std::filesystem::path& filePath,
                 if (entry.is_directory(ec) &&
                     match.match(support::pathToQString(entry.path().filename()))
                       .hasMatch() &&
-                    std::filesystem::is_regular_file(include, ec))
+                    std::filesystem::is_regular_file(include, ec)) {
                     compileFileGraph(include, definition);
+                }
             }
             continue;
         }
@@ -3210,14 +3284,15 @@ compileFileGraph(const std::filesystem::path& filePath,
 } // namespace
 
 Lr2SkinDefinition::Lr2SkinDefinition(std::shared_ptr<const Data> data)
-  : m_data(std::move(data))
+  : dataValue(std::move(data))
 {
 }
 
 bool
 Lr2SkinDefinition::isValid() const
 {
-    return m_data && !m_data->rootPath.empty() && !m_data->files.isEmpty();
+    return dataValue && !dataValue->rootPath.empty() &&
+           !dataValue->files.isEmpty();
 }
 
 Lr2SkinDefinition
@@ -3239,10 +3314,10 @@ Lr2SkinParser::materialize(const Lr2SkinDefinition& definition,
     if (!definition.isValid()) {
         return {};
     }
-    return parseFile(definition.m_data->rootPath,
+    return parseFile(definition.dataValue->rootPath,
                      settingValues,
                      parseOptions(activeOptions),
-                     definition.m_data.get());
+                     definition.dataValue.get());
 }
 
 QList<Lr2Element>

@@ -29,8 +29,9 @@ GameplayContext::GameplayContext(QObject* runner,
   , arenaManaged(arenaSession != nullptr)
   , session(arenaSession)
 {
-    if (!arenaManaged)
+    if (!arenaManaged) {
         runner->setParent(this);
+    }
     if (session) {
         connect(session,
                 &arena::ArenaSession::competitionChanged,
@@ -56,25 +57,25 @@ GameplayContext::GameplayContext(QObject* runner,
                 this,
                 &GameplayContext::inputMappingChanged);
     } else if (courseRunner) {
-        for (const auto* chart : courseRunner->getChartDatas())
+        for (const auto* chart : courseRunner->getChartDatas()) {
             chartMetadata.append(chart->clone(this).release());
+        }
         courseDefinition = QVariant::fromValue(courseRunner->getCourse());
         courseParticipants = { courseRunner->getCoursePlayer1() };
-        if (auto* second = courseRunner->getCoursePlayer2())
+        if (auto* second = courseRunner->getCoursePlayer2()) {
             courseParticipants.append(second);
+        }
         // currentChartIndexChanged precedes the runner/player replacement.
         // Publish a coherent stage only after CourseRunner has installed it.
         connect(courseRunner,
                 &gameplay::CourseRunner::player1Changed,
                 this,
                 &GameplayContext::refreshStage);
-        connect(courseRunner,
-                &gameplay::CourseRunner::bgaChanged,
-                this,
-                [this] {
-                    refreshStage();
-                    emit bgaChanged();
-                });
+        connect(
+          courseRunner, &gameplay::CourseRunner::bgaChanged, this, [this] {
+              refreshStage();
+              emit bgaChanged();
+          });
         connect(courseRunner,
                 &gameplay::CourseRunner::statusChanged,
                 this,
@@ -109,17 +110,20 @@ GameplayContext::refreshStage()
     auto* second = chartRunner    ? chartRunner->getPlayer2()
                    : courseRunner ? courseRunner->getPlayer2()
                                   : nullptr;
-    if (first)
+    if (first != nullptr) {
         nextPlayers.append(first);
-    if (second)
+    }
+    if (second != nullptr) {
         nextPlayers.append(second);
+    }
     const auto index = courseRunner ? courseRunner->getCurrentChartIndex() : 0;
     const auto allCharts = charts();
     auto* data =
       index >= 0 && index < allCharts.size() ? allCharts[index] : nullptr;
     if (currentPlayers == nextPlayers && currentStageIndex == index &&
-        currentChartData == data)
+        currentChartData == data) {
         return;
+    }
     currentPlayers = std::move(nextPlayers);
     currentStageIndex = index;
     currentChartData = data;
@@ -196,8 +200,7 @@ GameplayContext::qmlPlayers() -> QQmlListProperty<gameplay::Player>
     return readOnlyList(this, &currentPlayers);
 }
 auto
-GameplayContext::qmlCoursePlayers()
-  -> QQmlListProperty<gameplay::CoursePlayer>
+GameplayContext::qmlCoursePlayers() -> QQmlListProperty<gameplay::CoursePlayer>
 {
     return readOnlyList(this, &courseParticipants);
 }
@@ -216,10 +219,11 @@ GameplayContext::inputMapping() const -> QList<int>
 void
 GameplayContext::setInputMapping(const QList<int>& mapping)
 {
-    if (chartRunner)
+    if (chartRunner) {
         chartRunner->setInputMapping(mapping);
-    else if (courseRunner)
+    } else if (courseRunner) {
         courseRunner->setInputMapping(mapping);
+    }
 }
 
 auto
@@ -233,43 +237,54 @@ bool
 GameplayContext::start()
 {
     if (lifecycleBusy || stageResult ||
-        status() != gameplay::ChartRunner::Ready)
+        status() != gameplay::ChartRunner::Ready) {
         return false;
+    }
     QScopedValueRollback busy(lifecycleBusy, true);
-    if (courseRunner)
+    if (courseRunner) {
         courseRunner->start();
-    else if (chartRunner)
+    } else if (chartRunner) {
         chartRunner->start();
+    }
     return true;
 }
 
 auto
 GameplayContext::finishStage() -> ResultContext*
 {
-    if (lifecycleBusy)
+    if (lifecycleBusy) {
         return nullptr;
-    if (stageResult)
+    }
+    if (stageResult) {
         return stageResult;
-    if (!runner() || !chartData() ||
-        status() == gameplay::ChartRunner::Loading)
+    }
+    if ((runner() == nullptr) || (chartData() == nullptr) ||
+        status() == gameplay::ChartRunner::Loading) {
         return nullptr;
+    }
     QScopedValueRollback busy(lifecycleBusy, true);
     QList<profiles::Profile*> profiles;
-    for (auto* player : players())
+    for (auto* player : players()) {
         profiles.append(player->getProfile());
+    }
     const auto scores =
       courseRunner ? courseRunner->finishStage() : chartRunner->finish();
     // Single-chart completion returns newly allocated scores. Courses retain
     // their stage scores themselves for the later aggregate result.
-    if (!courseRunner)
-        for (auto* score : scores)
-            if (score)
+    if (!courseRunner) {
+        for (auto* score : scores) {
+            if (score != nullptr) {
                 score->setParent(this);
-    if (scores.isEmpty() || scores.contains(nullptr))
+            }
+        }
+    }
+    if (scores.isEmpty() || scores.contains(nullptr)) {
         return nullptr;
+    }
     QString roundId;
-    if (session && session->submitLocalResult(scores.first()))
+    if (session && session->submitLocalResult(scores.first())) {
         roundId = session->presentedResult()->roundId();
+    }
     stageResult =
       new ResultContext(scores, profiles, chartData(), this, roundId);
     stageResult->setParent(this);
@@ -279,11 +294,13 @@ GameplayContext::finishStage() -> ResultContext*
 bool
 GameplayContext::nextStage()
 {
-    if (lifecycleBusy || !courseRunner || !stageResult)
+    if (lifecycleBusy || !courseRunner || !stageResult) {
         return false;
+    }
     QScopedValueRollback busy(lifecycleBusy, true);
-    if (!courseRunner->nextStage())
+    if (!courseRunner->nextStage()) {
         return false;
+    }
     stageResult = nullptr;
     return true;
 }
@@ -291,19 +308,24 @@ GameplayContext::nextStage()
 auto
 GameplayContext::finishCourse() -> CourseResultContext*
 {
-    if (lifecycleBusy)
+    if (lifecycleBusy) {
         return nullptr;
-    if (courseResult)
+    }
+    if (courseResult) {
         return courseResult;
-    if (!courseRunner || !stageResult || stageIndex() + 1 != stageCount())
+    }
+    if (!courseRunner || !stageResult || stageIndex() + 1 != stageCount()) {
         return nullptr;
+    }
     QScopedValueRollback busy(lifecycleBusy, true);
     QList<profiles::Profile*> profiles;
-    for (auto* player : players())
+    for (auto* player : players()) {
         profiles.append(player->getProfile());
+    }
     const auto scores = courseRunner->finish();
-    if (scores.isEmpty() || scores.contains(nullptr))
+    if (scores.isEmpty() || scores.contains(nullptr)) {
         return nullptr;
+    }
     courseResult = new CourseResultContext(
       scores, profiles, charts(), courseRunner->getCourse());
     courseResult->setParent(this);
@@ -331,9 +353,10 @@ ResultContext::ResultContext(const QList<scores::BmsScore*>& scores,
                              charts::ChartData* chartData,
                              GameplayContext* gameplay,
                              QString arenaRoundId)
-  : completedChart(chartData ? chartData->clone(this).release() : nullptr)
+  : completedChart((chartData != nullptr) ? chartData->clone(this).release()
+                                          : nullptr)
   , originatingPlay(gameplay)
-  , session(gameplay ? gameplay->arenaSession() : nullptr)
+  , session((gameplay != nullptr) ? gameplay->arenaSession() : nullptr)
   , completedArenaRoundId(std::move(arenaRoundId))
 {
     if (session) {
@@ -350,17 +373,18 @@ ResultContext::ResultContext(const QList<scores::BmsScore*>& scores,
                 this,
                 &ResultContext::arenaActiveChanged);
     }
-    if (gameplay && gameplay->course().isValid()) {
+    if ((gameplay != nullptr) && gameplay->course().isValid()) {
         completedCourse = gameplay->course();
         completedStageIndex =
           static_cast<int>(gameplay->charts().indexOf(chartData));
         completedStageCount = gameplay->stageCount();
     }
-    for (qsizetype i = 0; i < scores.size(); ++i)
+    for (qsizetype i = 0; i < scores.size(); ++i) {
         participants.append(new ResultPlayer(
           profiles.value(i),
-          gameplay ? scores[i] : scores[i]->clone(this).release(),
+          (gameplay != nullptr) ? scores[i] : scores[i]->clone(this).release(),
           this));
+    }
 }
 auto
 ResultContext::arenaActive() const -> bool
@@ -377,15 +401,18 @@ ResultContext::qmlPlayers() -> QQmlListProperty<ResultPlayer>
 CourseResultContext::CourseResultContext(
   const QList<scores::BmsScoreCourse*>& scores,
   const QList<profiles::Profile*>& profiles,
-  QList<charts::ChartData*> charts,
+  const QList<charts::ChartData*>& charts,
   library::Course course)
   : completedCourse(std::move(course))
 {
-    for (const auto* chart : charts)
-        completedCharts.append(chart ? chart->clone(this).release() : nullptr);
-    for (qsizetype i = 0; i < scores.size(); ++i)
+    for (const auto* chart : charts) {
+        completedCharts.append((chart != nullptr) ? chart->clone(this).release()
+                                                  : nullptr);
+    }
+    for (qsizetype i = 0; i < scores.size(); ++i) {
         participants.append(new CourseResultPlayer(
           profiles.value(i), scores[i]->clone(this).release(), this));
+    }
 }
 
 auto
@@ -404,9 +431,10 @@ ScreenContexts::createGameplay(QObject* runner,
                                arena::ArenaSession* arenaSession) const
   -> GameplayContext*
 {
-    if (!qobject_cast<gameplay::ChartRunner*>(runner) &&
-        !qobject_cast<gameplay::CourseRunner*>(runner))
+    if ((qobject_cast<gameplay::ChartRunner*>(runner) == nullptr) &&
+        (qobject_cast<gameplay::CourseRunner*>(runner) == nullptr)) {
         return nullptr;
+    }
     return new GameplayContext(runner, arenaSession);
 }
 
@@ -414,8 +442,8 @@ bool
 ScreenContexts::canRetry(GameplayContext* gameplay,
                          gameplay::ChartLoader* loader) const
 {
-    return gameplay && loader && !gameplay->isArena() &&
-           !gameplay->course().isValid() &&
+    return (gameplay != nullptr) && (loader != nullptr) &&
+           !gameplay->isArena() && !gameplay->course().isValid() &&
            loader->canRetry(
              qobject_cast<gameplay::ChartRunner*>(gameplay->runner()));
 }
@@ -425,11 +453,11 @@ ScreenContexts::retryGameplay(GameplayContext* gameplay,
                               gameplay::ChartLoader* loader,
                               bool samePattern) const -> GameplayContext*
 {
-    if (!canRetry(gameplay, loader))
+    if (!canRetry(gameplay, loader)) {
         return nullptr;
+    }
     return createGameplay(loader->retryChart(
-      qobject_cast<gameplay::ChartRunner*>(gameplay->runner()),
-      samePattern));
+      qobject_cast<gameplay::ChartRunner*>(gameplay->runner()), samePattern));
 }
 namespace {
 template<typename Score>
@@ -438,11 +466,14 @@ validParticipants(const QList<Score*>& scores,
                   const QList<profiles::Profile*>& profiles)
 {
     if (scores.isEmpty() || scores.size() > 2 ||
-        profiles.size() < scores.size())
+        profiles.size() < scores.size()) {
         return false;
-    for (qsizetype i = 0; i < scores.size(); ++i)
-        if (!scores[i] || !profiles[i])
+    }
+    for (qsizetype i = 0; i < scores.size(); ++i) {
+        if (!scores[i] || !profiles[i]) {
             return false;
+        }
+    }
     return true;
 }
 }
@@ -454,20 +485,22 @@ ScreenContexts::createResult(const QList<scores::BmsScore*>& scores,
                              const QString& arenaRoundId) const
   -> ResultContext*
 {
-    if (!chartData || !validParticipants(scores, profiles))
+    if ((chartData == nullptr) || !validParticipants(scores, profiles)) {
         return nullptr;
+    }
     return new ResultContext(
       scores, profiles, chartData, gameplay, arenaRoundId);
 }
 auto
-ScreenContexts::createCourseResult(
-  const QList<scores::BmsScoreCourse*>& scores,
-  const QList<profiles::Profile*>& profiles,
-  const QList<charts::ChartData*>& charts,
-  const library::Course& course) const -> CourseResultContext*
+ScreenContexts::createCourseResult(const QList<scores::BmsScoreCourse*>& scores,
+                                   const QList<profiles::Profile*>& profiles,
+                                   const QList<charts::ChartData*>& charts,
+                                   const library::Course& course) const
+  -> CourseResultContext*
 {
-    if (charts.isEmpty() || !validParticipants(scores, profiles))
+    if (charts.isEmpty() || !validParticipants(scores, profiles)) {
         return nullptr;
+    }
     return new CourseResultContext(scores, profiles, charts, course);
 }
 }

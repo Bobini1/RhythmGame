@@ -278,6 +278,7 @@ calculateOffsetsForColumn(
         }
     }
     std::vector<BmsNotesData::Note> notesVector;
+    notesVector.reserve(notesMap.size());
     for (const auto& note : notesMap | std::views::values) {
         notesVector.push_back(note);
     }
@@ -505,7 +506,8 @@ calculateOffsetsForLandmine(
         }
     }
     std::vector<BmsNotesData::Note> notesVector;
-    for (const auto& [fractionDec, note] : notesMap) {
+    notesVector.reserve(notesMap.size());
+    for (const auto& note : notesMap | std::views::values) {
         notesVector.push_back(note);
     }
     // sort by timestamp
@@ -598,7 +600,8 @@ void
 removeInvalidNotes(std::array<std::vector<BmsNotesData::Note>,
                               BmsNotesData::columnNumber>& notes)
 {
-    for (auto columnIndex = 0; columnIndex < notes.size(); columnIndex++) {
+    for (std::size_t columnIndex = 0; columnIndex < notes.size();
+         columnIndex++) {
         auto& column = notes.at(columnIndex);
         auto insideLn = false;
         std::erase_if(column, [&insideLn](const auto& note) {
@@ -820,10 +823,12 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
     auto advanceTime = [&](int64_t targetPulse) {
         if (targetPulse > lastPulse) {
             auto deltaPulses = targetPulse - lastPulse;
-            auto deltaNs = static_cast<int64_t>(
-              static_cast<double>(deltaPulses) / resolution * 60.0 *
-              1'000'000'000 / currentBpm);
-            auto deltaPos = static_cast<double>(deltaPulses) / resolution;
+            auto deltaNs =
+              static_cast<int64_t>(static_cast<double>(deltaPulses) /
+                                   static_cast<double>(resolution) * 60.0 *
+                                   1'000'000'000 / currentBpm);
+            auto deltaPos = static_cast<double>(deltaPulses) /
+                            static_cast<double>(resolution);
             currentTime =
               currentTime +
               Time{ std::chrono::nanoseconds(deltaNs), deltaPos, deltaPos };
@@ -856,9 +861,10 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
         while (stopIt != stopEvents.end() && stopIt->pulse == pulse) {
             // A stop adds time but no position change
             data.bpmChanges.emplace_back(0.0, defaultScroll, currentTime);
-            auto stopNs = static_cast<int64_t>(
-              static_cast<double>(stopIt->duration) / resolution * 60.0 *
-              1'000'000'000 / currentBpm);
+            auto stopNs =
+              static_cast<int64_t>(static_cast<double>(stopIt->duration) /
+                                   static_cast<double>(resolution) * 60.0 *
+                                   1'000'000'000 / currentBpm);
             currentTime =
               currentTime + Time{ std::chrono::nanoseconds(stopNs), 0.0, 0.0 };
             data.bpmChanges.emplace_back(
@@ -872,20 +878,17 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
     // ── 5. pulseToTime conversion function ──────────────────────────────
     auto pulseToTime = [&timeline, resolution](int64_t pulse) -> Time {
         // Binary search for the last timeline entry at or before this pulse
-        auto it = std::upper_bound(timeline.begin(),
-                                   timeline.end(),
-                                   pulse,
-                                   [](int64_t p, const TimelineEntry& entry) {
-                                       return p < entry.pulse;
-                                   });
+        auto it =
+          std::ranges::upper_bound(timeline, pulse, {}, &TimelineEntry::pulse);
         if (it != timeline.begin()) {
             --it;
         }
         auto deltaPulses = pulse - it->pulse;
-        auto deltaNs =
-          static_cast<int64_t>(static_cast<double>(deltaPulses) / resolution *
-                               60.0 * 1'000'000'000 / it->bpm);
-        auto deltaPos = static_cast<double>(deltaPulses) / resolution;
+        auto deltaNs = static_cast<int64_t>(static_cast<double>(deltaPulses) /
+                                            static_cast<double>(resolution) *
+                                            60.0 * 1'000'000'000 / it->bpm);
+        auto deltaPos =
+          static_cast<double>(deltaPulses) / static_cast<double>(resolution);
         return it->time +
                Time{ std::chrono::nanoseconds(deltaNs), deltaPos, deltaPos };
     };
@@ -899,24 +902,27 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
         }
         auto gcd =
           std::gcd(posInMeasure, static_cast<int64_t>(pulsesPerMeasure));
-        return { static_cast<double>(posInMeasure / gcd),
-                 static_cast<double>(pulsesPerMeasure / gcd) };
+        const auto numerator = posInMeasure / gcd;
+        const auto denominator = pulsesPerMeasure / gcd;
+        return { static_cast<double>(numerator),
+                 static_cast<double>(denominator) };
     };
 
     // ── 6. Column mapping from bmson x values ───────────────────────────
     // bmson x: 1=scratch, 2-8=keys 1-7 for P1; 9-16 for P2; 0=BGM
     // Internal columns: 0-6=keys 1-7, 7=scratch for P1
     //                   8-14=keys 1-7, 15=scratch for P2
-    auto bmsonXToColumn = [popn =
-                             hint == "popn-9k"](int x) -> std::optional<int> {
+    auto bmsonXToColumn = [popn = hint ==
+                                  "popn-9k"](qint64 x) -> std::optional<int> {
         if (x == 0) {
             return std::nullopt; // BGM
         }
 
-        if (popn && x > 0 && x <= 9)
-            return x <= 7 ? x - 1 : x;
+        if (popn && x > 0 && x <= 9) {
+            return static_cast<int>(x <= 7 ? x - 1 : x);
+        }
         if (!popn && x > 0 && x <= 16) {
-            return x - 1;
+            return static_cast<int>(x - 1);
         }
         throw std::runtime_error{
             "Unsupported keymode, encountered column index " + std::to_string(x)
@@ -951,7 +957,7 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
             bool c;    // continuation flag
         };
         auto channelNotes = std::vector<ChannelNote>{};
-        channelNotes.reserve(notesArr.size());
+        channelNotes.reserve(static_cast<std::size_t>(notesArr.size()));
         for (const auto& noteVal : notesArr) {
             auto noteObj = noteVal.toObject();
             channelNotes.push_back({
@@ -1062,16 +1068,19 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
 
             if (note.l > 0) {
                 // Long note
-                data.notes.at(col).emplace_back(
-                  Note{ time, snap, NoteType::LongNoteBegin, sliceSoundId });
+                data.notes.at(static_cast<std::size_t>(col))
+                  .emplace_back(
+                    Note{ time, snap, NoteType::LongNoteBegin, sliceSoundId });
                 auto endTime = pulseToTime(note.y + note.l);
                 auto endSnap = pulseToSnap(note.y + note.l);
-                data.notes.at(col).emplace_back(Note{
-                  endTime, endSnap, NoteType::LongNoteEnd, sliceSoundId });
+                data.notes.at(static_cast<std::size_t>(col))
+                  .emplace_back(Note{
+                    endTime, endSnap, NoteType::LongNoteEnd, sliceSoundId });
             } else {
                 // Normal note
-                data.notes.at(col).emplace_back(
-                  Note{ time, snap, NoteType::Normal, sliceSoundId });
+                data.notes.at(static_cast<std::size_t>(col))
+                  .emplace_back(
+                    Note{ time, snap, NoteType::Normal, sliceSoundId });
             }
         }
     }
@@ -1361,7 +1370,7 @@ BmsNotesData::generateMeasures(
                 speedChanges.push_back({ time, multiplier });
             }
         }
-        for (auto i = 0; i < columnMapping.size(); i++) {
+        for (std::size_t i = 0; i < columnMapping.size(); i++) {
             calculateOffsetsForColumn(
               measure.p1VisibleNotes.at(columnMapping.at(i)),
               visibleNotes.at(i),
@@ -1431,9 +1440,9 @@ BmsNotesData::generateMeasures(
               meter);
         }
 
-        for (const auto& bgmNotes : measure.bgmNotes) {
+        for (const auto& measureNotes : measure.bgmNotes) {
             calculateOffsetsForBgm(
-              bgmNotes, this->bgmNotes, bpmChangesInMeasure, meter);
+              measureNotes, this->bgmNotes, bpmChangesInMeasure, meter);
         }
         calculateOffsetsForBga(
           measure.bgaBase, this->bgaBase, bpmChangesInMeasure, meter);
@@ -1455,7 +1464,7 @@ BmsNotesData::generateMeasures(
           lastBpm, lastScroll, measureStart, insideLnP1, insideLnP2, lnNotes);
     }
     notes = invisibleNotes;
-    for (auto i = 0; i < visibleNotes.size(); i++) {
+    for (std::size_t i = 0; i < visibleNotes.size(); i++) {
         for (const auto& note : visibleNotes.at(i)) {
             notes.at(i).push_back(note);
         }
@@ -1491,7 +1500,7 @@ BmsNotesData::adjustMgqLnEnds(
           { { 0.0, BpmChangeType::NormalOrScroll },
             { lastBpm, lastScroll, measureStart } }
       };
-    for (auto i = 0; i < columnMapping.size(); i++) {
+    for (std::size_t i = 0; i < columnMapping.size(); i++) {
         addLnEndsMgq(target[i],
                      bpmChangesInMeasureTemp,
                      1,
@@ -1510,23 +1519,23 @@ BmsNotesData::adjustRdmLnEnds(
   const std::array<std::optional<size_t>,
                    ParsedBmsChart::Measure::columnNumber>&
     lastInsertedRdmNoteP2,
-  std::span<std::vector<Note>> notes)
+  std::span<std::vector<Note>> newNotes)
 {
-    for (int i = 0; i < columnMapping.size(); i++) {
+    for (std::size_t i = 0; i < columnMapping.size(); i++) {
         auto lastNote = lastInsertedRdmNoteP1.at(columnMapping.at(i));
         if (!lastNote.has_value()) {
             continue;
         }
-        if (notes[i].at(*lastNote).noteType == NoteType::LongNoteBegin) {
-            notes[i].at(*lastNote).noteType = NoteType::Normal;
+        if (newNotes[i].at(*lastNote).noteType == NoteType::LongNoteBegin) {
+            newNotes[i].at(*lastNote).noteType = NoteType::Normal;
         }
         lastNote = lastInsertedRdmNoteP2.at(columnMapping.at(i));
         if (!lastNote.has_value()) {
             continue;
         }
-        if (notes[i + columnMapping.size()].at(*lastNote).noteType ==
+        if (newNotes[i + columnMapping.size()].at(*lastNote).noteType ==
             NoteType::LongNoteBegin) {
-            notes[i + columnMapping.size()].at(*lastNote).noteType =
+            newNotes[i + columnMapping.size()].at(*lastNote).noteType =
               NoteType::Normal;
         }
     }

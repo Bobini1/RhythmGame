@@ -3,7 +3,6 @@
 //
 
 #include <memory>
-#include <utility>
 #include <spdlog/spdlog.h>
 #include <QtConcurrent>
 #include <QSet>
@@ -23,9 +22,10 @@
 #include <qcolor.h>
 #include <qdir.h>
 #include <utility>
-profiles::GeneralVars::GeneralVars(QList<QString> assetsPaths, QObject* parent)
+profiles::GeneralVars::GeneralVars(QList<QString> initialAssetsPaths,
+                                   QObject* parent)
   : QObject(parent)
-  , assetsPaths(std::move(assetsPaths))
+  , assetsPaths(std::move(initialAssetsPaths))
 {
     resetBgm();
     resetSoundset();
@@ -412,7 +412,7 @@ profiles::GeneralVars::getGaugeType() const -> QString
     return gaugeType;
 }
 void
-profiles::GeneralVars::setGaugeType(QString value)
+profiles::GeneralVars::setGaugeType(const QString& value)
 {
     if (gaugeType == value) {
         return;
@@ -538,7 +538,7 @@ profiles::GeneralVars::getName() const -> QString
     return name;
 }
 void
-profiles::GeneralVars::setName(QString value)
+profiles::GeneralVars::setName(const QString& value)
 {
     if (name == value) {
         return;
@@ -557,7 +557,7 @@ profiles::GeneralVars::getLanguage() const -> QString
     return language;
 }
 void
-profiles::GeneralVars::setLanguage(QString value)
+profiles::GeneralVars::setLanguage(const QString& value)
 {
     if (language == value) {
         return;
@@ -844,7 +844,7 @@ profiles::GeneralVars::getSoundset() const -> QString
     return parts.last();
 }
 void
-profiles::GeneralVars::setSoundset(QString value)
+profiles::GeneralVars::setSoundset(const QString& value)
 {
     auto currentSoundset = getSoundset();
     auto currentSoundsetPath = soundsetPath;
@@ -967,7 +967,7 @@ profiles::GeneralVars::setTableListUrl(const QString& value)
 void
 profiles::GeneralVars::resetTableListUrl()
 {
-    setTableListUrl(defaultTableListUrl);
+    setTableListUrl(defaultTableListUrl());
 }
 namespace {
 void
@@ -1016,9 +1016,9 @@ writeThemeVars(
 {
     auto themes = QHash<QString, QHash<QString, QHash<QString, QVariant>>>{};
     for (const auto& [screen, screenVars] : themeVars.asKeyValueRange()) {
-        for (const auto& [themeName, themeVars] :
+        for (const auto& [themeName, themeValues] :
              screenVars.asKeyValueRange()) {
-            themes[themeName][screen] = themeVars;
+            themes[themeName][screen] = themeValues;
         }
     }
     for (const auto& [name, vars] : themes.asKeyValueRange()) {
@@ -1896,7 +1896,8 @@ equalWithinUlps(T x, T y, std::size_t n)
     // We consider `x` and `y` equal if the difference between them is
     // within `n` ULPs.
     return std::fabs(x - y) <=
-           n * std::ldexp(std::numeric_limits<T>::epsilon(), exp);
+           static_cast<double>(n) *
+             std::ldexp(std::numeric_limits<T>::epsilon(), exp);
 }
 
 } // namespace
@@ -1910,12 +1911,12 @@ profiles::validateThemeSettings(const std::filesystem::path& themePath,
 
 void
 profiles::Vars::populateThemePropertyMap(
-  QQmlPropertyMap& themeVars,
+  QQmlPropertyMap& newThemeVars,
   QHash<QString, QHash<QString, QHash<QString, QVariant>>> themeVarsData)
 {
     for (const auto& [screenName, themes] : themeVarsData.asKeyValueRange()) {
         auto screenPropertyMap = std::unique_ptr<QQmlPropertyMap>(
-          support::createQmlPropertyMap(&themeVars));
+          support::createQmlPropertyMap(&newThemeVars));
         for (const auto& [themeName, vars] : themes.asKeyValueRange()) {
             auto propertyMap = std::unique_ptr<QQmlPropertyMap>(
               support::createQmlPropertyMap(screenPropertyMap.get()));
@@ -1954,18 +1955,18 @@ profiles::Vars::populateThemePropertyMap(
             screenPropertyMap->insert(
               themeName, QVariant::fromValue(propertyMap.release()));
         }
-        themeVars.insert(screenName,
-                         QVariant::fromValue(screenPropertyMap.release()));
+        newThemeVars.insert(screenName,
+                            QVariant::fromValue(screenPropertyMap.release()));
     }
-    for (const auto& screenName : themeVars.keys()) {
+    for (const auto& screenName : newThemeVars.keys()) {
         for (const auto screenObj =
-               themeVars[screenName].value<QQmlPropertyMap*>();
+               newThemeVars[screenName].value<QQmlPropertyMap*>();
              const auto& themeName : screenObj->keys()) {
             if (screenName == "k7") {
-                auto* k5Obj = themeVars["k5"].value<QQmlPropertyMap*>();
+                auto* k5Obj = newThemeVars["k5"].value<QQmlPropertyMap*>();
                 if (k5Obj == nullptr) {
-                    k5Obj = support::createQmlPropertyMap(&themeVars);
-                    themeVars.insert("k5", QVariant::fromValue(k5Obj));
+                    k5Obj = support::createQmlPropertyMap(&newThemeVars);
+                    newThemeVars.insert("k5", QVariant::fromValue(k5Obj));
                 }
                 if (k5Obj->keys().contains(themeName)) {
                     continue;
@@ -1973,21 +1974,21 @@ profiles::Vars::populateThemePropertyMap(
                 k5Obj->insert(themeName, screenObj->value(themeName));
             } else if (screenName == "k7battle") {
                 auto* k5battleObj =
-                  themeVars["k5battle"].value<QQmlPropertyMap*>();
+                  newThemeVars["k5battle"].value<QQmlPropertyMap*>();
                 if (k5battleObj == nullptr) {
-                    k5battleObj = support::createQmlPropertyMap(&themeVars);
-                    themeVars.insert("k5battle",
-                                     QVariant::fromValue(k5battleObj));
+                    k5battleObj = support::createQmlPropertyMap(&newThemeVars);
+                    newThemeVars.insert("k5battle",
+                                        QVariant::fromValue(k5battleObj));
                 }
                 if (k5battleObj->keys().contains(themeName)) {
                     continue;
                 }
                 k5battleObj->insert(themeName, screenObj->value(themeName));
             } else if (screenName == "k14") {
-                auto* k10Obj = themeVars["k10"].value<QQmlPropertyMap*>();
+                auto* k10Obj = newThemeVars["k10"].value<QQmlPropertyMap*>();
                 if (k10Obj == nullptr) {
-                    k10Obj = support::createQmlPropertyMap(&themeVars);
-                    themeVars.insert("k10", QVariant::fromValue(k10Obj));
+                    k10Obj = support::createQmlPropertyMap(&newThemeVars);
+                    newThemeVars.insert("k10", QVariant::fromValue(k10Obj));
                 }
                 if (k10Obj->keys().contains(themeName)) {
                     continue;
@@ -1996,10 +1997,10 @@ profiles::Vars::populateThemePropertyMap(
             }
         }
     }
-    for (const auto& screenName : themeVars.keys()) {
-        themeVars[screenName].value<QQmlPropertyMap*>()->freeze();
+    for (const auto& screenName : newThemeVars.keys()) {
+        newThemeVars[screenName].value<QQmlPropertyMap*>()->freeze();
     }
-    themeVars.freeze();
+    newThemeVars.freeze();
 }
 void
 profiles::Vars::writeGeneralVars()
@@ -2032,18 +2033,23 @@ profiles::Vars::flushWrites()
 
 profiles::Vars::~Vars()
 {
-    flushWrites();
+    try {
+        flushWrites();
+    } catch (const std::exception& error) {
+        qWarning("Failed to save profile settings: %s", error.what());
+    }
 }
 
-profiles::Vars::Vars(const Profile* profile,
-                     QMap<QString, themes::ThemeFamily> availableThemeFamilies,
-                     QList<QString> assetsPaths,
-                     QObject* parent)
+profiles::Vars::Vars(
+  const Profile* initialProfile,
+  QMap<QString, themes::ThemeFamily> initialAvailableThemeFamilies,
+  QList<QString> assetsPaths,
+  QObject* parent)
   : QObject(parent)
   , generalVars(std::move(assetsPaths))
-  , profile(profile)
-  , availableThemeFamilies(std::move(availableThemeFamilies))
-  , loadedThemeVars(readThemeVars(profile->getPath().parent_path(),
+  , profile(initialProfile)
+  , availableThemeFamilies(std::move(initialAvailableThemeFamilies))
+  , loadedThemeVars(readThemeVars(initialProfile->getPath().parent_path(),
                                   this->availableThemeFamilies))
 {
     generalVars.setParent(this);
@@ -2051,9 +2057,10 @@ profiles::Vars::Vars(const Profile* profile,
     saveTimer.setInterval(200);
     connect(&saveTimer, &QTimer::timeout, this, &Vars::flushWrites);
     ensureArenaOverlayThemeVars(loadedThemeVars, this->availableThemeFamilies);
-    writeThemeVars(writer, loadedThemeVars, profile->getPath().parent_path());
+    writeThemeVars(
+      writer, loadedThemeVars, initialProfile->getPath().parent_path());
     populateThemePropertyMap(*themeVars, loadedThemeVars);
-    readGeneralVars(generalVars, profile->getPath().parent_path());
+    readGeneralVars(generalVars, initialProfile->getPath().parent_path());
     writeGeneralVars();
     for (auto i = generalVars.metaObject()->propertyOffset();
          i < generalVars.metaObject()->propertyCount();

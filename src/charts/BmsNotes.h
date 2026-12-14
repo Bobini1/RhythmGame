@@ -59,13 +59,13 @@ class BpmChange
     Q_PROPERTY(double scroll MEMBER scroll)
   public:
     Time time;
-    double bpm;
-    double scroll;
+    double bpm{};
+    double scroll{};
     BpmChange() = default;
-    BpmChange(Time time, double bpm, double scroll)
-      : time(time)
-      , bpm(bpm)
-      , scroll(scroll)
+    BpmChange(Time initialTime, double initialBpm, double initialScroll)
+      : time(initialTime)
+      , bpm(initialBpm)
+      , scroll(initialScroll)
     {
     }
     auto operator<=>(const BpmChange& other) const = default;
@@ -134,8 +134,8 @@ class Note
     Q_PROPERTY(Type type MEMBER type)
   public:
     Time time;
-    Snap snap;
-    Type type;
+    Snap snap{};
+    Type type{};
     auto operator<=>(const Note& other) const = default;
 };
 
@@ -162,8 +162,8 @@ class BmsNotes : public QObject
 
   public:
     BmsNotes() = default;
-    explicit BmsNotes(QList<QList<Note>> visibleNotes,
-                      QList<Time> barLines,
+    explicit BmsNotes(QList<QList<Note>> initialNotes,
+                      QList<Time> initialBarLines,
                       QObject* parent = nullptr);
 
     auto getNotes() -> QList<QList<Note>>&;
@@ -171,15 +171,16 @@ class BmsNotes : public QObject
     auto getNotes() const -> const QList<QList<Note>>&;
     auto getBarLines() const -> const QList<Time>&;
 
-    friend auto operator<<(QDataStream& stream, const BmsNotes& notes)
+    friend auto operator<<(QDataStream& stream, const BmsNotes& newNotes)
       -> QDataStream&
     {
-        return stream << notes.notes << notes.barLines;
+        return stream << newNotes.notes << newNotes.barLines;
     }
 
-    friend auto operator>>(QDataStream& stream, BmsNotes& notes) -> QDataStream&
+    friend auto operator>>(QDataStream& stream, BmsNotes& newNotes)
+      -> QDataStream&
     {
-        return stream >> notes.notes >> notes.barLines;
+        return stream >> newNotes.notes >> newNotes.barLines;
     }
 
     static auto load(db::SqliteCppDb& db, const support::Sha256& sha256)

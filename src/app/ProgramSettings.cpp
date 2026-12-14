@@ -12,12 +12,12 @@
 #include <QQuickWindow>
 
 namespace app {
-ProgramSettings::ProgramSettings(QString avatarFolder,
-                                 QString screenshotsFolder,
+ProgramSettings::ProgramSettings(QString initialAvatarFolder,
+                                 QString initialScreenshotsFolder,
                                  QObject* parent)
   : QObject(parent)
-  , avatarFolder(std::move(avatarFolder))
-  , screenshotsFolder(std::move(screenshotsFolder))
+  , avatarFolder(std::move(initialAvatarFolder))
+  , screenshotsFolder(std::move(initialScreenshotsFolder))
 {
     constexpr auto maximumFps = 1000;
     maxFps.store(

@@ -9,7 +9,7 @@ namespace input {
 GamepadManager::GamepadManager(QObject* parent)
   : QObject(parent)
 {
-    if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK)) {
+    if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK) != 0) {
         throw std::runtime_error(SDL_GetError());
     }
     connect(&pollTimer, &QTimer::timeout, this, &GamepadManager::pollEvents);
@@ -29,7 +29,7 @@ void
 GamepadManager::pollEvents()
 {
     auto event = SDL_Event{};
-    while (SDL_PollEvent(&event)) {
+    while (SDL_PollEvent(&event) != 0) {
         auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
           std::chrono::steady_clock::now().time_since_epoch());
         auto startTime =
@@ -39,20 +39,23 @@ GamepadManager::pollEvents()
             const auto axisEvent = event.jaxis;
             const double value =
               axisEvent.value / static_cast<double>(-(SDL_JOYSTICK_AXIS_MIN));
-            emit axisMoved(gamepads[axisEvent.which],
-                           axisEvent.axis,
-                           value,
-                           axisEvent.timestamp + startTime);
+            emit axisMoved(
+              gamepads[axisEvent.which],
+              axisEvent.axis,
+              value,
+              static_cast<uint64_t>(axisEvent.timestamp + startTime));
         } else if (event.type == SDL_JOYBUTTONDOWN) {
             const auto buttonEvent = event.jbutton;
-            emit buttonPressed(gamepads[buttonEvent.which],
-                               buttonEvent.button,
-                               buttonEvent.timestamp + startTime);
+            emit buttonPressed(
+              gamepads[buttonEvent.which],
+              buttonEvent.button,
+              static_cast<uint64_t>(buttonEvent.timestamp + startTime));
         } else if (event.type == SDL_JOYBUTTONUP) {
             const auto buttonEvent = event.jbutton;
-            emit buttonReleased(gamepads[buttonEvent.which],
-                                buttonEvent.button,
-                                buttonEvent.timestamp + startTime);
+            emit buttonReleased(
+              gamepads[buttonEvent.which],
+              buttonEvent.button,
+              static_cast<uint64_t>(buttonEvent.timestamp + startTime));
         } else if (event.type == SDL_JOYDEVICEADDED) {
             const auto deviceEvent = event.jdevice;
             addController(deviceEvent.which);
@@ -72,7 +75,7 @@ GamepadManager::addController(int index)
     SDL_JoystickGetGUIDString(SDL_JoystickGetDeviceGUID(index), guid, 100);
 
     auto* joystick = SDL_JoystickOpen(index);
-    if (!joystick) {
+    if (joystick == nullptr) {
         return;
     }
 
@@ -86,9 +89,8 @@ GamepadManager::addController(int index)
     const char* name = SDL_JoystickName(joystick);
 
     auto gamepad = Gamepad{ name, guid, 0 };
-    for (const auto& [name, guid, index] :
-         std::ranges::views::values(gamepads)) {
-        if (gamepad.guid == guid) {
+    for (const auto& existing : std::ranges::views::values(gamepads)) {
+        if (gamepad.guid == existing.guid) {
             gamepad.index++;
         }
     }

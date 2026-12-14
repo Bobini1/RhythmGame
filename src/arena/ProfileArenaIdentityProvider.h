@@ -18,9 +18,8 @@ class ProfileArenaIdentityProvider final : public ArenaIdentityProvider
 {
     Q_OBJECT
   public:
-    explicit ProfileArenaIdentityProvider(
-      profiles::ProfileList* profileList,
-      QObject* parent = nullptr);
+    explicit ProfileArenaIdentityProvider(profiles::ProfileList* profileList,
+                                          QObject* parent = nullptr);
     ~ProfileArenaIdentityProvider() override;
 
     [[nodiscard]] auto loggedIn() const -> bool override;
@@ -29,16 +28,14 @@ class ProfileArenaIdentityProvider final : public ArenaIdentityProvider
     void requestTicket(quint64 requestId) override;
 
   private:
-    QPointer<profiles::ProfileList> m_profileList;
-    QPointer<profiles::Profile> m_profile;
-    QVector<QMetaObject::Connection> m_profileConnections{};
-    QVector<QPointer<profiles::ArenaTicketOperation>>
-      m_ticketOperations{};
+    QPointer<profiles::ProfileList> profileListValue;
+    QPointer<profiles::Profile> profile;
+    QVector<QMetaObject::Connection> profileConnections{};
+    QVector<QPointer<profiles::ArenaTicketOperation>> ticketOperations{};
 
     void bindActiveProfile();
     void cancelTicketOperations();
-    void removeTicketOperation(
-      profiles::ArenaTicketOperation* operation);
+    void removeTicketOperation(profiles::ArenaTicketOperation* operation);
 };
 
 } // namespace arena

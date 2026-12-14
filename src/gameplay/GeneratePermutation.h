@@ -39,7 +39,7 @@ class Lr2Random final
 
 struct ShuffleResult
 {
-    uint64_t seed;
+    uint64_t seed{};
     QList<int> columns;
 };
 
@@ -60,7 +60,7 @@ struct ShuffleResult
 auto
 generatePermutation(std::span<std::vector<charts::BmsNotesData::Note>>& notes,
                     profiles::NoteOrderAlgorithm algorithm,
-                    uint64_t seed,
+                    uint64_t randomSeed,
                     bool k5,
                     bool usePre130) -> ShuffleResult;
 
@@ -84,17 +84,15 @@ generateLr2LanePermutation(
   Lr2Random& rng) -> ShuffleResult;
 
 auto
-isBeatorajaNoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm)
-  -> bool;
+isBeatorajaNoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm) -> bool;
 
 auto
-isLr2NoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm)
-  -> bool;
+isLr2NoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm) -> bool;
 
 auto
-flipBeatorajaDpPlayfields(
-  std::array<std::vector<charts::BmsNotesData::Note>,
-             charts::BmsNotesData::columnNumber>& notes) -> void;
+flipBeatorajaDpPlayfields(std::array<std::vector<charts::BmsNotesData::Note>,
+                                     charts::BmsNotesData::columnNumber>& notes)
+  -> void;
 
 auto
 flipLr2DpPlayfields(std::array<std::vector<charts::BmsNotesData::Note>,

@@ -29,7 +29,9 @@ class FrameRateLimiter
     void wait(int frameRateLimit);
 
     template<typename Now, typename WaitUntil>
-    void pace(const int frameRateLimit, Now&& now, WaitUntil&& waitUntil)
+    void pace(const int frameRateLimit,
+              const Now& now,
+              const WaitUntil& waitUntil)
     {
         if (frameRateLimit <= 0) {
             previousFrameRateLimit = 0;

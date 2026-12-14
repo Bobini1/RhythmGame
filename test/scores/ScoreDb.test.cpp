@@ -37,7 +37,7 @@ struct Scores
 
     Scores()
     {
-        if (!QCoreApplication::instance()) {
+        if (QCoreApplication::instance() == nullptr) {
             static int argc = 1;
             static char name[] = "ScoreDb.test";
             static char* argv[] = { name, nullptr };
@@ -59,7 +59,7 @@ struct Scores
           &assets);
     }
 
-    void save(QString guid = "score-1",
+    void save(const QString& guid = "score-1",
               double points = 150,
               int64_t timestamp = 1234)
     {
@@ -72,7 +72,8 @@ struct Scores
           0,
           0,
           QStringLiteral("HARD"),
-          QList<int>(magic_enum::enum_count<gameplay::Judgement>()),
+          QList<int>(static_cast<qsizetype>(
+            magic_enum::enum_count<gameplay::Judgement>())),
           0,
           points,
           80,

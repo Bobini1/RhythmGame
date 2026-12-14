@@ -10,12 +10,12 @@
 #include <QJsonArray>
 #include <QJsonObject>
 namespace scores {
-BmsGaugeHistory::BmsGaugeHistory(QList<BmsGaugeInfo> gaugeInfo,
-                                 QString guid,
+BmsGaugeHistory::BmsGaugeHistory(QList<BmsGaugeInfo> initialGaugeInfo,
+                                 QString initialGuid,
                                  QObject* parent)
   : QObject(parent)
-  , gaugeInfo(std::move(gaugeInfo))
-  , guid(std::move(guid))
+  , gaugeInfo(std::move(initialGaugeInfo))
+  , guid(std::move(initialGuid))
 {
 }
 
@@ -57,7 +57,7 @@ BmsGaugeHistory::save(db::SqliteCppDb& db, const QByteArray& serialized) const
       "INSERT OR IGNORE INTO gauge_history (score_guid, gauge_info) "
       "VALUES (?, ?)");
     statement.bind(1, guid.toStdString());
-    statement.bind(2, serialized.constData(), serialized.size());
+    statement.bindBlob(2, serialized);
     statement.execute();
 }
 auto

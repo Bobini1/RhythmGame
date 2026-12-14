@@ -33,7 +33,7 @@ Lr2NativeCursor::Lr2NativeCursor(QQuickItem* parent)
     connect(
       this, &QQuickItem::windowChanged, this, [this](QQuickWindow* window) {
           clearCursor();
-          m_window = window;
+          windowValue = window;
           updateCursor();
       });
 }
@@ -46,16 +46,16 @@ Lr2NativeCursor::~Lr2NativeCursor()
 auto
 Lr2NativeCursor::active() const -> bool
 {
-    return m_active;
+    return activeValue;
 }
 
 void
 Lr2NativeCursor::setActive(bool active)
 {
-    if (m_active == active) {
+    if (activeValue == active) {
         return;
     }
-    m_active = active;
+    activeValue = active;
     emit activeChanged();
     updateCursor();
 }
@@ -63,16 +63,16 @@ Lr2NativeCursor::setActive(bool active)
 auto
 Lr2NativeCursor::source() const -> QString
 {
-    return m_source;
+    return sourceValue;
 }
 
 void
 Lr2NativeCursor::setSource(const QString& source)
 {
-    if (m_source == source) {
+    if (sourceValue == source) {
         return;
     }
-    m_source = source;
+    sourceValue = source;
     emit sourceChanged();
     updateCursor();
 }
@@ -80,16 +80,16 @@ Lr2NativeCursor::setSource(const QString& source)
 auto
 Lr2NativeCursor::sourceRect() const -> QRectF
 {
-    return m_sourceRect;
+    return sourceRectValue;
 }
 
 void
 Lr2NativeCursor::setSourceRect(const QRectF& sourceRect)
 {
-    if (m_sourceRect == sourceRect) {
+    if (sourceRectValue == sourceRect) {
         return;
     }
-    m_sourceRect = sourceRect;
+    sourceRectValue = sourceRect;
     emit sourceRectChanged();
     updateCursor();
 }
@@ -97,16 +97,16 @@ Lr2NativeCursor::setSourceRect(const QRectF& sourceRect)
 auto
 Lr2NativeCursor::targetSize() const -> QSizeF
 {
-    return m_targetSize;
+    return targetSizeValue;
 }
 
 void
 Lr2NativeCursor::setTargetSize(const QSizeF& targetSize)
 {
-    if (m_targetSize == targetSize) {
+    if (targetSizeValue == targetSize) {
         return;
     }
-    m_targetSize = targetSize;
+    targetSizeValue = targetSize;
     emit targetSizeChanged();
     updateCursor();
 }
@@ -114,31 +114,32 @@ Lr2NativeCursor::setTargetSize(const QSizeF& targetSize)
 void
 Lr2NativeCursor::updateCursor()
 {
-    if (!m_window) {
+    if (windowValue == nullptr) {
         return;
     }
 
-    if (!m_active) {
+    if (!activeValue) {
         clearCursor();
         return;
     }
 
     auto image = cursorImage();
-    if (image.isNull() || !m_targetSize.isValid() || m_targetSize.isEmpty()) {
+    if (image.isNull() || !targetSizeValue.isValid() ||
+        targetSizeValue.isEmpty()) {
         clearCursor();
         return;
     }
 
-    const auto target = QSize{ qMax(1, qRound(m_targetSize.width())),
-                               qMax(1, qRound(m_targetSize.height())) };
+    const auto target = QSize{ qMax(1, qRound(targetSizeValue.width())),
+                               qMax(1, qRound(targetSizeValue.height())) };
     if (image.size() != target) {
         image =
           image.scaled(target, Qt::IgnoreAspectRatio, Qt::FastTransformation);
     }
 
-    const auto rect = m_sourceRect.toAlignedRect();
-    const auto key = cursorKey(m_source, rect, target);
-    if (m_appliedKey == key) {
+    const auto rect = sourceRectValue.toAlignedRect();
+    const auto key = cursorKey(sourceValue, rect, target);
+    if (appliedKey == key) {
         return;
     }
 
@@ -148,54 +149,54 @@ Lr2NativeCursor::updateCursor()
         return;
     }
 
-    if (m_applied) {
+    if (applied) {
         QGuiApplication::changeOverrideCursor(QCursor{ pixmap, 0, 0 });
     } else {
         QGuiApplication::setOverrideCursor(QCursor{ pixmap, 0, 0 });
     }
-    m_applied = true;
-    m_appliedKey = key;
+    applied = true;
+    appliedKey = key;
 }
 
 void
 Lr2NativeCursor::clearCursor()
 {
-    if (!m_applied) {
+    if (!applied) {
         return;
     }
     QGuiApplication::restoreOverrideCursor();
-    m_applied = false;
-    m_appliedKey.clear();
+    applied = false;
+    appliedKey.clear();
 }
 
 auto
 Lr2NativeCursor::cursorImage() -> QImage
 {
-    if (m_source.isEmpty()) {
-        m_loadedSource.clear();
-        m_loadedImage = {};
+    if (sourceValue.isEmpty()) {
+        loadedSource.clear();
+        loadedImage = {};
         return {};
     }
 
-    if (m_loadedSource != m_source) {
-        m_loadedSource = m_source;
-        m_loadedImage = QImage{ localPathForSource(m_source) };
+    if (loadedSource != sourceValue) {
+        loadedSource = sourceValue;
+        loadedImage = QImage{ localPathForSource(sourceValue) };
     }
 
-    if (m_loadedImage.isNull()) {
+    if (loadedImage.isNull()) {
         return {};
     }
 
-    auto rect = m_sourceRect.toAlignedRect();
+    auto rect = sourceRectValue.toAlignedRect();
     if (!rect.isValid() || rect.isEmpty()) {
-        return m_loadedImage;
+        return loadedImage;
     }
 
-    rect = rect.intersected(m_loadedImage.rect());
+    rect = rect.intersected(loadedImage.rect());
     if (!rect.isValid() || rect.isEmpty()) {
         return {};
     }
-    return m_loadedImage.copy(rect);
+    return loadedImage.copy(rect);
 }
 
 auto

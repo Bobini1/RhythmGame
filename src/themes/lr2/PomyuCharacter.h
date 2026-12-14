@@ -19,8 +19,8 @@ class PomyuCharacter
   private:
     struct Track
     {
-        int motion;
-        int plane;
+        int motion{};
+        int plane{};
         QStringList columns;
     };
     auto palette(int color) const -> int;

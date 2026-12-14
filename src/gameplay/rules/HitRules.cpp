@@ -22,7 +22,8 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
         int notePosition;
     };
 
-    auto currentNoteIndex = currentNotes[column];
+    const auto lane = static_cast<std::size_t>(column);
+    auto currentNoteIndex = currentNotes[lane];
     auto pendingHits =
       std::vector<PendingHit>{ { HitEvent{ column,
                                            key,
@@ -30,14 +31,14 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                                            hitOffset.count(),
                                            std::nullopt,
                                            HitEvent::Action::Press,
-                                           /*noteRemoved=*/false },
+                                           /*initialNoteRemoved=*/false },
                                  -1 } };
-    if (releases[column]) {
+    if (releases[lane]) {
         // A frame or replay can deliver the next press before the miss tick.
         auto expired = processMisses(notes, column, hitOffset);
         QList<HitEvent> events(expired.begin(), expired.end());
-        if (releases[column]) {
-            releases[column].reset();
+        if (releases[lane]) {
+            releases[lane].reset();
             events.append(pendingHits.front().event);
         } else {
             events.append(press(notes, column, hitOffset, key));
@@ -47,21 +48,24 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
     auto subspan = notes.subspan(currentNoteIndex);
     // OpenLR2 processes the next lane object only. A fresh press can
     // detonate a mine strictly inside GREAT, or leave it blocking later taps.
-    auto& mineIndex = currentMines[column];
+    auto& mineIndex = currentMines[lane];
     auto* mine =
       !popnRank && mineIndex < mines.size() ? &mines[mineIndex] : nullptr;
-    if (mine && (subspan.empty() || mine->index < subspan.front().index)) {
+    if ((mine != nullptr) &&
+        (subspan.empty() || mine->index < subspan.front().index)) {
         const auto delta = hitOffset - mine->time;
         const auto window = timingWindows.find(delta);
         if (window == timingWindows.end() ||
             window->second < Judgement::Great ||
             (delta == window->first.lower() &&
-             window->second == Judgement::Great))
+             window->second == Judgement::Great)) {
             return { pendingHits.front().event };
+        }
         mine->hit = true;
         ++mineIndex;
-        if (mineHitSound && !soundDisabled)
+        if ((mineHitSound != nullptr) && !soundDisabled) {
             mineHitSound->play();
+        }
         return { HitEvent{
           column,
           key,
@@ -74,10 +78,11 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
     const auto subspanStartIndex = currentNoteIndex;
     for (auto iter = subspan.begin(); iter < subspan.end(); ++iter) {
         auto& note = *iter;
-        if (mine && note.index > mine->index)
+        if ((mine != nullptr) && note.index > mine->index) {
             break;
-        const auto notePosition =
-          subspanStartIndex + static_cast<int>(iter - subspan.begin());
+        }
+        const auto notePosition = static_cast<int>(subspanStartIndex) +
+                                  static_cast<int>(iter - subspan.begin());
         if (note.hit) {
             // Already-hit notes can still trigger EmptyPoor (beatoraja
             // behavior): a press near a consumed note in the EmptyPoor window
@@ -107,7 +112,7 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                                  (hitOffset - noteTime).count(),
                                },
                                HitEvent::Action::Press,
-                               /*noteRemoved=*/false),
+                               /*initialNoteRemoved=*/false),
                       -1 } };
                 }
             }
@@ -175,8 +180,10 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                     pending.event.getPointsOptional().has_value() &&
                     pending.event.getPointsOptional()->getJudgement() ==
                       Judgement::Bad &&
-                    notes[pending.notePosition].type == NoteType::Normal) {
-                    notes[pending.notePosition].hit = true;
+                    notes[static_cast<std::size_t>(pending.notePosition)]
+                        .type == NoteType::Normal) {
+                    notes[static_cast<std::size_t>(pending.notePosition)].hit =
+                      true;
                     auto event = pending.event;
                     event.setAction(HitEvent::Action::None);
                     multiBadEvents.append(std::move(event));
@@ -195,17 +202,16 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                       (hitOffset - noteTime).count(),
                     },
                     HitEvent::Action::Press,
-                    /*noteRemoved=*/true });
+                    /*initialNoteRemoved=*/true });
                 return multiBadEvents;
             }
 
-            lnBeginPoints[column] = BmsPoints{
+            lnBeginPoints[lane] = BmsPoints{
                 hitValueFactory(hitOffset - noteTime, result),
                 result,
                 (hitOffset - noteTime).count(),
             };
-            lnPressedKeys[column] =
-              result == Judgement::Bad ? std::nullopt : key;
+            lnPressedKeys[lane] = result == Judgement::Bad ? std::nullopt : key;
             multiBadEvents.append({ column,
                                     key,
                                     note.index,
@@ -216,18 +222,18 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                                       (hitOffset - noteTime).count(),
                                     },
                                     HitEvent::Action::Press,
-                                    /*noteRemoved=*/true });
+                                    /*initialNoteRemoved=*/true });
             if (popnRank && hitOffset > std::next(iter)->time) {
                 // A short LN can still be hit after its tail. Resolve it
                 // now, never backdate its score to before the head press.
                 auto& tail = *std::next(iter);
                 tail.hit = true;
-                lnPressedKeys[column].reset();
+                lnPressedKeys[lane].reset();
                 multiBadEvents.append({ column,
                                         key,
                                         tail.index,
                                         hitOffset.count(),
-                                        lnBeginPoints[column],
+                                        lnBeginPoints[lane],
                                         HitEvent::Action::None,
                                         true });
             } else if (result == Judgement::Bad) {
@@ -243,15 +249,15 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                       (hitOffset - noteTime).count(),
                     },
                     HitEvent::Action::None,
-                    /*noteRemoved=*/true });
+                    /*initialNoteRemoved=*/true });
             }
             return multiBadEvents;
         }
         if (!pendingHits.front().event.getPointsOptional().has_value() ||
             (result == Judgement::Bad &&
              (pendingHits.front().notePosition < 0 ||
-              notes[pendingHits.front().notePosition].type !=
-                NoteType::LnBegin))) {
+              notes[static_cast<std::size_t>(pendingHits.front().notePosition)]
+                  .type != NoteType::LnBegin))) {
 
             auto pendingHit = PendingHit{
                 HitEvent(column,
@@ -264,7 +270,7 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                            (hitOffset - noteTime).count(),
                          },
                          HitEvent::Action::Press,
-                         /*noteRemoved=*/result != Judgement::EmptyPoor),
+                         /*initialNoteRemoved=*/result != Judgement::EmptyPoor),
                 notePosition
             };
             if (!pendingHits.front().event.getPointsOptional().has_value() ||
@@ -297,7 +303,7 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
                       (hitOffset - noteTime).count(),
                     },
                     HitEvent::Action::None,
-                    /*noteRemoved=*/true },
+                    /*initialNoteRemoved=*/true },
                   notePosition + 1 });
             }
         }
@@ -308,9 +314,12 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
           Judgement::Bad) {
         for (auto& hitEvent : pendingHits) {
             if (!soundDisabled && hitEvent.notePosition != -1 &&
-                notes[hitEvent.notePosition].sound != nullptr &&
-                notes[hitEvent.notePosition].type != NoteType::LnEnd) {
-                notes[hitEvent.notePosition].sound->play();
+                notes[static_cast<std::size_t>(hitEvent.notePosition)].sound !=
+                  nullptr &&
+                notes[static_cast<std::size_t>(hitEvent.notePosition)].type !=
+                  NoteType::LnEnd) {
+                notes[static_cast<std::size_t>(hitEvent.notePosition)]
+                  .sound->play();
                 break;
             }
         }
@@ -338,12 +347,12 @@ gameplay::rules::HitRules::press(std::span<Note> notes,
     result.reserve(static_cast<qsizetype>(pendingHits.size()));
     for (const auto& note : pendingHits) {
         if (popnRank && note.notePosition != -1) {
-            notes[note.notePosition].penalized = true;
+            notes[static_cast<std::size_t>(note.notePosition)].penalized = true;
         } else if (note.notePosition != -1 &&
                    note.event.getPointsOptional().has_value() &&
                    note.event.getPointsOptional()->getJudgement() !=
                      Judgement::EmptyPoor) {
-            notes[note.notePosition].hit = true;
+            notes[static_cast<std::size_t>(note.notePosition)].hit = true;
         }
         result.append(note.event);
     }
@@ -355,7 +364,8 @@ gameplay::rules::HitRules::processMisses(
   int column,
   const std::chrono::nanoseconds offsetFromStart) -> std::vector<HitEvent>
 {
-    auto& currentNoteIndex = currentNotes[column];
+    const auto lane = static_cast<std::size_t>(column);
+    auto& currentNoteIndex = currentNotes[lane];
     if (currentNoteIndex >= notes.size()) {
         return {};
     }
@@ -366,32 +376,34 @@ gameplay::rules::HitRules::processMisses(
     for (auto iter = notes.begin(); iter < notes.end(); ++iter) {
         auto& hit = iter->hit;
         if (hit) {
-            if (!waitingForMiss)
+            if (!waitingForMiss) {
                 ++currentNoteIndex;
+            }
             continue;
         }
         auto noteTime = iter->time;
-        if (iter->type == NoteType::LnEnd && releases[column]) {
-            const auto& release = *releases[column];
+        if (iter->type == NoteType::LnEnd && releases[lane]) {
+            const auto& release = *releases[lane];
             // Beatoraja 0.8.9: if the tail passes before the BAD
             // release margin expires, the stored head judgement wins.
             const auto expiry = release.time + std::chrono::milliseconds(200);
             const bool dropped = expiry <= noteTime;
             if (dropped ? offsetFromStart < expiry
-                        : offsetFromStart <= noteTime)
+                        : offsetFromStart <= noteTime) {
                 break;
+            }
             events.emplace_back(column,
                                 iter->index,
                                 (dropped ? expiry : noteTime).count(),
-                                dropped ? release.points
-                                        : lnBeginPoints[column],
+                                dropped ? release.points : lnBeginPoints[lane],
                                 HitEvent::Action::None,
                                 true);
-            releases[column].reset();
-            lnPressedKeys[column].reset();
+            releases[lane].reset();
+            lnPressedKeys[lane].reset();
             hit = true;
-            if (!waitingForMiss)
+            if (!waitingForMiss) {
                 ++currentNoteIndex;
+            }
             continue;
         }
         if (offsetFromStart <= noteTime + upperBound) {
@@ -399,33 +411,35 @@ gameplay::rules::HitRules::processMisses(
             // the current time passes the LN end time (matching beatoraja's
             // immediate held-past-end judgement at line 619 of JudgeManager).
             // Without this, the LN end sits unjudged for up to 200ms,
-            // during which lnBeginPoints[column] can be overwritten by a
+            // during which lnBeginPoints[lane] can be overwritten by a
             // subsequent LN press in the same column.
             if (iter->type != NoteType::LnEnd || offsetFromStart <= noteTime) {
-                if (!popnRank || offsetFromStart <= noteTime)
+                if (!popnRank || offsetFromStart <= noteTime) {
                     break;
+                }
                 // Combo priority may have started a later LN while this
                 // note is still awaiting a miss. Resolve the active tail
                 // independently, without advancing past the missed note.
                 waitingForMiss = true;
-                if (iter->type == NoteType::LnBegin)
+                if (iter->type == NoteType::LnBegin) {
                     ++iter;
+                }
                 continue;
             }
         }
         if (iter->type == NoteType::LnEnd) {
             if (iter->time <= offsetFromStart) {
-                lnPressedKeys[column] = std::nullopt;
+                lnPressedKeys[lane] = std::nullopt;
                 events.emplace_back(
                   column,
                   iter->index,
                   noteTime.count(),
-                  BmsPoints{ lnBeginPoints[column].getValue(),
-                             lnBeginPoints[column].getJudgement(),
-                             popnRank ? lnBeginPoints[column].getDeviation()
+                  BmsPoints{ lnBeginPoints[lane].getValue(),
+                             lnBeginPoints[lane].getJudgement(),
+                             popnRank ? lnBeginPoints[lane].getDeviation()
                                       : 0 },
                   HitEvent::Action::None,
-                  /*noteRemoved=*/true);
+                  /*initialNoteRemoved=*/true);
                 hit = true;
             }
         } else if (iter->type == NoteType::LnBegin ||
@@ -437,7 +451,7 @@ gameplay::rules::HitRules::processMisses(
                                     std::nullopt,
                                     HitEvent::Action::None,
                                     true);
-            } else
+            } else {
                 events.emplace_back(
                   column,
                   iter->index,
@@ -446,12 +460,13 @@ gameplay::rules::HitRules::processMisses(
                              Judgement::Poor,
                              (offsetFromStart - noteTime).count() },
                   HitEvent::Action::None,
-                  /*noteRemoved=*/true);
+                  /*initialNoteRemoved=*/true);
+            }
             hit = true;
         }
         // register a skip event for the end of the long note
         if (iter->type == NoteType::LnBegin) {
-            lnPressedKeys[column] = std::nullopt;
+            lnPressedKeys[lane] = std::nullopt;
             if (iter->sound != nullptr) {
                 iter->sound->stop();
             }
@@ -465,22 +480,23 @@ gameplay::rules::HitRules::processMisses(
                          Judgement::LnEndSkip,
                          (noteTime + upperBound - nextNoteTime).count() },
               HitEvent::Action::None,
-              /*noteRemoved=*/true);
+              /*initialNoteRemoved=*/true);
             nextNote->hit = true;
         }
-        if (!waitingForMiss)
+        if (!waitingForMiss) {
             ++currentNoteIndex;
+        }
     }
     return events;
 }
 gameplay::rules::HitRules::HitRules(
-  TimingWindows timingWindows,
+  TimingWindows initialTimingWindows,
   std::function<double(std::chrono::nanoseconds, Judgement judgement)>
-    hitValueFactory,
-  std::optional<double> popnRank)
-  : timingWindows(std::move(timingWindows))
-  , hitValueFactory(std::move(hitValueFactory))
-  , popnRank(popnRank)
+    initialHitValueFactory,
+  std::optional<double> initialPopnRank)
+  : timingWindows(std::move(initialTimingWindows))
+  , hitValueFactory(std::move(initialHitValueFactory))
+  , popnRank(initialPopnRank)
 {
 }
 void
@@ -497,7 +513,8 @@ gameplay::rules::HitRules::processMines(
   audio::Sound* mineHitSound,
   std::span<const Note> notes) -> std::vector<HitEvent>
 {
-    auto& currentMineIndex = currentMines[column];
+    const auto lane = static_cast<std::size_t>(column);
+    auto& currentMineIndex = currentMines[lane];
     if (currentMineIndex >= mines.size()) {
         return {};
     }
@@ -505,12 +522,15 @@ gameplay::rules::HitRules::processMines(
     mines = mines.subspan(currentMineIndex);
     auto playSound = false;
     // Wait for passage so inputs exactly at the mine time count.
-    const auto next = currentNotes[column];
+    const auto next = currentNotes[lane];
     for (auto& mine : mines) {
-        if (offsetFromStart <= mine.time)
+        if (offsetFromStart <= mine.time) {
             break;
-        if (!popnRank && next < notes.size() && notes[next].index < mine.index)
+        }
+        if (!popnRank && next < notes.size() &&
+            notes[next].index < mine.index) {
             break;
+        }
         mine.hit = true;
         ++currentMineIndex;
         playSound |= pressed;
@@ -536,7 +556,8 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
                                    const std::optional<input::BmsKey> key)
   -> HitEvent
 {
-    const auto currentNoteIndex = currentNotes[column];
+    const auto lane = static_cast<std::size_t>(column);
+    const auto currentNoteIndex = currentNotes[lane];
     const auto windowLow = [&] {
         for (const auto& [window, judgement] : timingWindows) {
             if (judgement == Judgement::Good) {
@@ -552,42 +573,46 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
                  hitOffset.count(),
                  std::nullopt,
                  HitEvent::Action::Release,
-                 /*noteRemoved=*/false };
+                 /*initialNoteRemoved=*/false };
     }
-    for (auto iter = notes.begin() + currentNoteIndex; iter < notes.end();
+    for (auto iter =
+           notes.begin() + static_cast<std::ptrdiff_t>(currentNoteIndex);
+         iter < notes.end();
          ++iter) {
         if (iter->hit) {
             continue;
         }
         if (iter->type != NoteType::LnEnd) {
             // An unjudged earlier note need not be the active hold in PMS.
-            if (popnRank && iter->time <= hitOffset)
+            if (popnRank && iter->time <= hitOffset) {
                 continue;
+            }
             return { column,
                      key,
                      std::nullopt,
                      hitOffset.count(),
                      std::nullopt,
                      HitEvent::Action::Release,
-                     /*noteRemoved=*/false };
+                     /*initialNoteRemoved=*/false };
         }
         auto noteTime = iter->time;
         auto& lnBegin = *(iter - 1);
         if (!lnBegin.hit) {
             continue;
         }
-        if (lnPressedKeys[column].has_value() && key.has_value() &&
-            lnPressedKeys[column] != key) {
+        if (lnPressedKeys[lane].has_value() && key.has_value() &&
+            lnPressedKeys[lane] != key) {
             return { column,
                      key,
                      std::nullopt,
                      hitOffset.count(),
                      std::nullopt,
                      HitEvent::Action::Release,
-                     /*noteRemoved=*/false };
+                     /*initialNoteRemoved=*/false };
         }
         if (popnRank && hitOffset < noteTime) {
-            const auto early = (noteTime - hitOffset).count() / 1000.0;
+            const auto early =
+              static_cast<double>((noteTime - hitOffset).count()) / 1000.0;
             const auto endJudge =
               early <= 120000 ? Judgement::Perfect
               : early <= std::clamp(1500 * *popnRank, 120000.0, 283000.0)
@@ -595,19 +620,18 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
               : early <= std::clamp(2170 * *popnRank, 120000.0, 283000.0)
                 ? Judgement::Good
                 : Judgement::Bad;
-            auto judge =
-              std::min(endJudge, lnBeginPoints[column].getJudgement());
+            auto judge = std::min(endJudge, lnBeginPoints[lane].getJudgement());
             auto delta = hitOffset - noteTime;
             // Beatoraja 0.8.9 finalizes a valid release immediately,
             // reporting the larger deviation. Only an early BAD is pending.
             const auto start =
-              std::chrono::nanoseconds(lnBeginPoints[column].getDeviation());
+              std::chrono::nanoseconds(lnBeginPoints[lane].getDeviation());
             const auto deviation =
               std::chrono::abs(start) > -delta ? start : delta;
             if (judge != Judgement::Bad ||
                 deviation >= std::chrono::nanoseconds::zero()) {
                 iter->hit = true;
-                lnPressedKeys[column].reset();
+                lnPressedKeys[lane].reset();
                 return { column,
                          key,
                          iter->index,
@@ -618,7 +642,7 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
                          HitEvent::Action::Release,
                          true };
             }
-            releases[column] = Release{
+            releases[lane] = Release{
                 hitOffset,
                 BmsPoints{ hitValueFactory(delta, judge), judge, delta.count() }
             };
@@ -630,7 +654,7 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
         // dropped too early
         if (hitOffset < noteTime + windowLow) {
             iter->hit = true;
-            lnPressedKeys[column] = std::nullopt;
+            lnPressedKeys[lane] = std::nullopt;
             return { column,
                      key,
                      iter->index,
@@ -640,35 +664,35 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
                        Judgement::Bad,
                        (hitOffset - noteTime).count() },
                      HitEvent::Action::Release,
-                     /*noteRemoved=*/true };
+                     /*initialNoteRemoved=*/true };
         }
         // Held past the LN end time: judge with start judgement
         // (beatoraja behavior - line 619 of JudgeManager)
         if (hitOffset >= noteTime) {
             iter->hit = true;
-            lnPressedKeys[column] = std::nullopt;
+            lnPressedKeys[lane] = std::nullopt;
             return { column,
                      key,
                      iter->index,
                      noteTime.count(),
-                     BmsPoints{ lnBeginPoints[column].getValue(),
-                                lnBeginPoints[column].getJudgement(),
-                                popnRank ? lnBeginPoints[column].getDeviation()
+                     BmsPoints{ lnBeginPoints[lane].getValue(),
+                                lnBeginPoints[lane].getJudgement(),
+                                popnRank ? lnBeginPoints[lane].getDeviation()
                                          : (hitOffset - noteTime).count() },
                      HitEvent::Action::Release,
-                     /*noteRemoved=*/true };
+                     /*initialNoteRemoved=*/true };
         }
         iter->hit = true;
-        lnPressedKeys[column] = std::nullopt;
+        lnPressedKeys[lane] = std::nullopt;
         return { column,
                  key,
                  iter->index,
                  noteTime.count(),
-                 BmsPoints{ lnBeginPoints[column].getValue(),
-                            lnBeginPoints[column].getJudgement(),
+                 BmsPoints{ lnBeginPoints[lane].getValue(),
+                            lnBeginPoints[lane].getJudgement(),
                             (hitOffset - noteTime).count() },
                  HitEvent::Action::Release,
-                 /*noteRemoved=*/true };
+                 /*initialNoteRemoved=*/true };
     }
     return { column,
              key,
@@ -676,5 +700,5 @@ gameplay::rules::HitRules::release(std::span<Note> notes,
              hitOffset.count(),
              std::nullopt,
              HitEvent::Action::Release,
-             /*noteRemoved=*/false };
+             /*initialNoteRemoved=*/false };
 }

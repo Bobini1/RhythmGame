@@ -27,11 +27,11 @@ class CoursePlayer final : public QObject
     int maxCombo{};
 
   public:
-    explicit CoursePlayer(QString guid, QObject* parent = nullptr);
+    explicit CoursePlayer(QString initialGuid, QObject* parent = nullptr);
     QString getGuid() const;
     int getCombo() const;
     int getMaxCombo() const;
-    void setCombo(int combo);
+    void setCombo(int newCombo);
   signals:
     void comboChanged();
     void maxComboChanged();
@@ -49,18 +49,15 @@ class CourseRunner final : public QObject
     Q_PROPERTY(int currentChartIndex READ getCurrentChartIndex NOTIFY
                  currentChartIndexChanged)
     Q_PROPERTY(gameplay::BgaContainer* bga READ getBga NOTIFY bgaChanged)
-    Q_PROPERTY(gameplay::ChartRunner::Status status READ getStatus NOTIFY
-                 statusChanged)
     Q_PROPERTY(
-      gameplay::Player* player1 READ getPlayer1 NOTIFY player1Changed)
+      gameplay::ChartRunner::Status status READ getStatus NOTIFY statusChanged)
+    Q_PROPERTY(gameplay::Player* player1 READ getPlayer1 NOTIFY player1Changed)
+    Q_PROPERTY(gameplay::Player* player2 READ getPlayer2 NOTIFY player2Changed)
     Q_PROPERTY(
-      gameplay::Player* player2 READ getPlayer2 NOTIFY player2Changed)
-    Q_PROPERTY(gameplay::CoursePlayer* coursePlayer1 READ getCoursePlayer1
-                 CONSTANT)
-    Q_PROPERTY(gameplay::CoursePlayer* coursePlayer2 READ getCoursePlayer2
-                 CONSTANT)
+      gameplay::CoursePlayer* coursePlayer1 READ getCoursePlayer1 CONSTANT)
     Q_PROPERTY(
-      charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
+      gameplay::CoursePlayer* coursePlayer2 READ getCoursePlayer2 CONSTANT)
+    Q_PROPERTY(charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
     Q_PROPERTY(QList<int> inputMapping READ getInputMapping WRITE
                  setInputMapping NOTIFY inputMappingChanged)
     QList<charts::ChartData*> chartDatas;
@@ -88,11 +85,11 @@ class CourseRunner final : public QObject
     std::unique_ptr<ChartRunner> currentChart;
 
   public:
-    explicit CourseRunner(CoursePlayer* coursePlayer1,
-                          CoursePlayer* coursePlayer2,
-                          library::Course course,
-                          QList<charts::ChartData*> chartDatas,
-                          LoadChart loadChart,
+    explicit CourseRunner(CoursePlayer* initialCoursePlayer1,
+                          CoursePlayer* initialCoursePlayer2,
+                          library::Course initialCourse,
+                          QList<charts::ChartData*> initialChartDatas,
+                          LoadChart initialLoadChart,
                           QObject* parent = nullptr);
 
     auto getChartDatas() const -> QList<charts::ChartData*>;

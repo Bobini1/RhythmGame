@@ -10,10 +10,10 @@
 #include "AudioEngine.h"
 #include "audio/SoundBuffer.h"
 namespace audio {
-NormalSound::NormalSound(AudioEngine* engine,
-                         std::shared_ptr<const SoundBuffer> buffer)
-  : engine(engine)
-  , buffer(std::move(buffer))
+NormalSound::NormalSound(AudioEngine* initialEngine,
+                         std::shared_ptr<const SoundBuffer> initialBuffer)
+  : engine(initialEngine)
+  , buffer(std::move(initialBuffer))
 {
 
     const auto audioBufferConfig =
@@ -28,7 +28,7 @@ NormalSound::NormalSound(AudioEngine* engine,
     }
 
     const auto result = ma_sound_init_from_data_source(
-      engine->getEngine(),
+      initialEngine->getEngine(),
       audioBuffer.get(),
       MA_SOUND_FLAG_DECODE | MA_SOUND_FLAG_WAIT_INIT | MA_SOUND_FLAG_NO_PITCH |
         MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_DEFAULT_ATTACHMENT,

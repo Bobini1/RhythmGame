@@ -16,7 +16,7 @@
 
 namespace {
 
-constexpr qint64 MaxImageBytes = 512 * 1024 * 1024;
+constexpr qint64 MaxImageBytes = 512LL * 1024 * 1024;
 
 auto
 qStringToOiioPath(const QString& path) -> std::string
@@ -36,7 +36,7 @@ deviceFileName(QIODevice* device) -> QString
 auto
 readOiioImage(const QString& path, QImage* image) -> bool
 {
-    if (!image || path.isEmpty()) {
+    if ((image == nullptr) || path.isEmpty()) {
         return false;
     }
 
@@ -114,7 +114,7 @@ readOiioImage(const QString& path, QImage* image) -> bool
 auto
 readDeviceWithTemporaryFile(QIODevice* device, QImage* image) -> bool
 {
-    if (!device) {
+    if (device == nullptr) {
         return false;
     }
     if (!device->isSequential() && !device->seek(0)) {
@@ -147,13 +147,13 @@ DdsHandler::canRead() const
 bool
 DdsHandler::canRead(QIODevice* device)
 {
-    return device && device->peek(4) == QByteArrayLiteral("DDS ");
+    return (device != nullptr) && device->peek(4) == QByteArrayLiteral("DDS ");
 }
 
 bool
 DdsHandler::read(QImage* image)
 {
-    if (!image || !device()) {
+    if ((image == nullptr) || (device() == nullptr)) {
         return false;
     }
 
@@ -165,11 +165,11 @@ DdsHandler::read(QImage* image)
         return false;
     }
 
-    if (m_clipRect.isValid()) {
-        result = result.copy(m_clipRect);
+    if (clipRect.isValid()) {
+        result = result.copy(clipRect);
     }
-    if (m_scaledClipRect.isValid()) {
-        result = result.copy(m_scaledClipRect);
+    if (scaledClipRect.isValid()) {
+        result = result.copy(scaledClipRect);
     }
     *image = result;
     return !image->isNull();
@@ -179,10 +179,10 @@ QVariant
 DdsHandler::option(const ImageOption option) const
 {
     if (option == ClipRect) {
-        return m_clipRect;
+        return clipRect;
     }
     if (option == ScaledClipRect) {
-        return m_scaledClipRect;
+        return scaledClipRect;
     }
     return {};
 }
@@ -191,9 +191,9 @@ void
 DdsHandler::setOption(const ImageOption option, const QVariant& value)
 {
     if (option == ClipRect) {
-        m_clipRect = value.toRect();
+        clipRect = value.toRect();
     } else if (option == ScaledClipRect) {
-        m_scaledClipRect = value.toRect();
+        scaledClipRect = value.toRect();
     }
 }
 

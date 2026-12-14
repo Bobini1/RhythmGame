@@ -233,35 +233,36 @@ QtArenaGameplaySource::attach(gameplay::ChartRunner* runner)
         runner->getPlayer1()->getScore() == nullptr) {
         return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
     }
-    const auto guid = runner->getPlayer1()->getScore()->getGuid();
+    auto guid = runner->getPlayer1()->getScore()->getGuid();
     if (guid.isEmpty()) {
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidResult);
     }
-    m_runner = runner;
-    m_expectedScoreGuid = guid;
+    runnerValue = runner;
+    expectedScoreGuid = guid;
     return guid;
 }
 
 void
 QtArenaGameplaySource::detach()
 {
-    m_runner.clear();
-    m_expectedScoreGuid.clear();
+    runnerValue.clear();
+    expectedScoreGuid.clear();
 }
 
 auto
 QtArenaGameplaySource::sample(const quint32 sequence) const
   -> std::expected<TelemetrySnapshot, ArenaGameplayCaptureFailure>
 {
-    if (!onObjectThread(this) || m_runner.isNull() ||
-        !onObjectThread(m_runner.data()) || m_runner->getPlayer1() == nullptr ||
-        m_runner->getPlayer1()->getScore() == nullptr) {
+    if (!onObjectThread(this) || runnerValue.isNull() ||
+        !onObjectThread(runnerValue.data()) ||
+        runnerValue->getPlayer1() == nullptr ||
+        runnerValue->getPlayer1()->getScore() == nullptr) {
         return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
     }
     if (sequence == 0) {
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidNumber);
     }
-    const auto* player = m_runner->getPlayer1();
+    const auto* player = runnerValue->getPlayer1();
     const auto* score = player->getScore();
     const auto counters =
       validatedCounters(score->getPoints(),
@@ -301,7 +302,7 @@ auto
 QtArenaGameplaySource::captureFinal(scores::BmsScore* score) const
   -> std::expected<FinalResult, ArenaGameplayCaptureFailure>
 {
-    if (!onObjectThread(this) || m_expectedScoreGuid.isEmpty()) {
+    if (!onObjectThread(this) || expectedScoreGuid.isEmpty()) {
         return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
     }
     if (!onObjectThread(score) || score->getResult() == nullptr ||
@@ -309,8 +310,8 @@ QtArenaGameplaySource::captureFinal(scores::BmsScore* score) const
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidResult);
     }
     const auto* result = score->getResult();
-    if (result->getGuid() != m_expectedScoreGuid ||
-        score->getGaugeHistory()->getGuid() != m_expectedScoreGuid) {
+    if (result->getGuid() != expectedScoreGuid ||
+        score->getGaugeHistory()->getGuid() != expectedScoreGuid) {
         return std::unexpected(ArenaGameplayCaptureFailure::WrongScore);
     }
     const auto counters = validatedCounters(

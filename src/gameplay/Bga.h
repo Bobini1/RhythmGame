@@ -48,11 +48,11 @@ class Bga : public QObject
     QHash<QVideoSink*, QMetaObject::Connection> outputs;
 
   public:
-    explicit Bga(
-      std::vector<std::pair<std::chrono::nanoseconds, QMediaPlayer*>>
-        videoFiles,
-      std::vector<std::pair<std::chrono::nanoseconds, QVideoFrame*>> images,
-      QObject* parent = nullptr);
+    explicit Bga(std::vector<std::pair<std::chrono::nanoseconds, QMediaPlayer*>>
+                   initialVideoFiles,
+                 std::vector<std::pair<std::chrono::nanoseconds, QVideoFrame*>>
+                   initialImages,
+                 QObject* parent = nullptr);
     auto isBitmapOnly() const -> bool { return videoFiles.empty(); }
     auto getVideoSink() const -> QVideoSink*;
     void setVideoSink(QVideoSink* newVideoSink);
@@ -75,9 +75,9 @@ class BgaContainer : public QObject
     std::vector<std::unique_ptr<QVideoFrame>> images;
 
   public:
-    BgaContainer(QList<Bga*> layers,
-                 std::vector<QMediaPlayer*> videoFiles,
-                 std::vector<std::unique_ptr<QVideoFrame>> images,
+    BgaContainer(QList<Bga*> initialLayers,
+                 std::vector<QMediaPlayer*> initialVideoFiles,
+                 std::vector<std::unique_ptr<QVideoFrame>> initialImages,
                  QObject* parent = nullptr);
 
     auto getLayers() const -> const QList<Bga*>&;

@@ -14,172 +14,172 @@ namespace qml::lr2 {
 Lr2SkinFrameDriver::Lr2SkinFrameDriver(QObject* parent) : QObject(parent) {}
 
 Lr2SkinClock* Lr2SkinFrameDriver::clock() const {
-    return m_clock;
+    return clockValue;
 }
 
 void Lr2SkinFrameDriver::setClock(Lr2SkinClock* clock) {
-    if (m_clock == clock) {
+    if (clockValue == clock) {
         return;
     }
-    m_clock = clock;
+    clockValue = clock;
     emit clockChanged();
 }
 
 QObject* Lr2SkinFrameDriver::frameAnimation() const {
-    return m_frameAnimation;
+    return frameAnimationValue;
 }
 
 void Lr2SkinFrameDriver::setFrameAnimation(QObject* animation) {
-    if (m_frameAnimation == animation) {
+    if (frameAnimationValue == animation) {
         return;
     }
-    m_frameAnimation = animation;
+    frameAnimationValue = animation;
     reconnectFrameAnimation();
     emit frameAnimationChanged();
 }
 
 Lr2GameplayFrameState* Lr2SkinFrameDriver::gameplayFrameState() const {
-    return m_gameplayFrameState;
+    return gameplayFrameStateValue;
 }
 
 void Lr2SkinFrameDriver::setGameplayFrameState(Lr2GameplayFrameState* state) {
-    if (m_gameplayFrameState == state) {
+    if (gameplayFrameStateValue == state) {
         return;
     }
-    m_gameplayFrameState = state;
+    gameplayFrameStateValue = state;
     emit gameplayFrameStateChanged();
 }
 
 Lr2SelectVisualState* Lr2SkinFrameDriver::selectVisualState() const {
-    return m_selectVisualState;
+    return selectVisualStateValue;
 }
 
 void Lr2SkinFrameDriver::setSelectVisualState(Lr2SelectVisualState* state) {
-    if (m_selectVisualState == state) {
+    if (selectVisualStateValue == state) {
         return;
     }
-    m_selectVisualState = state;
+    selectVisualStateValue = state;
     emit selectVisualStateChanged();
 }
 
 bool Lr2SkinFrameDriver::gameplayScreen() const {
-    return m_gameplayScreen;
+    return gameplayScreenValue;
 }
 
 void Lr2SkinFrameDriver::setGameplayScreen(bool value) {
-    if (m_gameplayScreen == value) {
+    if (gameplayScreenValue == value) {
         return;
     }
-    m_gameplayScreen = value;
+    gameplayScreenValue = value;
     emit gameplayScreenChanged();
 }
 
 bool Lr2SkinFrameDriver::gameplayStartupPending() const {
-    return m_gameplayStartupPending;
+    return gameplayStartupPendingValue;
 }
 
 void Lr2SkinFrameDriver::setGameplayStartupPending(bool value) {
-    if (m_gameplayStartupPending == value) {
+    if (gameplayStartupPendingValue == value) {
         return;
     }
-    m_gameplayStartupPending = value;
+    gameplayStartupPendingValue = value;
     emit gameplayStartupPendingChanged();
 }
 
 int Lr2SkinFrameDriver::currentFps() const {
-    return m_currentFps;
+    return currentCurrentFps;
 }
 
 int Lr2SkinFrameDriver::fpsSampleIntervalMs() const {
-    return m_fpsSampleIntervalMs;
+    return currentFpsSampleIntervalMs;
 }
 
 void Lr2SkinFrameDriver::setFpsSampleIntervalMs(int value) {
     value = std::max(1, value);
-    if (m_fpsSampleIntervalMs == value) {
+    if (currentFpsSampleIntervalMs == value) {
         return;
     }
-    m_fpsSampleIntervalMs = value;
+    currentFpsSampleIntervalMs = value;
     emit fpsSampleIntervalMsChanged();
 }
 
 void Lr2SkinFrameDriver::tick() {
-    if (!m_clock) {
+    if (!clockValue) {
         return;
     }
 
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     const qreal now = static_cast<qreal>(nowMs);
-    if (m_clockRestartPending) {
-        m_clockRestartPending = false;
-        m_clock->restart(now);
-        m_clock->restartSelectInfoTimer();
+    if (clockRestartPending) {
+        clockRestartPending = false;
+        clockValue->restart(now);
+        clockValue->restartSelectInfoTimer();
     }
 
-    if (m_lastFpsSampleMs <= 0 || nowMs < m_lastFpsSampleMs) {
-        m_lastFpsSampleMs = nowMs;
-        m_framesSinceFpsSample = 0;
+    if (lastFpsSampleMs <= 0 || nowMs < lastFpsSampleMs) {
+        lastFpsSampleMs = nowMs;
+        framesSinceFpsSample = 0;
     }
-    ++m_framesSinceFpsSample;
-    const qint64 fpsSampleElapsedMs = nowMs - m_lastFpsSampleMs;
-    if (fpsSampleElapsedMs >= m_fpsSampleIntervalMs) {
+    ++framesSinceFpsSample;
+    const qint64 fpsSampleElapsedMs = nowMs - lastFpsSampleMs;
+    if (fpsSampleElapsedMs >= currentFpsSampleIntervalMs) {
         setCurrentFps(static_cast<int>(std::lround(
-            static_cast<qreal>(m_framesSinceFpsSample) * 1000.0
+            static_cast<qreal>(framesSinceFpsSample) * 1000.0
             / static_cast<qreal>(fpsSampleElapsedMs))));
-        m_lastFpsSampleMs = nowMs;
-        m_framesSinceFpsSample = 0;
+        lastFpsSampleMs = nowMs;
+        framesSinceFpsSample = 0;
     }
 
-    if (m_gameplayScreen && m_gameplayFrameState) {
+    if (gameplayScreenValue && gameplayFrameStateValue) {
         const int frameSkinTime = std::max(
             0,
-            static_cast<int>(std::floor(now - m_clock->sceneStartMs())));
-        m_gameplayFrameState->refresh(frameSkinTime);
-    } else if (m_selectVisualState) {
-        m_selectVisualState->advanceAnimation(now);
+            static_cast<int>(std::floor(now - clockValue->sceneStartMs())));
+        gameplayFrameStateValue->refresh(frameSkinTime);
+    } else if (selectVisualStateValue) {
+        selectVisualStateValue->advanceAnimation(now);
     }
 
-    if (m_gameplayScreen) {
-        m_clock->advancePreciseFrame(now);
+    if (gameplayScreenValue) {
+        clockValue->advancePreciseFrame(now);
     } else {
-        m_clock->advanceFrame(now);
+        clockValue->advanceFrame(now);
     }
 
-    if (m_gameplayScreen && m_gameplayStartupPending) {
+    if (gameplayScreenValue && gameplayStartupPendingValue) {
         emit gameplayStartupTickRequested();
     }
 }
 
 void Lr2SkinFrameDriver::setCurrentFps(int value) {
-    if (m_currentFps == value) {
+    if (currentCurrentFps == value) {
         return;
     }
-    m_currentFps = value;
+    currentCurrentFps = value;
     emit currentFpsChanged();
 }
 
 void Lr2SkinFrameDriver::requestClockRestart() {
-    m_clockRestartPending = true;
+    clockRestartPending = true;
 }
 
 void Lr2SkinFrameDriver::reconnectFrameAnimation() {
-    if (m_frameAnimationConnection) {
-        QObject::disconnect(m_frameAnimationConnection);
-        m_frameAnimationConnection = {};
+    if (frameAnimationConnection != nullptr) {
+        QObject::disconnect(frameAnimationConnection);
+        frameAnimationConnection = {};
     }
-    if (!m_frameAnimation) {
+    if (!frameAnimationValue) {
         return;
     }
 
-    m_frameAnimationConnection = QObject::connect(
-        m_frameAnimation,
+    frameAnimationConnection = QObject::connect(
+        frameAnimationValue,
         SIGNAL(triggered()),
         this,
         SLOT(tickFrameAnimation()));
 }
 
 void Lr2SkinFrameDriver::tickFrameAnimation() {
-    if (!m_frameAnimation) {
+    if (!frameAnimationValue) {
         return;
     }
     tick();

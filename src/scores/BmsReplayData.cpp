@@ -45,25 +45,14 @@ struct LegacyHitEvent
 };
 
 auto
-operator<<(QDataStream& stream, const LegacyHitEvent& tap) -> QDataStream&
-{
-    auto points = tap.points.has_value()
-                    ? QVariant::fromValue(tap.points.value())
-                    : QVariant{};
-    stream << static_cast<qint64>(tap.offsetFromStart) << points << tap.column
-           << tap.noteIndex.value_or(-1) << tap.action << tap.noteRemoved;
-    return stream;
-}
-
-auto
 operator>>(QDataStream& stream, LegacyHitEvent& tap) -> QDataStream&
 {
-    qint64 offsetFromStart;
+    qint64 offsetFromStart{};
     QVariant points;
-    int column;
-    int noteIndex;
-    gameplay::HitEvent::Action action;
-    bool noteRemoved;
+    int column{};
+    int noteIndex{};
+    gameplay::HitEvent::Action action{};
+    bool noteRemoved{};
     stream >> offsetFromStart >> points >> column >> noteIndex >> action >>
       noteRemoved;
     tap.offsetFromStart = offsetFromStart;
@@ -82,10 +71,15 @@ compressRaw(const QByteArray& raw) -> QByteArray
 {
     using namespace std::string_literals;
     auto compressed = QByteArray{};
-    compressed.resize(ZSTD_compressBound(raw.size()));
-    auto compressedSize = ZSTD_compress(
-      compressed.data(), compressed.size(), raw.data(), raw.size(), 1);
-    if (ZSTD_isError(compressedSize)) {
+    compressed.resize(static_cast<qsizetype>(
+      ZSTD_compressBound(static_cast<std::size_t>(raw.size()))));
+    auto compressedSize =
+      ZSTD_compress(compressed.data(),
+                    static_cast<std::size_t>(compressed.size()),
+                    raw.data(),
+                    static_cast<std::size_t>(raw.size()),
+                    1);
+    if (ZSTD_isError(compressedSize) != 0u) {
         throw std::runtime_error("Failed to compress replay data: "s +
                                  ZSTD_getErrorName(compressedSize));
     }
@@ -96,17 +90,20 @@ auto
 decompressRaw(const QByteArray& compressed) -> QByteArray
 {
     using namespace std::string_literals;
-    auto decompressedSize =
-      ZSTD_getFrameContentSize(compressed.data(), compressed.size());
-    if (ZSTD_isError(decompressedSize)) {
+    auto decompressedSize = ZSTD_getFrameContentSize(
+      compressed.data(), static_cast<std::size_t>(compressed.size()));
+    if (ZSTD_isError(decompressedSize) != 0u) {
         throw std::runtime_error("Failed to inspect replay data: "s +
                                  ZSTD_getErrorName(decompressedSize));
     }
     auto raw = QByteArray{};
     raw.resize(static_cast<qsizetype>(decompressedSize));
-    decompressedSize = ZSTD_decompress(
-      raw.data(), raw.size(), compressed.data(), compressed.size());
-    if (ZSTD_isError(decompressedSize)) {
+    decompressedSize =
+      ZSTD_decompress(raw.data(),
+                      static_cast<std::size_t>(raw.size()),
+                      compressed.data(),
+                      static_cast<std::size_t>(compressed.size()));
+    if (ZSTD_isError(decompressedSize) != 0u) {
         throw std::runtime_error("Failed to decompress replay data: "s +
                                  ZSTD_getErrorName(decompressedSize));
     }
@@ -205,12 +202,12 @@ deserializeReplayData(const QByteArray& data) -> QList<gameplay::HitEvent>
 
 } // namespace
 
-BmsReplayData::BmsReplayData(QList<gameplay::HitEvent> hitEvents,
-                             QString guid,
+BmsReplayData::BmsReplayData(QList<gameplay::HitEvent> initialHitEvents,
+                             QString initialGuid,
                              QObject* parent)
   : QObject(parent)
-  , hitEvents(std::move(hitEvents))
-  , guid(std::move(guid))
+  , hitEvents(std::move(initialHitEvents))
+  , guid(std::move(initialGuid))
 {
     updateTimingCounts();
 }
@@ -270,7 +267,7 @@ BmsReplayData::save(db::SqliteCppDb& db, const QByteArray& serialized) const
       db.createStatement("INSERT OR REPLACE INTO replay_data (score_guid, "
                          "replay_data) VALUES (?, ?)");
     statement.bind(1, guid.toStdString());
-    statement.bind(2, serialized.constData(), serialized.size());
+    statement.bindBlob(2, serialized);
     statement.execute();
 }
 auto
@@ -297,7 +294,7 @@ BmsReplayData::migrateStoredReplayData(db::SqliteCppDb& db)
               deserializeReplayData(QByteArray::fromStdString(replayData));
             const auto serialized = serializeReplayData(hitEvents);
             update.reset();
-            update.bind(1, serialized.data(), serialized.size());
+            update.bindBlob(1, serialized);
             update.bind(2, id);
             update.execute();
         } catch (const std::exception& e) {
@@ -340,8 +337,9 @@ BmsReplayData::fromJsonArray(const QJsonArray& array)
 {
     QList<gameplay::HitEvent> ret;
     for (const auto& v : array) {
-        if (!v.isObject())
+        if (!v.isObject()) {
             continue;
+        }
         auto o = v.toObject();
         auto offset =
           static_cast<int64_t>(o["offsetFromStart"].toVariant().toLongLong());

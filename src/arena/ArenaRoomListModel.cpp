@@ -45,24 +45,24 @@ ArenaRoomListModel::ArenaRoomListModel(QObject* parent)
 auto
 ArenaRoomListModel::findRoom(QStringView id) const -> const RoomSummary*
 {
-    const auto room = std::ranges::find(m_rooms, id, &RoomSummary::roomId);
-    return room == m_rooms.end() ? nullptr : &*room;
+    const auto room = std::ranges::find(currentRooms, id, &RoomSummary::roomId);
+    return room == currentRooms.end() ? nullptr : &*room;
 }
 
 auto
 ArenaRoomListModel::rowCount(const QModelIndex& parent) const -> int
 {
-    return parent.isValid() ? 0 : static_cast<int>(m_rooms.size());
+    return parent.isValid() ? 0 : static_cast<int>(currentRooms.size());
 }
 
 auto
 ArenaRoomListModel::data(const QModelIndex& index, int role) const -> QVariant
 {
     if (!index.isValid() || index.parent().isValid() || index.column() != 0 ||
-        index.row() < 0 || index.row() >= m_rooms.size()) {
+        index.row() < 0 || index.row() >= currentRooms.size()) {
         return {};
     }
-    const auto& room = m_rooms[index.row()];
+    const auto& room = currentRooms[index.row()];
     switch (role) {
         case RoomIdRole:
             return room.roomId;
@@ -92,8 +92,9 @@ ArenaRoomListModel::data(const QModelIndex& index, int role) const -> QVariant
             }
             return members;
         }
+        default:
+            return {};
     }
-    return {};
 }
 
 auto
@@ -115,9 +116,9 @@ ArenaRoomListModel::replace(QVector<RoomSummary> rooms) -> bool
     if (!uniqueRoomIds(rooms)) {
         return false;
     }
-    const auto countChangedValue = rooms.size() != m_rooms.size();
+    const auto countChangedValue = rooms.size() != currentRooms.size();
     beginResetModel();
-    m_rooms = std::move(rooms);
+    currentRooms = std::move(rooms);
     endResetModel();
     if (countChangedValue) {
         emit countChanged();
@@ -145,15 +146,15 @@ ArenaRoomListModel::applyDelta(const QVector<RoomSummary>& upserts,
     }
 
     QVector<int> removalRows;
-    for (qsizetype i = 0; i < m_rooms.size(); ++i) {
-        if (removedIds.contains(m_rooms[i].roomId)) {
+    for (qsizetype i = 0; i < currentRooms.size(); ++i) {
+        if (removedIds.contains(currentRooms[i].roomId)) {
             removalRows.push_back(static_cast<int>(i));
         }
     }
-    std::sort(removalRows.begin(), removalRows.end(), std::greater{});
+    std::ranges::sort(removalRows, std::greater{});
     for (const auto row : removalRows) {
         beginRemoveRows({}, row, row);
-        m_rooms.removeAt(row);
+        currentRooms.removeAt(row);
         endRemoveRows();
         emit countChanged();
     }
@@ -167,13 +168,13 @@ void
 ArenaRoomListModel::upsert(RoomSummary room)
 {
     const auto found =
-      std::find_if(m_rooms.begin(), m_rooms.end(), [&](const RoomSummary& row) {
+      std::ranges::find_if(currentRooms, [&](const RoomSummary& row) {
           return row.roomId == room.roomId;
       });
-    if (found == m_rooms.end()) {
-        const auto row = static_cast<int>(m_rooms.size());
+    if (found == currentRooms.end()) {
+        const auto row = static_cast<int>(currentRooms.size());
         beginInsertRows({}, row, row);
-        m_rooms.push_back(std::move(room));
+        currentRooms.push_back(std::move(room));
         endInsertRows();
         emit countChanged();
         return;
@@ -204,7 +205,8 @@ ArenaRoomListModel::upsert(RoomSummary room)
     if (changedRoles.isEmpty()) {
         return;
     }
-    const auto row = static_cast<int>(std::distance(m_rooms.begin(), found));
+    const auto row =
+      static_cast<int>(std::distance(currentRooms.begin(), found));
     *found = std::move(room);
     emit dataChanged(index(row, 0), index(row, 0), changedRoles);
 }
@@ -212,16 +214,17 @@ ArenaRoomListModel::upsert(RoomSummary room)
 auto
 ArenaRoomListModel::remove(QStringView roomId) -> bool
 {
-    const auto found = std::find_if(
-      m_rooms.begin(), m_rooms.end(), [&](const RoomSummary& room) {
+    const auto found =
+      std::ranges::find_if(currentRooms, [&](const RoomSummary& room) {
           return room.roomId == roomId;
       });
-    if (found == m_rooms.end()) {
+    if (found == currentRooms.end()) {
         return false;
     }
-    const auto row = static_cast<int>(std::distance(m_rooms.begin(), found));
+    const auto row =
+      static_cast<int>(std::distance(currentRooms.begin(), found));
     beginRemoveRows({}, row, row);
-    m_rooms.erase(found);
+    currentRooms.erase(found);
     endRemoveRows();
     emit countChanged();
     return true;
@@ -230,11 +233,11 @@ ArenaRoomListModel::remove(QStringView roomId) -> bool
 void
 ArenaRoomListModel::clear()
 {
-    if (m_rooms.isEmpty()) {
+    if (currentRooms.isEmpty()) {
         return;
     }
     beginResetModel();
-    m_rooms.clear();
+    currentRooms.clear();
     endResetModel();
     emit countChanged();
 }

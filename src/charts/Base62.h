@@ -24,7 +24,7 @@ base62ToBase36(T value) -> T
         }
         multiplier *= 36;
     }
-    return result;
+    return static_cast<unsigned short>(result);
 }
 template<std::integral T>
 constexpr auto

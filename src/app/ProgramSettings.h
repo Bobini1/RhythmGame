@@ -49,8 +49,8 @@ class ProgramSettings : public QObject
     void countPresentedFrame();
 
   public:
-    explicit ProgramSettings(QString avatarFolder,
-                             QString screenshotsFolder,
+    explicit ProgramSettings(QString initialAvatarFolder,
+                             QString initialScreenshotsFolder,
                              QObject* parent = nullptr);
     auto getAvatarFolder() const -> QString;
     auto getScreenshotsFolder() const -> QString;

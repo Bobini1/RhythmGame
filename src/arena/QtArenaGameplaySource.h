@@ -22,8 +22,8 @@ class QtArenaGameplaySource final : public ArenaGameplaySource
       -> std::expected<FinalResult, ArenaGameplayCaptureFailure> override;
 
   private:
-    QPointer<gameplay::ChartRunner> m_runner;
-    QString m_expectedScoreGuid;
+    QPointer<gameplay::ChartRunner> runnerValue;
+    QString expectedScoreGuid;
 };
 
 } // namespace arena

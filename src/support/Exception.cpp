@@ -5,8 +5,8 @@
 #include "Exception.h"
 
 namespace support {
-Exception::Exception(std::string message)
-  : message(std::move(message))
+Exception::Exception(std::string initialMessage)
+  : message(std::move(initialMessage))
 {
 }
 const char*

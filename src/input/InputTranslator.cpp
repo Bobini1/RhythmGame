@@ -7,6 +7,7 @@
 #include "GamepadManager.h"
 #include "db/SqliteCppDb.h"
 #include "support/Compress.h"
+#include "support/NullVariant.h"
 #include "gameplay/GeneratePermutation.h"
 
 #include <QKeyEvent>
@@ -23,8 +24,8 @@
 
 namespace input {
 namespace {
-constexpr double BEATORAJA_ANALOG_SCRATCH_TICK_SIZE = 0.009;
-constexpr double MAX_DEBOUNCE_MS =
+constexpr double beatorajaAnalogScratchTickSize = 0.009;
+constexpr double maxDebounceMs =
   static_cast<double>(std::numeric_limits<int>::max());
 
 constexpr auto
@@ -39,7 +40,7 @@ normalizeDebounceMs(double value) -> double
     if (std::isnan(value)) {
         return 0.0;
     }
-    return std::clamp(value, 0.0, MAX_DEBOUNCE_MS);
+    return std::clamp(value, 0.0, maxDebounceMs);
 }
 
 auto
@@ -77,8 +78,7 @@ midiKey(MidiDevice device,
 auto
 Key::getMidi() const -> QVariant
 {
-    return gamepad.canConvert<MidiDevice>() ? gamepad
-                                            : QVariant::fromValue(nullptr);
+    return gamepad.canConvert<MidiDevice>() ? gamepad : support::nullVariant();
 }
 
 auto
@@ -383,10 +383,12 @@ InputTranslator::pressButton(BmsKey button, int64_t time)
         }
     }
     auto& timer = tickTimers[index];
-    if (state.logicallyPressed)
+    if (state.logicallyPressed) {
         emitTick(button);
-    if (state.logicallyPressed)
+    }
+    if (state.logicallyPressed) {
         timer.start();
+    }
 }
 void
 InputTranslator::releaseButton(BmsKey button, int64_t time, ReleaseMode mode)
@@ -562,7 +564,7 @@ InputTranslator::saveKeyConfig() const
                           "VALUES (?, ?)");
     statement.bind(1, popnActive ? "popn_key_config" : "key_config");
     const auto data = support::compress(config);
-    statement.bind(2, data.data(), data.size());
+    statement.bindBlob(2, data);
     statement.execute();
 }
 
@@ -570,31 +572,32 @@ struct GamepadAxisConfig
 {
     Gamepad gamepad;
     Uint8 axis{};
-    AnalogAxisConfig* config;
+    AnalogAxisConfig* config{};
 
-    friend auto operator<<(QDataStream& stream, const GamepadAxisConfig& config)
-      -> QDataStream&
+    friend auto operator<<(QDataStream& stream,
+                           const GamepadAxisConfig& configArg) -> QDataStream&
     {
-        return stream << config.gamepad << config.axis
-                      << config.config->getTriggerThreshold()
-                      << config.config->getReleaseThreshold()
-                      << config.config->getTimeout()
-                      << static_cast<int>(config.config->getScratchAlgorithm());
+        return stream << configArg.gamepad << configArg.axis
+                      << configArg.config->getTriggerThreshold()
+                      << configArg.config->getReleaseThreshold()
+                      << configArg.config->getTimeout()
+                      << static_cast<int>(
+                           configArg.config->getScratchAlgorithm());
     }
-    friend auto operator>>(QDataStream& stream, GamepadAxisConfig& config)
+    friend auto operator>>(QDataStream& stream, GamepadAxisConfig& configArg)
       -> QDataStream&
     {
-        int algorithm;
-        double triggerThreshold, releaseThreshold;
-        uint timeout;
-        stream >> config.gamepad >> config.axis >> triggerThreshold >>
+        int algorithm{};
+        double triggerThreshold{}, releaseThreshold{};
+        uint timeout{};
+        stream >> configArg.gamepad >> configArg.axis >> triggerThreshold >>
           releaseThreshold >> timeout >> algorithm;
-        config.config = new AnalogAxisConfig();
-        config.config->setScratchAlgorithm(
+        configArg.config = new AnalogAxisConfig();
+        configArg.config->setScratchAlgorithm(
           static_cast<AnalogAxisConfig::ScratchAlgorithm>(algorithm));
-        config.config->setTriggerThreshold(triggerThreshold);
-        config.config->setReleaseThreshold(releaseThreshold);
-        config.config->setTimeout(timeout);
+        configArg.config->setTriggerThreshold(triggerThreshold);
+        configArg.config->setReleaseThreshold(releaseThreshold);
+        configArg.config->setTimeout(timeout);
         return stream;
     }
 };
@@ -607,24 +610,24 @@ InputTranslator::saveAnalogAxisConfig() const
                           "VALUES ('analog_axis_config', ?)");
     auto array = QList<GamepadAxisConfig>{};
     auto defaultConfig = AnalogAxisConfig{};
-    for (const auto& [key, config] : axisConfig) {
+    for (const auto& [key, axis] : axisConfig) {
         if (defaultConfig.getTriggerThreshold() ==
-              config->getTriggerThreshold() &&
+              axis->getTriggerThreshold() &&
             defaultConfig.getReleaseThreshold() ==
-              config->getReleaseThreshold() &&
-            defaultConfig.getTimeout() == config->getTimeout() &&
+              axis->getReleaseThreshold() &&
+            defaultConfig.getTimeout() == axis->getTimeout() &&
             defaultConfig.getScratchAlgorithm() ==
-              config->getScratchAlgorithm()) {
+              axis->getScratchAlgorithm()) {
             continue;
         }
-        array.append(GamepadAxisConfig{ key.first, key.second, config });
+        array.append(GamepadAxisConfig{ key.first, key.second, axis });
     }
     auto configData = support::compress(array);
-    statement.bind(1, configData.data(), configData.size());
+    statement.bindBlob(1, configData);
     statement.execute();
 }
 void
-InputTranslator::handleAxisChange(Gamepad gamepad,
+InputTranslator::handleAxisChange(const Gamepad& gamepad,
                                   Uint8 axis,
                                   int64_t time,
                                   bool analog,
@@ -666,12 +669,14 @@ InputTranslator::handleAxisChange(Gamepad gamepad,
             } else {
                 pressButton(*button, time);
                 if (analog) {
-                    tickTypes[static_cast<int>(*button)] = AnalogScratchTick;
+                    tickTypes[static_cast<std::size_t>(*button)] =
+                      AnalogScratchTick;
                     for (int i = 0; i < analogTickCount; ++i) {
                         emitTick(*button);
                     }
                 } else {
-                    tickTypes[static_cast<int>(*button)] = ClassicScratchTick;
+                    tickTypes[static_cast<std::size_t>(*button)] =
+                      ClassicScratchTick;
                 }
             }
         }
@@ -679,7 +684,7 @@ InputTranslator::handleAxisChange(Gamepad gamepad,
 }
 
 void
-InputTranslator::emitAnalogScratchTicks(Gamepad gamepad,
+InputTranslator::emitAnalogScratchTicks(const Gamepad& gamepad,
                                         Uint8 axis,
                                         Key::Direction direction,
                                         int tickCount)
@@ -691,7 +696,7 @@ InputTranslator::emitAnalogScratchTicks(Gamepad gamepad,
     const auto keyLookup =
       Key{ QVariant::fromValue(gamepad), Key::Device::Axis, axis, direction };
     if (const auto button = config.find(keyLookup); button != config.end()) {
-        tickTypes[static_cast<int>(*button)] = AnalogScratchTick;
+        tickTypes[static_cast<std::size_t>(*button)] = AnalogScratchTick;
         for (int i = 0; i < tickCount; ++i) {
             emitTick(*button);
         }
@@ -745,8 +750,8 @@ InputTranslator::autoReleaseScratch(
 void
 InputTranslator::emitTick(const BmsKey button)
 {
-    auto tickNumber = tickNumbers[static_cast<int>(button)]++;
-    auto type = tickTypes[static_cast<int>(button)];
+    auto tickNumber = tickNumbers[static_cast<std::size_t>(button)]++;
+    auto type = tickTypes[static_cast<std::size_t>(button)];
     switch (button) {
         case BmsKey::Col11:
             emit col11Ticked(tickNumber, type);
@@ -823,17 +828,17 @@ InputTranslator::computeAnalogScratchTicks(double oldValue, double newValue)
 {
     auto analogDiff = newValue - oldValue;
     if (analogDiff > 1.0) {
-        analogDiff -= 2.0 + BEATORAJA_ANALOG_SCRATCH_TICK_SIZE / 2.0;
+        analogDiff -= 2.0 + beatorajaAnalogScratchTickSize / 2.0;
     } else if (analogDiff < -1.0) {
-        analogDiff += 2.0 + BEATORAJA_ANALOG_SCRATCH_TICK_SIZE / 2.0;
+        analogDiff += 2.0 + beatorajaAnalogScratchTickSize / 2.0;
     }
-    analogDiff /= BEATORAJA_ANALOG_SCRATCH_TICK_SIZE;
+    analogDiff /= beatorajaAnalogScratchTickSize;
     return static_cast<int>(analogDiff > 0.0 ? std::ceil(analogDiff)
                                              : std::floor(analogDiff));
 }
 
 void
-InputTranslator::handleAxis(Gamepad gamepad,
+InputTranslator::handleAxis(const Gamepad& gamepad,
                             Uint8 axis,
                             double value,
                             int64_t time)
@@ -846,7 +851,7 @@ InputTranslator::handleAxis(Gamepad gamepad,
     const auto previousValue = scratch.value;
 
     auto& analogConfig = axisConfig[scratchKey];
-    if (!analogConfig) {
+    if (analogConfig == nullptr) {
         analogConfig = new AnalogAxisConfig(this);
         connectAnalogAxisConfig(*analogConfig);
     }
@@ -877,7 +882,8 @@ InputTranslator::handleAxis(Gamepad gamepad,
         scratch.direction = dir;
 
         scratch.timer->setSingleShot(true);
-        scratch.timer->setInterval(analogConfig->getTimeout());
+        scratch.timer->setInterval(
+          static_cast<int>(analogConfig->getTimeout()));
         QObject::disconnect(scratch.timerConnection);
         scratch.timerConnection = connect(
           scratch.timer.get(),
@@ -927,7 +933,7 @@ InputTranslator::handlePress(Gamepad gamepad, Uint8 button, int64_t time)
                                     Key::Device::Button,
                                     button });
         if (key != config.end()) {
-            tickTypes[static_cast<int>(*key)] = ButtonTick;
+            tickTypes[static_cast<std::size_t>(*key)] = ButtonTick;
             pressButton(*key, time);
         }
     }
@@ -958,7 +964,7 @@ InputTranslator::handleMidiNote(MidiDevice device,
             setConfiguredButton({});
         } else if (const auto found = config.find(keyLookup);
                    found != config.end()) {
-            tickTypes[static_cast<int>(*found)] = ButtonTick;
+            tickTypes[static_cast<std::size_t>(*found)] = ButtonTick;
             pressButton(*found, time);
         }
     } else if (const auto found = config.find(keyLookup);
@@ -983,7 +989,7 @@ InputTranslator::handleMidiControl(MidiDevice device,
             setConfiguredButton({});
         } else if (const auto found = config.find(keyLookup);
                    found != config.end()) {
-            tickTypes[static_cast<int>(*found)] = ButtonTick;
+            tickTypes[static_cast<std::size_t>(*found)] = ButtonTick;
             pressButton(*found, time);
         }
     } else if (const auto found = config.find(keyLookup);
@@ -1035,13 +1041,13 @@ InputTranslator::handleMidiPitchBend(MidiDevice device,
         setConfiguredButton({});
     } else if (const auto found = config.find(keyLookup);
                found != config.end()) {
-        tickTypes[static_cast<int>(*found)] = ButtonTick;
+        tickTypes[static_cast<std::size_t>(*found)] = ButtonTick;
         pressButton(*found, time);
     }
 }
 
 void
-InputTranslator::handleMidiDeviceRemoved(MidiDevice device, int64_t time)
+InputTranslator::handleMidiDeviceRemoved(const MidiDevice& device, int64_t time)
 {
     for (const auto& [key, button] : config.asKeyValueRange()) {
         if (!key.gamepad.canConvert<MidiDevice>() ||
@@ -1099,50 +1105,47 @@ InputTranslator::loadKeyConfig()
 #define SC_P 33
 #endif
 #ifdef SC_A
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_A }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_A }] =
       BmsKey::Col11;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_S }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_S }] =
       BmsKey::Col12;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_D }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_D }] =
       BmsKey::Col13;
-    config[Key{
-      QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_SPACE }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_SPACE }] =
       BmsKey::Col14;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_J }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_J }] =
       BmsKey::Col15;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_K }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_K }] =
       BmsKey::Col16;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_L }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_L }] =
       BmsKey::Col17;
-    config[Key{
-      QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_SHIFT }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_SHIFT }] =
       BmsKey::Col1sUp;
-    config[Key{
-      QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_CTRL }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_CTRL }] =
       BmsKey::Col1sDown;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_O }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_O }] =
       BmsKey::Start1;
-    config[Key{ QVariant::fromValue(nullptr), Key::Device::Keyboard, SC_P }] =
+    config[Key{ support::nullVariant(), Key::Device::Keyboard, SC_P }] =
       BmsKey::Select1;
 #endif
     saveKeyConfig();
 }
 void
-InputTranslator::connectAnalogAxisConfig(const AnalogAxisConfig& config)
+InputTranslator::connectAnalogAxisConfig(const AnalogAxisConfig& configArg)
 {
-    connect(&config,
+    connect(&configArg,
             &AnalogAxisConfig::triggerThresholdChanged,
             this,
             &InputTranslator::saveAnalogAxisConfig);
-    connect(&config,
+    connect(&configArg,
             &AnalogAxisConfig::releaseThresholdChanged,
             this,
             &InputTranslator::saveAnalogAxisConfig);
-    connect(&config,
+    connect(&configArg,
             &AnalogAxisConfig::timeoutChanged,
             this,
             &InputTranslator::saveAnalogAxisConfig);
-    connect(&config,
+    connect(&configArg,
             &AnalogAxisConfig::scratchAlgorithmChanged,
             this,
             &InputTranslator::saveAnalogAxisConfig);
@@ -1156,10 +1159,11 @@ InputTranslator::loadAnalogAxisConfig()
           axisStatement.executeAndGet<std::string>()) {
         const auto array = QByteArray::fromStdString(axisConfigData.value());
         auto axisConfigs = support::decompress<QList<GamepadAxisConfig>>(array);
-        for (const auto& config : axisConfigs) {
-            config.config->setParent(this);
-            axisConfig[{ config.gamepad, config.axis }] = config.config;
-            connectAnalogAxisConfig(*config.config);
+        for (const auto& localConfig : axisConfigs) {
+            localConfig.config->setParent(this);
+            axisConfig[{ localConfig.gamepad, localConfig.axis }] =
+              localConfig.config;
+            connectAnalogAxisConfig(*localConfig.config);
         }
     }
     checkAnalogAxisStatus();
@@ -1181,9 +1185,9 @@ InputTranslator::saveDebounce()
     statement.bind(1, debounceMs);
     statement.execute();
 }
-InputTranslator::InputTranslator(db::SqliteCppDb* db, QObject* parent)
+InputTranslator::InputTranslator(db::SqliteCppDb* dbArg, QObject* parent)
   : QObject(parent)
-  , db(db)
+  , db(dbArg)
 {
     connect(this,
             &InputTranslator::keyConfigModified,
@@ -1240,11 +1244,12 @@ InputTranslator::loadPopnConfig()
                                BmsKey::Col14,  BmsKey::Col15,  BmsKey::Col16,
                                BmsKey::Col17,  BmsKey::Col21,  BmsKey::Col22,
                                BmsKey::Start1, BmsKey::Select1 };
-        for (size_t i = 0; i < keys.size(); ++i)
-            inactiveConfig.insert(Key{ QVariant::fromValue(nullptr),
+        for (size_t i = 0; i < keys.size(); ++i) {
+            inactiveConfig.insert(Key{ support::nullVariant(),
                                        Key::Device::Keyboard,
                                        static_cast<quint32>(codes[i]) },
                                   keys[i]);
+        }
 #endif
     }
     popnMenus =
@@ -1256,8 +1261,9 @@ InputTranslator::loadPopnConfig()
 auto
 InputTranslator::mappedButton(BmsKey button) const -> BmsKey
 {
-    if (!menuMapping)
+    if (!menuMapping) {
         return button;
+    }
     // Reuse the existing menu actions and held-direction repeat.
     switch (button) {
         case BmsKey::Col11:
@@ -1286,16 +1292,17 @@ InputTranslator::mappedButton(BmsKey button) const -> BmsKey
 void
 InputTranslator::updateLayout()
 {
-    int mode = gameplayKeymode ? gameplayKeymode : editingKeymode;
-    bool navigate = !mode && popnMenus;
+    int mode = (gameplayKeymode != 0) ? gameplayKeymode : editingKeymode;
+    bool navigate = (mode == 0) && popnMenus;
     bool popn = mode == 9 || navigate;
     if (popn != popnActive || navigate != menuMapping) {
         setConfiguredButton({});
         const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
                            std::chrono::steady_clock::now().time_since_epoch())
                            .count();
-        for (auto& timer : tickTimers)
+        for (auto& timer : tickTimers) {
             timer.stop();
+        }
         for (auto&& [index, state] : std::ranges::views::enumerate(buttons)) {
             state.physicallyPressed = false;
             state.debounceTimer.stop();
@@ -1315,24 +1322,27 @@ InputTranslator::updateLayout()
 void
 InputTranslator::setGameplayKeymode(int mode)
 {
-    if (gameplayKeymode == mode)
+    if (gameplayKeymode == mode) {
         return;
+    }
     gameplayKeymode = mode;
     updateLayout();
 }
 void
 InputTranslator::setEditingKeymode(int mode)
 {
-    if (editingKeymode == mode)
+    if (editingKeymode == mode) {
         return;
+    }
     editingKeymode = mode;
     updateLayout();
 }
 void
 InputTranslator::setPopnMenus(bool enabled)
 {
-    if (popnMenus == enabled)
+    if (popnMenus == enabled) {
         return;
+    }
     auto statement = db->createStatement(
       "INSERT OR REPLACE INTO properties (key,value) VALUES ('popn_menus',?)");
     statement.bind(1, static_cast<int>(enabled));
@@ -1361,7 +1371,7 @@ auto
 InputTranslator::getConfiguredButton() const -> QVariant
 {
     return configuredButton.has_value() ? QVariant::fromValue(*configuredButton)
-                                        : QVariant::fromValue(nullptr);
+                                        : support::nullVariant();
 }
 auto
 InputTranslator::isConfiguring() const -> bool
@@ -1371,11 +1381,11 @@ InputTranslator::isConfiguring() const -> bool
 void
 InputTranslator::setKeyConfig(const QList<Mapping>& newConfig)
 {
-    auto config = QHash<Key, BmsKey>{};
+    auto localConfig = QHash<Key, BmsKey>{};
     for (const auto& mapping : newConfig) {
-        config[mapping.key] = mapping.button;
+        localConfig[mapping.key] = mapping.button;
     }
-    setKeyConfig(config);
+    setKeyConfig(localConfig);
 }
 auto
 InputTranslator::getKeyConfig() -> QList<Mapping>
@@ -1387,9 +1397,9 @@ InputTranslator::getKeyConfig() -> QList<Mapping>
     return result;
 }
 void
-InputTranslator::setKeyConfig(const QHash<Key, BmsKey>& config)
+InputTranslator::setKeyConfig(const QHash<Key, BmsKey>& configArg)
 {
-    auto normalizedConfig = config;
+    auto normalizedConfig = configArg;
     removeDuplicateButtonMappings(normalizedConfig);
     if (this->config == normalizedConfig) {
         return;
@@ -1545,7 +1555,7 @@ InputTranslator::getAnalogAxisConfig1() -> AnalogAxisConfig*
         return nullptr;
     }
     auto& conf = axisConfig[*scratchAxis1];
-    if (!conf) {
+    if (conf == nullptr) {
         conf = new AnalogAxisConfig(this);
         connectAnalogAxisConfig(*conf);
     }
@@ -1559,7 +1569,7 @@ InputTranslator::getAnalogAxisConfig2() -> AnalogAxisConfig*
         return nullptr;
     }
     auto& conf = axisConfig[*scratchAxis2];
-    if (!conf) {
+    if (conf == nullptr) {
         conf = new AnalogAxisConfig(this);
         connectAnalogAxisConfig(*conf);
     }
@@ -1571,7 +1581,7 @@ InputTranslator::handleKeyEvent(quint32 nativeScanCode,
                                 bool isPress,
                                 int64_t time)
 {
-    const auto keyLookup = Key{ QVariant::fromValue(nullptr),
+    const auto keyLookup = Key{ support::nullVariant(),
                                 Key::Device::Keyboard,
                                 nativeScanCode,
                                 Key::Direction::None };
@@ -1583,7 +1593,7 @@ InputTranslator::handleKeyEvent(quint32 nativeScanCode,
         } else {
             if (const auto found = config.find(keyLookup);
                 found != config.end()) {
-                tickTypes[static_cast<int>(*found)] = ButtonTick;
+                tickTypes[static_cast<std::size_t>(*found)] = ButtonTick;
                 pressButton(*found, time);
             }
         }
@@ -1595,7 +1605,8 @@ InputTranslator::handleKeyEvent(quint32 nativeScanCode,
 }
 
 void
-InputTranslator::eventFilter(std::chrono::milliseconds timePoint, QEvent* event)
+InputTranslator::handleInputEvent(std::chrono::milliseconds timePoint,
+                                  QEvent* event)
 {
     // Used only on non-Windows platforms; on Windows the WH_KEYBOARD_LL hook
     // in CustomNotifyApp calls handleKeyEvent directly before the IME runs.
@@ -1622,8 +1633,8 @@ InputTranslator::scancodeToString(const int scanCode)
     HKL keyboardLayout = GetKeyboardLayout(0);
 
     // Convert scancode to virtual key
-    UINT virtualKey =
-      MapVirtualKeyEx(scanCode, MAPVK_VSC_TO_VK, keyboardLayout);
+    UINT virtualKey = MapVirtualKeyEx(
+      static_cast<UINT>(scanCode), MAPVK_VSC_TO_VK, keyboardLayout);
 
     // Get the full key name including modifiers
     wchar_t keyName[256] = { 0 };
@@ -1651,7 +1662,8 @@ InputTranslator::scancodeToString(const int scanCode)
       xkb_keymap_new_from_names(ctx, nullptr, XKB_KEYMAP_COMPILE_NO_FLAGS);
     static xkb_state* state = xkb_state_new(keymap);
 
-    xkb_keysym_t sym = xkb_state_key_get_one_sym(state, scanCode);
+    xkb_keysym_t sym =
+      xkb_state_key_get_one_sym(state, static_cast<xkb_keycode_t>(scanCode));
 
     char buf[64];
     xkb_keysym_get_name(sym, buf, sizeof(buf));

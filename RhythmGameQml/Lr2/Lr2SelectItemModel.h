@@ -245,18 +245,18 @@ private:
 	QString effectiveTitle(const Item& item) const;
 	int effectiveTitleType(const Item& item) const;
 
-	QList<Item> m_items;
-	QHash<QString, FolderSummary> m_folderSummaries;
-	bool m_useBeatorajaBarTextTypes = false;
-	bool m_useBeatorajaSelectOptions = false;
-	QVariantList m_barBodyTypes;
-	QVariantList m_barTitleTypes;
-	QVariantList m_barLampVariants;
-	library::ChartFolderModel* m_chartFolderModel = nullptr;
-	QPointer<arena::ArenaAvailabilityIndex> m_arenaAvailability;
-	QString m_unavailableSongPrefix{ QStringLiteral("\u00D7 ") };
-	QString m_levelFolderParentKey;
-	QString m_levelFolderParentSymbol;
-	int m_currentIndex = 0;
+	QList<Item> currentItems;
+	QHash<QString, FolderSummary> folderSummaries;
+	bool currentUseBeatorajaBarTextTypes = false;
+	bool currentUseBeatorajaSelectOptions = false;
+	QVariantList currentBarBodyTypes;
+	QVariantList currentBarTitleTypes;
+	QVariantList currentBarLampVariants;
+	library::ChartFolderModel* chartFolderModelValue = nullptr;
+	QPointer<arena::ArenaAvailabilityIndex> arenaAvailabilityValue;
+	QString unavailableSongPrefixValue{ QStringLiteral("\u00D7 ") };
+	QString levelFolderParentKeyValue;
+	QString levelFolderParentSymbolValue;
+	int currentIndexValue = 0;
 };
 } // namespace qml::lr2

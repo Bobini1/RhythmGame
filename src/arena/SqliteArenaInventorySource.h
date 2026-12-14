@@ -37,8 +37,8 @@ class SqliteArenaInventorySource final : public ArenaInventorySource
     struct BuildResult
     {
         qint64 generation{};
-        QByteArray packedSha256;
-        std::optional<ArenaInventoryFailure> failure;
+        QByteArray packedSha256{};
+        std::optional<ArenaInventoryFailure> failure{};
     };
 
     static auto buildSnapshot(const std::filesystem::path& songDbPath,
@@ -47,11 +47,11 @@ class SqliteArenaInventorySource final : public ArenaInventorySource
     void handleBuildFinished();
     void setPending(BuildRequest request);
 
-    std::filesystem::path m_songDbPath;
-    qint64 m_generation{ 1 };
-    QFutureWatcher<BuildResult> m_watcher;
-    std::optional<BuildRequest> m_active;
-    std::optional<BuildRequest> m_pending;
+    std::filesystem::path songDbPathValue;
+    qint64 generationValue{ 1 };
+    QFutureWatcher<BuildResult> watcher;
+    std::optional<BuildRequest> activeValue;
+    std::optional<BuildRequest> pending;
 };
 
 } // namespace arena

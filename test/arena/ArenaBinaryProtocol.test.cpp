@@ -45,7 +45,7 @@ validChunk() -> arena::ArenaBinaryChunk
 }
 
 auto
-encoded(arena::ArenaBinaryChunk chunk) -> QByteArray
+encoded(const arena::ArenaBinaryChunk& chunk) -> QByteArray
 {
     const auto result = arena::encodeArenaBinaryChunk(chunk);
     REQUIRE(std::holds_alternative<QByteArray>(result));
@@ -53,7 +53,7 @@ encoded(arena::ArenaBinaryChunk chunk) -> QByteArray
 }
 
 auto
-failureFor(QByteArray bytes) -> arena::ArenaBinaryFailureCode
+failureFor(const QByteArray& bytes) -> arena::ArenaBinaryFailureCode
 {
     const auto result = arena::decodeArenaBinaryChunk(bytes);
     REQUIRE(std::holds_alternative<arena::ArenaBinaryFailure>(result));
@@ -140,7 +140,7 @@ TEST_CASE("ArenaBinaryProtocol accepts every kind and structural count edge",
              std::array<qsizetype, 3>{ 0, 1, arena::ArenaMaxHashesPerChunk }) {
             auto chunk = validChunk();
             chunk.kind = kind;
-            chunk.packedHashes = packedHashes(count);
+            chunk.packedHashes = packedHashes(static_cast<int>(count));
             const auto bytes = encoded(chunk);
             CHECK(bytes.size() == arena::ArenaBinaryHeaderBytes +
                                     count * arena::ArenaSha256Bytes);

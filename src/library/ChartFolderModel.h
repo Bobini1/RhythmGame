@@ -13,11 +13,16 @@ class ChartFolderModel : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
-    Q_PROPERTY(int keymodeFilter READ keymodeFilter WRITE setKeymodeFilter NOTIFY keymodeFilterChanged)
-    Q_PROPERTY(int difficultyFilter READ difficultyFilter WRITE setDifficultyFilter NOTIFY difficultyFilterChanged)
-    Q_PROPERTY(bool unscoredItemsLast READ unscoredItemsLast WRITE setUnscoredItemsLast NOTIFY unscoredItemsLastChanged)
-    Q_PROPERTY(QVariantMap scores READ scores WRITE setScores NOTIFY scoresChanged)
+    Q_PROPERTY(
+      int sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
+    Q_PROPERTY(int keymodeFilter READ keymodeFilter WRITE setKeymodeFilter
+                 NOTIFY keymodeFilterChanged)
+    Q_PROPERTY(int difficultyFilter READ difficultyFilter WRITE
+                 setDifficultyFilter NOTIFY difficultyFilterChanged)
+    Q_PROPERTY(bool unscoredItemsLast READ unscoredItemsLast WRITE
+                 setUnscoredItemsLast NOTIFY unscoredItemsLastChanged)
+    Q_PROPERTY(
+      QVariantMap scores READ scores WRITE setScores NOTIFY scoresChanged)
 
   public:
     explicit ChartFolderModel(QObject* parent = nullptr);
@@ -34,10 +39,12 @@ class ChartFolderModel : public QObject
     void setScores(const QVariantMap& value);
 
     Q_INVOKABLE QVariantList filterAndSort(const QVariantList& input) const;
-    Q_INVOKABLE int indexOfItem(const QVariantList& items, const QVariant& item) const;
+    Q_INVOKABLE int indexOfItem(const QVariantList& items,
+                                const QVariant& item) const;
     Q_INVOKABLE bool sortModeUsesScores(int mode = -1) const;
     Q_INVOKABLE void rebuildFolderIndexes(const QVariantList& input);
-    Q_INVOKABLE QVariantList chartsForSameFolderAndKeymode(const QVariant& chart) const;
+    Q_INVOKABLE QVariantList
+    chartsForSameFolderAndKeymode(const QVariant& chart) const;
     Q_INVOKABLE int difficultyForChart(const QVariant& chart) const;
 
   signals:
@@ -48,13 +55,13 @@ class ChartFolderModel : public QObject
     void scoresChanged();
 
   private:
-    int m_sortMode = 1;
-    int m_keymodeFilter = 0;
-    int m_difficultyFilter = 0;
-    bool m_unscoredItemsLast = true;
-    QVariantMap m_scores;
-    QHash<QString, QHash<QString, QVariantList>> m_chartGroupsByFolderKeymode;
-    QHash<QString, int> m_chartDifficultyByPath;
+    int sortModeValue = 1;
+    int keymodeFilterValue = 0;
+    int difficultyFilterValue = 0;
+    bool unscoredItemsLastValue = true;
+    QVariantMap currentScores;
+    QHash<QString, QHash<QString, QVariantList>> chartGroupsByFolderKeymode;
+    QHash<QString, int> chartDifficultyByPathValue;
 };
 
 } // namespace library

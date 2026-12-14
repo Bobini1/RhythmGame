@@ -15,7 +15,7 @@ TgaPlugin::capabilities(QIODevice* device, const QByteArray& format) const
     if (!format.isEmpty()) {
         return {};
     }
-    if (device && TgaHandler::canRead(device)) {
+    if ((device != nullptr) && TgaHandler::canRead(device)) {
         return CanRead;
     }
     return {};

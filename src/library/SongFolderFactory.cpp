@@ -99,9 +99,9 @@ SongFolderFactory::openRecursive(const QString& path)
     }
     return folder;
 }
-SongFolderFactory::SongFolderFactory(db::SqliteCppDb* db, QObject* parent)
+SongFolderFactory::SongFolderFactory(db::SqliteCppDb* dbArg, QObject* parent)
   : QObject(parent)
-  , db(db)
+  , db(dbArg)
 {
 }
 auto

@@ -37,8 +37,8 @@ class HitRules
     TimingWindows timingWindows;
     std::function<double(std::chrono::nanoseconds, Judgement judgement)>
       hitValueFactory;
-    std::array<int, charts::BmsNotesData::columnNumber> currentNotes{};
-    std::array<int, charts::BmsNotesData::columnNumber> currentMines{};
+    std::array<std::size_t, charts::BmsNotesData::columnNumber> currentNotes{};
+    std::array<std::size_t, charts::BmsNotesData::columnNumber> currentMines{};
     std::array<BmsPoints, charts::BmsNotesData::columnNumber> lnBeginPoints{};
     std::array<std::optional<input::BmsKey>, charts::BmsNotesData::columnNumber>
       lnPressedKeys{};
@@ -62,33 +62,32 @@ class HitRules
     };
     struct Note
     {
-        audio::Sound* sound;
-        std::chrono::nanoseconds time;
-        NoteType type;
-        int index;
+        audio::Sound* sound{};
+        std::chrono::nanoseconds time{};
+        NoteType type{};
+        int index{};
         bool hit = false;
         bool penalized = false;
     };
     struct Mine
     {
-        double penalty;
-        std::chrono::nanoseconds time;
-        int index;
+        double penalty{};
+        std::chrono::nanoseconds time{};
+        int index{};
         bool hit = false;
     };
     explicit HitRules(
-      TimingWindows timingWindows,
+      TimingWindows initialTimingWindows,
       std::function<double(std::chrono::nanoseconds, Judgement judgement)>
-        hitValueFactory,
-      std::optional<double> popnRank = std::nullopt);
+        initialHitValueFactory,
+      std::optional<double> initialPopnRank = std::nullopt);
     void disableSound();
     auto press(std::span<Note> notes,
                int column,
                std::chrono::nanoseconds hitOffset,
                std::optional<input::BmsKey> key = std::nullopt,
                std::span<Mine> mines = {},
-               audio::Sound* mineHitSound = nullptr)
-      -> QList<HitEvent>;
+               audio::Sound* mineHitSound = nullptr) -> QList<HitEvent>;
 
     auto processMisses(std::span<Note> notes,
                        int column,

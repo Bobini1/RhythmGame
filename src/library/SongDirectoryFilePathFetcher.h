@@ -23,8 +23,8 @@ class SongDirectoryFilePathFetcher : public QObject
 
   public:
     explicit SongDirectoryFilePathFetcher(
-      db::SqliteCppDb* db,
-      library::SongAssetStore* assetStore,
+      db::SqliteCppDb* dbArg,
+      library::SongAssetStore* initialAssetStore,
       QObject* parent = nullptr);
     /**
      * @brief Fetches the preview file paths for the given directories.

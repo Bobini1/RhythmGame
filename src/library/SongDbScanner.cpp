@@ -30,14 +30,15 @@ namespace llfio = LLFIO_V2_NAMESPACE;
 #include <spdlog/spdlog.h>
 
 namespace library {
-SongDbScanner::SongDbScanner(db::SqliteCppDb* db, SongAssetStore* assetStore)
-  : db(db)
-  , assetStore(assetStore)
+SongDbScanner::SongDbScanner(db::SqliteCppDb* dbArg,
+                             SongAssetStore* initialAssetStore)
+  : db(dbArg)
+  , assetStore(initialAssetStore)
 {
 }
 
 int64_t
-addDirToParentDirs(db::SqliteCppDb& db, QString root, QString folder)
+addDirToParentDirs(db::SqliteCppDb& db, const QString& root, QString folder)
 {
     auto insert = db.createStatement("INSERT OR IGNORE INTO parent_dir "
                                      "(parent_dir, dir) VALUES (:parent_dir, "
@@ -82,7 +83,7 @@ loadChart(QThreadPool& threadPool,
           db::SqliteCppDb& db,
           int64_t directory,
           const std::filesystem::path& path,
-          std::function<void(QString)> updateCurrentScannedFolder,
+          const std::function<void(QString)>& updateCurrentScannedFolder,
           std::atomic_bool* stop)
 {
     threadPool.start([&db, path, directory, updateCurrentScannedFolder, stop] {
@@ -122,13 +123,14 @@ loadChart(QThreadPool& threadPool,
 }
 
 void
-loadArchivedChart(QThreadPool& threadPool,
-                  db::SqliteCppDb& db,
-                  int64_t directory,
-                  const std::filesystem::path& virtualPath,
-                  QByteArray contents,
-                  std::function<void(QString)> updateCurrentScannedFolder,
-                  std::atomic_bool* stop)
+loadArchivedChart(
+  QThreadPool& threadPool,
+  db::SqliteCppDb& db,
+  int64_t directory,
+  const std::filesystem::path& virtualPath,
+  QByteArray contents,
+  const std::function<void(QString)>& updateCurrentScannedFolder,
+  std::atomic_bool* stop)
 {
     threadPool.start([&db,
                       virtualPath,
@@ -356,7 +358,9 @@ scanSongArchive(const std::filesystem::path& archivePath,
     threadPool.waitForDone();
 }
 #ifdef _WIN32
-using NtQueryDirectoryFile_t =
+// Mirror the native Windows API field and parameter spellings.
+// NOLINTBEGIN(readability-identifier-naming)
+using NtQueryDirectoryFileFn =
   NTSTATUS(NTAPI*)(_In_ HANDLE FileHandle,
                    _In_opt_ HANDLE Event,
                    _In_opt_ PIO_APC_ROUTINE ApcRoutine,
@@ -369,7 +373,7 @@ using NtQueryDirectoryFile_t =
                    _In_opt_ PUNICODE_STRING FileName,
                    _In_ BOOLEAN RestartScan);
 
-typedef struct _FILE_DIRECTORY_INFORMATION
+struct WinDirectoryEntry
 {
     ULONG NextEntryOffset;
     ULONG FileIndex;
@@ -382,36 +386,37 @@ typedef struct _FILE_DIRECTORY_INFORMATION
     ULONG FileAttributes;
     ULONG FileNameLength;
     WCHAR FileName[1];
-} FILE_DIRECTORY_INFORMATION, *PFILE_DIRECTORY_INFORMATION;
+};
+// NOLINTEND(readability-identifier-naming)
 
 void
-scanFolder(std::filesystem::path directory,
-           std::filesystem::path parentDirectory,
+scanFolder(const std::filesystem::path& directory,
+           const std::filesystem::path& parentDirectory,
            QThreadPool& threadPool,
            db::SqliteCppDb& db,
            SongAssetStore& assetStore,
            const QString& root,
-           std::function<void(QString)> updateCurrentScannedFolder,
+           const std::function<void(QString)>& updateCurrentScannedFolder,
            std::atomic_bool* stop)
 {
     static HMODULE ntdllh = GetModuleHandleA("NTDLL.DLL");
-    static auto NtQueryDirectoryFile = reinterpret_cast<NtQueryDirectoryFile_t>(
+    static auto ntQueryDirectoryFile = reinterpret_cast<NtQueryDirectoryFileFn>(
       GetProcAddress(ntdllh, "NtQueryDirectoryFile"));
     auto isb = IO_STATUS_BLOCK{};
     memset(&isb, 0, sizeof(isb));
     isb.Status = -1;
-    static constexpr auto max_bytes = 65536;
     char buffer[65536];
     wil::unique_handle hDirectory{ CreateFileW(directory.c_str(),
                                                FILE_LIST_DIRECTORY,
                                                FILE_SHARE_READ,
-                                               NULL,
+                                               nullptr,
                                                OPEN_EXISTING,
                                                FILE_FLAG_BACKUP_SEMANTICS,
-                                               NULL) };
+                                               nullptr) };
     if (!hDirectory) {
-        throw std::system_error(
-          GetLastError(), std::system_category(), "Opening song directory");
+        throw std::system_error(static_cast<int>(GetLastError()),
+                                std::system_category(),
+                                "Opening song directory");
     }
 
     auto directoriesToScan = std::vector<std::filesystem::path>{};
@@ -428,17 +433,17 @@ scanFolder(std::filesystem::path directory,
     auto dirId = int64_t{ 0 };
 
     while (true) {
-        auto status = NtQueryDirectoryFile(hDirectory.get(),
-                                           NULL,
-                                           NULL,
-                                           NULL,
+        auto status = ntQueryDirectoryFile(hDirectory.get(),
+                                           nullptr,
+                                           nullptr,
+                                           nullptr,
                                            &isb,
                                            buffer,
                                            sizeof(buffer),
                                            FileDirectoryInformation,
                                            FALSE,
-                                           NULL,
-                                           false);
+                                           nullptr,
+                                           0u);
 
         if (status == STATUS_NO_MORE_FILES) {
             break; // No more files to process
@@ -453,13 +458,13 @@ scanFolder(std::filesystem::path directory,
             break;
         }
 
-        auto* fileInfo = reinterpret_cast<PFILE_DIRECTORY_INFORMATION>(buffer);
+        auto* fileInfo = reinterpret_cast<WinDirectoryEntry*>(buffer);
 
         do {
             auto path =
               std::wstring_view{ fileInfo->FileName,
                                  fileInfo->FileNameLength / sizeof(WCHAR) };
-            if (fileInfo->FileAttributes & FILE_ATTRIBUTE_DIRECTORY &&
+            if (((fileInfo->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0u) &&
                 path != L"." && path != L"..") {
                 if (!isSongDirectory) {
                     directoriesToScan.emplace_back(path);
@@ -492,7 +497,7 @@ scanFolder(std::filesystem::path directory,
             if (fileInfo->NextEntryOffset == 0) {
                 break;
             }
-            fileInfo = reinterpret_cast<PFILE_DIRECTORY_INFORMATION>(
+            fileInfo = reinterpret_cast<WinDirectoryEntry*>(
               reinterpret_cast<BYTE*>(fileInfo) + fileInfo->NextEntryOffset);
         } while (true);
     }
@@ -722,6 +727,9 @@ SongDbScanner::scanDirectory(
             spdlog::info("Scanning {} took {} seconds", directory.string(), sw);
         }
     } catch (...) {
+        // Logging is best-effort. Always clear the scan indicator.
+        updateCurrentScannedFolder("");
+        return;
     }
     updateCurrentScannedFolder("");
 }

@@ -15,7 +15,6 @@
 #include <ios>
 #include <memory>
 #include <limits>
-#include <optional>
 #include <span>
 #include <stdexcept>
 #include <unordered_set>
@@ -24,7 +23,7 @@
 
 // Taken from Lunatic Vibes
 
-// Codes are from DXArchive (DX Library -> Tool -> DXArchive -> Source) , with
+// Codes are from DXArchive (DX Library -> Tool -> DXArchive -> source) , with
 // some modification Original author: 山田 巧 (Takumi Yamada) Homepage:
 // https://dxlib.xsrv.jp/dxtec.html
 
@@ -32,6 +31,8 @@ namespace dxa {
 
 #define FILE_ATTRIBUTE_DIRECTORY 0x00000010
 
+// Preserve the upstream names for the packed DXArchive records.
+// NOLINTBEGIN(readability-identifier-naming)
 using u8 = uint8_t;
 using u16 = uint16_t;
 using u32 = uint32_t;
@@ -159,45 +160,48 @@ using DARC_DIRECTORY_VER5 = struct tagDARC_DIRECTORY_VER5
 };
 
 #pragma pack(pop)
+// NOLINTEND(readability-identifier-naming)
 
 // 鍵文字列を作成
 static void
-KeyCreate(const char* Source, unsigned char* Key)
+createKey(const char* source, unsigned char* key)
 {
-    size_t Len;
+    size_t length{};
 
-    if (Source == nullptr) {
-        memset(Key, 0xaaaaaaaa, DXA_KEYSTR_LENGTH_VER5);
+    if (source == nullptr) {
+        memset(key, 0xaa, DXA_KEYSTR_LENGTH_VER5);
     } else {
-        Len = strlen(Source);
-        if (Len > DXA_KEYSTR_LENGTH_VER5) {
-            memcpy(Key, Source, DXA_KEYSTR_LENGTH_VER5);
+        length = strlen(source);
+        if (length > DXA_KEYSTR_LENGTH_VER5) {
+            memcpy(key, source, DXA_KEYSTR_LENGTH_VER5);
         } else {
             // 鍵文字列が DXA_KEYSTR_LENGTH_VER5 より短かったらループする
-            size_t i;
+            size_t i{};
 
-            for (i = 0; i + Len <= DXA_KEYSTR_LENGTH_VER5; i += Len)
-                memcpy(Key + i, Source, Len);
-            if (i < DXA_KEYSTR_LENGTH_VER5)
-                memcpy(Key + i, Source, DXA_KEYSTR_LENGTH_VER5 - i);
+            for (i = 0; i + length <= DXA_KEYSTR_LENGTH_VER5; i += length) {
+                memcpy(key + i, source, length);
+            }
+            if (i < DXA_KEYSTR_LENGTH_VER5) {
+                memcpy(key + i, source, DXA_KEYSTR_LENGTH_VER5 - i);
+            }
         }
     }
 
-    Key[0] = ~Key[0];
-    Key[1] = (Key[1] >> 4) | (Key[1] << 4);
-    Key[2] = Key[2] ^ 0x8a;
-    Key[3] = ~((Key[3] >> 4) | (Key[3] << 4));
-    Key[4] = ~Key[4];
-    Key[5] = Key[5] ^ 0xac;
-    Key[6] = ~Key[6];
-    Key[7] = ~((Key[7] >> 3) | (Key[7] << 5));
-    Key[8] = (Key[8] >> 5) | (Key[8] << 3);
-    Key[9] = Key[9] ^ 0x7f;
-    Key[10] = ((Key[10] >> 4) | (Key[10] << 4)) ^ 0xd6;
-    Key[11] = Key[11] ^ 0xcc;
+    key[0] = static_cast<u8>(~key[0]);
+    key[1] = static_cast<u8>((key[1] >> 4) | (key[1] << 4));
+    key[2] = static_cast<u8>(key[2] ^ 0x8a);
+    key[3] = static_cast<u8>(~((key[3] >> 4) | (key[3] << 4)));
+    key[4] = static_cast<u8>(~key[4]);
+    key[5] = static_cast<u8>(key[5] ^ 0xac);
+    key[6] = static_cast<u8>(~key[6]);
+    key[7] = static_cast<u8>(~((key[7] >> 3) | (key[7] << 5)));
+    key[8] = static_cast<u8>((key[8] >> 5) | (key[8] << 3));
+    key[9] = static_cast<u8>(key[9] ^ 0x7f);
+    key[10] = static_cast<u8>(((key[10] >> 4) | (key[10] << 4)) ^ 0xd6);
+    key[11] = static_cast<u8>(key[11] ^ 0xcc);
 }
 
-// 鍵文字列を使用して Xor 演算( Key は必ず DXA_KEYSTR_LENGTH_VER5
+// 鍵文字列を使用して Xor 演算( key は必ず DXA_KEYSTR_LENGTH_VER5
 // の長さがなければならない )
 static void
 require(bool valid)
@@ -212,17 +216,17 @@ auto
 record(std::span<const u8> bytes, size_t offset) -> T
 {
     require(offset <= bytes.size() && sizeof(T) <= bytes.size() - offset);
-    T result;
+    T result{};
     std::memcpy(&result, bytes.data() + offset, sizeof(T));
     return result;
 }
 
 static void
-KeyConvFileRead(void* data,
-                size_t size,
-                std::ifstream& file,
-                const unsigned char* key,
-                std::optional<uint64_t> position = {})
+readKeyConverted(void* data,
+                 size_t size,
+                 std::ifstream& file,
+                 const unsigned char* key,
+                 uint64_t position)
 {
     const auto start = file.tellg();
     require(start >= 0 &&
@@ -232,8 +236,7 @@ KeyConvFileRead(void* data,
         file.read(static_cast<char*>(data), static_cast<std::streamsize>(size));
         require(file.good() && static_cast<size_t>(file.gcount()) == size);
     }
-    auto keyIndex =
-      position.value_or(static_cast<uint64_t>(start)) % DXA_KEYSTR_LENGTH_VER5;
+    auto keyIndex = position % DXA_KEYSTR_LENGTH_VER5;
     auto* bytes = static_cast<u8*>(data);
     for (size_t i = 0; i < size; ++i) {
         bytes[i] ^= key[keyIndex];
@@ -243,7 +246,7 @@ KeyConvFileRead(void* data,
 
 // An empty destination validates the stream before allocating its output.
 static void
-Decompress(std::span<const u8> source,
+decompress(std::span<const u8> source,
            std::span<u8> destination,
            size_t expectedSize)
 {
@@ -261,8 +264,9 @@ Decompress(std::span<const u8> source,
     };
     auto literal = [&](u8 value) {
         require(output < expectedSize);
-        if (!destination.empty())
+        if (!destination.empty()) {
             destination[output] = value;
+        }
         ++output;
     };
     while (input < encodedSize) {
@@ -276,17 +280,19 @@ Decompress(std::span<const u8> source,
             literal(key);
             continue;
         }
-        if (code > key)
+        if (code > key) {
             --code;
-        auto count = size_t(code >> 3);
-        if (code & 4)
-            count |= size_t(next()) << 5;
+        }
+        auto count = static_cast<size_t>(code >> 3);
+        if ((code & 4) != 0) {
+            count |= static_cast<size_t>(next()) << 5;
+        }
         count += MIN_COMPRESS_VER5;
         const auto indexSize = code & 3;
         require(indexSize < 3);
         auto distance = size_t{};
         for (int i = 0; i <= indexSize; ++i) {
-            distance |= size_t(next()) << (8 * i);
+            distance |= static_cast<size_t>(next()) << (8 * i);
         }
         ++distance;
         require(distance <= output && count <= expectedSize - output);
@@ -301,7 +307,7 @@ Decompress(std::span<const u8> source,
 }
 
 static auto
-DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
+decodeArchive(const std::filesystem::path& path) -> support::DXArchive
 {
     std::ifstream file(path, std::ios::binary | std::ios::ate);
     require(file.is_open() && file.tellg() >= 0);
@@ -311,14 +317,14 @@ DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
     };
     range(0, sizeof(DARC_HEAD_VER3));
     auto key = std::array<u8, DXA_KEYSTR_LENGTH_VER5>{};
-    KeyCreate(nullptr, key.data());
+    createKey(nullptr, key.data());
     auto header = DARC_HEAD_VER5{};
     file.seekg(0);
-    KeyConvFileRead(&header, sizeof(DARC_HEAD_VER3), file, key.data(), 0);
+    readKeyConverted(&header, sizeof(DARC_HEAD_VER3), file, key.data(), 0);
     if (header.Head != DXA_HEAD_VER5) {
         key.fill(0xff);
         file.seekg(0);
-        KeyConvFileRead(&header, sizeof(DARC_HEAD_VER3), file, key.data(), 0);
+        readKeyConverted(&header, sizeof(DARC_HEAD_VER3), file, key.data(), 0);
     }
     require(header.Head == DXA_HEAD_VER5 && header.Version >= 1 &&
             header.Version <= DXA_VER_VER5);
@@ -332,12 +338,12 @@ DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
             header.DirectoryTableStartAddress <= header.HeadSize);
     auto tables = std::vector<u8>(header.HeadSize);
     file.seekg(header.FileNameTableStartAddress);
-    KeyConvFileRead(tables.data(),
-                    tables.size(),
-                    file,
-                    key.data(),
-                    header.Version >= 5 ? std::optional<uint64_t>{ 0 }
-                                        : std::nullopt);
+    readKeyConverted(tables.data(),
+                     tables.size(),
+                     file,
+                     key.data(),
+                     header.Version >= 5 ? 0U
+                                         : header.FileNameTableStartAddress);
     const auto bytes = std::span<const u8>(tables);
     const auto names = bytes.first(header.FileTableStartAddress);
     const auto files = bytes.subspan(header.FileTableStartAddress,
@@ -357,13 +363,17 @@ DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
     };
     auto filename = [&](size_t offset) {
         const auto original =
-          offset + 4 + size_t(record<u16>(names, offset)) * 4;
+          offset + 4 + static_cast<size_t>(record<u16>(names, offset)) * 4;
         require(original < names.size());
-        const auto end = std::find(names.begin() + original, names.end(), u8{});
+        const auto end =
+          std::find(names.begin() + static_cast<std::ptrdiff_t>(original),
+                    names.end(),
+                    u8{});
         require(end != names.end());
-        auto result =
-          std::string(reinterpret_cast<const char*>(names.data() + original),
-                      static_cast<size_t>(end - (names.begin() + original)));
+        auto result = std::string(
+          reinterpret_cast<const char*>(names.data() + original),
+          static_cast<size_t>(
+            end - (names.begin() + static_cast<std::ptrdiff_t>(original))));
         require(!result.empty() && result != "." && result != ".." &&
                 result.find_first_of("/\\:") == std::string::npos);
         return result;
@@ -393,7 +403,7 @@ DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
         for (size_t i = 0; i < directory.FileHeadNum; ++i) {
             const auto entry =
               fileRecord(directory.FileHeadAddress + i * fileRecordSize);
-            if (entry.Attributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if ((entry.Attributes & FILE_ATTRIBUTE_DIRECTORY) != 0u) {
                 pending.push_back({ entry.DataAddress, current.path });
                 continue;
             }
@@ -401,37 +411,36 @@ DecodeArchive(const std::filesystem::path& path) -> support::DXArchive
             auto segment = support::DXArchiveSegment{ entry.DataSize, {} };
             if (entry.DataSize != 0) {
                 const auto offset =
-                  uint64_t(header.DataStartAddress) + entry.DataAddress;
+                  static_cast<uint64_t>(header.DataStartAddress) +
+                  entry.DataAddress;
                 const auto compressed =
                   header.Version >= 2 && entry.CompressedDataSize != 0xffffffff;
                 range(offset,
                       compressed ? entry.CompressedDataSize : entry.DataSize);
                 file.seekg(static_cast<std::streamoff>(offset));
                 const auto keyPosition =
-                  header.Version >= 5
-                    ? std::optional<uint64_t>{ entry.DataSize }
-                    : std::nullopt;
+                  header.Version >= 5 ? entry.DataSize : offset;
                 if (compressed) {
                     auto encoded = std::vector<u8>(entry.CompressedDataSize);
-                    KeyConvFileRead(encoded.data(),
-                                    encoded.size(),
-                                    file,
-                                    key.data(),
-                                    keyPosition);
-                    Decompress(encoded, {}, entry.DataSize);
+                    readKeyConverted(encoded.data(),
+                                     encoded.size(),
+                                     file,
+                                     key.data(),
+                                     keyPosition);
+                    decompress(encoded, {}, entry.DataSize);
                     segment.data =
                       std::shared_ptr<u8[]>(new u8[entry.DataSize]);
-                    Decompress(encoded,
+                    decompress(encoded,
                                { segment.data.get(), segment.size },
                                entry.DataSize);
                 } else {
                     segment.data =
                       std::shared_ptr<u8[]>(new u8[entry.DataSize]);
-                    KeyConvFileRead(segment.data.get(),
-                                    segment.size,
-                                    file,
-                                    key.data(),
-                                    keyPosition);
+                    readKeyConverted(segment.data.get(),
+                                     segment.size,
+                                     file,
+                                     key.data(),
+                                     keyPosition);
                 }
             }
             output[support::normalizeDxaPath(entryPath)] = std::move(segment);
@@ -447,7 +456,7 @@ auto
 normalizeDxaPath(const std::filesystem::path& path) -> std::string
 {
     auto normalized = support::pathToUtfString(path);
-    std::replace(normalized.begin(), normalized.end(), '\\', '/');
+    std::ranges::replace(normalized, '\\', '/');
     normalized =
       std::filesystem::path(normalized).lexically_normal().generic_string();
 
@@ -468,7 +477,7 @@ extractDxaToMem(const std::filesystem::path& path)
         if (!std::filesystem::is_regular_file(path)) {
             return {};
         }
-        return dxa::DecodeArchive(path);
+        return dxa::decodeArchive(path);
     } catch (const std::exception& error) {
         spdlog::warn("Could not read DXA {}: {}",
                      support::pathToUtfString(path),
@@ -481,7 +490,7 @@ int
 extractDxaToFile(const std::filesystem::path& path)
 {
     try {
-        const auto archive = dxa::DecodeArchive(path);
+        const auto archive = dxa::decodeArchive(path);
         const auto directory = path.parent_path() / path.stem();
         std::filesystem::create_directories(directory);
         for (const auto& [name, contents] : archive) {
@@ -491,7 +500,7 @@ extractDxaToFile(const std::filesystem::path& path)
             }
             std::filesystem::create_directories(target.parent_path());
             std::ofstream file(target, std::ios::binary);
-            if (contents.size) {
+            if (contents.size != 0u) {
                 file.write(reinterpret_cast<const char*>(contents.data.get()),
                            static_cast<std::streamsize>(contents.size));
             }

@@ -19,8 +19,9 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
     auto note = skin.value("note").toObject();
     auto lanes = note.value("dst").toArray();
     if (skin.value("type").toInt(-1) != 4 || lanes.size() != 9 ||
-        note.value("note").toArray().size() != 9)
+        note.value("note").toArray().size() != 9) {
         return {};
+    }
     auto n = [](int x) { return QString::number(x); };
     auto id = [](const QJsonValue& x) { return x.toVariant().toString(); };
     auto field = [&](const QJsonObject& o, const char* key, int fallback = 0) {
@@ -41,13 +42,15 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
     for (auto v : skin.value("property").toArray()) {
         auto prop = v.toObject();
         auto items = prop.value("item").toArray();
-        if (items.empty())
+        if (items.empty()) {
             continue;
+        }
         QStringList row{ "#CUSTOMOPTION",
                          prop.value("name").toString(),
                          field(items.first().toObject(), "op") };
-        for (auto item : items)
+        for (auto item : items) {
             row << item.toObject().value("name").toString();
+        }
         out.push_back(row);
     }
     for (auto v : skin.value("filepath").toArray()) {
@@ -57,15 +60,18 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                         o.value("path").toString(),
                         o.value("def").toString() });
     }
-    if (headerOnly)
+    if (headerOnly) {
         return out;
-    if (note.contains("dst2"))
+    }
+    if (note.contains("dst2")) {
         out.push_back({ "#DST_NOTE2", n(height - note.value("dst2").toInt()) });
+    }
     const auto expansion = note.value("expansionrate").toArray();
-    if (expansion.size() >= 2)
+    if (expansion.size() >= 2) {
         out.push_back({ "#DST_NOTE_EXPANSION_RATE",
                         n(expansion.at(0).toInt(100)),
                         n(expansion.at(1).toInt(100)) });
+    }
     QHash<QString, int> files;
     QHash<QString, QString> paths;
     int index = 0;
@@ -92,7 +98,7 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
             objects.insert(id(o.value("id")), o);
         }
     }
-    auto source = [&](QString kind, int lane, const QJsonObject& o) {
+    auto source = [&](const QString& kind, int lane, const QJsonObject& o) {
         QStringList row{ kind == "IMAGESET" ? "#IMAGESET" : "#SRC_" + kind,
                          n(lane),
                          n(files.value(id(o.value("src")), -1)),
@@ -105,25 +111,28 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                          field(o, "cycle"),
                          field(o, "timer") };
         if (kind == "NUMBER" || kind.startsWith("NOWCOMBO_")) {
-            const auto frames =
-              qint64(o.value("divx").toInt(1)) * o.value("divy").toInt(1);
+            const auto frames = static_cast<qint64>(o.value("divx").toInt(1)) *
+                                o.value("divy").toInt(1);
             row << field(o, "ref") << field(o, "align") << field(o, "digit")
                 << (frames % 24 == 0   ? field(o, "zeropadding")
                     : frames % 11 == 0 ? n(2)
                                        : field(o, "padding"));
         }
-        if (kind == "SLIDER")
+        if (kind == "SLIDER") {
             row << field(o, "angle") << field(o, "range") << field(o, "type");
-        if (kind == "BARGRAPH")
+        }
+        if (kind == "BARGRAPH") {
             row << field(o, "type") << field(o, "angle", 1);
+        }
         if (kind == "HIDDEN" || kind == "LIFT") {
             const int line = o.value("disapearLine").toInt(-1);
-            row << n(line < 0 ? -1 : height - line)
-                << n(o.value("isDisapearLineLinkLift").toBool(kind == "HIDDEN"));
+            row
+              << n(line < 0 ? -1 : height - line)
+              << n(o.value("isDisapearLineLinkLift").toBool(kind == "HIDDEN"));
         }
         out.push_back(row);
     };
-    auto destination = [&](QString kind,
+    auto destination = [&](const QString& kind,
                            int lane,
                            const QJsonObject& dest,
                            bool verticalGraph = false) {
@@ -131,8 +140,9 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
         QJsonObject frame;
         for (auto v : dest.value("dst").toArray()) {
             const auto changes = v.toObject();
-            for (auto it = changes.begin(); it != changes.end(); ++it)
+            for (auto it = changes.begin(); it != changes.end(); ++it) {
                 frame.insert(it.key(), it.value());
+            }
             // LR2 graphs grow upward from their bottom edge with a negative
             // height.
             const int h = frame.value("h").toInt();
@@ -156,11 +166,13 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                              field(dest, "center"),
                              field(dest, "loop"),
                              field(dest, "timer") };
-            for (int i = 0; i < 3; ++i)
+            for (int i = 0; i < 3; ++i) {
                 row << n(ops.at(i).toInt());
+            }
             row << field(dest, "offset");
-            for (auto offset : dest.value("offsets").toArray())
+            for (auto offset : dest.value("offsets").toArray()) {
                 row << n(offset.toInt());
+            }
             out.push_back(row);
         }
     };
@@ -182,8 +194,9 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                                               { "mine", "MINE" } }) {
                     auto sprite =
                       objects.value(id(note.value(name).toArray().at(i)));
-                    if (!sprite.isEmpty())
+                    if (!sprite.isEmpty()) {
                         source(command, i + 1, sprite);
+                    }
                 }
                 auto sprite =
                   objects.value(id(note.value("note").toArray().at(i)));
@@ -202,33 +215,45 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
         } else if (type == "pmchara") {
             const auto path = paths.value(id(o.value("src")));
             const int kind = o.value("type").toInt();
-            const auto color = field(o,"color",1);
+            const auto color = field(o, "color", 1);
             const auto frames = dest.value("dst").toArray();
-            if (frames.isEmpty() || path.isEmpty() || kind < 0 || kind > 15)
+            if (frames.isEmpty() || path.isEmpty() || kind < 0 || kind > 15) {
                 continue;
+            }
             if (kind >= 1 && kind <= 5) {
-                out.push_back({"#SRC_PM_CHARA_IMAGE",color,n(kind-1),path});
-                destination("PM_CHARA_IMAGE",0,dest);
+                out.push_back(
+                  { "#SRC_PM_CHARA_IMAGE", color, n(kind - 1), path });
+                destination("PM_CHARA_IMAGE", 0, dest);
                 continue;
             }
             const auto frame = frames.first().toObject();
-            const auto top = height - frame.value("y").toInt() - frame.value("h").toInt();
-            QStringList row{kind ? "#DST_PM_CHARA_ANIMATION" :
-                o.value("side").toInt() == 2 ? "#DST_PM_CHARA_2P" : "#DST_PM_CHARA_1P",
-                field(frame,"x"),n(top),field(frame,"w"),field(frame,"h"),color};
-            if (kind) {
-                row << n(kind-6) << field(dest,"timer");
+            const auto top =
+              height - frame.value("y").toInt() - frame.value("h").toInt();
+            QStringList row{ (kind != 0) ? "#DST_PM_CHARA_ANIMATION"
+                             : o.value("side").toInt() == 2
+                               ? "#DST_PM_CHARA_2P"
+                               : "#DST_PM_CHARA_1P",
+                             field(frame, "x"),
+                             n(top),
+                             field(frame, "w"),
+                             field(frame, "h"),
+                             color };
+            if (kind != 0) {
+                row << n(kind - 6) << field(dest, "timer");
                 const auto ops = dest.value("op").toArray();
-                for(int i=0;i<3;++i)
+                for (int i = 0; i < 3; ++i) {
                     row << n(ops.at(i).toInt());
+                }
             }
-            row << field(dest,"offset") << path;
+            row << field(dest, "offset") << path;
             out.push_back(row);
         } else if (type == "imageset") {
             auto images = o.value("images").toArray();
-            QStringList row{
-                "#SRC_IMAGESET", "0", "0", field(o, "ref"), n(images.size())
-            };
+            QStringList row{ "#SRC_IMAGESET",
+                             "0",
+                             "0",
+                             field(o, "ref"),
+                             n(static_cast<int>(images.size())) };
             for (auto image : images) {
                 source("IMAGESET", 0, objects.value(id(image)));
                 row << n(setIndex++);
@@ -237,8 +262,9 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
             destination("IMAGE", 0, dest);
         } else if (type == "judge") {
             const int region = o.value("index").toInt();
-            if (region < 0 || region > 2)
+            if (region < 0 || region > 2) {
                 continue;
+            }
             for (auto name : { "images", "numbers" }) {
                 auto entries = o.value(name).toArray();
                 QString kind = QString::fromLatin1(name) == "images"
@@ -256,16 +282,18 @@ popnSkinCommands(const QByteArray& bytes, bool headerOnly = false)
                         sprite.insert("timer", 446 + region);
                     }
                     source(kind, judge, sprite);
-                    if (kind.startsWith("NOWJUDGE_"))
+                    if (kind.startsWith("NOWJUDGE_")) {
                         out.back() << n(o.value("shift").toBool() ? 0 : 1);
+                    }
                     destination(kind, judge, entry);
                 }
             }
         } else if (!gauge.empty() && key == id(gauge.value("id"))) {
             const auto nodes = gauge.value("nodes").toArray();
             if (nodes.size() != 4 && nodes.size() != 8 && nodes.size() != 12 &&
-                nodes.size() != 36)
+                nodes.size() != 36) {
                 continue;
+            }
             QStringList row{ "#SRC_GAUGENODES",
                              field(gauge, "parts", 50),
                              field(gauge, "type"),

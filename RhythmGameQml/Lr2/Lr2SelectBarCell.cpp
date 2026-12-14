@@ -31,136 +31,172 @@ QVariant listValueAt(const QVariant& values, int index) {
 
 Lr2SelectBarCell::Lr2SelectBarCell(QObject* parent) : QObject(parent) {}
 
-int Lr2SelectBarCell::row() const { return m_row; }
+int Lr2SelectBarCell::row() const { return rowValue; }
 void Lr2SelectBarCell::setRow(int value) {
-    if (m_row == value) return;
-    m_row = value;
+    if (rowValue == value) {
+        return;
+    }
+    rowValue = value;
     emit rowChanged();
 }
 
-QVariant Lr2SelectBarCell::entry() const { return m_entry; }
+QVariant Lr2SelectBarCell::entry() const { return entryValue; }
 void Lr2SelectBarCell::setEntry(const QVariant& value) {
-    if (m_entry == value) return;
-    m_entry = value;
+    if (entryValue == value) {
+        return;
+    }
+    entryValue = value;
     emit entryChanged();
 }
 
-bool Lr2SelectBarCell::isValid() const { return m_valid; }
+bool Lr2SelectBarCell::isValid() const { return validValue; }
 void Lr2SelectBarCell::setValid(bool value) {
-    if (m_valid == value) return;
-    m_valid = value;
+    if (validValue == value) {
+        return;
+    }
+    validValue = value;
     emit validChanged();
 }
 
-QString Lr2SelectBarCell::text() const { return m_text; }
+QString Lr2SelectBarCell::text() const { return textValue; }
 void Lr2SelectBarCell::setText(const QString& value) {
-    if (m_text == value) return;
-    m_text = value;
+    if (textValue == value) {
+        return;
+    }
+    textValue = value;
     emit textChanged();
 }
 
-int Lr2SelectBarCell::titleType() const { return m_titleType; }
+int Lr2SelectBarCell::titleType() const { return titleTypeValue; }
 void Lr2SelectBarCell::setTitleType(int value) {
-    if (m_titleType == value) return;
-    m_titleType = value;
+    if (titleTypeValue == value) {
+        return;
+    }
+    titleTypeValue = value;
     emit titleTypeChanged();
 }
 
-int Lr2SelectBarCell::bodyType() const { return m_bodyType; }
+int Lr2SelectBarCell::bodyType() const { return currentBodyType; }
 void Lr2SelectBarCell::setBodyType(int value) {
-    if (m_bodyType == value) return;
-    m_bodyType = value;
+    if (currentBodyType == value) {
+        return;
+    }
+    currentBodyType = value;
     emit bodyTypeChanged();
 }
 
-int Lr2SelectBarCell::playLevel() const { return m_playLevel; }
+int Lr2SelectBarCell::playLevel() const { return playLevelValue; }
 void Lr2SelectBarCell::setPlayLevel(int value) {
-    if (m_playLevel == value) return;
-    m_playLevel = value;
+    if (playLevelValue == value) {
+        return;
+    }
+    playLevelValue = value;
     emit playLevelChanged();
 }
 
-int Lr2SelectBarCell::difficulty() const { return m_difficulty; }
+int Lr2SelectBarCell::difficulty() const { return difficultyValue; }
 void Lr2SelectBarCell::setDifficulty(int value) {
-    if (m_difficulty == value) return;
-    m_difficulty = value;
+    if (difficultyValue == value) {
+        return;
+    }
+    difficultyValue = value;
     emit difficultyChanged();
 }
 
-int Lr2SelectBarCell::keymode() const { return m_keymode; }
+int Lr2SelectBarCell::keymode() const { return keymodeValue; }
 void Lr2SelectBarCell::setKeymode(int value) {
-    if (m_keymode == value) return;
-    m_keymode = value;
+    if (keymodeValue == value) {
+        return;
+    }
+    keymodeValue = value;
     emit keymodeChanged();
 }
 
-bool Lr2SelectBarCell::isRanking() const { return m_ranking; }
+bool Lr2SelectBarCell::isRanking() const { return rankingValue; }
 void Lr2SelectBarCell::setRanking(bool value) {
-    if (m_ranking == value) return;
-    m_ranking = value;
+    if (rankingValue == value) {
+        return;
+    }
+    rankingValue = value;
     emit rankingChanged();
 }
 
-bool Lr2SelectBarCell::isChartLike() const { return m_chartLike; }
+bool Lr2SelectBarCell::isChartLike() const { return chartLikeValue; }
 void Lr2SelectBarCell::setChartLike(bool value) {
-    if (m_chartLike == value) return;
-    m_chartLike = value;
+    if (chartLikeValue == value) {
+        return;
+    }
+    chartLikeValue = value;
     emit chartLikeChanged();
 }
 
-bool Lr2SelectBarCell::isEntryLike() const { return m_entryLike; }
+bool Lr2SelectBarCell::isEntryLike() const { return entryLikeValue; }
 void Lr2SelectBarCell::setEntryLike(bool value) {
-    if (m_entryLike == value) return;
-    m_entryLike = value;
+    if (entryLikeValue == value) {
+        return;
+    }
+    entryLikeValue = value;
     emit entryLikeChanged();
 }
 
-bool Lr2SelectBarCell::isFolderLike() const { return m_folderLike; }
+bool Lr2SelectBarCell::isFolderLike() const { return folderLikeValue; }
 void Lr2SelectBarCell::setFolderLike(bool value) {
-    if (m_folderLike == value) return;
-    m_folderLike = value;
+    if (folderLikeValue == value) {
+        return;
+    }
+    folderLikeValue = value;
     emit folderLikeChanged();
 }
 
-int Lr2SelectBarCell::lamp() const { return m_lamp; }
+int Lr2SelectBarCell::lamp() const { return lampValue; }
 void Lr2SelectBarCell::setLamp(int value) {
-    if (m_lamp == value) return;
-    m_lamp = value;
+    if (lampValue == value) {
+        return;
+    }
+    lampValue = value;
     emit lampChanged();
 }
 
-int Lr2SelectBarCell::rank() const { return m_rank; }
+int Lr2SelectBarCell::rank() const { return rankValue; }
 void Lr2SelectBarCell::setRank(int value) {
-    if (m_rank == value) return;
-    m_rank = value;
+    if (rankValue == value) {
+        return;
+    }
+    rankValue = value;
     emit rankChanged();
 }
 
-int Lr2SelectBarCell::labelMask() const { return m_labelMask; }
+int Lr2SelectBarCell::labelMask() const { return labelMaskValue; }
 void Lr2SelectBarCell::setLabelMask(int value) {
-    if (m_labelMask == value) return;
-    m_labelMask = value;
+    if (labelMaskValue == value) {
+        return;
+    }
+    labelMaskValue = value;
     emit labelMaskChanged();
 }
 
-QVariantList Lr2SelectBarCell::graphLamps() const { return m_graphLamps; }
+QVariantList Lr2SelectBarCell::graphLamps() const { return currentGraphLamps; }
 void Lr2SelectBarCell::setGraphLamps(const QVariantList& value) {
-    if (m_graphLamps == value) return;
-    m_graphLamps = value;
+    if (currentGraphLamps == value) {
+        return;
+    }
+    currentGraphLamps = value;
     emit graphLampsChanged();
 }
 
-QVariantList Lr2SelectBarCell::graphRanks() const { return m_graphRanks; }
+QVariantList Lr2SelectBarCell::graphRanks() const { return currentGraphRanks; }
 void Lr2SelectBarCell::setGraphRanks(const QVariantList& value) {
-    if (m_graphRanks == value) return;
-    m_graphRanks = value;
+    if (currentGraphRanks == value) {
+        return;
+    }
+    currentGraphRanks = value;
     emit graphRanksChanged();
 }
 
-int Lr2SelectBarCell::bodyTypeValue() const { return m_bodyType; }
+int Lr2SelectBarCell::bodyTypeValue() const { return currentBodyType; }
 
 QVariant Lr2SelectBarCell::bodySource(const QVariant& sources, const QVariant& fallback) const {
-    QVariant source = listValueAt(sources, m_bodyType);
+    QVariant source = listValueAt(sources, currentBodyType);
     if (!source.isValid() || source.isNull()) {
         source = listValueAt(sources, 0);
     }
@@ -168,69 +204,69 @@ QVariant Lr2SelectBarCell::bodySource(const QVariant& sources, const QVariant& f
 }
 
 bool Lr2SelectBarCell::textVisible(int titleType) const {
-    return m_valid && m_titleType == titleType;
+    return validValue && titleTypeValue == titleType;
 }
 
 QString Lr2SelectBarCell::textForTitleType(int titleType) const {
-    return textVisible(titleType) ? m_text : QString();
+    return textVisible(titleType) ? textValue : QString();
 }
 
 bool Lr2SelectBarCell::numberVisible(int variant) const {
-    if (!m_valid) {
+    if (!validValue) {
         return false;
     }
-    if (m_ranking) {
+    if (rankingValue) {
         return variant == 6;
     }
-    if (!m_chartLike && !m_entryLike) {
+    if (!chartLikeValue && !entryLikeValue) {
         return false;
     }
-    if (m_keymode <= 0 || m_playLevel < 0) {
+    if (keymodeValue <= 0 || playLevelValue < 0) {
         return false;
     }
-    return m_difficulty <= 0 ? variant == 0 : variant == m_difficulty;
+    return difficultyValue <= 0 ? variant == 0 : variant == difficultyValue;
 }
 
 int Lr2SelectBarCell::numberValueForVariant(int variant) const {
-    return numberVisible(variant) ? m_playLevel : 0;
+    return numberVisible(variant) ? playLevelValue : 0;
 }
 
 int Lr2SelectBarCell::numberValueOrInvisibleForVariant(int variant) const {
-    return numberVisible(variant) ? m_playLevel : -2147483648;
+    return numberVisible(variant) ? playLevelValue : -2147483648;
 }
 
 bool Lr2SelectBarCell::lampVisibleForKind(int kind) const {
-    return m_valid && kind == 3 && m_lamp > 0;
+    return validValue && kind == 3 && lampValue > 0;
 }
 
 int Lr2SelectBarCell::lampForKind(int kind) const {
-    return kind == 3 ? m_lamp : 0;
+    return kind == 3 ? lampValue : 0;
 }
 
 bool Lr2SelectBarCell::rankingForKind(int kind) const {
-    return m_valid && kind == 6 && m_ranking;
+    return validValue && kind == 6 && rankingValue;
 }
 
 bool Lr2SelectBarCell::rankVisibleForKind(int kind) const {
-    return m_valid && kind == 6 && m_ranking && m_rank > 0;
+    return validValue && kind == 6 && rankingValue && rankValue > 0;
 }
 
 int Lr2SelectBarCell::rankForKind(int kind) const {
-    return kind == 6 && m_ranking ? m_rank : 0;
+    return kind == 6 && rankingValue ? rankValue : 0;
 }
 
 bool Lr2SelectBarCell::overlayVisibleForKind(int kind, int variant) const {
-    if (!m_valid) {
+    if (!validValue) {
         return false;
     }
     if (kind == 3) {
-        return m_lamp == variant;
+        return lampValue == variant;
     }
     if (kind == 6) {
-        return m_ranking && m_rank == variant;
+        return rankingValue && rankValue == variant;
     }
     if (kind == 8) {
-        return variant >= 0 && variant < 31 && (m_labelMask & (1 << variant)) != 0;
+        return variant >= 0 && variant < 31 && (labelMaskValue & (1 << variant)) != 0;
     }
     return false;
 }
@@ -239,7 +275,7 @@ qreal Lr2SelectBarCell::graphValueForType(int graphType, int segment) const {
     if (segment < 0) {
         return 0.0;
     }
-    const QVariantList& values = graphType == 0 ? m_graphLamps : m_graphRanks;
+    const QVariantList& values = graphType == 0 ? currentGraphLamps : currentGraphRanks;
     return segment < values.size() ? std::max<qreal>(0.0, toReal(values.at(segment))) : 0.0;
 }
 
@@ -260,23 +296,23 @@ void Lr2SelectBarCell::setCore(int row,
                                int labelMask,
                                const QVariantList& graphLamps,
                                const QVariantList& graphRanks) {
-    const bool rowDidChange = m_row != row;
-    const bool validDidChange = m_valid != valid;
-    const bool textDidChange = m_text != text;
-    const bool titleTypeDidChange = m_titleType != titleType;
-    const bool bodyTypeDidChange = m_bodyType != bodyType;
-    const bool playLevelDidChange = m_playLevel != playLevel;
-    const bool difficultyDidChange = m_difficulty != difficulty;
-    const bool keymodeDidChange = m_keymode != keymode;
-    const bool rankingDidChange = m_ranking != ranking;
-    const bool chartLikeDidChange = m_chartLike != chartLike;
-    const bool entryLikeDidChange = m_entryLike != entryLike;
-    const bool folderLikeDidChange = m_folderLike != folderLike;
-    const bool lampDidChange = m_lamp != lamp;
-    const bool rankDidChange = m_rank != rank;
-    const bool labelMaskDidChange = m_labelMask != labelMask;
-    const bool graphLampsDidChange = m_graphLamps != graphLamps;
-    const bool graphRanksDidChange = m_graphRanks != graphRanks;
+    const bool rowDidChange = rowValue != row;
+    const bool validDidChange = validValue != valid;
+    const bool textDidChange = textValue != text;
+    const bool titleTypeDidChange = titleTypeValue != titleType;
+    const bool bodyTypeDidChange = currentBodyType != bodyType;
+    const bool playLevelDidChange = playLevelValue != playLevel;
+    const bool difficultyDidChange = difficultyValue != difficulty;
+    const bool keymodeDidChange = keymodeValue != keymode;
+    const bool rankingDidChange = rankingValue != ranking;
+    const bool chartLikeDidChange = chartLikeValue != chartLike;
+    const bool entryLikeDidChange = entryLikeValue != entryLike;
+    const bool folderLikeDidChange = folderLikeValue != folderLike;
+    const bool lampDidChange = lampValue != lamp;
+    const bool rankDidChange = rankValue != rank;
+    const bool labelMaskDidChange = labelMaskValue != labelMask;
+    const bool graphLampsDidChange = currentGraphLamps != graphLamps;
+    const bool graphRanksDidChange = currentGraphRanks != graphRanks;
 
     if (!rowDidChange
             && !validDidChange
@@ -298,41 +334,75 @@ void Lr2SelectBarCell::setCore(int row,
         return;
     }
 
-    m_row = row;
-    m_valid = valid;
-    m_text = text;
-    m_titleType = titleType;
-    m_bodyType = bodyType;
-    m_playLevel = playLevel;
-    m_difficulty = difficulty;
-    m_keymode = keymode;
-    m_ranking = ranking;
-    m_chartLike = chartLike;
-    m_entryLike = entryLike;
-    m_folderLike = folderLike;
-    m_lamp = lamp;
-    m_rank = rank;
-    m_labelMask = labelMask;
-    m_graphLamps = graphLamps;
-    m_graphRanks = graphRanks;
+    rowValue = row;
+    validValue = valid;
+    textValue = text;
+    titleTypeValue = titleType;
+    currentBodyType = bodyType;
+    playLevelValue = playLevel;
+    difficultyValue = difficulty;
+    keymodeValue = keymode;
+    rankingValue = ranking;
+    chartLikeValue = chartLike;
+    entryLikeValue = entryLike;
+    folderLikeValue = folderLike;
+    lampValue = lamp;
+    rankValue = rank;
+    labelMaskValue = labelMask;
+    currentGraphLamps = graphLamps;
+    currentGraphRanks = graphRanks;
 
-    if (rowDidChange) emit rowChanged();
-    if (validDidChange) emit validChanged();
-    if (textDidChange) emit textChanged();
-    if (titleTypeDidChange) emit titleTypeChanged();
-    if (bodyTypeDidChange) emit bodyTypeChanged();
-    if (playLevelDidChange) emit playLevelChanged();
-    if (difficultyDidChange) emit difficultyChanged();
-    if (keymodeDidChange) emit keymodeChanged();
-    if (rankingDidChange) emit rankingChanged();
-    if (chartLikeDidChange) emit chartLikeChanged();
-    if (entryLikeDidChange) emit entryLikeChanged();
-    if (folderLikeDidChange) emit folderLikeChanged();
-    if (lampDidChange) emit lampChanged();
-    if (rankDidChange) emit rankChanged();
-    if (labelMaskDidChange) emit labelMaskChanged();
-    if (graphLampsDidChange) emit graphLampsChanged();
-    if (graphRanksDidChange) emit graphRanksChanged();
+    if (rowDidChange) {
+        emit rowChanged();
+    }
+    if (validDidChange) {
+        emit validChanged();
+    }
+    if (textDidChange) {
+        emit textChanged();
+    }
+    if (titleTypeDidChange) {
+        emit titleTypeChanged();
+    }
+    if (bodyTypeDidChange) {
+        emit bodyTypeChanged();
+    }
+    if (playLevelDidChange) {
+        emit playLevelChanged();
+    }
+    if (difficultyDidChange) {
+        emit difficultyChanged();
+    }
+    if (keymodeDidChange) {
+        emit keymodeChanged();
+    }
+    if (rankingDidChange) {
+        emit rankingChanged();
+    }
+    if (chartLikeDidChange) {
+        emit chartLikeChanged();
+    }
+    if (entryLikeDidChange) {
+        emit entryLikeChanged();
+    }
+    if (folderLikeDidChange) {
+        emit folderLikeChanged();
+    }
+    if (lampDidChange) {
+        emit lampChanged();
+    }
+    if (rankDidChange) {
+        emit rankChanged();
+    }
+    if (labelMaskDidChange) {
+        emit labelMaskChanged();
+    }
+    if (graphLampsDidChange) {
+        emit graphLampsChanged();
+    }
+    if (graphRanksDidChange) {
+        emit graphRanksChanged();
+    }
     emit coreChanged();
 }
 } // namespace qml::lr2

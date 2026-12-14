@@ -4,9 +4,9 @@
 #include "scores/ScoreReplayer.h"
 #include <catch2/generators/catch_generators.hpp>
 #include <limits>
-#include "../arena/FakeArenaIdentityProvider.h"
-#include "../arena/FakeArenaScheduler.h"
-#include "../arena/FakeArenaTransport.h"
+#include "arena/FakeArenaIdentityProvider.h"
+#include "arena/FakeArenaScheduler.h"
+#include "arena/FakeArenaTransport.h"
 #include "db/DefineDb.h"
 #include "library/SongAssetStore.h"
 #include "support/QStringToPath.h"
@@ -31,7 +31,7 @@ using namespace qml;
 void
 ensureContextApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "ScreenContexts.test";
         static char* argv[] = { name, nullptr };
@@ -245,8 +245,9 @@ struct ContextFixture
           new gameplay::BgaContainer({}, {}, {})));
         bgas.back()->finish();
         runner->getPlayer1()->setStatus(ChartRunner::Ready);
-        if (runner->getPlayer2())
+        if (runner->getPlayer2()) {
             runner->getPlayer2()->setStatus(ChartRunner::Ready);
+        }
         QCoreApplication::processEvents();
         REQUIRE(runner->getStatus() == ChartRunner::Ready);
     }
@@ -281,8 +282,9 @@ TEST_CASE("Gameplay contexts cover single charts and courses for every "
                              ChartData::Keymode::K14 }) {
         for (const bool battle : { false, true }) {
             if (battle && (keys == ChartData::Keymode::K10 ||
-                           keys == ChartData::Keymode::K14))
+                           keys == ChartData::Keymode::K14)) {
                 continue;
+            }
             auto single = fixture.chart(keys, battle);
             auto course = fixture.course(keys, battle);
             for (auto* runner : { static_cast<QObject*>(single.get()),
@@ -452,7 +454,7 @@ TEST_CASE(
     QQmlEngine engine;
     ResultContext chartResult({}, {}, nullptr, nullptr);
     CourseResultContext courseResult({}, {}, {}, {});
-    for (const auto type :
+    for (const auto& type :
          { QByteArray("ResultContext"), QByteArray("CourseResultContext") }) {
         QQmlComponent component(&engine);
         component.setData("import QtQml\nimport ScreenContractsTest\nQtObject "
@@ -520,12 +522,17 @@ TEST_CASE("QML can release a failed result without destroying its play",
     QPointer<ResultContext> result =
       screen->property("result").value<ResultContext*>();
     REQUIRE(gameplay);
-    REQUIRE(result);
     gameplay->setParent(screen.get());
+    // GameplayContext now owns the runner.
+    // NOLINTNEXTLINE(bugprone-unused-return-value)
     runner.release();
-    CHECK(result->gameplay() == gameplay);
-    CHECK(QQmlEngine::objectOwnership(result) ==
-          QQmlEngine::JavaScriptOwnership);
+    if (auto* context = result.data()) {
+        CHECK(context->gameplay() == gameplay);
+        CHECK(QQmlEngine::objectOwnership(context) ==
+              QQmlEngine::JavaScriptOwnership);
+    } else {
+        FAIL("The screen did not create its result context");
+    }
     REQUIRE(QMetaObject::invokeMethod(screen.get(), "discardResult"));
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     CHECK(result.isNull());
@@ -655,8 +662,9 @@ TEST_CASE("Course summary contexts pair aggregate scores with participants",
         QList<BmsScoreCourse*> scores;
         std::vector<std::unique_ptr<BmsScoreCourse>> ownedScores;
         for (auto* player : { runner->getPlayer1(), runner->getPlayer2() }) {
-            if (!player)
+            if (player == nullptr) {
                 continue;
+            }
             QList<BmsScore*> stages{ fixture.score(player).release(),
                                      fixture.score(player).release() };
             auto statistics = std::make_unique<BmsResultCourse>(

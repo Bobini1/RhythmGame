@@ -13,6 +13,8 @@
 #include <atomic>
 #include <filesystem>
 #include <memory>
+#include <optional>
+#include <string>
 #include <unordered_map>
 #include "audio/Sound.h"
 
@@ -23,6 +25,15 @@ class SongAssetStore;
 namespace charts {
 using EncodedSound = std::shared_ptr<const QByteArray>;
 using EncodedSounds = std::unordered_map<uint64_t, EncodedSound>;
+
+auto
+createLowerCaseFilesMap(const std::filesystem::path& dirToSearch)
+  -> std::unordered_map<std::string, std::filesystem::path>;
+auto
+getActualPath(const std::unordered_map<std::string, std::filesystem::path>&
+                lowerCaseFilesMap,
+              const std::filesystem::path& filePath)
+  -> std::optional<std::filesystem::path>;
 
 auto
 loadArchivedSoundData(

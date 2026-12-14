@@ -14,8 +14,10 @@ class Lr2NativeCursor : public QQuickItem
     Q_OBJECT
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(QString source READ source WRITE setSource NOTIFY sourceChanged)
-    Q_PROPERTY(QRectF sourceRect READ sourceRect WRITE setSourceRect NOTIFY sourceRectChanged)
-    Q_PROPERTY(QSizeF targetSize READ targetSize WRITE setTargetSize NOTIFY targetSizeChanged)
+    Q_PROPERTY(QRectF sourceRect READ sourceRect WRITE setSourceRect NOTIFY
+                 sourceRectChanged)
+    Q_PROPERTY(QSizeF targetSize READ targetSize WRITE setTargetSize NOTIFY
+                 targetSizeChanged)
 
   public:
     explicit Lr2NativeCursor(QQuickItem* parent = nullptr);
@@ -45,15 +47,15 @@ class Lr2NativeCursor : public QQuickItem
     auto cursorImage() -> QImage;
     static auto localPathForSource(const QString& source) -> QString;
 
-    bool m_active = false;
-    QString m_source;
-    QRectF m_sourceRect;
-    QSizeF m_targetSize;
-    QQuickWindow* m_window = nullptr;
-    QString m_loadedSource;
-    QImage m_loadedImage;
-    QString m_appliedKey;
-    bool m_applied = false;
+    bool activeValue = false;
+    QString sourceValue;
+    QRectF sourceRectValue;
+    QSizeF targetSizeValue;
+    QQuickWindow* windowValue = nullptr;
+    QString loadedSource;
+    QImage loadedImage;
+    QString appliedKey;
+    bool applied = false;
 };
 
 } // namespace qml::lr2

@@ -71,8 +71,8 @@ struct Lr2SrcImage
     Q_PROPERTY(int y MEMBER y)
     Q_PROPERTY(int w MEMBER w)
     Q_PROPERTY(int h MEMBER h)
-    Q_PROPERTY(int div_x MEMBER div_x)
-    Q_PROPERTY(int div_y MEMBER div_y)
+    Q_PROPERTY(int div_x MEMBER divX)
+    Q_PROPERTY(int div_y MEMBER divY)
     Q_PROPERTY(int cycle MEMBER cycle)
     Q_PROPERTY(int timer MEMBER timer)
     Q_PROPERTY(int op1 MEMBER op1)
@@ -107,7 +107,8 @@ struct Lr2SrcImage
     Q_PROPERTY(bool hiddenCover MEMBER hiddenCover)
     Q_PROPERTY(bool liftCover MEMBER liftCover)
     Q_PROPERTY(int hiddenDisappearLine MEMBER hiddenDisappearLine)
-    Q_PROPERTY(bool hiddenDisappearLineLinkLift MEMBER hiddenDisappearLineLinkLift)
+    Q_PROPERTY(
+      bool hiddenDisappearLineLinkLift MEMBER hiddenDisappearLineLinkLift)
     Q_PROPERTY(bool grooveGaugeEx MEMBER grooveGaugeEx)
     Q_PROPERTY(int gaugeAnimationType MEMBER gaugeAnimationType)
     Q_PROPERTY(int gaugeAnimationRange MEMBER gaugeAnimationRange)
@@ -134,8 +135,8 @@ struct Lr2SrcImage
     int y = 0;
     int w = 0;
     int h = 0;
-    int div_x = 1;
-    int div_y = 1;
+    int divX = 1;
+    int divY = 1;
     int cycle = 0;
     int timer = 0;
     int op1 = 0;
@@ -207,8 +208,8 @@ struct Lr2SrcNumber
     Q_PROPERTY(int y MEMBER y)
     Q_PROPERTY(int w MEMBER w)
     Q_PROPERTY(int h MEMBER h)
-    Q_PROPERTY(int div_x MEMBER div_x)
-    Q_PROPERTY(int div_y MEMBER div_y)
+    Q_PROPERTY(int div_x MEMBER divX)
+    Q_PROPERTY(int div_y MEMBER divY)
     Q_PROPERTY(int cycle MEMBER cycle)
     Q_PROPERTY(int timer MEMBER timer)
     Q_PROPERTY(int num MEMBER num)
@@ -226,8 +227,8 @@ struct Lr2SrcNumber
     int y = 0;
     int w = 0;
     int h = 0;
-    int div_x = 1;
-    int div_y = 1;
+    int divX = 1;
+    int divY = 1;
     int cycle = 0;
     int timer = 0;
     int num = 0;
@@ -369,8 +370,8 @@ struct Lr2SrcBarGraph
     Q_PROPERTY(int y MEMBER y)
     Q_PROPERTY(int w MEMBER w)
     Q_PROPERTY(int h MEMBER h)
-    Q_PROPERTY(int div_x MEMBER div_x)
-    Q_PROPERTY(int div_y MEMBER div_y)
+    Q_PROPERTY(int div_x MEMBER divX)
+    Q_PROPERTY(int div_y MEMBER divY)
     Q_PROPERTY(int cycle MEMBER cycle)
     Q_PROPERTY(int timer MEMBER timer)
     Q_PROPERTY(int graphType MEMBER graphType)
@@ -383,8 +384,8 @@ struct Lr2SrcBarGraph
     int y = 0;
     int w = 0;
     int h = 0;
-    int div_x = 1;
-    int div_y = 1;
+    int divX = 1;
+    int divY = 1;
     int cycle = 0;
     int timer = 0;
     int graphType = 0;
@@ -617,7 +618,7 @@ class Lr2SkinDefinition
   private:
     explicit Lr2SkinDefinition(std::shared_ptr<const Data> data);
 
-    std::shared_ptr<const Data> m_data;
+    std::shared_ptr<const Data> dataValue;
 
     friend class Lr2SkinParser;
 };

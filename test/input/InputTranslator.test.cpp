@@ -1,6 +1,7 @@
 #include "db/SqliteCppDb.h"
 #include "input/CustomNotifyApp.h"
 #include "input/InputTranslator.h"
+#include "support/NullVariant.h"
 
 #include <QCoreApplication>
 #include <QEventLoop>
@@ -48,12 +49,12 @@ class InputTranslatorHarness
         db.execute("CREATE TABLE properties (key TEXT PRIMARY KEY, value)");
         translator = std::make_unique<input::InputTranslator>(&db);
         translator->setKeyConfig(QList<Mapping>{
-          Mapping{ Key{ QVariant::fromValue(nullptr),
+          Mapping{ Key{ support::nullVariant(),
                         Key::Device::Keyboard,
                         42,
                         Key::Direction::None },
                    BmsKey::Col11 },
-          Mapping{ Key{ QVariant::fromValue(nullptr),
+          Mapping{ Key{ support::nullVariant(),
                         Key::Device::Keyboard,
                         43,
                         Key::Direction::None },
@@ -125,8 +126,9 @@ TEST_CASE("Input configuration rejects invalid game buttons",
         auto mappings = fixture.translator->getKeyConfig();
         mappings.first().button = static_cast<input::BmsKey>(value);
         fixture.translator->setKeyConfig(mappings);
-        for (const auto& mapping : fixture.translator->getKeyConfig())
+        for (const auto& mapping : fixture.translator->getKeyConfig()) {
             CHECK(static_cast<int>(mapping.button) >= 0);
+        }
         CHECK(fixture.translator->getKeyConfig().size() <= 1);
     }
 }
@@ -540,11 +542,11 @@ TEST_CASE("PMS bindings and scratch-free navigation are isolated from BMS",
                                   BmsKey::Col14, BmsKey::Col15, BmsKey::Col16,
                                   BmsKey::Col17, BmsKey::Col21, BmsKey::Col22 };
         bindings.clear();
-        for (quint32 i = 0; i < buttons.size(); ++i)
-            bindings.insert(Key{ QVariant::fromValue(nullptr),
-                                 Key::Device::Keyboard,
-                                 100 + i },
-                            buttons[i]);
+        for (quint32 i = 0; i < buttons.size(); ++i) {
+            bindings.insert(
+              Key{ support::nullVariant(), Key::Device::Keyboard, 100 + i },
+              buttons[i]);
+        }
         translator.setKeyConfig(bindings);
         translator.setPopnMenus(true);
         translator.setEditingKeymode(0);

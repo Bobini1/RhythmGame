@@ -38,7 +38,7 @@ namespace {
 void
 ensureCoreApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "Backbeat.test";
         static char* argv[] = { name, nullptr };
@@ -58,9 +58,13 @@ waitUntil(const std::function<bool()>& predicate, int timeout = 6000) -> bool
     return predicate();
 }
 
-const QByteArray chartBytes =
-  "#PLAYER 1\n#TITLE Backbeat fixture\n#ARTIST Test\n#BPM 120\n"
-  "#WAV01 sound.wav\n#STAGEFILE stage.png\n#00111:0100\n";
+auto
+chartBytes() -> QByteArray
+{
+    return QByteArrayLiteral(
+      "#PLAYER 1\n#TITLE Backbeat fixture\n#ARTIST Test\n#BPM 120\n"
+      "#WAV01 sound.wav\n#STAGEFILE stage.png\n#00111:0100\n");
+}
 
 struct Library
 {
@@ -75,7 +79,7 @@ struct Library
         db::defineDb(database);
     }
 
-    auto save(const QString& chartPath, const QByteArray& bytes = chartBytes)
+    auto save(const QString& chartPath, const QByteArray& bytes = chartBytes())
       -> std::unique_ptr<charts::ChartData>
     {
         const charts::ChartDataFactory factory;
@@ -177,7 +181,7 @@ TEST_CASE("Chart and histogram replacement rolls back together",
       "CREATE TRIGGER reject_histogram BEFORE INSERT ON histogram_data "
       "BEGIN SELECT RAISE(ABORT, 'injected histogram failure'); END");
     REQUIRE_THROWS_AS(
-      library.save(path, chartBytes + "#SUBTITLE Replacement\n"),
+      library.save(path, chartBytes() + "#SUBTITLE Replacement\n"),
       SQLite::Exception);
     CHECK(library.count() == 1);
     CHECK(library.database.createStatement("SELECT md5 FROM charts")
@@ -195,7 +199,7 @@ TEST_CASE(
     Library library;
     const auto first = library.save(library.temporary.filePath("first.bms"));
     const auto second = library.save(library.temporary.filePath("second.bms"),
-                                     chartBytes + "#SUBTITLE Second\n");
+                                     chartBytes() + "#SUBTITLE Second\n");
     library::Course course{ &library.database };
     course.md5s = { second->getMd5(), first->getMd5(), second->getMd5() };
     const auto charts = course.loadCharts();
@@ -349,7 +353,7 @@ TEST_CASE(
     Library library;
     auto source = std::make_shared<Store>();
     source->installed.insert("b-" + QString(64, 'a'),
-                             { "chart.bms", chartBytes, {} });
+                             { "chart.bms", chartBytes(), {} });
     source->onBundleRead = [&] {
         library.database.execute(
           "DELETE FROM parent_dir WHERE id NOT IN "
@@ -406,7 +410,11 @@ TEST_CASE("Published collections retain the application database connection",
                          const QHash<QString, IndexedBundle>& indexed) const
           -> QList<library::Table> override
         {
-            const auto& chart = indexed.constBegin().value();
+            const auto firstChart = indexed.constBegin();
+            if (firstChart == indexed.constEnd()) {
+                return {};
+            }
+            const auto& chart = firstChart.value();
             library::Entry entry;
             entry.md5 = chart.md5;
             entry.path = chart.path;
@@ -422,7 +430,7 @@ TEST_CASE("Published collections retain the application database connection",
     Library library;
     auto source = std::make_shared<CollectionsStore>();
     source->installed.insert("b-" + QString(64, 'a'),
-                             { "chart.bms", chartBytes, {} });
+                             { "chart.bms", chartBytes(), {} });
     library::backbeat::BackbeatCatalog::Update update;
     {
         db::SqliteCppDb writer(library.path);
@@ -527,7 +535,7 @@ TEST_CASE(
     auto source = std::make_shared<Store>();
     const auto id = "b-" + QString(64, 'a');
     source->installed.insert(
-      id, { "chart.bms", chartBytes, { "preview.ogg", "readme.txt" } });
+      id, { "chart.bms", chartBytes(), { "preview.ogg", "readme.txt" } });
     library::backbeat::BackbeatCatalog catalog(
       source, library.path, &library.database, &library.database);
     const auto first = catalog.synchronize();
@@ -573,7 +581,7 @@ TEST_CASE("Backbeat refresh failures and concurrent imports do not discard "
     Library library;
     auto source = std::make_shared<Store>();
     source->installed.insert("b-" + QString(64, 'a'),
-                             { "one.bms", chartBytes, {} });
+                             { "one.bms", chartBytes(), {} });
     library::backbeat::BackbeatCatalog catalog(
       source, library.path, &library.database, &library.database);
     REQUIRE(catalog.synchronize().added == 1);
@@ -583,7 +591,7 @@ TEST_CASE("Backbeat refresh failures and concurrent imports do not discard "
     source->unavailable = false;
     source->installed.clear();
     source->installed.insert("b-" + QString(64, 'b'),
-                             { "two.bms", chartBytes, {} });
+                             { "two.bms", chartBytes(), {} });
     source->reads = 0;
     source->changesDuringRead = true;
     REQUIRE_FALSE(catalog.synchronize().revision);
@@ -605,7 +613,7 @@ TEST_CASE("Backbeat skips empty charts without creating bundle records",
                                "#TITLE Empty\n#BPM 120\n#00101:01\n",
                                { "preview.ogg" } });
     source->installed.insert("b-" + QString(64, 'b'),
-                             { "chart.bms", chartBytes, {} });
+                             { "chart.bms", chartBytes(), {} });
     library::backbeat::BackbeatCatalog catalog(
       source, library.path, &library.database, &library.database);
     const auto update = catalog.synchronize();
@@ -636,7 +644,7 @@ TEST_CASE("Backbeat packs are ordinary folders with independent membership",
     const auto looseId = "b-" + QString(64, 'c');
     const auto missingId = "b-" + QString(64, 'd');
     for (const auto& id : { firstId, secondId, looseId }) {
-        source->installed.insert(id, { "chart.bms", chartBytes, {} });
+        source->installed.insert(id, { "chart.bms", chartBytes(), {} });
     }
     const auto name = QString::fromUtf8("Pack / 100% #1 \\ 音楽");
     source->installedPacks = {
@@ -758,7 +766,7 @@ TEST_CASE("Backbeat assets use memory or existing files and round-trip through "
     const auto image =
       path.parent_path() /
       support::qStringToPath(QStringLiteral("日本語 # image.png"));
-    source->assets.insert(support::pathToQString(path), chartBytes);
+    source->assets.insert(support::pathToQString(path), chartBytes());
     source->assets.insert(support::pathToQString(image),
                           QByteArray("inline image"));
     const auto local = temporary.filePath("music.ogg");
@@ -774,7 +782,7 @@ TEST_CASE("Backbeat assets use memory or existing files and round-trip through "
     assets.setBackbeatSource(source);
     REQUIRE(assets.isVirtual(path));
     REQUIRE_FALSE(assets.isArchived(path));
-    REQUIRE(assets.read(path) == chartBytes);
+    REQUIRE(assets.read(path) == chartBytes());
     REQUIRE(assets.read(sound) == "file sound");
     REQUIRE(assets.materialize(sound) == support::qStringToPath(local));
     REQUIRE(library::SongAssetStore::pathFromUrl(assets.imageUrl(image)) ==
@@ -810,7 +818,7 @@ TEST_CASE("Arena verifies Backbeat chart bytes without a filesystem chart",
     const auto path = library::backbeat::BackbeatSource::chartPath(
       "b-" + QString(64, 'd'), "chart.bms");
     const auto chart = library.save(support::pathToQString(path));
-    source->assets.insert(support::pathToQString(path), chartBytes);
+    source->assets.insert(support::pathToQString(path), chartBytes());
     library::SongAssetStore assets;
     assets.setBackbeatSource(source);
     arena::QtArenaRoundLoader loader(
@@ -822,7 +830,7 @@ TEST_CASE("Arena verifies Backbeat chart bytes without a filesystem chart",
                          result = value;
                      });
     const auto digest =
-      QCryptographicHash::hash(chartBytes, QCryptographicHash::Sha256);
+      QCryptographicHash::hash(chartBytes(), QCryptographicHash::Sha256);
     loader.probe(1, digest);
     QElapsedTimer timer;
     timer.start();

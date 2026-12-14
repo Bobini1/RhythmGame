@@ -9,14 +9,18 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SelectInfoTimerBridge : public QObject {
+class Lr2SelectInfoTimerBridge : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController
+                 READ navigationController WRITE setNavigationController NOTIFY
+                   navigationControllerChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY
+                 clockChanged)
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
 
-public:
+  public:
     explicit Lr2SelectInfoTimerBridge(QObject* parent = nullptr);
 
     Lr2SelectNavigationController* navigationController() const;
@@ -28,18 +32,18 @@ public:
     bool isActive() const;
     void setActive(bool active);
 
-signals:
+  signals:
     void navigationControllerChanged();
     void clockChanged();
     void activeChanged();
 
-private slots:
+  private slots:
     void restartFromFocusChange();
 
-private:
-    QPointer<Lr2SelectNavigationController> m_navigationController;
-    QPointer<Lr2SkinClock> m_clock;
-    QMetaObject::Connection m_focusedStateConnection;
-    bool m_active = false;
+  private:
+    QPointer<Lr2SelectNavigationController> navigationControllerValue;
+    QPointer<Lr2SkinClock> clockValue;
+    QMetaObject::Connection focusedStateConnection;
+    bool activeValue = false;
 };
 } // namespace qml::lr2

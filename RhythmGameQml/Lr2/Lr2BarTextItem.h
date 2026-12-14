@@ -87,22 +87,22 @@ private:
                                  const QSize& targetSize,
                                  bool smooth);
 
-    QVariantList m_dsts;
-    QVariantList m_timelineDsts;
-    QVariant m_srcData;
-    QVariantList m_barCellValues;
-    QVector<QPointer<Lr2SelectBarCell>> m_barCells;
-    QVector<QMetaObject::Connection> m_cellConnections;
-    QPointer<Lr2BarPositionMap> m_barPositionMap;
-    QMetaObject::Connection m_positionCoordinatesConnection;
-    QMetaObject::Connection m_positionSlotOffsetConnection;
-    QMetaObject::Connection m_positionSlotCountConnection;
-    qreal m_scaleOverride = 1.0;
-    bool m_supported = false;
-    bool m_hasUnsupportedBlend = false;
-    Source m_source;
-    Lr2TimelineState m_timeline;
-    QHash<QString, TextImage> m_textImageCache;
-    QHash<QString, QImage> m_scaledTextImageCache;
+    QVariantList currentDsts;
+    QVariantList timelineDsts;
+    QVariant srcDataValue;
+    QVariantList barCellValues;
+    QVector<QPointer<Lr2SelectBarCell>> currentBarCells;
+    QVector<QMetaObject::Connection> cellConnections;
+    QPointer<Lr2BarPositionMap> barPositionMapValue;
+    QMetaObject::Connection positionCoordinatesConnection;
+    QMetaObject::Connection positionSlotOffsetConnection;
+    QMetaObject::Connection positionSlotCountConnection;
+    qreal scaleOverrideValue = 1.0;
+    bool supported = false;
+    bool hasUnsupportedBlend = false;
+    Source sourceValue;
+    Lr2TimelineState timeline;
+    QHash<QString, TextImage> textImageCache;
+    QHash<QString, QImage> scaledTextImageCache;
 };
 } // namespace qml::lr2

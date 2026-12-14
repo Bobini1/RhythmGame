@@ -90,18 +90,18 @@ private:
     static QVariant rowField(const QVariant& row, const QString& name);
     static bool statesEqual(const QVector<State>& lhs, const QVector<State>& rhs);
 
-    QVariantList m_barRows;
-    QVector<Row> m_rows;
-    int m_selectedRow = 0;
-    int m_requestedSkinTime = 0;
-    int m_effectiveSkinTime = 0;
-    QVariant m_timers;
-    QVariant m_activeOptions;
-    QSet<int> m_activeOptionSet;
-    QVector<State> m_baseStates;
-    int m_animationLimit = 0;
-    bool m_fastScrollActive = false;
-    qreal m_fastScrollDx = 0.0;
-    qreal m_fastScrollDy = 0.0;
+    QVariantList currentBarRows;
+    QVector<Row> currentRows;
+    int selectedRowValue = 0;
+    int requestedSkinTime = 0;
+    int effectiveSkinTimeValue = 0;
+    QVariant currentTimers;
+    QVariant currentActiveOptions;
+    QSet<int> activeOptionSetValue;
+    QVector<State> currentBaseStates;
+    int animationLimitValue = 0;
+    bool fastScrollActiveValue = false;
+    qreal fastScrollDxValue = 0.0;
+    qreal fastScrollDyValue = 0.0;
 };
 } // namespace qml::lr2

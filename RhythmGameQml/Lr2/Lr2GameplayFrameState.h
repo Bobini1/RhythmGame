@@ -44,8 +44,8 @@ class Lr2GameplayFrameState : public QObject
     qreal position1() const;
     qreal position2() const;
     qreal positionAtRenderTime(int side) const;
-    qreal speedMultiplier1() const { return m_speedMultiplier1; }
-    qreal speedMultiplier2() const { return m_speedMultiplier2; }
+    qreal speedMultiplier1() const { return speedMultiplier1Value; }
+    qreal speedMultiplier2() const { return speedMultiplier2Value; }
     qreal gaugeValue1() const;
     qreal gaugeValue2() const;
     QString activeGaugeName1() const;
@@ -78,8 +78,7 @@ class Lr2GameplayFrameState : public QObject
     void cacheChartObjects();
     void reconnectGaugeSignals();
     void refreshGaugeStates();
-    static GaugeSnapshot activeGaugeForPlayer(
-      const gameplay::Player* player);
+    static GaugeSnapshot activeGaugeForPlayer(const gameplay::Player* player);
     void setProgressPosition(qreal value);
     void setPosition1(qreal value);
     void setPosition2(qreal value);
@@ -92,23 +91,23 @@ class Lr2GameplayFrameState : public QObject
     void setRhythmTimerSkinTime(int value);
     static bool sameReal(qreal lhs, qreal rhs);
 
-    QPointer<QObject> m_chartObject;
-    QPointer<gameplay::ChartRunner> m_chart;
-    QPointer<gameplay::CourseRunner> m_course;
-    QPointer<gameplay::Player> m_player1;
-    QPointer<gameplay::Player> m_player2;
-    QList<QMetaObject::Connection> m_gaugeConnections;
-    bool m_useDoublePlayLanes = false;
-    int m_lastProgressFrameSkinTime = -1;
-    qreal m_progressPosition = 0.0;
-    qreal m_position1 = 0.0;
-    qreal m_position2 = 0.0;
-    qreal m_speedMultiplier1 = 1.0;
-    qreal m_speedMultiplier2 = 1.0;
-    qreal m_gaugeValue1 = 0.0;
-    qreal m_gaugeValue2 = 0.0;
-    QString m_activeGaugeName1;
-    QString m_activeGaugeName2;
-    int m_rhythmTimerSkinTime = -1;
+    QPointer<QObject> chartObject;
+    QPointer<gameplay::ChartRunner> chartValue;
+    QPointer<gameplay::CourseRunner> course;
+    QPointer<gameplay::Player> player1;
+    QPointer<gameplay::Player> player2;
+    QList<QMetaObject::Connection> gaugeConnections;
+    bool useDoublePlayLanes = false;
+    int lastProgressFrameSkinTime = -1;
+    qreal progressPositionValue = 0.0;
+    qreal position1Value = 0.0;
+    qreal position2Value = 0.0;
+    qreal speedMultiplier1Value = 1.0;
+    qreal speedMultiplier2Value = 1.0;
+    qreal gaugeValue1Value = 0.0;
+    qreal gaugeValue2Value = 0.0;
+    QString activeGaugeName1Value;
+    QString activeGaugeName2Value;
+    int rhythmTimerSkinTimeValue = -1;
 };
 } // namespace qml::lr2

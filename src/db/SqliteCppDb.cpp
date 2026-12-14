@@ -10,6 +10,7 @@
 #include <thread>
 #include <stdexcept>
 #include <spdlog/spdlog.h>
+#include <cstdio>
 
 db::SqliteCppDb::SqliteCppDb(const std::filesystem::path& dbPath,
                              std::chrono::milliseconds busyTimeout,
@@ -72,7 +73,7 @@ db::SqliteCppDb::createStatement(const std::string& query) -> Statement
     return Statement{ SQLite::Statement(db, query), this };
 }
 void
-db::SqliteCppDb::Statement::execute(std::stop_token stopToken)
+db::SqliteCppDb::Statement::execute(const std::stop_token& stopToken)
 {
     StatementExecution execution(&statement, db, stopToken);
     statement.exec();
@@ -85,10 +86,10 @@ db::SqliteCppDb::Statement::reset()
     statement.reset();
     statement.clearBindings();
 }
-db::SqliteCppDb::Statement::Statement(SQLite::Statement statement,
-                                      SqliteCppDb* db)
-  : statement(std::move(statement))
-  , db(db)
+db::SqliteCppDb::Statement::Statement(SQLite::Statement initialStatement,
+                                      SqliteCppDb* dbArg)
+  : statement(std::move(initialStatement))
+  , db(dbArg)
 {
 }
 
@@ -111,17 +112,17 @@ db::SqliteCppDb::ConnectionLock::unlock()
 }
 
 db::SqliteCppDb::StatementExecution::StatementExecution(
-  SQLite::Statement* statement,
+  SQLite::Statement* initialStatement,
   const SqliteCppDb* owner,
-  std::stop_token stopToken)
+  const std::stop_token& initialStopToken)
   : lock(&owner->db)
-  , statement(statement)
+  , statement(initialStatement)
   , database(&owner->db)
-  , stopToken(stopToken)
+  , stopToken(initialStopToken)
 {
     owner->checkTransaction();
     checkCancelled();
-    if (stopToken.stop_possible()) {
+    if (initialStopToken.stop_possible()) {
         // The connection lock confines this handler to the current execution.
         sqlite3_progress_handler(
           database->getHandle(),
@@ -164,17 +165,17 @@ db::SqliteCppDb::StatementExecution::finish()
     finished = true;
 }
 
-db::SqliteCppDb::Transaction::Transaction(SqliteCppDb* owner)
-  : lock(&owner->db)
-  , owner(owner)
-  , database(&owner->db)
-  , nested(owner->transactionDepth != 0)
-  , depth(owner->transactionDepth + 1)
+db::SqliteCppDb::Transaction::Transaction(SqliteCppDb* ownerArg)
+  : lock(&ownerArg->db)
+  , owner(ownerArg)
+  , database(&ownerArg->db)
+  , nested(ownerArg->transactionDepth != 0)
+  , depth(ownerArg->transactionDepth + 1)
 {
-    owner->checkTransaction();
+    ownerArg->checkTransaction();
     if (nested) {
         const auto name =
-          "rhythmgame_" + std::to_string(++owner->nextSavepoint);
+          "rhythmgame_" + std::to_string(++ownerArg->nextSavepoint);
         commitQuery = "RELEASE SAVEPOINT " + name;
         rollbackQuery = "ROLLBACK TO SAVEPOINT " + name;
         database->exec("SAVEPOINT " + name);
@@ -183,7 +184,7 @@ db::SqliteCppDb::Transaction::Transaction(SqliteCppDb* owner)
         rollbackQuery = "ROLLBACK";
         database->exec("BEGIN");
     }
-    ++owner->transactionDepth;
+    ++ownerArg->transactionDepth;
 }
 
 db::SqliteCppDb::Transaction::~Transaction()
@@ -203,7 +204,12 @@ db::SqliteCppDb::Transaction::~Transaction()
         // If a savepoint cannot be restored, abort the enclosing transaction.
         // Its subsequent commit must fail rather than publish partial changes.
         database->tryExec("ROLLBACK");
-        spdlog::error("Failed to roll back database transaction: {}", result);
+        try {
+            spdlog::error("Failed to roll back database transaction: {}",
+                          result);
+        } catch (const std::exception&) {
+            std::fputs("Failed to roll back database transaction\n", stderr);
+        }
     }
 }
 

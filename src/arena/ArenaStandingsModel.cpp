@@ -160,7 +160,7 @@ ArenaStandingsModel::ArenaStandingsModel(QObject* parent)
 auto
 ArenaStandingsModel::rowCount(const QModelIndex& parent) const -> int
 {
-    return parent.isValid() ? 0 : static_cast<int>(m_rows.size());
+    return parent.isValid() ? 0 : static_cast<int>(currentRows.size());
 }
 
 auto
@@ -168,10 +168,10 @@ ArenaStandingsModel::data(const QModelIndex& index, int role) const -> QVariant
 {
     const auto rowIndex = static_cast<qsizetype>(index.row());
     if (!index.isValid() || index.parent().isValid() || index.column() != 0 ||
-        rowIndex < 0 || rowIndex >= m_rows.size()) {
+        rowIndex < 0 || rowIndex >= currentRows.size()) {
         return {};
     }
-    const auto& row = m_rows[rowIndex];
+    const auto& row = currentRows[rowIndex];
     switch (role) {
         case MemberIdRole:
             return row.memberId;
@@ -190,7 +190,7 @@ ArenaStandingsModel::data(const QModelIndex& index, int role) const -> QVariant
         case ExScoreRole:
             return row.exScore;
         case ProgressRole:
-            return row.progressPermille / 1000.0;
+            return static_cast<double>(row.progressPermille) / 1000.0;
         case MaxComboRole:
             return row.maxCombo;
         case BadPoorCountRole:
@@ -210,15 +210,16 @@ ArenaStandingsModel::data(const QModelIndex& index, int role) const -> QVariant
         case GaugeTypeRole:
             return row.gaugeType;
         case GaugeValueRole:
-            return row.gaugeValueMilli / 1000.0;
+            return static_cast<double>(row.gaugeValueMilli) / 1000.0;
         case ClearTypeRole:
             return row.clearType;
         case LobbyWinsAfterRole:
             return row.lobbyWinsAfter;
         case DnfReasonRole:
             return row.dnfReason;
+        default:
+            return {};
     }
-    return {};
 }
 
 auto
@@ -253,13 +254,13 @@ ArenaStandingsModel::roleNames() const -> QHash<int, QByteArray>
 auto
 ArenaStandingsModel::roundId() const -> const QString&
 {
-    return m_roundId;
+    return roundIdValue;
 }
 
 auto
 ArenaStandingsModel::revision() const -> qint64
 {
-    return m_revision;
+    return revisionValue;
 }
 
 auto
@@ -268,10 +269,10 @@ ArenaStandingsModel::replace(const LiveStandingsSnapshot& snapshot,
   -> bool
 {
     if (snapshot.roundId.isEmpty() || snapshot.standingsRevision < 1 ||
-        m_kind == SnapshotKind::Final ||
-        (m_kind == SnapshotKind::Live && m_roundId != snapshot.roundId) ||
-        (m_kind == SnapshotKind::Live &&
-         snapshot.standingsRevision <= m_revision)) {
+        kindValue == SnapshotKind::Final ||
+        (kindValue == SnapshotKind::Live && roundIdValue != snapshot.roundId) ||
+        (kindValue == SnapshotKind::Live &&
+         snapshot.standingsRevision <= revisionValue)) {
         return false;
     }
     auto rows = liveRows(snapshot, identities);
@@ -289,9 +290,9 @@ auto
 ArenaStandingsModel::replaceFinal(const RoundResultSnapshot& snapshot) -> bool
 {
     if (snapshot.roundId.isEmpty() || snapshot.resultRevision < 1 ||
-        (m_kind == SnapshotKind::Live && m_roundId != snapshot.roundId) ||
-        (m_kind == SnapshotKind::Final &&
-         snapshot.resultRevision <= m_revision)) {
+        (kindValue == SnapshotKind::Live && roundIdValue != snapshot.roundId) ||
+        (kindValue == SnapshotKind::Final &&
+         snapshot.resultRevision <= revisionValue)) {
         return false;
     }
     auto rows = finalRows(snapshot);
@@ -308,15 +309,15 @@ ArenaStandingsModel::replaceFinal(const RoundResultSnapshot& snapshot) -> bool
 void
 ArenaStandingsModel::clear()
 {
-    if (m_kind == SnapshotKind::None && m_rows.isEmpty() &&
-        m_roundId.isEmpty() && m_revision == 0) {
+    if (kindValue == SnapshotKind::None && currentRows.isEmpty() &&
+        roundIdValue.isEmpty() && revisionValue == 0) {
         return;
     }
     beginResetModel();
-    m_rows.clear();
-    m_roundId.clear();
-    m_revision = 0;
-    m_kind = SnapshotKind::None;
+    currentRows.clear();
+    roundIdValue.clear();
+    revisionValue = 0;
+    kindValue = SnapshotKind::None;
     endResetModel();
     emit snapshotChanged();
 }
@@ -497,10 +498,10 @@ ArenaStandingsModel::install(QVector<StandingRow> rows,
                              SnapshotKind kind)
 {
     beginResetModel();
-    m_rows = std::move(rows);
-    m_roundId = std::move(roundId);
-    m_revision = revision;
-    m_kind = kind;
+    currentRows = std::move(rows);
+    roundIdValue = std::move(roundId);
+    revisionValue = revision;
+    kindValue = kind;
     endResetModel();
     emit snapshotChanged();
 }

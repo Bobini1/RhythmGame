@@ -22,7 +22,7 @@ class FileQuery : public QObject
     library::SongAssetStore* assetStore;
 
   public:
-    explicit FileQuery(library::SongAssetStore* assetStore = nullptr,
+    explicit FileQuery(library::SongAssetStore* initialAssetStore = nullptr,
                        QObject* parent = nullptr);
     Q_INVOKABLE bool openFolder(const QString& path) const;
     Q_INVOKABLE QString localFileUrl(const QString& path) const;
@@ -30,9 +30,10 @@ class FileQuery : public QObject
      * legacy chart readmes can request CP932 explicitly. */
     Q_INVOKABLE QString readTextFile(const QString& path,
                                      const QString& encoding = "UTF-8") const;
-    /** Returns the direct keys of a local INI section, or an empty map if absent. */
+    /** Returns the direct keys of a local INI section, or an empty map if
+     * absent. */
     Q_INVOKABLE QVariantMap readIniSection(const QString& path,
-                                          const QString& section) const;
+                                           const QString& section) const;
     /**
      * @brief Get a list of all files in a directory EXCLUDING ini files.
      * @param directory The directory to search.

@@ -5,7 +5,10 @@
 #ifndef RHYTHMGAME_SQLITECPPDB_H
 #define RHYTHMGAME_SQLITECPPDB_H
 #include <SQLiteCpp/SQLiteCpp.h>
+#include <QByteArray>
+#include <stdexcept>
 #include <optional>
+#include <utility>
 #include <vector>
 #include <type_traits>
 #include <chrono>
@@ -55,9 +58,9 @@ class SqliteCppDb
         bool finished = false;
 
       public:
-        StatementExecution(SQLite::Statement* statement,
-                           const SqliteCppDb* database,
-                           std::stop_token stopToken);
+        StatementExecution(SQLite::Statement* initialStatement,
+                           const SqliteCppDb* owner,
+                           const std::stop_token& initialStopToken);
         ~StatementExecution();
         void checkCancelled() const;
         void finish();
@@ -74,8 +77,9 @@ class SqliteCppDb
      * @brief Isolates a transaction from other users of this connection.
      * @details Nested transactions use savepoints. Uncommitted changes are
      * rolled back on destruction. Keep transactions on their creating thread
-     * and do not wait for other threads or dispatch callbacks while holding one.
-     * The database must outlive the transaction. Finish nested scopes inside out.
+     * and do not wait for other threads or dispatch callbacks while holding
+     * one. The database must outlive the transaction. Finish nested scopes
+     * inside out.
      */
     class Transaction
     {
@@ -89,7 +93,7 @@ class SqliteCppDb
         bool committed = false;
 
       public:
-        explicit Transaction(SqliteCppDb* database);
+        explicit Transaction(SqliteCppDb* ownerArg);
         ~Transaction();
         void commit();
     };
@@ -99,10 +103,11 @@ class SqliteCppDb
     /**
      * @brief Wrapper for SQLiteCpp::Statement.
      * @note A statement must not be used by multiple threads simultaneously.
-     * @details Execution accepts an optional stop token. Cancellation is checked
-     * after acquiring the connection and during SQL execution and row copying.
-     * It throws SQLite::Exception with SQLITE_INTERRUPT without interrupting
-     * other statements. Interrupted writes may roll back their transaction.
+     * @details Execution accepts an optional stop token. Cancellation is
+     * checked after acquiring the connection and during SQL execution and row
+     * copying. It throws SQLite::Exception with SQLITE_INTERRUPT without
+     * interrupting other statements. Interrupted writes may roll back their
+     * transaction.
      */
     class Statement
     {
@@ -110,7 +115,7 @@ class SqliteCppDb
         SqliteCppDb* db;
 
       public:
-        Statement(SQLite::Statement statement, SqliteCppDb* db);
+        Statement(SQLite::Statement initialStatement, SqliteCppDb* dbArg);
         template<typename... T>
         auto bind(int index, T&&... values) -> void
         {
@@ -123,21 +128,30 @@ class SqliteCppDb
             const ConnectionLock lock(&db->db);
             statement.bind(name, std::forward<T>(values)...);
         }
+        template<typename Key>
+        void bindBlob(const Key& key, const QByteArray& bytes)
+        {
+            if (!std::in_range<int>(bytes.size())) {
+                throw std::length_error(
+                  "SQLite blob exceeds the binding size limit");
+            }
+            bind(key, bytes.constData(), static_cast<int>(bytes.size()));
+        }
         void reset();
 
-        void execute(std::stop_token stopToken = {});
+        void execute(const std::stop_token& stopToken = {});
 
         /**
          * @brief Executes a query that returns a single row.
          * @return An optional holding the result of the query. It will be empty
-         * if the query didn't return anything. The cursor is reset after copying
-         * the row, including on failure. Bindings are retained. Too few columns
-         * for the requested result type cause an exception.
+         * if the query didn't return anything. The cursor is reset after
+         * copying the row, including on failure. Bindings are retained. Too few
+         * columns for the requested result type cause an exception.
          * @tparam Ret The type that the result will be stored in can be a tuple
          * or an aggregate. Must be default constructible.
          */
         template<std::default_initializable Ret>
-        [[nodiscard]] auto executeAndGet(std::stop_token stopToken = {})
+        [[nodiscard]] auto executeAndGet(const std::stop_token& stopToken = {})
           -> std::optional<Ret>
         {
             StatementExecution execution(&statement, db, stopToken);
@@ -158,8 +172,8 @@ class SqliteCppDb
          * or an aggregate. Must be default constructible.
          */
         template<std::default_initializable Ret>
-        [[nodiscard]] auto executeAndGetAll(std::stop_token stopToken = {})
-          -> std::vector<Ret>
+        [[nodiscard]] auto executeAndGetAll(
+          const std::stop_token& stopToken = {}) -> std::vector<Ret>
         {
             StatementExecution execution(&statement, db, stopToken);
             std::vector<Ret> result;
@@ -187,23 +201,26 @@ class SqliteCppDb
         }
 
         template<std::default_initializable Ret>
-        void writeRow(SQLite::Statement& statement, Ret& ret) const
+        void writeRow(SQLite::Statement& newStatement, Ret& ret) const
         {
             int index = 0;
-            writeRow(statement, ret, index);
+            writeRow(newStatement, ret, index);
         }
 
         template<std::default_initializable Ret>
         void writeRow(SQLite::Statement& stmt, Ret& ret, int& index) const
         {
-            if constexpr (std::convertible_to<SQLite::Column, Ret> || std::is_same_v<Ret, std::string>) {
+            if constexpr (std::convertible_to<SQLite::Column, Ret> ||
+                          std::is_same_v<Ret, std::string>) {
                 ret = getElem<std::remove_cvref_t<Ret>>(stmt, index++);
             } else {
                 constexpr size_t tupleSize = support::tupleSizeV<Ret>;
                 constexpr auto indices =
-                  std::make_integer_sequence<int, static_cast<int>(tupleSize)>();
-                [this, &stmt, &ret, &index]<int... N>(std::integer_sequence<int, N...>) {
-                    (writeRow(stmt, support::get<N>(ret), index), ...);
+                  std::make_integer_sequence<int,
+                                             static_cast<int>(tupleSize)>();
+                [this, &stmt, &ret, &index]<int... N>(
+                  std::integer_sequence<int, N...>) {
+                    (this->writeRow(stmt, support::get<N>(ret), index), ...);
                 }(indices);
             }
         }
@@ -214,8 +231,10 @@ class SqliteCppDb
      * @param dbPath Path to the database file.
      * The database file will be created if it does not exist.
      * @param busyTimeout How long to wait for locks held by other connections.
-     * Shared-connection transactions are serialized independently of this timeout.
-     * @param durability Full synchronizes each WAL commit for persistent user data.
+     * Shared-connection transactions are serialized independently of this
+     * timeout.
+     * @param durability Full synchronizes each WAL commit for persistent user
+     * data.
      */
     explicit SqliteCppDb(
       const std::filesystem::path& dbPath,

@@ -51,7 +51,7 @@ class ScoreSyncOperation : public QObject
     explicit ScoreSyncOperation(QObject* parent = nullptr);
     ~ScoreSyncOperation() override;
     static constexpr int concurrency = 4;
-    void start(QStringList guids, std::function<void(const QString&)> dispatch);
+    void start(QStringList guids, std::function<void(const QString&)> callback);
     void ownReply(QNetworkReply* reply);
     Q_INVOKABLE void cancel();
 
@@ -64,7 +64,7 @@ class ScoreSyncOperation : public QObject
 
     /// Sets the total number of items and emits progressChanged().
     /// A zero total finishes the operation.
-    void setTotal(int total);
+    void setTotal(int newTotal);
 
     /// Marks the operation finished when value is true.
     /// Emits finishedChanged() once.

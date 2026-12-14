@@ -77,16 +77,16 @@ class BmsScore final : public QObject
     SubmissionState submissionState{ SubmissionState::NotSubmitted };
 
   public:
-    explicit BmsScore(std::unique_ptr<BmsResult> result,
-                      std::unique_ptr<BmsReplayData> replayData,
-                      std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+    explicit BmsScore(std::unique_ptr<BmsResult> resultArg,
+                      std::unique_ptr<BmsReplayData> initialReplayData,
+                      std::unique_ptr<BmsGaugeHistory> initialGaugeHistory,
                       QObject* parent = nullptr);
-    BmsScore(std::unique_ptr<BmsResult> result,
-             std::unique_ptr<BmsReplayData> replayData,
-             std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+    BmsScore(std::unique_ptr<BmsResult> resultArg,
+             std::unique_ptr<BmsReplayData> initialReplayData,
+             std::unique_ptr<BmsGaugeHistory> initialGaugeHistory,
              QObject* parent,
-             Source source,
-             LongNoteMode longNoteMode);
+             Source sourceArg,
+             LongNoteMode initialLongNoteMode);
 
     /**
      * @brief Construct an incomplete score from imported aggregate

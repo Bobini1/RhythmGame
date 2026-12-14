@@ -41,7 +41,8 @@ fallbackAdvance(int lineHeight) -> qreal
 }
 
 auto
-validGlyph(const themes::lr2::Lr2FontDict& dict, const themes::lr2::Lr2FontGlyph& glyph) -> bool
+validGlyph(const themes::lr2::Lr2FontDict& dict,
+           const themes::lr2::Lr2FontGlyph& glyph) -> bool
 {
     return glyph.imgIdx >= 0 && glyph.imgIdx < dict.textures.size() &&
            !dict.textures[glyph.imgIdx].isNull() && glyph.rect.width() > 0 &&
@@ -50,7 +51,8 @@ validGlyph(const themes::lr2::Lr2FontDict& dict, const themes::lr2::Lr2FontGlyph
 }
 
 auto
-glyphAdvance(const themes::lr2::Lr2FontDict& dict, const themes::lr2::Lr2FontGlyph& glyph) -> qreal
+glyphAdvance(const themes::lr2::Lr2FontDict& dict,
+             const themes::lr2::Lr2FontGlyph& glyph) -> qreal
 {
     return glyph.rect.width() > 0 ? glyph.rect.width()
                                   : fallbackAdvance(dict.height);
@@ -72,7 +74,7 @@ composeTextImage(const QString& fontPath, const QString& text)
   -> Lr2RenderedFontText
 {
     const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
-    if (!dict || dict->height <= 0 || text.isEmpty()) {
+    if ((dict == nullptr) || dict->height <= 0 || text.isEmpty()) {
         return {};
     }
 
@@ -140,7 +142,8 @@ composeScaledTextImage(const QString& fontPath,
                        const bool smooth) -> QImage
 {
     const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
-    if (!dict || dict->height <= 0 || text.isEmpty() || targetSize.isEmpty()) {
+    if ((dict == nullptr) || dict->height <= 0 || text.isEmpty() ||
+        targetSize.isEmpty()) {
         return {};
     }
 
@@ -236,7 +239,7 @@ Lr2FontImageProvider::requestImage(const QString& id,
 {
     const auto [path, query] = splitProviderId(id);
     const auto image = textImage(path, providerQueryValue(query, "text"));
-    if (size) {
+    if (size != nullptr) {
         *size = image.size();
     }
     return image;

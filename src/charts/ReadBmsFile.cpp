@@ -2,6 +2,7 @@
 // Created by bobini on 07.07.2022.
 //
 
+#include <cstdint>
 #include <charconv>
 #include <limits>
 #include <utility>
@@ -44,7 +45,9 @@ convertToUtf8(const char* encoding,
     }
 
     iconv_t cd = iconv_open(targetEncoding, encoding);
-    if (cd == (iconv_t)-1) {
+    // iconv_open specifies (iconv_t)-1 as its error sentinel.
+    // NOLINTNEXTLINE(performance-no-int-to-ptr)
+    if (cd == reinterpret_cast<iconv_t>(static_cast<std::intptr_t>(-1))) {
         return std::nullopt;
     }
 
@@ -64,8 +67,8 @@ convertToUtf8(const char* encoding,
     }
 
     *dstPtr = '\0';
-    const auto result_size = dstSize - dstLeft;
-    const auto size = trimR({ dstBuf.data(), result_size });
+    const auto resultSize = dstSize - dstLeft;
+    const auto size = trimR({ dstBuf.data(), resultSize });
 
     return std::string(dstBuf.data(), size);
 }
@@ -109,13 +112,13 @@ uint16_t
 base62CharToValue(char c)
 {
     if (c >= '0' && c <= '9') {
-        return c - '0';
+        return static_cast<uint16_t>(c - '0');
     }
     if (c >= 'A' && c <= 'Z') {
-        return c - 'A' + 10;
+        return static_cast<uint16_t>(c - 'A' + 10);
     }
     if (c >= 'a' && c <= 'z') {
-        return c - 'a' + 36;
+        return static_cast<uint16_t>(c - 'a' + 36);
     }
     return uint16_t{ 0 };
 }
@@ -166,7 +169,7 @@ struct FloatingPoint
 
     static constexpr auto value =
       lexy::as_string<std::string> |
-      lexy::callback<double>([](std::string&& str) {
+      lexy::callback<double>([](const std::string& str) {
           auto val = ParsedBmsChart::Measure::defaultMeter;
           auto err =
             std::from_chars(str.c_str(), str.c_str() + str.size(), val);
@@ -211,6 +214,8 @@ struct MeasureBasedTag
       lexy::construct<std::tuple<int64_t, int, std::vector<uint16_t>>>;
 };
 
+// T and D are type names, including in the conversion operators.
+// NOLINTBEGIN(bugprone-macro-parentheses)
 #define RG_STRONG_TYPEDEF(T, D)                                                \
     struct D                                                                   \
     {                                                                          \
@@ -275,6 +280,7 @@ struct MeasureBasedTag
         }                                                                      \
     };
 
+// NOLINTEND(bugprone-macro-parentheses)
 RG_STRONG_TYPEDEF(std::string, Title)
 RG_STRONG_TYPEDEF(std::string, Artist)
 RG_STRONG_TYPEDEF(std::string, Subtitle)
@@ -292,21 +298,21 @@ struct Rank
 RG_STRONG_TYPEDEF(double, Bpm)
 RG_STRONG_TYPEDEF(int, PlayLevel)
 RG_STRONG_TYPEDEF(int, Difficulty)
-using wav_t = std::pair<uint16_t, std::string>;
-RG_STRONG_TYPEDEF(wav_t, Wav)
-using bmp_t = std::pair<uint16_t, std::string>;
-RG_STRONG_TYPEDEF(bmp_t, Bmp)
-using lnobj_t = uint16_t;
-RG_STRONG_TYPEDEF(lnobj_t, LnObj)
+using WavData = std::pair<uint16_t, std::string>;
+RG_STRONG_TYPEDEF(WavData, Wav)
+using BmpData = std::pair<uint16_t, std::string>;
+RG_STRONG_TYPEDEF(BmpData, Bmp)
+using LnObjId = uint16_t;
+RG_STRONG_TYPEDEF(LnObjId, LnObj)
 RG_STRONG_TYPEDEF(int, LnType)
-using pair_t = std::pair<uint16_t, double>;
-RG_STRONG_TYPEDEF(pair_t, ExBpm)
-using stop_t = std::pair<uint16_t, double>;
-RG_STRONG_TYPEDEF(stop_t, Stop)
-RG_STRONG_TYPEDEF(stop_t, Scroll)
-RG_STRONG_TYPEDEF(stop_t, Speed)
-using meter_t = std::pair<int64_t, double>;
-RG_STRONG_TYPEDEF(meter_t, Meter)
+using IdValue = std::pair<uint16_t, double>;
+RG_STRONG_TYPEDEF(IdValue, ExBpm)
+using StopData = std::pair<uint16_t, double>;
+RG_STRONG_TYPEDEF(StopData, Stop)
+RG_STRONG_TYPEDEF(StopData, Scroll)
+RG_STRONG_TYPEDEF(StopData, Speed)
+using MeterData = std::pair<int64_t, double>;
+RG_STRONG_TYPEDEF(MeterData, Meter)
 RG_STRONG_TYPEDEF(int, Base)
 
 struct TitleTag
@@ -424,13 +430,14 @@ parseRank(std::string_view value, bool extended) -> Rank
     const auto* end = value.data() + value.size();
     auto result = Rank{};
     int number{};
-    const auto* begin = value.data() + value.starts_with('+');
+    const auto* begin = value.data() + static_cast<int>(value.starts_with('+'));
     const auto parsed = std::from_chars(begin, end, number);
     const auto integer = parsed.ec == std::errc{} && parsed.ptr == end;
 
     if (extended) {
         double beat{};
-        if (std::from_chars(value.data(), end, beat).ec == std::errc{} &&
+        if (std::from_chars(value.data(), value.data() + value.size(), beat)
+                .ec == std::errc{} &&
             beat >= std::numeric_limits<int>::min() &&
             beat <= std::numeric_limits<int>::max()) {
             result.beat = static_cast<int>(beat);
@@ -519,7 +526,7 @@ struct WavTag
         return wavTag >> (dsl::p<Identifier> + dsl::p<TextTag>);
     }();
     static constexpr auto value =
-      lexy::callback<Wav>([](uint16_t&& identifier, std::string&& filename) {
+      lexy::callback<Wav>([](uint16_t identifier, std::string&& filename) {
           return Wav{ { identifier, std::move(filename) } };
       });
 };
@@ -531,7 +538,7 @@ struct BmpTag
         return bmpTag >> (dsl::p<Identifier> + dsl::p<TextTag>);
     }();
     static constexpr auto value =
-      lexy::callback<Bmp>([](uint16_t&& identifier, std::string&& filename) {
+      lexy::callback<Bmp>([](uint16_t identifier, std::string&& filename) {
           return Bmp{ { identifier, std::move(filename) } };
       });
 };
@@ -543,7 +550,7 @@ struct LnObjTag
         return lnObjTag >> dsl::p<Identifier>;
     }();
     static constexpr auto value = lexy::callback<LnObj>(
-      [](uint16_t&& identifier) { return LnObj{ { identifier } }; });
+      [](uint16_t identifier) { return LnObj{ identifier }; });
 };
 
 struct LnTypeTag
@@ -675,11 +682,11 @@ struct TagsSink
         {
             state.backBmp = static_cast<std::string&&>(std::move(backBmp));
         }
-        auto operator()(Total&& total) -> void
+        auto operator()(Total total) -> void
         {
             state.total = static_cast<double>(total);
         }
-        auto operator()(Rank&& rank) -> void
+        auto operator()(Rank rank) -> void
         {
             if (rank.beat) {
                 state.rank = *rank.beat;
@@ -688,49 +695,49 @@ struct TagsSink
                 state.pmsRank = rank.popn;
             }
         }
-        auto operator()(Base&& base) -> void
+        auto operator()(Base base) -> void
         {
             state.base = static_cast<int>(base);
         }
-        auto operator()(Bpm&& bpm) -> void
+        auto operator()(Bpm bpm) -> void
         {
             state.bpm = static_cast<double>(bpm);
         }
-        auto operator()(PlayLevel&& playLevel) -> void
+        auto operator()(PlayLevel playLevel) -> void
         {
             state.playLevel = static_cast<int>(playLevel);
         }
-        auto operator()(Difficulty&& difficulty) -> void
+        auto operator()(Difficulty difficulty) -> void
         {
             state.difficulty = static_cast<int>(difficulty);
         }
-        auto operator()(LnObj&& lnObj) -> void
+        auto operator()(LnObj lnObj) -> void
         {
-            state.lnObj = std::move(static_cast<uint16_t&>(lnObj));
+            state.lnObj = static_cast<uint16_t&>(lnObj);
         }
-        auto operator()(LnType&& lnType) -> void
+        auto operator()(LnType lnType) -> void
         {
             state.lnType = static_cast<int>(lnType);
         }
-        auto operator()(ExBpm&& bpm) -> void
+        auto operator()(ExBpm bpm) -> void
         {
             auto& [identifier, value] =
               static_cast<std::pair<uint16_t, double>&>(bpm);
             state.exBpms.emplace_back(identifier, value);
         }
-        auto operator()(Stop&& stop) -> void
+        auto operator()(Stop stop) -> void
         {
             auto& [identifier, value] =
               static_cast<std::pair<uint16_t, double>&>(stop);
             state.stops.emplace_back(identifier, value);
         }
-        auto operator()(Scroll&& scroll) -> void
+        auto operator()(Scroll scroll) -> void
         {
             auto& [identifier, value] =
               static_cast<std::pair<uint16_t, double>&>(scroll);
             state.scrolls.emplace_back(identifier, value);
         }
-        auto operator()(Speed&& speed) -> void
+        auto operator()(Speed speed) -> void
         {
             auto& [identifier, value] =
               static_cast<std::pair<uint16_t, double>&>(speed);
@@ -742,25 +749,25 @@ struct TagsSink
             ParsedBmsChart::mergeTags(state, std::move(randomBlock));
         }
 
-        auto operator()(Meter&& meter) -> void
+        auto operator()(Meter meter) -> void
         {
             auto [measure, value] =
               static_cast<std::pair<int64_t, double>>(meter);
             state.measures[measure].meter = value;
         }
 
-        auto operator()(Wav&& wav) -> void
+        auto operator()(Wav wav) -> void
         {
             auto& [identifier, filename] =
               static_cast<std::pair<uint16_t, std::string>&>(wav);
-            state.wavs.emplace_back(identifier, filename);
+            state.wavs.emplace_back(identifier, std::move(filename));
         }
 
-        auto operator()(Bmp&& bmp) -> void
+        auto operator()(Bmp bmp) -> void
         {
             auto& [identifier, filename] =
               static_cast<std::pair<uint16_t, std::string>&>(bmp);
-            state.bmps.emplace_back(identifier, filename);
+            state.bmps.emplace_back(identifier, std::move(filename));
         }
 
         auto operator()(
@@ -802,11 +809,11 @@ struct TagsSink
 
             auto addNotes = [](auto& noteArray,
                                unsigned column,
-                               std::vector<uint16_t> identifiers) {
+                               std::vector<uint16_t> newIdentifiers) {
                 if (column < 1 || column > noteArray.size()) [[unlikely]] {
                     return;
                 }
-                noteArray[column - 1].push_back(std::move(identifiers));
+                noteArray[column - 1].push_back(std::move(newIdentifiers));
             };
 
             switch (channelCategory) {
@@ -818,7 +825,8 @@ struct TagsSink
                             break;
                         case Bpm:
                             std::ranges::for_each(identifiers, [](auto& id) {
-                                id = base62ToBase16(id);
+                                id = static_cast<unsigned short>(
+                                  base62ToBase16(id));
                             });
                             state.measures[measure].bpmChanges.push_back(
                               std::move(identifiers));
@@ -903,6 +911,7 @@ struct TagsSink
                           std::move(identifiers));
                         break;
                     }
+                    [[fallthrough]];
                 default:
                     spdlog::debug("Unknown channel: {:02d}", channel);
                     break;
@@ -987,11 +996,11 @@ struct RandomSink
         auto finish() && -> return_type { return std::move(state); }
         auto operator()(IfData&& ifBlock) -> void
         {
-            state.push_back(std::move(ifBlock));
+            state.emplace_back(std::move(ifBlock));
         }
         auto operator()(ParsedBmsChart::Tags&& orphanTags) -> void
         {
-            state.push_back(std::move(orphanTags));
+            state.emplace_back(std::move(orphanTags));
         }
     };
     [[nodiscard]] auto sink() const -> RandomSinkCallback
@@ -1050,7 +1059,8 @@ struct RandomBlock
 
 struct ReportError
 {
-    using return_type = void;
+    // lexy requires the return_type alias.
+    using return_type = void; // NOLINT(readability-identifier-naming)
     template<typename... Args>
     void operator()(Args&&...) const
     {
@@ -1073,7 +1083,7 @@ getEncodingFromBom(std::string_view chart) -> const char*
         chart.remove_prefix(2); // remove UTF-16 BE BOM
         return "UTF-16BE";
     }
-    if (chart.size() >= 1 && chart[0] == '\xEF') {
+    if (!chart.empty() && chart[0] == '\xEF') {
         // UTF-8 BOM is optional, so we don't throw an error here
         return "UTF-8";
     }
@@ -1104,7 +1114,8 @@ readBmsChart(
     }
     auto result = lexy::parse<MainTags>(
       lexy::string_input<lexy::utf8_char_encoding>(chart),
-      ParseState{ randomGenerator, encoding && encoding == "UTF-8"s },
+      ParseState{ randomGenerator,
+                  (encoding != nullptr) && encoding == "UTF-8"s },
       ReportError{});
     return ParsedBmsChart{ std::move(result).value() };
 }

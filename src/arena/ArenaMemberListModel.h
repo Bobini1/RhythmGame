@@ -49,9 +49,9 @@ class ArenaMemberListModel : public QAbstractListModel
     void countChanged();
 
   private:
-    QVector<Member> m_members{};
-    std::optional<QString> m_ownerMemberId{ std::nullopt };
-    QString m_selfMemberId{};
+    QVector<Member> currentMembers{};
+    std::optional<QString> ownerMemberIdValue{ std::nullopt };
+    QString selfMemberIdValue{};
 };
 
 } // namespace arena

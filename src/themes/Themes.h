@@ -21,7 +21,7 @@ class Themes final : public QObject
   public:
     auto getAvailableThemeFamilies() const -> const QVariantMap&;
 
-    explicit Themes(QMap<QString, ThemeFamily> themes);
+    explicit Themes(QMap<QString, ThemeFamily> initialThemes);
 };
 
 } // namespace themes

@@ -132,13 +132,11 @@ fontFileMatchesConstraints(const std::filesystem::path& path,
         return false;
     }
     const auto families = QFontDatabase::applicationFontFamilies(fontId);
-    const auto matches =
-      std::any_of(families.begin(),
-                  families.end(),
-                  [fixedPitchOnly, tabularDigitsOnly](const QString& family) {
-                      return fontFamilyMatchesConstraints(
-                        family, fixedPitchOnly, tabularDigitsOnly);
-                  });
+    const auto matches = std::ranges::any_of(
+      families, [fixedPitchOnly, tabularDigitsOnly](const QString& family) {
+          return fontFamilyMatchesConstraints(
+            family, fixedPitchOnly, tabularDigitsOnly);
+      });
     QFontDatabase::removeApplicationFont(fontId);
     return matches;
 }
@@ -171,16 +169,16 @@ getSystemFontFamilies(const bool fixedPitchOnly, const bool tabularDigitsOnly)
 {
     auto families = QFontDatabase::families();
     families.erase(
-      std::remove_if(
-        families.begin(),
-        families.end(),
+      std::ranges::remove_if(
+        families,
         [fixedPitchOnly, tabularDigitsOnly](const QString& family) {
             if (QFontDatabase::isPrivateFamily(family)) {
                 return true;
             }
             return !fontFamilyMatchesConstraints(
               family, fixedPitchOnly, tabularDigitsOnly);
-        }),
+        })
+        .begin(),
       families.end());
     return families;
 }
@@ -189,7 +187,7 @@ auto
 getDefaultSystemFontFamily(const bool fixedPitchOnly,
                            const bool tabularDigitsOnly) -> QString
 {
-    const auto defaultFamily =
+    auto defaultFamily =
       QFontDatabase::systemFont(QFontDatabase::GeneralFont).family();
     if (!defaultFamily.isEmpty() &&
         fontFamilyMatchesConstraints(
@@ -212,9 +210,9 @@ decodeTextFile(const QByteArray& data, const QString& encoding) -> QString
         return data.size() >= prefix.size() &&
                QByteArrayView(data.constData(), prefix.size()) == prefix;
     };
-    const auto decode = [](QStringConverter::Encoding encoding,
+    const auto decode = [](QStringConverter::Encoding newEncoding,
                            QByteArrayView bytes) -> QString {
-        QStringDecoder decoder(encoding);
+        QStringDecoder decoder(newEncoding);
         return decoder.decode(bytes);
     };
 
@@ -245,13 +243,13 @@ decodeTextFile(const QByteArray& data, const QString& encoding) -> QString
     }
     // LR2-era text files commonly omit a BOM and use Japanese Windows CP932.
     // Do not auto-detect UTF-8 for these files; ASCII survives unchanged.
-    for (const auto* encoding : { "CP932",
-                                  "windows-31j",
-                                  "Shift-JIS",
-                                  "Shift_JIS",
-                                  "SJIS",
-                                  "MS_Kanji" }) {
-        QStringDecoder decoder(encoding);
+    for (const auto* localEncoding : { "CP932",
+                                       "windows-31j",
+                                       "Shift-JIS",
+                                       "Shift_JIS",
+                                       "SJIS",
+                                       "MS_Kanji" }) {
+        QStringDecoder decoder(localEncoding);
         if (!decoder.isValid()) {
             continue;
         }
@@ -262,10 +260,12 @@ decodeTextFile(const QByteArray& data, const QString& encoding) -> QString
     }
 
     const auto invalidIconv =
+      // iconv_open specifies (iconv_t)-1 as its error sentinel.
+      // NOLINTNEXTLINE(performance-no-int-to-ptr)
       reinterpret_cast<iconv_t>(static_cast<std::intptr_t>(-1));
-    for (const auto* encoding :
+    for (const auto* localEncoding :
          { "CP932", "Windows-31J", "SHIFT_JIS", "Shift-JIS" }) {
-        iconv_t cd = iconv_open("UTF-8", encoding);
+        iconv_t cd = iconv_open("UTF-8", localEncoding);
         if (cd == invalidIconv) {
             continue;
         }
@@ -300,9 +300,10 @@ localPathFromUserPath(const QString& path) -> QString
 } // namespace
 
 namespace platform {
-FileQuery::FileQuery(library::SongAssetStore* assetStore, QObject* parent)
+FileQuery::FileQuery(library::SongAssetStore* initialAssetStore,
+                     QObject* parent)
   : QObject(parent)
-  , assetStore(assetStore)
+  , assetStore(initialAssetStore)
 {
 }
 
@@ -328,7 +329,7 @@ auto
 FileQuery::readTextFile(const QString& path, const QString& encoding) const
   -> QString
 {
-    if (assetStore) {
+    if (assetStore != nullptr) {
         try {
             auto virtualPath = support::qStringToPath(path);
             if (library::SongAssetStore::isAudioUrl(path) ||
@@ -360,8 +361,9 @@ FileQuery::readIniSection(const QString& path, const QString& section) const
     QSettings settings(localPathFromUserPath(path), QSettings::IniFormat);
     settings.beginGroup(section);
     QVariantMap values;
-    for (const auto& key : settings.childKeys())
+    for (const auto& key : settings.childKeys()) {
         values.insert(key, settings.value(key));
+    }
     return values;
 }
 

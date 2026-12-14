@@ -16,7 +16,7 @@ class Exception : public std::exception
     std::string message;
 
   public:
-    explicit Exception(std::string message);
+    explicit Exception(std::string initialMessage);
 
     auto what() const noexcept -> const char* override;
 };

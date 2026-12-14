@@ -20,8 +20,8 @@ class TgaHandler : public QImageIOHandler
     static bool canRead(QIODevice* device);
 
   private:
-    QRect m_clipRect;
-    QRect m_scaledClipRect;
+    QRect clipRect;
+    QRect scaledClipRect;
 };
 
 #endif

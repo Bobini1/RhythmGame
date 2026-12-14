@@ -297,6 +297,18 @@ qt_add_qml_module(RhythmGame_lr2_qml
         ${LR2_SKIN_QML_FILES}
 )
 
+if(MSVC)
+    # Qt 6.11 qmlcachegen omits the template disambiguator on dependent calls
+    # and instantiates QJSEngine::fromPrimitiveValue with unreachable fallbacks.
+    foreach(qml_target IN ITEMS RhythmGame_qml RhythmGame_lr2_qml)
+        get_target_property(cache_sources ${qml_target} SOURCES)
+        list(FILTER cache_sources INCLUDE REGEX "/qmlcache/.*_qml[.]cpp$")
+        if(cache_sources)
+            set_property(SOURCE ${cache_sources} APPEND PROPERTY COMPILE_OPTIONS /wd4864 /wd4702)
+        endif()
+    endforeach()
+endif()
+
 qt6_add_shaders(RhythmGame_lr2_qml "lr2_shaders"
         BATCHABLE
         PREFIX

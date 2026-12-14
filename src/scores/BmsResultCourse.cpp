@@ -49,7 +49,7 @@ scores::BmsResultCourse::save(db::SqliteCppDb& db) const
     statement.bind(2, identifier.toStdString());
     QStringList scoreGuids;
     for (const auto* result : results) {
-        scoreGuids.append(result ? result->getGuid() : QString{});
+        scoreGuids.append((result != nullptr) ? result->getGuid() : QString{});
     }
     statement.bind(3, scoreGuids.join(' ').toStdString());
     statement.bind(4, clearType.toStdString());
@@ -59,30 +59,33 @@ scores::BmsResultCourse::save(db::SqliteCppDb& db) const
     statement.bind(8, static_cast<int64_t>(gameVersion));
     statement.execute();
 }
-scores::BmsResultCourse::BmsResultCourse(QString guid,
-                                         QString identifier,
-                                         const QList<BmsResult*>& results,
-                                         QString clearType,
-                                         int maxCombo,
-                                         QStringList constraints,
-                                         uint64_t gameVersion,
-                                         QObject* parent)
+scores::BmsResultCourse::BmsResultCourse(
+  QString initialGuid,
+  QString initialIdentifier,
+  const QList<BmsResult*>& initialResults,
+  QString initialClearType,
+  int initialMaxCombo,
+  QStringList initialConstraints,
+  uint64_t initialGameVersion,
+  QObject* parent)
   : QObject(parent)
-  , identifier(std::move(identifier))
-  , clearType(std::move(clearType))
-  , guid(std::move(guid))
-  , maxCombo(maxCombo)
-  , constraints(std::move(constraints))
-  , gameVersion(gameVersion)
+  , identifier(std::move(initialIdentifier))
+  , clearType(std::move(initialClearType))
+  , guid(std::move(initialGuid))
+  , maxCombo(initialMaxCombo)
+  , constraints(std::move(initialConstraints))
+  , gameVersion(initialGameVersion)
 {
-    for (auto* result : results) {
-        auto copy = result ? result->clone() : nullptr;
-        if (copy)
+    for (auto* result : initialResults) {
+        auto copy = (result != nullptr) ? result->clone() : nullptr;
+        if (copy) {
             copy->setParent(this);
+        }
         this->results.append(copy.release());
     }
-    if (!results.isEmpty() && results.last())
-        unixTimestamp = results.last()->getUnixTimestamp();
+    if (!initialResults.isEmpty() && (initialResults.last() != nullptr)) {
+        unixTimestamp = initialResults.last()->getUnixTimestamp();
+    }
 }
 
 namespace {
@@ -91,27 +94,28 @@ stageResults(const QList<scores::BmsScore*>& scores)
   -> QList<scores::BmsResult*>
 {
     QList<scores::BmsResult*> results;
-    for (auto* score : scores)
-        results.append(score ? score->getResult() : nullptr);
+    for (auto* score : scores) {
+        results.append((score != nullptr) ? score->getResult() : nullptr);
+    }
     return results;
 }
 }
 
-scores::BmsResultCourse::BmsResultCourse(QString guid,
-                                         QString identifier,
-                                         QList<BmsScore*> scores,
-                                         QString clearType,
-                                         int maxCombo,
-                                         QStringList constraints,
-                                         uint64_t gameVersion,
+scores::BmsResultCourse::BmsResultCourse(QString initialGuid,
+                                         QString initialIdentifier,
+                                         const QList<BmsScore*>& scores,
+                                         QString initialClearType,
+                                         int initialMaxCombo,
+                                         QStringList initialConstraints,
+                                         uint64_t initialGameVersion,
                                          QObject* parent)
-  : BmsResultCourse(std::move(guid),
-                    std::move(identifier),
+  : BmsResultCourse(std::move(initialGuid),
+                    std::move(initialIdentifier),
                     stageResults(scores),
-                    std::move(clearType),
-                    maxCombo,
-                    std::move(constraints),
-                    gameVersion,
+                    std::move(initialClearType),
+                    initialMaxCombo,
+                    std::move(initialConstraints),
+                    initialGameVersion,
                     parent)
 {
 }
@@ -133,12 +137,12 @@ scores::BmsResultCourse::updateFrom(const BmsResultCourse& other)
     fields(*this) = fields(other);
     QList<BmsResult*> stages;
     for (auto* stage : other.results) {
-        if (!stage) {
+        if (stage == nullptr) {
             stages.append(nullptr);
             continue;
         }
         auto* existing = results.value(stages.size());
-        if (existing && existing->getGuid() == stage->getGuid()) {
+        if ((existing != nullptr) && existing->getGuid() == stage->getGuid()) {
             updated = existing->updateFrom(*stage) || updated;
         } else {
             auto copy = stage->clone();
@@ -149,8 +153,9 @@ scores::BmsResultCourse::updateFrom(const BmsResultCourse& other)
     }
     updated = stages != results || updated;
     results = std::move(stages);
-    if (updated)
+    if (updated) {
         emit changed();
+    }
     return updated;
 }
 
@@ -265,10 +270,12 @@ scores::BmsResultCourse::getMaxCombo() const -> int
 auto
 scores::BmsResultCourse::getJudgementCounts() const -> QList<int>
 {
-    QList<int> counts(magic_enum::enum_count<gameplay::Judgement>(), 0);
+    QList<int> counts(
+      static_cast<qsizetype>(magic_enum::enum_count<gameplay::Judgement>()), 0);
     for (const auto* result : results) {
-        if (!result)
+        if (result == nullptr) {
             continue;
+        }
         const auto& scoreCounts = result->getJudgementCounts();
         for (int i = 0; i < counts.size(); ++i) {
             counts[i] += scoreCounts[i];
@@ -295,8 +302,9 @@ scores::BmsResultCourse::getRandomSequence() -> QList<qint64>
 {
     auto seq = QList<qint64>{};
     for (const auto* result : results) {
-        if (!result)
+        if (result == nullptr) {
             continue;
+        }
         const auto& scoreSeq = result->getRandomSequence();
         seq.append(scoreSeq);
     }
@@ -317,8 +325,9 @@ scores::BmsResultCourse::getSha256() const -> QString
 {
     QString sha256;
     for (const auto* result : results) {
-        if (!result)
+        if (result == nullptr) {
             continue;
+        }
         if (!sha256.isEmpty()) {
             sha256 += ' ';
         }
@@ -331,8 +340,9 @@ scores::BmsResultCourse::getMd5() const -> QString
 {
     QString md5;
     for (const auto* result : results) {
-        if (!result)
+        if (result == nullptr) {
             continue;
+        }
         if (!md5.isEmpty()) {
             md5 += ' ';
         }
@@ -344,7 +354,7 @@ auto
 scores::BmsResultCourse::getNoteOrderAlgorithm() const
   -> profiles::NoteOrderAlgorithm
 {
-    return (results.isEmpty() || !results.first())
+    return (results.isEmpty() || (results.first() == nullptr))
              ? profiles::NoteOrderAlgorithm::Normal
              : results.first()->getNoteOrderAlgorithm();
 }
@@ -353,7 +363,7 @@ auto
 scores::BmsResultCourse::getNoteOrderAlgorithmP2() const
   -> profiles::NoteOrderAlgorithm
 {
-    return (results.isEmpty() || !results.first())
+    return (results.isEmpty() || (results.first() == nullptr))
              ? profiles::NoteOrderAlgorithm::Normal
              : results.first()->getNoteOrderAlgorithmP2();
 }
@@ -389,7 +399,7 @@ scores::BmsResultCourse::getIdentifier() const -> QString
 auto
 scores::BmsResultCourse::getDpOptions() const -> profiles::DpOptions
 {
-    return (results.isEmpty() || !results.first())
+    return (results.isEmpty() || (results.first() == nullptr))
              ? profiles::DpOptions::Off
              : results.first()->getDpOptions();
 }
@@ -406,7 +416,7 @@ scores::BmsResultCourse::getLength() const -> int64_t
 auto
 scores::BmsResultCourse::getKeymode() const -> charts::ChartData::Keymode
 {
-    return (results.isEmpty() || !results.first())
+    return (results.isEmpty() || (results.first() == nullptr))
              ? charts::ChartData::Keymode::K7
              : static_cast<charts::ChartData::Keymode>(
                  results.first()->getKeymode());

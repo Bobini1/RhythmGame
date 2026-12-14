@@ -180,19 +180,21 @@ closestLanguageForTag(const QString& language, const QStringList& languages)
 } // namespace
 
 namespace app {
-Languages::Languages(const QMap<QString, themes::ThemeFamily>& availableThemes,
-                     QQmlEngine* qmlEngine,
-                     QObject* parent)
+Languages::Languages(
+  const QMap<QString, themes::ThemeFamily>& initialAvailableThemes,
+  QQmlEngine* qmlEngine,
+  QObject* parent)
   : QObject(parent)
-  , availableThemes(availableThemes)
+  , availableThemes(initialAvailableThemes)
   , engine(qmlEngine)
 {
-    for (const auto& [themeName, theme] : availableThemes.asKeyValueRange()) {
+    for (const auto& [themeName, theme] :
+         initialAvailableThemes.asKeyValueRange()) {
         auto translator = std::make_unique<QTranslator>();
         themeTranslators[themeName] = std::move(translator);
     }
     auto languageTags = QSet<QString>{};
-    for (const auto& [key, theme] : availableThemes.asKeyValueRange()) {
+    for (const auto& [key, theme] : initialAvailableThemes.asKeyValueRange()) {
         for (const auto& [lang, url] :
              theme.getTranslations().asKeyValueRange()) {
             const auto canonical = canonicalLanguageTag(lang);
@@ -257,8 +259,7 @@ determineLocaleToPick(const QString& language,
                       const QString& themeName,
                       const QMap<QString, QUrl>& translations) -> QString
 {
-    const auto localeToPick =
-      closestLanguageForTag(language, translations.keys());
+    auto localeToPick = closestLanguageForTag(language, translations.keys());
     if (!localeToPick.isEmpty()) {
         return localeToPick;
     }

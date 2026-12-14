@@ -17,22 +17,22 @@ int boundedIntSize(qsizetype size) {
 Lr2BarPositionMap::Lr2BarPositionMap(QObject* parent) : QObject(parent) {}
 
 Lr2BarBaseStateResolver* Lr2BarPositionMap::baseStateResolver() const {
-    return m_baseStateResolver;
+    return baseStateResolverValue;
 }
 
 void Lr2BarPositionMap::setBaseStateResolver(Lr2BarBaseStateResolver* resolver) {
-    if (m_baseStateResolver == resolver) {
+    if (baseStateResolverValue == resolver) {
         return;
     }
 
-    if (m_baseStateResolverConnection) {
-        disconnect(m_baseStateResolverConnection);
+    if (baseStateResolverConnection != nullptr) {
+        disconnect(baseStateResolverConnection);
     }
 
-    m_baseStateResolver = resolver;
-    if (m_baseStateResolver) {
-        m_baseStateResolverConnection = connect(
-            m_baseStateResolver,
+    baseStateResolverValue = resolver;
+    if (baseStateResolverValue) {
+        baseStateResolverConnection = connect(
+            baseStateResolverValue,
             &Lr2BarBaseStateResolver::baseStatesChanged,
             this,
             [this]() {
@@ -42,10 +42,10 @@ void Lr2BarPositionMap::setBaseStateResolver(Lr2BarBaseStateResolver* resolver) 
             });
         rebuildBaseCoordinatesFromResolver();
     } else {
-        m_baseStateResolverConnection = {};
-        m_baseXs.clear();
-        m_baseYs.clear();
-        m_validRows.clear();
+        baseStateResolverConnection = {};
+        baseXs.clear();
+        baseYs.clear();
+        validRows.clear();
     }
     rebuildDrawCoordinates();
 
@@ -54,54 +54,54 @@ void Lr2BarPositionMap::setBaseStateResolver(Lr2BarBaseStateResolver* resolver) 
 }
 
 qreal Lr2BarPositionMap::scrollOffset() const {
-    return m_scrollOffset;
+    return scrollOffsetValue;
 }
 
 void Lr2BarPositionMap::setScrollOffset(qreal offset) {
-    if (qAbs(m_scrollOffset - offset) <= 0.000001) {
+    if (qAbs(scrollOffsetValue - offset) <= 0.000001) {
         return;
     }
-    m_scrollOffset = offset;
+    scrollOffsetValue = offset;
     rebuildDrawCoordinates();
     notifyCoordinatesChanged();
 }
 
 int Lr2BarPositionMap::slotOffset() const {
-    return m_slotOffset;
+    return slotOffsetValue;
 }
 
 void Lr2BarPositionMap::setSlotOffset(int offset) {
-    if (m_slotOffset == offset) {
+    if (slotOffsetValue == offset) {
         return;
     }
-    m_slotOffset = offset;
+    slotOffsetValue = offset;
     emit slotOffsetChanged();
 }
 
 Lr2SelectBarModel* Lr2BarPositionMap::slotOffsetModel() const {
-    return m_slotOffsetModel;
+    return slotOffsetModelValue;
 }
 
 void Lr2BarPositionMap::setSlotOffsetModel(Lr2SelectBarModel* model) {
-    if (m_slotOffsetModel == model) {
+    if (slotOffsetModelValue == model) {
         return;
     }
 
-    if (m_slotOffsetModelConnection) {
-        disconnect(m_slotOffsetModelConnection);
-        m_slotOffsetModelConnection = {};
+    if (slotOffsetModelConnection != nullptr) {
+        disconnect(slotOffsetModelConnection);
+        slotOffsetModelConnection = {};
     }
 
-    m_slotOffsetModel = model;
-    if (m_slotOffsetModel) {
-        m_slotOffsetModelConnection = connect(
-            m_slotOffsetModel,
+    slotOffsetModelValue = model;
+    if (slotOffsetModelValue) {
+        slotOffsetModelConnection = connect(
+            slotOffsetModelValue,
             &Lr2SelectBarModel::slotOffsetChanged,
             this,
             &Lr2BarPositionMap::syncSlotOffsetFromModel);
     }
 
-    if (m_slotOffsetModel) {
+    if (slotOffsetModelValue) {
         syncSlotOffsetFromModel();
     } else {
         setSlotOffset(0);
@@ -110,106 +110,106 @@ void Lr2BarPositionMap::setSlotOffsetModel(Lr2SelectBarModel* model) {
 }
 
 int Lr2BarPositionMap::slotCount() const {
-    return m_slotCount;
+    return slotCountValue;
 }
 
 void Lr2BarPositionMap::setSlotCount(int count) {
     count = qMax(0, count);
-    if (m_slotCount == count) {
+    if (slotCountValue == count) {
         return;
     }
-    m_slotCount = count;
+    slotCountValue = count;
     emit slotCountChanged();
 }
 
 Lr2SelectVisualState* Lr2BarPositionMap::visualState() const {
-    return m_visualState;
+    return visualStateValue;
 }
 
 void Lr2BarPositionMap::setVisualState(Lr2SelectVisualState* state) {
-    if (m_visualState == state) {
+    if (visualStateValue == state) {
         return;
     }
 
-    if (m_visualState) {
-        disconnect(m_visualStateOffsetConnection);
+    if (visualStateValue) {
+        disconnect(visualStateOffsetConnection);
     }
 
-    m_visualState = state;
-    if (m_visualState) {
-        m_visualStateOffsetConnection = connect(
-            m_visualState,
+    visualStateValue = state;
+    if (visualStateValue) {
+        visualStateOffsetConnection = connect(
+            visualStateValue,
             &Lr2SelectVisualState::offsetChanged,
             this,
             [this]() {
-                setScrollOffset(m_visualState ? m_visualState->offset() : 0.0);
+                setScrollOffset(visualStateValue ? visualStateValue->offset() : 0.0);
             });
-        setScrollOffset(m_visualState->offset());
+        setScrollOffset(visualStateValue->offset());
     } else {
-        m_visualStateOffsetConnection = {};
+        visualStateOffsetConnection = {};
         setScrollOffset(0.0);
     }
 }
 
 int Lr2BarPositionMap::count() const {
-    return boundedIntSize(m_drawXs.size());
+    return boundedIntSize(drawXs.size());
 }
 
 qreal Lr2BarPositionMap::xAt(int row) const {
-    if (row < 0 || row >= m_drawXs.size()) {
+    if (row < 0 || row >= drawXs.size()) {
         return 0.0;
     }
-    return m_drawXs[row];
+    return drawXs[row];
 }
 
 qreal Lr2BarPositionMap::yAt(int row) const {
-    if (row < 0 || row >= m_drawYs.size()) {
+    if (row < 0 || row >= drawYs.size()) {
         return 0.0;
     }
-    return m_drawYs[row];
+    return drawYs[row];
 }
 
 bool Lr2BarPositionMap::validAt(int row) const {
-    return row >= 0 && row < m_validRows.size() && m_validRows[row];
+    return row >= 0 && row < validRows.size() && validRows[row];
 }
 
 int Lr2BarPositionMap::slotForRow(int row) const {
-    const int count = m_slotCount > 0 ? m_slotCount : boundedIntSize(m_drawXs.size());
+    const int count = slotCountValue > 0 ? slotCountValue : boundedIntSize(drawXs.size());
     if (count <= 0 || row < 0 || row >= count) {
         return -1;
     }
-    return (row + m_slotOffset) % count;
+    return (row + slotOffsetValue) % count;
 }
 
 int Lr2BarPositionMap::rowForSlot(int slot) const {
-    const int count = m_slotCount > 0 ? m_slotCount : boundedIntSize(m_drawXs.size());
+    const int count = slotCountValue > 0 ? slotCountValue : boundedIntSize(drawXs.size());
     if (count <= 0 || slot < 0) {
         return -1;
     }
-    return ((slot - m_slotOffset) % count + count) % count;
+    return ((slot - slotOffsetValue) % count + count) % count;
 }
 
 void Lr2BarPositionMap::rebuildDrawCoordinates() {
-    const auto size = m_baseXs.size();
-    m_drawXs.resize(size);
-    m_drawYs.resize(size);
+    const auto size = baseXs.size();
+    drawXs.resize(size);
+    drawYs.resize(size);
 
-    const bool interpolate = m_scrollOffset > 0.001;
-    const qreal inv = 1.0 - m_scrollOffset;
+    const bool interpolate = scrollOffsetValue > 0.001;
+    const qreal inv = 1.0 - scrollOffsetValue;
 
     for (qsizetype row = 0; row < size; ++row) {
-        if (!m_validRows[row]) {
-            m_drawXs[row] = 0.0;
-            m_drawYs[row] = 0.0;
+        if (!validRows[row]) {
+            drawXs[row] = 0.0;
+            drawYs[row] = 0.0;
             continue;
         }
 
-        if (interpolate && row > 0 && m_validRows[row - 1]) {
-            m_drawXs[row] = m_baseXs[row] * inv + m_baseXs[row - 1] * m_scrollOffset;
-            m_drawYs[row] = m_baseYs[row] * inv + m_baseYs[row - 1] * m_scrollOffset;
+        if (interpolate && row > 0 && validRows[row - 1]) {
+            drawXs[row] = baseXs[row] * inv + baseXs[row - 1] * scrollOffsetValue;
+            drawYs[row] = baseYs[row] * inv + baseYs[row - 1] * scrollOffsetValue;
         } else {
-            m_drawXs[row] = m_baseXs[row];
-            m_drawYs[row] = m_baseYs[row];
+            drawXs[row] = baseXs[row];
+            drawYs[row] = baseYs[row];
         }
     }
 }
@@ -219,22 +219,22 @@ void Lr2BarPositionMap::notifyCoordinatesChanged() {
 }
 
 void Lr2BarPositionMap::syncSlotOffsetFromModel() {
-    if (!m_slotOffsetModel) {
+    if (!slotOffsetModelValue) {
         return;
     }
-    setSlotOffset(m_slotOffsetModel->slotOffset());
+    setSlotOffset(slotOffsetModelValue->slotOffset());
 }
 
 void Lr2BarPositionMap::rebuildBaseCoordinatesFromResolver() {
-    const int size = m_baseStateResolver ? m_baseStateResolver->stateCount() : 0;
-    m_baseXs.resize(size);
-    m_baseYs.resize(size);
-    m_validRows.resize(size);
+    const int size = baseStateResolverValue ? baseStateResolverValue->stateCount() : 0;
+    baseXs.resize(size);
+    baseYs.resize(size);
+    validRows.resize(size);
 
     for (int row = 0; row < size; ++row) {
-        m_validRows[row] = m_baseStateResolver->stateValidAt(row);
-        m_baseXs[row] = m_baseStateResolver->stateXAt(row);
-        m_baseYs[row] = m_baseStateResolver->stateYAt(row);
+        validRows[row] = baseStateResolverValue->stateValidAt(row);
+        baseXs[row] = baseStateResolverValue->stateXAt(row);
+        baseYs[row] = baseStateResolverValue->stateYAt(row);
     }
 }
 } // namespace qml::lr2

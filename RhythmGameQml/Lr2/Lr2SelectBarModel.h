@@ -118,17 +118,17 @@ private:
 	void connectVisualState();
 	void syncCurrentIndexFromVisualState();
 
-	QPointer<Lr2SelectItemModel> m_sourceModel;
-	QPointer<Lr2SelectVisualState> m_visualState;
-	QList<QMetaObject::Connection> m_sourceConnections;
-	QMetaObject::Connection m_visualStateConnection;
-	QList<BarRow> m_rows;
-	QList<QPointer<Lr2SelectBarCell>> m_cellObjects;
-	QVariantList m_cellValues;
-	int m_logicalCount = 0;
-	int m_rowCountLimit = 0;
-	int m_centerRow = 0;
-	int m_currentIndex = 0;
-	int m_slotOffset = 0;
+	QPointer<Lr2SelectItemModel> sourceModelValue;
+	QPointer<Lr2SelectVisualState> visualStateValue;
+	QList<QMetaObject::Connection> sourceConnections;
+	QMetaObject::Connection visualStateConnection;
+	QList<BarRow> rows;
+	QList<QPointer<Lr2SelectBarCell>> cellObjects;
+	QVariantList cellValues;
+	int logicalCountValue = 0;
+	int rowCountLimitValue = 0;
+	int centerRowValue = 0;
+	int currentIndexValue = 0;
+	int slotOffsetValue = 0;
 };
 } // namespace qml::lr2

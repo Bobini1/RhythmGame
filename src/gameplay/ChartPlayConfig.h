@@ -15,9 +15,13 @@ inline constexpr auto chartRandomizationVersion = 1;
 /** Complete deterministic configuration used to load a chart run. */
 struct ChartPlayConfig
 {
-    QList<qint64> randomSequence;
-    profiles::NoteOrderAlgorithm noteOrderP1{ profiles::NoteOrderAlgorithm::Normal };
-    profiles::NoteOrderAlgorithm noteOrderP2{ profiles::NoteOrderAlgorithm::Normal };
+    QList<qint64> randomSequence{};
+    profiles::NoteOrderAlgorithm noteOrderP1{
+        profiles::NoteOrderAlgorithm::Normal
+    };
+    profiles::NoteOrderAlgorithm noteOrderP2{
+        profiles::NoteOrderAlgorithm::Normal
+    };
     profiles::DpOptions dpMode{ profiles::DpOptions::Off };
     std::uint64_t laneSeed{};
     int randomizationVersion{ chartRandomizationVersion };
@@ -42,8 +46,8 @@ class ExactRandomSequence
     bool valid{ true };
 
   public:
-    explicit ExactRandomSequence(QList<qint64> values)
-      : values(std::move(values))
+    explicit ExactRandomSequence(QList<qint64> initialValues)
+      : values(std::move(initialValues))
     {
     }
 

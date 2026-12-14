@@ -66,19 +66,19 @@ signals:
 	void changed();
 
 private:
-	int m_play = 0;
-	int m_clear = 0;
-	int m_fail = 0;
-	int m_noplay = 0;
-	int m_assist = 0;
-	int m_easy = 0;
-	int m_normal = 0;
-	int m_hard = 0;
-	int m_exhard = 0;
-	int m_fc = 0;
-	int m_perfect = 0;
-	int m_max = 0;
-	int m_minBadPoor = 0;
+	int playValue = 0;
+	int clearValue = 0;
+	int failValue = 0;
+	int noplayValue = 0;
+	int assistValue = 0;
+	int easyValue = 0;
+	int normalValue = 0;
+	int hardValue = 0;
+	int exhardValue = 0;
+	int fcValue = 0;
+	int perfectValue = 0;
+	int maxValue = 0;
+	int minBadPoorValue = 0;
 };
 
 
@@ -98,8 +98,8 @@ struct Lr2SelectScoreStatsData {
 	double score = 0.0;
 	double exscore = 0.0;
 	double maxPoints = 0.0;
-	QVariant early;
-	QVariant late;
+	QVariant early{};
+	QVariant late{};
 	int totalEarly = 0;
 	int totalLate = 0;
 
@@ -158,7 +158,7 @@ signals:
 	void changed();
 
 private:
-	Lr2SelectScoreStatsData m_values;
+	Lr2SelectScoreStatsData currentValues;
 };
 
 
@@ -222,14 +222,14 @@ signals:
 	void changed();
 
 private:
-	QVariant m_bestScore;
-	Lr2SelectScoreStats m_bestStats;
-	Lr2SelectScoreCounts m_scoreCounts;
-	QString m_clearType = QStringLiteral("NOPLAY");
-	int m_lamp = 0;
-	int m_rank = 0;
-	double m_scoreRate = 0.0;
-	QVariantList m_optionIds;
+	QVariant bestScoreValue;
+	Lr2SelectScoreStats currentBestStats;
+	Lr2SelectScoreCounts currentScoreCounts;
+	QString clearTypeValue = QStringLiteral("NOPLAY");
+	int lampValue = 0;
+	int rankValue = 0;
+	double scoreRateValue = 0.0;
+	QVariantList currentOptionIds;
 };
 
 
@@ -280,7 +280,7 @@ private:
 									 const QVariantList& lamps,
 									 int selectedDifficulty,
 									 int selectedLamp);
-	QList<Row> m_rows;
+	QList<Row> currentRows;
 };
 
 class Lr2SelectDetailState : public QObject {
@@ -425,33 +425,33 @@ private:
 								  bool scoreDidChange,
 								  bool difficultyDidChange);
 
-	int m_scoreGeneration = -1;
-	int m_listGeneration = -1;
-	bool m_useBeatorajaSemantics = false;
-	bool m_buildScoreOptionIds = true;
-	bool m_selectedIdentityValid = false;
-	QString m_selectedItemKey;
-	QString m_selectedTargetItemKey;
-	bool m_selectedRankingMode = false;
-	bool m_selectedDifficultyStateUsed = true;
-	bool m_selectedDifficultyLampStateUsed = true;
-	QVariant m_item;
-	QVariant m_chartData;
-	Lr2SelectScoreSummary m_summary;
-	QVariant m_scoreOptionIds;
-	Lr2SelectDifficultyModel m_difficultyModel;
-	int m_selectedItemRevision = 0;
-	int m_selectedChartRevision = 0;
-	int m_selectedScoreRevision = 0;
-	int m_selectedDifficultyRevision = 0;
+	int scoreGenerationValue = -1;
+	int listGenerationValue = -1;
+	bool currentUseBeatorajaSemantics = false;
+	bool currentBuildScoreOptionIds = true;
+	bool selectedIdentityValid = false;
+	QString selectedItemKey;
+	QString selectedTargetItemKey;
+	bool selectedRankingMode = false;
+	bool selectedDifficultyStateUsed = true;
+	bool selectedDifficultyLampStateUsed = true;
+	QVariant itemValue;
+	QVariant chartDataValue;
+	Lr2SelectScoreSummary summaryValue;
+	QVariant currentScoreOptionIds;
+	Lr2SelectDifficultyModel difficultyModelValue;
+	int selectedItemRevisionValue = 0;
+	int selectedChartRevisionValue = 0;
+	int selectedScoreRevisionValue = 0;
+	int selectedDifficultyRevisionValue = 0;
 	struct CachedScoreSummary {
 		Lr2SelectScoreSummaryData data;
 		Lr2SelectScoreSummary* object = nullptr;
 	};
-	QHash<Lr2SelectScoreSummaryCacheKey, CachedScoreSummary> m_scoreSummaryCache;
-	bool m_scoreSummaryCacheSemanticsInitialized = false;
-	bool m_scoreSummaryCacheUseBeatorajaSemantics = false;
-	bool m_scoreSummaryCacheBuildScoreOptionIds = true;
+	QHash<Lr2SelectScoreSummaryCacheKey, CachedScoreSummary> scoreSummaryCache;
+	bool scoreSummaryCacheSemanticsInitialized = false;
+	bool scoreSummaryCacheUseBeatorajaSemantics = false;
+	bool scoreSummaryCacheBuildScoreOptionIds = true;
 };
 } // namespace qml::lr2
 

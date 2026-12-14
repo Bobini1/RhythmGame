@@ -291,7 +291,8 @@ ChartAudioPlayer::resetSource()
 void
 ChartAudioPlayer::beginLoading()
 {
-    if (!engine || !assetStore || !threadPool || source.isEmpty()) {
+    if ((engine == nullptr) || (assetStore == nullptr) ||
+        (threadPool == nullptr) || source.isEmpty()) {
         spdlog::error(
           "Cannot load chart audio before its dependencies and source are set");
         return;
@@ -381,7 +382,7 @@ ChartAudioPlayer::retireSounds(SoundMap retiredSounds)
     if (retiredSounds.empty()) {
         return;
     }
-    if (!threadPool) {
+    if (threadPool == nullptr) {
         return;
     }
     auto soundsToDestroy = std::make_shared<SoundMap>(std::move(retiredSounds));

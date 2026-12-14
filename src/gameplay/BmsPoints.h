@@ -18,7 +18,9 @@ class BmsPoints
     int64_t deviation;
 
   public:
-    BmsPoints(double value, Judgement judgement, int64_t deviation);
+    BmsPoints(double valueArg,
+              Judgement initialJudgement,
+              int64_t initialDeviation);
     BmsPoints() = default;
     auto getValue() const -> double;
     auto getJudgement() const -> Judgement;

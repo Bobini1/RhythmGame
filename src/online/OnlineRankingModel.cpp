@@ -120,8 +120,8 @@ rhythmGameRankingEntryFromJson(const QJsonObject& obj) -> RankingEntry
 void
 OnlineRankingModel::performJsonGet(
   const QString& url,
-  const std::function<void(const QJsonDocument&)> onSuccess,
-  const std::function<void(const QString&)> onError)
+  const std::function<void(const QJsonDocument&)>& onSuccess,
+  const std::function<void(const QString&)>& onError)
 {
     const auto generation = currentFetchGeneration;
     const auto request = networkRequestFactory.createRequest(url);
@@ -170,7 +170,7 @@ OnlineRankingModel::performJsonGet(
 
 void
 OnlineRankingModel::handleTachiReply(int startRanking,
-                                     QString tachiGame,
+                                     const QString& tachiGame,
                                      int noteCount,
                                      QNetworkReply* reply,
                                      quint64 generation)
@@ -254,7 +254,7 @@ OnlineRankingModel::handleTachiReply(int startRanking,
         const QJsonObject pb = pbv.toObject();
         RankingEntry r;
         r.userId = pb.value("userID").toInt();
-        const auto uobj = usersMap[r.userId];
+        const auto uobj = usersMap[static_cast<int>(r.userId)];
         r.userName = uobj.value("username").toString();
         r.userImage = QString("https://cdn-boku.tachi.ac/api/v1/users/%1/pfp")
                         .arg(r.userId);
@@ -342,8 +342,9 @@ OnlineRankingModel::OnlineRankingModel(QObject* parent)
 auto
 OnlineRankingModel::rowCount(const QModelIndex& parent) const -> int
 {
-    if (parent.isValid())
+    if (parent.isValid()) {
         return 0;
+    }
 
     const auto offset = std::max(0, currentOffset);
     const auto available =
@@ -486,12 +487,14 @@ OnlineRankingModel::buildUrl() const -> QUrl
                 sortByStr = QString();
                 break;
         }
-        if (!sortByStr.isEmpty())
+        if (!sortByStr.isEmpty()) {
             q.addQueryItem("sortBy", sortByStr);
+        }
     }
-    if (currentSortDir != SortDirection::None)
+    if (currentSortDir != SortDirection::None) {
         q.addQueryItem("sortDir",
                        currentSortDir == SortDirection::Asc ? "asc" : "desc");
+    }
     url.setQuery(q);
     return url;
 }
@@ -510,21 +513,22 @@ OnlineRankingModel::fetchRhythmGame()
 
           QList<RankingEntry> newEntries;
           auto array = doc.array();
-          auto playerCount = array.size();
-          auto scoreCount = 0;
+          auto localPlayerCount = array.size();
+          auto localScoreCount = 0;
           newEntries.reserve(array.size());
           for (const auto& item : array) {
-              if (!item.isObject())
+              if (!item.isObject()) {
                   continue;
+              }
               const auto obj = item.toObject();
               auto entry = rhythmGameRankingEntryFromJson(obj);
-              scoreCount = scoreCount < 0 || entry.scoreCount < 0
-                             ? -1
-                             : scoreCount + entry.scoreCount;
+              localScoreCount = localScoreCount < 0 || entry.scoreCount < 0
+                                  ? -1
+                                  : localScoreCount + entry.scoreCount;
               newEntries.append(std::move(entry));
           }
-          setScoreCount(scoreCount);
-          setPlayerCount(playerCount);
+          setScoreCount(localScoreCount);
+          setPlayerCount(static_cast<int>(localPlayerCount));
           setEntries(sortFilterLocal(std::move(newEntries)));
 
           setLoading(false);
@@ -537,7 +541,6 @@ OnlineRankingModel::fetchRhythmGame()
 }
 
 namespace {
-constexpr int lr2irPageSize = 100;
 struct Lr2irFetchState
 {
     QList<RankingEntry> entries;
@@ -629,31 +632,38 @@ OnlineRankingModel::sortFilterLocal(QList<RankingEntry> entriesUnfiltered) const
         if (currentScorePctGte >= 0.0 &&
             (wp.maxPoints > 0
                ? (wp.bestPoints / wp.maxPoints) < currentScorePctGte
-               : true))
+               : true)) {
             ok = false;
+        }
         if (currentScorePctLte >= 0.0 &&
             (wp.maxPoints > 0
                ? (wp.bestPoints / wp.maxPoints) > currentScorePctLte
-               : false))
+               : false)) {
             ok = false;
-        if (currentComboGte >= 0 && wp.bestCombo < currentComboGte)
+        }
+        if (currentComboGte >= 0 && wp.bestCombo < currentComboGte) {
             ok = false;
-        if (currentComboLte >= 0 && wp.bestCombo > currentComboLte)
+        }
+        if (currentComboLte >= 0 && wp.bestCombo > currentComboLte) {
             ok = false;
+        }
         if (currentMissCountGte >= 0 &&
-            wp.bestComboBreaks < currentMissCountGte)
+            wp.bestComboBreaks < currentMissCountGte) {
             ok = false;
+        }
         if (currentMissCountLte >= 0 &&
-            wp.bestComboBreaks > currentMissCountLte)
+            wp.bestComboBreaks > currentMissCountLte) {
             ok = false;
+        }
         if (ok) {
             filtered.append(std::move(wp));
         }
     }
 
     if (currentSortBy == SortableColumn::None ||
-        currentSortDir == SortDirection::None)
+        currentSortDir == SortDirection::None) {
         return filtered;
+    }
 
     // Sorting: comparator returns true if a should come before b
     // Use explicit priority ordering for clear types
@@ -694,8 +704,10 @@ OnlineRankingModel::sortFilterLocal(QList<RankingEntry> entriesUnfiltered) const
                 }
                 break;
             case SortableColumn::ClearType: {
-                const int ia = clearTypePriorities.indexOf(a.bestClearType);
-                const int ib = clearTypePriorities.indexOf(b.bestClearType);
+                const int ia = static_cast<int>(
+                  clearTypePriorities.indexOf(a.bestClearType));
+                const int ib = static_cast<int>(
+                  clearTypePriorities.indexOf(b.bestClearType));
                 ord = ia <=> ib;
                 if (ord == std::partial_ordering::equivalent) {
                     ord =
@@ -716,17 +728,21 @@ OnlineRankingModel::sortFilterLocal(QList<RankingEntry> entriesUnfiltered) const
                 ord = (a.maxPoints > 0 ? a.bestPoints / a.maxPoints : 0.0) <=>
                       (b.maxPoints > 0 ? b.bestPoints / b.maxPoints : 0.0);
                 if (ord == std::partial_ordering::equivalent) {
-                    const int ia = clearTypePriorities.indexOf(a.bestClearType);
-                    const int ib = clearTypePriorities.indexOf(b.bestClearType);
+                    const int ia = static_cast<int>(
+                      clearTypePriorities.indexOf(a.bestClearType));
+                    const int ib = static_cast<int>(
+                      clearTypePriorities.indexOf(b.bestClearType));
                     ord = ia <=> ib;
                 }
                 break;
         }
 
-        if (ord == std::weak_ordering::less)
+        if (ord == std::weak_ordering::less) {
             return currentSortDir == SortDirection::Asc;
-        if (ord == std::weak_ordering::greater)
+        }
+        if (ord == std::weak_ordering::greater) {
             return currentSortDir == SortDirection::Desc;
+        }
         return false;
     };
 
@@ -757,8 +773,8 @@ OnlineRankingModel::fetchLR2IR()
                     usesLocalSortOrFilter,
                     state,
                     weakRequestPage = std::weak_ptr(requestPage)](int page) {
-        const auto requestPage = weakRequestPage.lock();
-        if (!requestPage) {
+        const auto localRequestPage = weakRequestPage.lock();
+        if (!localRequestPage) {
             return;
         }
         if (fetchGeneration != currentFetchGeneration) {
@@ -783,7 +799,7 @@ OnlineRankingModel::fetchLR2IR()
            fetchGeneration,
            usesLocalSortOrFilter,
            state,
-           requestPage] {
+           localRequestPage] {
               reply->deleteLater();
 
               if (fetchGeneration != currentFetchGeneration) {
@@ -842,7 +858,7 @@ OnlineRankingModel::fetchLR2IR()
               }
 
               if (page < state->targetPages) {
-                  (*requestPage)(page + 1);
+                  (*localRequestPage)(page + 1);
                   return;
               }
 
@@ -1028,31 +1044,31 @@ OnlineRankingModel::setClearCounts(QVariantMap counts)
     emit clearCountsChanged();
 }
 void
-OnlineRankingModel::setChartId(const QString& chartId)
+OnlineRankingModel::setChartId(const QString& newChartId)
 {
-    if (this->chartId == chartId) {
+    if (this->chartId == newChartId) {
         return;
     }
-    this->chartId = chartId;
+    this->chartId = newChartId;
     emit chartIdChanged();
 }
 void
-OnlineRankingModel::setGameId(const QString& gameId)
+OnlineRankingModel::setGameId(const QString& newGameId)
 {
-    if (this->gameId == gameId) {
+    if (this->gameId == newGameId) {
         return;
     }
-    this->gameId = gameId;
+    this->gameId = newGameId;
     emit gameIdChanged();
 }
 void
-OnlineRankingModel::setEntries(QList<RankingEntry> entries)
+OnlineRankingModel::setEntries(QList<RankingEntry> entriesArg)
 {
-    if (this->entries == entries) {
+    if (this->entries == entriesArg) {
         return;
     }
     beginResetModel();
-    this->entries = std::move(entries);
+    this->entries = std::move(entriesArg);
     endResetModel();
     emit rankingEntriesChanged();
 
@@ -1135,8 +1151,9 @@ OnlineRankingModel::getScorePctGte() const -> double
 void
 OnlineRankingModel::setScorePctGte(double val)
 {
-    if (qFuzzyCompare(currentScorePctGte + 1.0, val + 1.0))
+    if (qFuzzyCompare(currentScorePctGte + 1.0, val + 1.0)) {
         return;
+    }
     currentScorePctGte = val;
     emit scorePctGteChanged();
     fetch();
@@ -1150,8 +1167,9 @@ OnlineRankingModel::getScorePctLte() const -> double
 void
 OnlineRankingModel::setScorePctLte(double val)
 {
-    if (qFuzzyCompare(currentScorePctLte + 1.0, val + 1.0))
+    if (qFuzzyCompare(currentScorePctLte + 1.0, val + 1.0)) {
         return;
+    }
     currentScorePctLte = val;
     emit scorePctLteChanged();
     fetch();
@@ -1165,8 +1183,9 @@ OnlineRankingModel::getComboGte() const -> int
 void
 OnlineRankingModel::setComboGte(int val)
 {
-    if (currentComboGte == val)
+    if (currentComboGte == val) {
         return;
+    }
     currentComboGte = val;
     emit comboGteChanged();
     fetch();
@@ -1180,8 +1199,9 @@ OnlineRankingModel::getComboLte() const -> int
 void
 OnlineRankingModel::setComboLte(int val)
 {
-    if (currentComboLte == val)
+    if (currentComboLte == val) {
         return;
+    }
     currentComboLte = val;
     emit comboLteChanged();
     fetch();
@@ -1195,8 +1215,9 @@ OnlineRankingModel::getMissCountGte() const -> int
 void
 OnlineRankingModel::setMissCountGte(int val)
 {
-    if (currentMissCountGte == val)
+    if (currentMissCountGte == val) {
         return;
+    }
     currentMissCountGte = val;
     emit missCountGteChanged();
     fetch();
@@ -1210,8 +1231,9 @@ OnlineRankingModel::getMissCountLte() const -> int
 void
 OnlineRankingModel::setMissCountLte(int val)
 {
-    if (currentMissCountLte == val)
+    if (currentMissCountLte == val) {
         return;
+    }
     currentMissCountLte = val;
     emit missCountLteChanged();
     fetch();

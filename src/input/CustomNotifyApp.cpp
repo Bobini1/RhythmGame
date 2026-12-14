@@ -9,7 +9,7 @@
 namespace input {
 
 #ifdef _WIN32
-CustomNotifyApp* CustomNotifyApp::s_instance = nullptr;
+CustomNotifyApp* CustomNotifyApp::activeInstance = nullptr;
 
 // ---------------------------------------------------------------------------
 // Low-level keyboard hook
@@ -35,11 +35,13 @@ CustomNotifyApp* CustomNotifyApp::s_instance = nullptr;
 //    every event normally.
 // ---------------------------------------------------------------------------
 LRESULT CALLBACK
-CustomNotifyApp::LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
+CustomNotifyApp::lowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
 {
-    if (nCode == HC_ACTION && s_instance != nullptr &&
-        s_instance->inputTranslator != nullptr) {
+    if (nCode == HC_ACTION && activeInstance != nullptr &&
+        activeInstance->inputTranslator != nullptr) {
 
+        // The Windows keyboard hook passes a KBDLLHOOKSTRUCT address in LPARAM.
+        // NOLINTNEXTLINE(performance-no-int-to-ptr)
         const auto* kbd = reinterpret_cast<KBDLLHOOKSTRUCT*>(lParam);
         const bool isDown = (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN);
         const bool isUp = (wParam == WM_KEYUP || wParam == WM_SYSKEYUP);
@@ -48,7 +50,8 @@ CustomNotifyApp::LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
             // Skip the synthetic Left-Ctrl that Windows injects before every
             // AltGr press.  In WH_KEYBOARD_LL this event carries LLKHF_INJECTED
             // (it does NOT come from a physical key stroke).
-            if (kbd->vkCode == VK_LCONTROL && (kbd->flags & LLKHF_INJECTED)) {
+            if (kbd->vkCode == VK_LCONTROL &&
+                ((kbd->flags & LLKHF_INJECTED) != 0u)) {
                 return CallNextHookEx(nullptr, nCode, wParam, lParam);
             }
 
@@ -56,16 +59,17 @@ CustomNotifyApp::LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
             // return: 8-bit hardware scan code ORed with 0x100 for extended
             // keys.
             const quint32 scanCode =
-              kbd->scanCode | ((kbd->flags & LLKHF_EXTENDED) ? 0x100u : 0u);
+              kbd->scanCode |
+              (((kbd->flags & LLKHF_EXTENDED) != 0u) ? 0x100u : 0u);
 
             // Suppress auto-repeat key-down messages.
             if (isDown) {
-                if (s_instance->m_pressedScanCodes.count(scanCode)) {
+                if (activeInstance->pressedScanCodes.count(scanCode) != 0u) {
                     return CallNextHookEx(nullptr, nCode, wParam, lParam);
                 }
-                s_instance->m_pressedScanCodes.insert(scanCode);
+                activeInstance->pressedScanCodes.insert(scanCode);
             } else {
-                s_instance->m_pressedScanCodes.erase(scanCode);
+                activeInstance->pressedScanCodes.erase(scanCode);
             }
 
             // Do not process game input while a text-entry widget has focus
@@ -94,7 +98,7 @@ CustomNotifyApp::LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
                 const auto now =
                   std::chrono::duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch());
-                s_instance->inputTranslator->handleKeyEvent(
+                activeInstance->inputTranslator->handleKeyEvent(
                   scanCode, isDown, now.count());
             }
         }
@@ -105,24 +109,24 @@ CustomNotifyApp::LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam)
 void
 CustomNotifyApp::installHook()
 {
-    m_keyboardHook =
-      SetWindowsHookEx(WH_KEYBOARD_LL, LowLevelKeyboardProc, nullptr, 0);
-    if (m_keyboardHook == nullptr) {
+    keyboardHook =
+      SetWindowsHookEx(WH_KEYBOARD_LL, lowLevelKeyboardProc, nullptr, 0);
+    if (keyboardHook == nullptr) {
         spdlog::error("CustomNotifyApp: failed to install WH_KEYBOARD_LL hook "
                       "(error {})",
                       GetLastError());
     }
-    s_instance = this;
+    activeInstance = this;
 }
 
 void
 CustomNotifyApp::removeHook()
 {
-    if (m_keyboardHook != nullptr) {
-        UnhookWindowsHookEx(m_keyboardHook);
-        m_keyboardHook = nullptr;
+    if (keyboardHook != nullptr) {
+        UnhookWindowsHookEx(keyboardHook);
+        keyboardHook = nullptr;
     }
-    s_instance = nullptr;
+    activeInstance = nullptr;
 }
 #endif // _WIN32
 
@@ -176,7 +180,7 @@ CustomNotifyApp::notify(QObject* receiver, QEvent* event)
         if (!textInputActive) {
             auto* ev = static_cast<QKeyEvent*>(event);
             auto now = std::chrono::milliseconds{ ev->timestamp() };
-            inputTranslator->eventFilter(now, event);
+            inputTranslator->handleInputEvent(now, event);
         }
     }
 #endif

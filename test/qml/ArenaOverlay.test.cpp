@@ -79,8 +79,9 @@ struct OverlayHarness
     {
         QObject::connect(
           &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
-              for (const auto& error : errors)
+              for (const auto& error : errors) {
                   warnings.append(error.toString());
+              }
           });
         QQmlComponent component(&engine);
         component.setData(R"(
@@ -149,7 +150,7 @@ Item {
     }
 };
 
-const QByteArray standardOverlay = R"(
+constexpr char standardOverlay[] = R"(
     StandardArenaOverlay {
         id: overlay
         objectName: "overlay"

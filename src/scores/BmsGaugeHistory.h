@@ -42,19 +42,19 @@ class BmsGaugeInfo
      * @details A list of entries that record the value of the gauge at the
      * timestamps when it changed.
      */
-    Q_PROPERTY(
-      QList<gameplay::rules::GaugeHistoryEntry> gaugeHistory MEMBER gaugeHistory CONSTANT)
+    Q_PROPERTY(QList<gameplay::rules::GaugeHistoryEntry> gaugeHistory MEMBER
+                 gaugeHistory CONSTANT)
 
   public:
-    double maxGauge;
-    double threshold;
+    double maxGauge{};
+    double threshold{};
     QString name;
-    bool courseGauge;
+    bool courseGauge{};
     QList<gameplay::rules::GaugeHistoryEntry> gaugeHistory;
 
-    friend auto operator<<(QDataStream& stream,
-                           const BmsGaugeInfo& gaugeHistory) -> QDataStream&;
-    friend auto operator>>(QDataStream& stream, BmsGaugeInfo& gaugeHistory)
+    friend auto operator<<(QDataStream& stream, const BmsGaugeInfo& gaugeInfo)
+      -> QDataStream&;
+    friend auto operator>>(QDataStream& stream, BmsGaugeInfo& gaugeInfo)
       -> QDataStream&;
 };
 
@@ -85,8 +85,8 @@ class BmsGaugeHistory final : public QObject
      * @param guid The unique identifier for the score
      * @param parent QObject parent
      */
-    explicit BmsGaugeHistory(QList<BmsGaugeInfo> gaugeInfo,
-                             QString guid,
+    explicit BmsGaugeHistory(QList<BmsGaugeInfo> initialGaugeInfo,
+                             QString initialGuid,
                              QObject* parent = nullptr);
 
     auto getGaugeInfo() const -> QList<BmsGaugeInfo>;
@@ -99,7 +99,7 @@ class BmsGaugeHistory final : public QObject
 
     struct DTO
     {
-        int64_t id;
+        int64_t id{};
         std::string scoreGuid;
         std::string gaugeInfo;
     };

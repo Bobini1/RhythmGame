@@ -72,7 +72,7 @@ class Lr2GameplayJudgeState : public QObject
     void setLastJudgeTiming(std::size_t side, int value);
     void setJudgeNowValue(std::size_t side, int value);
 
-    std::array<SideState, 2> m_sides;
-    std::array<int, 3> m_lastJudgeTimingByDisplaySide{};
+    std::array<SideState, 2> sides;
+    std::array<int, 3> lastJudgeTimingByDisplaySide{};
 };
 } // namespace qml::lr2

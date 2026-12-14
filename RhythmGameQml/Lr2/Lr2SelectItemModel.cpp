@@ -72,7 +72,7 @@ QObject* objectFromVariant(const QVariant& value) {
 
 QVariant objectFieldValue(const QVariant& value, const QString& key) {
 	QObject* object = objectFromVariant(value);
-	if (!object) {
+	if (object == nullptr) {
 		return {};
 	}
 
@@ -86,12 +86,13 @@ QVariant objectFieldValue(const QVariant& value, const QString& key) {
 }
 
 QVariant gadgetFieldValue(const QVariant& value, const QString& key) {
-	if (!value.isValid() || value.isNull() || objectFromVariant(value)) {
+	if (!value.isValid() || value.isNull() ||
+		(objectFromVariant(value) != nullptr)) {
 		return {};
 	}
 
 	const QMetaObject* metaObject = value.metaType().metaObject();
-	if (!metaObject) {
+	if (metaObject == nullptr) {
 		return {};
 	}
 
@@ -110,7 +111,7 @@ QVariant gadgetFieldValue(const QVariant& value, const QString& key) {
 	if (value.metaType().flags().testFlag(QMetaType::PointerToGadget)) {
 		gadget = *static_cast<void* const*>(value.constData());
 	}
-	if (!gadget) {
+	if (gadget == nullptr) {
 		return {};
 	}
 
@@ -131,7 +132,7 @@ QVariant variantFieldValue(const QVariant& value, const QString& key) {
 		}
 	}
 
-	const QVariant objectField = objectFieldValue(value, key);
+	QVariant objectField = objectFieldValue(value, key);
 	if (objectField.isValid()) {
 		return objectField;
 	}
@@ -148,17 +149,31 @@ bool variantHasType(const QVariant& value) {
 }
 
 Lr2SelectItemModel::ItemKind resourceItemKind(const QVariant& value) {
-	if (variantHasType<library::Entry>(value)) return Lr2SelectItemModel::EntryKind;
-	if (variantHasType<library::Course>(value)) return Lr2SelectItemModel::CourseKind;
-	if (variantHasType<library::Table>(value)) return Lr2SelectItemModel::TableKind;
-	if (variantHasType<library::Level>(value)) return Lr2SelectItemModel::LevelKind;
+	if (variantHasType<library::Entry>(value)) {
+		return Lr2SelectItemModel::EntryKind;
+	}
+	if (variantHasType<library::Course>(value)) {
+		return Lr2SelectItemModel::CourseKind;
+	}
+	if (variantHasType<library::Table>(value)) {
+		return Lr2SelectItemModel::TableKind;
+	}
+	if (variantHasType<library::Level>(value)) {
+		return Lr2SelectItemModel::LevelKind;
+	}
 	return Lr2SelectItemModel::UnknownKind;
 }
 
 Lr2SelectItemModel::ItemKind kindFromFolderKey(const QString& key) {
-	if (key.startsWith(QStringLiteral("table:"))) return Lr2SelectItemModel::TableKind;
-	if (key.startsWith(QStringLiteral("level:"))) return Lr2SelectItemModel::LevelKind;
-	if (key.startsWith(QStringLiteral("folder:"))) return Lr2SelectItemModel::FolderKind;
+	if (key.startsWith(QStringLiteral("table:"))) {
+		return Lr2SelectItemModel::TableKind;
+	}
+	if (key.startsWith(QStringLiteral("level:"))) {
+		return Lr2SelectItemModel::LevelKind;
+	}
+	if (key.startsWith(QStringLiteral("folder:"))) {
+		return Lr2SelectItemModel::FolderKind;
+	}
 	return Lr2SelectItemModel::UnknownKind;
 }
 
@@ -201,14 +216,30 @@ scores::BmsScore* scoreObject(const QVariant& value) {
 }
 
 int rankForScoreRate(double rate) {
-	if (rate >= 1.0) return 9;
-	if (rate >= 8.0 / 9.0) return 8;
-	if (rate >= 7.0 / 9.0) return 7;
-	if (rate >= 6.0 / 9.0) return 6;
-	if (rate >= 5.0 / 9.0) return 5;
-	if (rate >= 4.0 / 9.0) return 4;
-	if (rate >= 3.0 / 9.0) return 3;
-	if (rate >= 2.0 / 9.0) return 2;
+	if (rate >= 1.0) {
+		return 9;
+	}
+	if (rate >= 8.0 / 9.0) {
+		return 8;
+	}
+	if (rate >= 7.0 / 9.0) {
+		return 7;
+	}
+	if (rate >= 6.0 / 9.0) {
+		return 6;
+	}
+	if (rate >= 5.0 / 9.0) {
+		return 5;
+	}
+	if (rate >= 4.0 / 9.0) {
+		return 4;
+	}
+	if (rate >= 3.0 / 9.0) {
+		return 3;
+	}
+	if (rate >= 2.0 / 9.0) {
+		return 2;
+	}
 	return rate > 0.0 ? 1 : 0;
 }
 
@@ -231,7 +262,7 @@ QString clearTypeOrNoplay(const QString& clear) {
 }
 
 QString courseCompatibleClearType(const QString& clear) {
-	const QString value = clearTypeOrNoplay(clear);
+	QString value = clearTypeOrNoplay(clear);
 	if (value == QStringLiteral("DAN")) {
 		return QStringLiteral("NORMAL");
 	}
@@ -245,7 +276,7 @@ QString courseCompatibleClearType(const QString& clear) {
 }
 
 QString skinCompatibleClearType(const QString& clear, bool useBeatorajaSelectOptions) {
-	const QString value = courseCompatibleClearType(clear);
+	QString value = courseCompatibleClearType(clear);
 	if (useBeatorajaSelectOptions) {
 		return value;
 	}
@@ -260,26 +291,50 @@ QString skinCompatibleClearType(const QString& clear, bool useBeatorajaSelectOpt
 
 int clearTypePriority(const QString& clear, bool useBeatorajaSelectOptions) {
 	const QString value = skinCompatibleClearType(clear, useBeatorajaSelectOptions);
-	if (value == QStringLiteral("FAILED")) return 1;
-	if (value == QStringLiteral("AEASY")) return 2;
-	if (value == QStringLiteral("EASY")) return 4;
-	if (value == QStringLiteral("NORMAL")) return 5;
-	if (value == QStringLiteral("HARD")) return 6;
-	if (value == QStringLiteral("EXHARD")) return 7;
-	if (value == QStringLiteral("FC")) return 8;
-	if (value == QStringLiteral("PERFECT")) return 9;
-	if (value == QStringLiteral("MAX")) return 10;
+	if (value == QStringLiteral("FAILED")) {
+		return 1;
+	}
+	if (value == QStringLiteral("AEASY")) {
+		return 2;
+	}
+	if (value == QStringLiteral("EASY")) {
+		return 4;
+	}
+	if (value == QStringLiteral("NORMAL")) {
+		return 5;
+	}
+	if (value == QStringLiteral("HARD")) {
+		return 6;
+	}
+	if (value == QStringLiteral("EXHARD")) {
+		return 7;
+	}
+	if (value == QStringLiteral("FC")) {
+		return 8;
+	}
+	if (value == QStringLiteral("PERFECT")) {
+		return 9;
+	}
+	if (value == QStringLiteral("MAX")) {
+		return 10;
+	}
 	return 0;
 }
 
 int collapsedClearTypeLamp(const QString& clear) {
 	const QString value = courseCompatibleClearType(clear);
-	if (value == QStringLiteral("FAILED")) return 1;
+	if (value == QStringLiteral("FAILED")) {
+		return 1;
+	}
 	if (value == QStringLiteral("AEASY") || value == QStringLiteral("EASY")) {
 		return 2;
 	}
-	if (value == QStringLiteral("NORMAL")) return 3;
-	if (value == QStringLiteral("HARD") || value == QStringLiteral("EXHARD")) return 4;
+	if (value == QStringLiteral("NORMAL")) {
+		return 3;
+	}
+	if (value == QStringLiteral("HARD") || value == QStringLiteral("EXHARD")) {
+		return 4;
+	}
 	if (value == QStringLiteral("FC")
 			|| value == QStringLiteral("PERFECT")
 			|| value == QStringLiteral("MAX")) {
@@ -293,15 +348,33 @@ int clearTypeBarLamp(const QString& clear, bool useBeatorajaSelectOptions, const
 	if (!useBeatorajaSelectOptions || !variantListHasExtendedLamp(variants)) {
 		return collapsedClearTypeLamp(value);
 	}
-	if (value == QStringLiteral("FAILED")) return 1;
-	if (value == QStringLiteral("AEASY")) return variantListContainsInt(variants, 9) ? 9 : 2;
-	if (value == QStringLiteral("EASY")) return 2;
-	if (value == QStringLiteral("NORMAL")) return 3;
-	if (value == QStringLiteral("HARD")) return 4;
-	if (value == QStringLiteral("EXHARD")) return variantListContainsInt(variants, 5) ? 5 : 4;
-	if (value == QStringLiteral("FC")) return 6;
-	if (value == QStringLiteral("PERFECT")) return variantListContainsInt(variants, 7) ? 7 : 6;
-	if (value == QStringLiteral("MAX")) return variantListContainsInt(variants, 8) ? 8 : 6;
+	if (value == QStringLiteral("FAILED")) {
+		return 1;
+	}
+	if (value == QStringLiteral("AEASY")) {
+		return variantListContainsInt(variants, 9) ? 9 : 2;
+	}
+	if (value == QStringLiteral("EASY")) {
+		return 2;
+	}
+	if (value == QStringLiteral("NORMAL")) {
+		return 3;
+	}
+	if (value == QStringLiteral("HARD")) {
+		return 4;
+	}
+	if (value == QStringLiteral("EXHARD")) {
+		return variantListContainsInt(variants, 5) ? 5 : 4;
+	}
+	if (value == QStringLiteral("FC")) {
+		return 6;
+	}
+	if (value == QStringLiteral("PERFECT")) {
+		return variantListContainsInt(variants, 7) ? 7 : 6;
+	}
+	if (value == QStringLiteral("MAX")) {
+		return variantListContainsInt(variants, 8) ? 8 : 6;
+	}
 	return 0;
 }
 
@@ -325,14 +398,14 @@ Lr2SelectItemModel::Lr2SelectItemModel(QObject* parent)
 	: QAbstractListModel(parent) {}
 
 int Lr2SelectItemModel::rowCount(const QModelIndex& parent) const {
-	return parent.isValid() ? 0 : m_items.size();
+	return parent.isValid() ? 0 : static_cast<int>(currentItems.size());
 }
 
 QVariant Lr2SelectItemModel::data(const QModelIndex& index, int role) const {
-	if (!index.isValid() || index.row() < 0 || index.row() >= m_items.size()) {
+	if (!index.isValid() || index.row() < 0 || index.row() >= currentItems.size()) {
 		return {};
 	}
-	return roleData(m_items.at(index.row()), role);
+	return roleData(currentItems.at(index.row()), role);
 }
 
 QHash<int, QByteArray> Lr2SelectItemModel::roleNames() const {
@@ -382,15 +455,15 @@ QHash<int, QByteArray> Lr2SelectItemModel::roleNames() const {
 
 QVariantList Lr2SelectItemModel::items() const {
 	QVariantList result;
-	result.reserve(m_items.size());
-	for (const Item& item : m_items) {
+	result.reserve(currentItems.size());
+	for (const Item& item : currentItems) {
 		result.append(item.raw);
 	}
 	return result;
 }
 
 void Lr2SelectItemModel::setItems(const QVariantList& items) {
-	if (items.size() == m_items.size()) {
+	if (items.size() == currentItems.size()) {
 		updateExistingItems(items);
 		return;
 	}
@@ -398,18 +471,18 @@ void Lr2SelectItemModel::setItems(const QVariantList& items) {
 }
 
 int Lr2SelectItemModel::count() const {
-	return m_items.size();
+	return static_cast<int>(currentItems.size());
 }
 
 void Lr2SelectItemModel::replaceItems(const QVariantList& items) {
 	beginResetModel();
-	m_items.clear();
-	m_items.reserve(items.size());
+	currentItems.clear();
+	currentItems.reserve(items.size());
 	for (int i = 0; i < items.size(); ++i) {
-		m_items.append(itemFromVariant(items.at(i), i));
+		currentItems.append(itemFromVariant(items.at(i), i));
 	}
-	const int maxIndex = std::max<int>(0, static_cast<int>(m_items.size()) - 1);
-	m_currentIndex = std::clamp<int>(m_currentIndex, 0, maxIndex);
+	const int maxIndex = std::max<int>(0, static_cast<int>(currentItems.size()) - 1);
+	currentIndexValue = std::clamp<int>(currentIndexValue, 0, maxIndex);
 	endResetModel();
 	emit itemsChanged();
 	emit currentIndexChanged();
@@ -417,151 +490,151 @@ void Lr2SelectItemModel::replaceItems(const QVariantList& items) {
 }
 
 int Lr2SelectItemModel::currentIndex() const {
-	return m_currentIndex;
+	return currentIndexValue;
 }
 
 void Lr2SelectItemModel::setCurrentIndex(int index) {
-	const int maxIndex = std::max<int>(0, static_cast<int>(m_items.size()) - 1);
+	const int maxIndex = std::max<int>(0, static_cast<int>(currentItems.size()) - 1);
 	const int next = std::clamp<int>(index, 0, maxIndex);
-	if (m_currentIndex == next) {
+	if (currentIndexValue == next) {
 		return;
 	}
-	m_currentIndex = next;
+	currentIndexValue = next;
 	emit currentIndexChanged();
 	emit currentItemChanged();
 }
 
 QVariant Lr2SelectItemModel::currentItem() const {
-	return rawItemAt(m_currentIndex);
+	return rawItemAt(currentIndexValue);
 }
 
 QString Lr2SelectItemModel::currentKey() const {
-	return keyAt(m_currentIndex);
+	return keyAt(currentIndexValue);
 }
 
 bool Lr2SelectItemModel::useBeatorajaBarTextTypes() const {
-	return m_useBeatorajaBarTextTypes;
+	return currentUseBeatorajaBarTextTypes;
 }
 
 void Lr2SelectItemModel::setUseBeatorajaBarTextTypes(bool value) {
-	if (m_useBeatorajaBarTextTypes == value) {
+	if (currentUseBeatorajaBarTextTypes == value) {
 		return;
 	}
-	m_useBeatorajaBarTextTypes = value;
+	currentUseBeatorajaBarTextTypes = value;
 	emit selectSkinOptionsChanged();
 	refreshDerivedItems();
 }
 
 bool Lr2SelectItemModel::useBeatorajaSelectOptions() const {
-	return m_useBeatorajaSelectOptions;
+	return currentUseBeatorajaSelectOptions;
 }
 
 void Lr2SelectItemModel::setUseBeatorajaSelectOptions(bool value) {
-	if (m_useBeatorajaSelectOptions == value) {
+	if (currentUseBeatorajaSelectOptions == value) {
 		return;
 	}
-	m_useBeatorajaSelectOptions = value;
+	currentUseBeatorajaSelectOptions = value;
 	emit selectSkinOptionsChanged();
 	refreshDerivedItems();
 }
 
 QVariantList Lr2SelectItemModel::barBodyTypes() const {
-	return m_barBodyTypes;
+	return currentBarBodyTypes;
 }
 
 void Lr2SelectItemModel::setBarBodyTypes(const QVariantList& types) {
-	if (m_barBodyTypes == types) {
+	if (currentBarBodyTypes == types) {
 		return;
 	}
-	m_barBodyTypes = types;
+	currentBarBodyTypes = types;
 	emit selectSkinOptionsChanged();
 	refreshDerivedItems();
 }
 
 QVariantList Lr2SelectItemModel::barTitleTypes() const {
-	return m_barTitleTypes;
+	return currentBarTitleTypes;
 }
 
 void Lr2SelectItemModel::setBarTitleTypes(const QVariantList& types) {
-	if (m_barTitleTypes == types) {
+	if (currentBarTitleTypes == types) {
 		return;
 	}
-	m_barTitleTypes = types;
+	currentBarTitleTypes = types;
 	emit selectSkinOptionsChanged();
 	refreshDerivedItems();
 }
 
 QVariantList Lr2SelectItemModel::barLampVariants() const {
-	return m_barLampVariants;
+	return currentBarLampVariants;
 }
 
 void Lr2SelectItemModel::setBarLampVariants(const QVariantList& variants) {
-	if (m_barLampVariants == variants) {
+	if (currentBarLampVariants == variants) {
 		return;
 	}
-	m_barLampVariants = variants;
+	currentBarLampVariants = variants;
 	emit selectSkinOptionsChanged();
 	refreshDerivedItems();
 }
 
 library::ChartFolderModel* Lr2SelectItemModel::chartFolderModel() const {
-	return m_chartFolderModel;
+	return chartFolderModelValue;
 }
 
 void Lr2SelectItemModel::setChartFolderModel(library::ChartFolderModel* model) {
-	if (m_chartFolderModel == model) {
+	if (chartFolderModelValue == model) {
 		return;
 	}
-	m_chartFolderModel = model;
+	chartFolderModelValue = model;
 	emit chartFolderModelChanged();
 	refreshDerivedItems();
 }
 
 QString Lr2SelectItemModel::levelFolderParentKey() const {
-	return m_levelFolderParentKey;
+	return levelFolderParentKeyValue;
 }
 
 void Lr2SelectItemModel::setLevelFolderParentKey(const QString& key) {
-	if (m_levelFolderParentKey == key) {
+	if (levelFolderParentKeyValue == key) {
 		return;
 	}
-	m_levelFolderParentKey = key;
+	levelFolderParentKeyValue = key;
 	emit levelFolderParentChanged();
 	refreshDerivedItems();
 }
 
 QString Lr2SelectItemModel::levelFolderParentSymbol() const {
-	return m_levelFolderParentSymbol;
+	return levelFolderParentSymbolValue;
 }
 
 void Lr2SelectItemModel::setLevelFolderParentSymbol(const QString& symbol) {
-	if (m_levelFolderParentSymbol == symbol) {
+	if (levelFolderParentSymbolValue == symbol) {
 		return;
 	}
-	m_levelFolderParentSymbol = symbol;
+	levelFolderParentSymbolValue = symbol;
 	emit levelFolderParentChanged();
 	refreshDerivedItems();
 }
 
 arena::ArenaAvailabilityIndex* Lr2SelectItemModel::arenaAvailability() const {
-	return m_arenaAvailability;
+	return arenaAvailabilityValue;
 }
 
 void Lr2SelectItemModel::setArenaAvailability(arena::ArenaAvailabilityIndex* availability) {
-	if (m_arenaAvailability == availability) {
+	if (arenaAvailabilityValue == availability) {
 		return;
 	}
-	if (m_arenaAvailability) {
-		disconnect(m_arenaAvailability, nullptr, this, nullptr);
+	if (arenaAvailabilityValue) {
+		disconnect(arenaAvailabilityValue, nullptr, this, nullptr);
 	}
-	m_arenaAvailability = availability;
-	if (m_arenaAvailability) {
-		connect(m_arenaAvailability,
+	arenaAvailabilityValue = availability;
+	if (arenaAvailabilityValue) {
+		connect(arenaAvailabilityValue,
 			&arena::ArenaAvailabilityIndex::changed,
 			this,
 			&Lr2SelectItemModel::refreshArenaAvailability);
-		connect(m_arenaAvailability, &QObject::destroyed, this, [this] {
-			m_arenaAvailability = nullptr;
+		connect(arenaAvailabilityValue, &QObject::destroyed, this, [this] {
+			arenaAvailabilityValue = nullptr;
 			emit arenaAvailabilityChanged();
 			refreshArenaAvailability();
 		});
@@ -571,11 +644,11 @@ void Lr2SelectItemModel::setArenaAvailability(arena::ArenaAvailabilityIndex* ava
 }
 
 void Lr2SelectItemModel::refreshArenaAvailability() {
-	if (m_items.isEmpty()) {
+	if (currentItems.isEmpty()) {
 		return;
 	}
 	emit dataChanged(index(0, 0),
-		index(m_items.size() - 1, 0),
+		index(static_cast<int>(currentItems.size() - 1), 0),
 		{ DisplayTextRole,
 		  TitleTypeRole,
 		  TitleRole,
@@ -583,24 +656,24 @@ void Lr2SelectItemModel::refreshArenaAvailability() {
 }
 
 QString Lr2SelectItemModel::unavailableSongPrefix() const {
-	return m_unavailableSongPrefix;
+	return unavailableSongPrefixValue;
 }
 
 void Lr2SelectItemModel::setUnavailableSongPrefix(const QString& prefix) {
-	if (m_unavailableSongPrefix == prefix) {
+	if (unavailableSongPrefixValue == prefix) {
 		return;
 	}
-	m_unavailableSongPrefix = prefix;
+	unavailableSongPrefixValue = prefix;
 	emit unavailableSongPrefixChanged();
 	refreshDerivedItems();
 }
 
 QVariant Lr2SelectItemModel::rawItemAt(int row) const {
-	return row >= 0 && row < m_items.size() ? m_items.at(row).raw : QVariant();
+	return row >= 0 && row < currentItems.size() ? currentItems.at(row).raw : QVariant();
 }
 
 QString Lr2SelectItemModel::keyAt(int row) const {
-	return row >= 0 && row < m_items.size() ? m_items.at(row).key : QString();
+	return row >= 0 && row < currentItems.size() ? currentItems.at(row).key : QString();
 }
 
 int Lr2SelectItemModel::indexOfRawItem(const QVariant& item) const {
@@ -612,8 +685,8 @@ int Lr2SelectItemModel::indexOfRawItem(const QVariant& item) const {
 	if (needle.key.isEmpty()) {
 		return -1;
 	}
-	for (int i = 0; i < m_items.size(); ++i) {
-		if (m_items.at(i).key == needle.key) {
+	for (int i = 0; i < currentItems.size(); ++i) {
+		if (currentItems.at(i).key == needle.key) {
 			return i;
 		}
 	}
@@ -621,7 +694,7 @@ int Lr2SelectItemModel::indexOfRawItem(const QVariant& item) const {
 }
 
 void Lr2SelectItemModel::addToMinimumCount(QVariantList& items, int minimumCount) {
-	const int length = items.size();
+	const int length = static_cast<int>(items.size());
 	if (length <= 0 || length >= minimumCount) {
 		return;
 	}
@@ -643,7 +716,7 @@ QVariantMap Lr2SelectItemModel::setFolderItems(library::ChartFolderModel* folder
 	if (sortedFiltered.isEmpty()) {
 		sortedFiltered.append(QVariant());
 	}
-	const int realCount = sortedFiltered.size();
+	const int realCount = static_cast<int>(sortedFiltered.size());
 	addToMinimumCount(sortedFiltered, minimumCount);
 	setItems(sortedFiltered);
 
@@ -655,16 +728,16 @@ QVariantMap Lr2SelectItemModel::setFolderItems(library::ChartFolderModel* folder
 }
 
 void Lr2SelectItemModel::moveRowTo(int from, int to) {
-	if (from < 0 || from >= m_items.size() || to < 0 || to >= m_items.size() || from == to) {
+	if (from < 0 || from >= currentItems.size() || to < 0 || to >= currentItems.size() || from == to) {
 		return;
 	}
-	const bool currentItemMoved = m_currentIndex >= std::min(from, to)
-		&& m_currentIndex <= std::max(from, to);
+	const bool currentItemMoved = currentIndexValue >= std::min(from, to)
+		&& currentIndexValue <= std::max(from, to);
 	const int destination = to > from ? to + 1 : to;
 	if (!beginMoveRows({}, from, from, {}, destination)) {
 		return;
 	}
-	m_items.move(from, to);
+	currentItems.move(from, to);
 	endMoveRows();
 	if (currentItemMoved) {
 		emit currentItemChanged();
@@ -676,7 +749,7 @@ void Lr2SelectItemModel::updateExistingItems(const QVariantList& items) {
 		return;
 	}
 	for (int i = 0; i < items.size(); ++i) {
-		m_items[i] = itemFromVariant(items.at(i), i);
+		currentItems[i] = itemFromVariant(items.at(i), i);
 	}
 	QList<int> roles;
 	const auto names = roleNames();
@@ -684,24 +757,24 @@ void Lr2SelectItemModel::updateExistingItems(const QVariantList& items) {
 	for (auto it = names.cbegin(); it != names.cend(); ++it) {
 		roles.append(it.key());
 	}
-	emit dataChanged(index(0, 0), index(m_items.size() - 1, 0), roles);
+	emit dataChanged(index(0, 0), index(static_cast<int>(currentItems.size() - 1), 0), roles);
 	emit itemsChanged();
 	emit currentItemChanged();
 }
 
 void Lr2SelectItemModel::refreshDerivedItems() {
-	if (m_items.isEmpty()) {
+	if (currentItems.isEmpty()) {
 		return;
 	}
 	updateExistingItems(items());
 }
 
 void Lr2SelectItemModel::clearFolderSummaries() {
-	if (m_folderSummaries.isEmpty() && m_items.isEmpty()) {
+	if (folderSummaries.isEmpty() && currentItems.isEmpty()) {
 		return;
 	}
 
-	m_folderSummaries.clear();
+	folderSummaries.clear();
 	QList<int> changedRoles {
 		LampRole,
 		FolderLampRole,
@@ -711,8 +784,8 @@ void Lr2SelectItemModel::clearFolderSummaries() {
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.folderKey.isEmpty()
 				&& item.folderLamp == 0
 				&& item.folderGraphLamps.isEmpty()
@@ -743,7 +816,7 @@ void Lr2SelectItemModel::setFolderSummary(const QString& key,
 	}
 
 	FolderSummary summary = folderSummaryFromValues(lamp, scoreCounts, distribution);
-	m_folderSummaries.insert(key, summary);
+	folderSummaries.insert(key, summary);
 
 	QList<int> changedRoles {
 		LampRole,
@@ -754,8 +827,8 @@ void Lr2SelectItemModel::setFolderSummary(const QString& key,
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.folderKey != key) {
 			continue;
 		}
@@ -793,7 +866,7 @@ void Lr2SelectItemModel::setFolderSummaries(const QVariantMap& lamps,
 			continue;
 		}
 
-		m_folderSummaries.insert(
+		folderSummaries.insert(
 			key,
 			folderSummaryFromValues(it.value().toInt(),
 									scoreCounts.value(key),
@@ -809,13 +882,13 @@ void Lr2SelectItemModel::setFolderSummaries(const QVariantMap& lamps,
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.folderKey.isEmpty() || !lamps.contains(item.folderKey)) {
 			continue;
 		}
-		const auto summaryIt = m_folderSummaries.constFind(item.folderKey);
-		if (summaryIt == m_folderSummaries.constEnd()) {
+		const auto summaryIt = folderSummaries.constFind(item.folderKey);
+		if (summaryIt == folderSummaries.constEnd()) {
 			continue;
 		}
 		const FolderSummary& summary = summaryIt.value();
@@ -848,8 +921,8 @@ void Lr2SelectItemModel::clearScoreSummaries() {
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.kind != ChartKind && item.kind != EntryKind && item.kind != CourseKind) {
 			continue;
 		}
@@ -887,8 +960,8 @@ void Lr2SelectItemModel::setScoreSummary(const QString& identifier,
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.scoreIdentifier != identifier) {
 			continue;
 		}
@@ -921,8 +994,8 @@ void Lr2SelectItemModel::setScoreSummaries(const QVariantMap& lamps,
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.kind != ChartKind && item.kind != EntryKind && item.kind != CourseKind) {
 			continue;
 		}
@@ -990,10 +1063,10 @@ void Lr2SelectItemModel::setScoreSummariesFromScores(const QVariantMap& scores) 
 			}
 
 			const QString clearType = result->property("clearType").toString();
-			const int clearPriority = clearTypePriority(clearType, m_useBeatorajaSelectOptions);
+			const int clearPriority = clearTypePriority(clearType, currentUseBeatorajaSelectOptions);
 			if (clearPriority > bestClearPriority) {
 				bestClearPriority = clearPriority;
-				bestClearType = skinCompatibleClearType(clearType, m_useBeatorajaSelectOptions);
+				bestClearType = skinCompatibleClearType(clearType, currentUseBeatorajaSelectOptions);
 			}
 
 			const double maxPoints = result->property("maxPoints").toDouble();
@@ -1009,8 +1082,8 @@ void Lr2SelectItemModel::setScoreSummariesFromScores(const QVariantMap& scores) 
 		if (bestClearType != QStringLiteral("NOPLAY")) {
 			summary.lamp = clearTypeBarLamp(
 				bestClearType,
-				m_useBeatorajaSelectOptions,
-				m_barLampVariants);
+				currentUseBeatorajaSelectOptions,
+				currentBarLampVariants);
 		}
 		summary.rate = std::max(0.0, bestRate);
 		summary.rank = hasBestScore
@@ -1027,8 +1100,8 @@ void Lr2SelectItemModel::setScoreSummariesFromScores(const QVariantMap& scores) 
 	};
 	int firstChanged = -1;
 	int lastChanged = -1;
-	for (int row = 0; row < m_items.size(); ++row) {
-		Item& item = m_items[row];
+	for (int row = 0; row < currentItems.size(); ++row) {
+		Item& item = currentItems[row];
 		if (item.kind != ChartKind && item.kind != EntryKind && item.kind != CourseKind) {
 			continue;
 		}
@@ -1062,10 +1135,10 @@ void Lr2SelectItemModel::setScoreSummariesFromScores(const QVariantMap& scores) 
 }
 
 bool Lr2SelectItemModel::populateBarCell(int sourceRow, int visualRow, Lr2SelectBarCell* cell) const {
-	if (!cell) {
+	if (cell == nullptr) {
 		return false;
 	}
-	if (sourceRow < 0 || sourceRow >= m_items.size()) {
+	if (sourceRow < 0 || sourceRow >= currentItems.size()) {
 		cell->setEntry({});
 		cell->setCore(visualRow,
 					  false,
@@ -1087,7 +1160,7 @@ bool Lr2SelectItemModel::populateBarCell(int sourceRow, int visualRow, Lr2Select
 		return false;
 	}
 
-	const Item& item = m_items.at(sourceRow);
+	const Item& item = currentItems.at(sourceRow);
 	const bool folderLike = item.kind == FolderKind || item.kind == TableKind || item.kind == LevelKind;
 	cell->setEntry(item.raw);
 	cell->setCore(visualRow,
@@ -1135,8 +1208,9 @@ Lr2SelectItemModel::Item Lr2SelectItemModel::itemFromVariant(const QVariant& val
 				item.directory = chart->getDirectory();
 			}
 			item.playLevel = chart->getPlayLevel();
-			item.difficulty = m_chartFolderModel
-				? m_chartFolderModel->difficultyForChart(value)
+			item.difficulty =
+			  (chartFolderModelValue != nullptr)
+				? chartFolderModelValue->difficultyForChart(value)
 				: std::max(0, chart->getDifficulty());
 			item.keymode = static_cast<int>(chart->getKeymode());
 			item.rank = static_cast<int>(chart->getRank());
@@ -1254,8 +1328,8 @@ void Lr2SelectItemModel::applyFolderSummary(Item& item) const {
 	if (item.folderKey.isEmpty()) {
 		return;
 	}
-	const auto it = m_folderSummaries.constFind(item.folderKey);
-	if (it == m_folderSummaries.constEnd()) {
+	const auto it = folderSummaries.constFind(item.folderKey);
+	if (it == folderSummaries.constEnd()) {
 		return;
 	}
 	item.folderLamp = it->lamp;
@@ -1284,7 +1358,7 @@ Lr2SelectItemModel::FolderSummary Lr2SelectItemModel::folderSummaryFromValues(
 
 QVariant Lr2SelectItemModel::fieldValue(const QVariant& value, const QVariantMap& map, const char* name) {
 	const QString key = QString::fromLatin1(name);
-	const QVariant mapField = mapFieldValue(map, key);
+	QVariant mapField = mapFieldValue(map, key);
 	if (mapField.isValid()) {
 		return mapField;
 	}
@@ -1340,7 +1414,8 @@ Lr2SelectItemModel::ItemKind Lr2SelectItemModel::kindFor(const QVariant& value, 
 	if (value.typeId() == QMetaType::QString || rawItem.typeId() == QMetaType::QString) {
 		return FolderKind;
 	}
-	if (chartDataObject(value) || chartDataObject(rawItem)) {
+	if ((chartDataObject(value) != nullptr) ||
+		(chartDataObject(rawItem) != nullptr)) {
 		return ChartKind;
 	}
 	const ItemKind rawResourceKind = resourceItemKind(rawItem);
@@ -1356,12 +1431,24 @@ Lr2SelectItemModel::ItemKind Lr2SelectItemModel::kindFor(const QVariant& value, 
 		return folderKeyKind;
 	}
 	const QString type = stringField(value, map, "type").toLower();
-	if (type == QStringLiteral("chart")) return ChartKind;
-	if (type == QStringLiteral("entry")) return EntryKind;
-	if (type == QStringLiteral("course")) return CourseKind;
-	if (type == QStringLiteral("table")) return TableKind;
-	if (type == QStringLiteral("level")) return LevelKind;
-	if (type == QStringLiteral("folder")) return FolderKind;
+	if (type == QStringLiteral("chart")) {
+		return ChartKind;
+	}
+	if (type == QStringLiteral("entry")) {
+		return EntryKind;
+	}
+	if (type == QStringLiteral("course")) {
+		return CourseKind;
+	}
+	if (type == QStringLiteral("table")) {
+		return TableKind;
+	}
+	if (type == QStringLiteral("level")) {
+		return LevelKind;
+	}
+	if (type == QStringLiteral("folder")) {
+		return FolderKind;
+	}
 	return UnknownKind;
 }
 
@@ -1369,11 +1456,11 @@ QString Lr2SelectItemModel::displayTextFor(const QVariant& value, const QVariant
 	if (kind == FolderKind && value.typeId() == QMetaType::QString) {
 		return support::folderName(value.toString());
 	}
-	const QString displayText = stringField(value, map, "displayText");
+	QString displayText = stringField(value, map, "displayText");
 	if (!displayText.isEmpty()) {
 		return displayText;
 	}
-	const QString text = stringField(value, map, "text");
+	QString text = stringField(value, map, "text");
 	if (!text.isEmpty()) {
 		return text;
 	}
@@ -1382,7 +1469,7 @@ QString Lr2SelectItemModel::displayTextFor(const QVariant& value, const QVariant
 	if (!title.isEmpty()) {
 		return subtitle.isEmpty() ? title : title + QLatin1Char(' ') + subtitle;
 	}
-	const QString name = stringField(value, map, "name");
+	QString name = stringField(value, map, "name");
 	if (!name.isEmpty()) {
 		return name;
 	}
@@ -1406,7 +1493,7 @@ QString Lr2SelectItemModel::folderLampKeyFor(const QVariant& value, const QVaria
 	}
 	case LevelKind: {
 		const QString name = stringField(value, map, "name");
-		return QStringLiteral("level:%1:%2").arg(m_levelFolderParentKey, name);
+		return QStringLiteral("level:%1:%2").arg(levelFolderParentKeyValue, name);
 	}
 	default:
 		return {};
@@ -1420,13 +1507,13 @@ QString Lr2SelectItemModel::displayTextForItem(const QVariant& value, const QVar
 	if (kind == ChartKind || kind == EntryKind) {
 		const QString title = stringField(value, map, "title");
 		const QString subtitle = stringField(value, map, "subtitle");
-		const QString prefix = kind == EntryKind && !m_useBeatorajaBarTextTypes
-			? m_unavailableSongPrefix
+		const QString prefix = kind == EntryKind && !currentUseBeatorajaBarTextTypes
+			? unavailableSongPrefixValue
 			: QString();
 		return prefix + (subtitle.isEmpty() ? title : title + QLatin1Char(' ') + subtitle);
 	}
 	if (kind == LevelKind) {
-		return m_levelFolderParentSymbol + stringField(value, map, "name");
+		return levelFolderParentSymbolValue + stringField(value, map, "name");
 	}
 	return displayTextFor(value, map, kind);
 }
@@ -1436,8 +1523,8 @@ QString Lr2SelectItemModel::titleForItem(const QVariant& value, const QVariantMa
 		return stringField(value, map, "title");
 	}
 	if (kind == ChartKind || kind == EntryKind) {
-		const QString prefix = kind == EntryKind && !m_useBeatorajaBarTextTypes
-			? m_unavailableSongPrefix
+		const QString prefix = kind == EntryKind && !currentUseBeatorajaBarTextTypes
+			? unavailableSongPrefixValue
 			: QString();
 		return prefix + stringField(value, map, "title");
 	}
@@ -1445,12 +1532,12 @@ QString Lr2SelectItemModel::titleForItem(const QVariant& value, const QVariantMa
 }
 
 int Lr2SelectItemModel::titleTypeForItem(const QVariant& value, const QVariantMap& map, ItemKind kind) const {
-    if (!m_useBeatorajaBarTextTypes) {
-        return 0;
-    }
+	if (!currentUseBeatorajaBarTextTypes) {
+		return 0;
+	}
 	auto withFallback = [this](int type, int fallback) {
 		const int normalized = std::max(0, type);
-		if (normalized <= 1 || variantListContainsInt(m_barTitleTypes, normalized)) {
+		if (normalized <= 1 || variantListContainsInt(currentBarTitleTypes, normalized)) {
 			return normalized;
 		}
 		return std::max(0, fallback);
@@ -1474,7 +1561,7 @@ int Lr2SelectItemModel::titleTypeForItem(const QVariant& value, const QVariantMa
 }
 
 int Lr2SelectItemModel::bodyTypeForItem(const QVariant& value, const QVariantMap& map, ItemKind kind) const {
-	if (!m_useBeatorajaBarTextTypes) {
+	if (!currentUseBeatorajaBarTextTypes) {
 		switch (kind) {
 		case RankingKind:
 		case ChartKind:
@@ -1493,7 +1580,7 @@ int Lr2SelectItemModel::bodyTypeForItem(const QVariant& value, const QVariantMap
 
 	auto withFallback = [this](int type, int fallback) {
 		const int normalized = std::max(0, type);
-		if (normalized <= 1 || variantListContainsInt(m_barBodyTypes, normalized)) {
+		if (normalized <= 1 || variantListContainsInt(currentBarBodyTypes, normalized)) {
 			return normalized;
 		}
 		return std::max(0, fallback);
@@ -1518,8 +1605,8 @@ int Lr2SelectItemModel::difficultyForItem(const QVariant& value, const QVariantM
 	if (kind != ChartKind) {
 		return 0;
 	}
-	if (m_chartFolderModel) {
-		return m_chartFolderModel->difficultyForChart(value);
+	if (chartFolderModelValue != nullptr) {
+		return chartFolderModelValue->difficultyForChart(value);
 	}
 	return std::max(0, intField(value, map, "difficulty"));
 }
@@ -1529,8 +1616,8 @@ int Lr2SelectItemModel::lampForItem(const QVariant& value, const QVariantMap& ma
 		return 0;
 	}
 	return clearTypeBarLamp(stringField(value, map, "bestClearType"),
-							m_useBeatorajaSelectOptions,
-							m_barLampVariants);
+							currentUseBeatorajaSelectOptions,
+							currentBarLampVariants);
 }
 
 int Lr2SelectItemModel::scoreRankForItem(const QVariant& value, const QVariantMap& map, ItemKind kind) const {
@@ -1559,7 +1646,7 @@ int Lr2SelectItemModel::labelMaskForItem(const QVariant& value, const QVariantMa
 }
 
 QString Lr2SelectItemModel::keyFor(const QVariant& value, const QVariantMap& map, ItemKind kind, int fallbackIndex) {
-	const QString explicitKey = stringField(value, map, "key");
+	QString explicitKey = stringField(value, map, "key");
 	if (!explicitKey.isEmpty()) {
 		return explicitKey;
 	}
@@ -1676,32 +1763,32 @@ QVariant Lr2SelectItemModel::roleData(const Item& item, int role) const {
 }
 
 arena::ArenaAvailabilityIndex::Availability Lr2SelectItemModel::arenaAvailabilityForItem(const Item& item) const {
-	if (item.kind != ChartKind || item.sha256.isEmpty() || !m_arenaAvailability) {
+	if (item.kind != ChartKind || item.sha256.isEmpty() || !arenaAvailabilityValue) {
 		return arena::ArenaAvailabilityIndex::Availability::NotApplicable;
 	}
-	return m_arenaAvailability->availability(item.sha256);
+	return arenaAvailabilityValue->availability(item.sha256);
 }
 
 QString Lr2SelectItemModel::effectiveDisplayText(const Item& item) const {
-	if (!m_useBeatorajaBarTextTypes
+	if (!currentUseBeatorajaBarTextTypes
 		&& arenaAvailabilityForItem(item) == arena::ArenaAvailabilityIndex::Availability::UnavailableToSome) {
-		return m_unavailableSongPrefix + item.displayText;
+		return unavailableSongPrefixValue + item.displayText;
 	}
 	return item.displayText;
 }
 
 QString Lr2SelectItemModel::effectiveTitle(const Item& item) const {
-	if (!m_useBeatorajaBarTextTypes
+	if (!currentUseBeatorajaBarTextTypes
 		&& arenaAvailabilityForItem(item) == arena::ArenaAvailabilityIndex::Availability::UnavailableToSome) {
-		return m_unavailableSongPrefix + item.title;
+		return unavailableSongPrefixValue + item.title;
 	}
 	return item.title;
 }
 
 int Lr2SelectItemModel::effectiveTitleType(const Item& item) const {
-	if (m_useBeatorajaBarTextTypes
+	if (currentUseBeatorajaBarTextTypes
 		&& arenaAvailabilityForItem(item) == arena::ArenaAvailabilityIndex::Availability::UnavailableToSome
-		&& variantListContainsInt(m_barTitleTypes, 8)) {
+		&& variantListContainsInt(currentBarTitleTypes, 8)) {
 		return 8;
 	}
 	return item.titleType;

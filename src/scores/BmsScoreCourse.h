@@ -43,11 +43,12 @@ class BmsScoreCourse : public QObject
     QList<BmsScore*> scores;
 
   public:
-    explicit BmsScoreCourse(std::unique_ptr<BmsResultCourse> resultCourse,
-                            std::unique_ptr<BmsGaugeHistory> gaugeHistory,
-                            std::unique_ptr<BmsReplayData> replayData,
-                            QList<BmsScore*> scores,
-                            QObject* parent = nullptr);
+    explicit BmsScoreCourse(
+      std::unique_ptr<BmsResultCourse> resultCourse,
+      std::unique_ptr<BmsGaugeHistory> initialGaugeHistory,
+      std::unique_ptr<BmsReplayData> initialReplayData,
+      QList<BmsScore*> initialScores,
+      QObject* parent = nullptr);
     auto getScores() const -> const QList<BmsScore*>&;
     auto getResult() const -> BmsResultCourse*;
     auto getGaugeHistory() const -> BmsGaugeHistory*;

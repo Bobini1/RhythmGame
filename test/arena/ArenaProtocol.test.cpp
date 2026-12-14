@@ -814,8 +814,8 @@ TEST_CASE("ArenaProtocol consumes the canonical cross-language fixture",
         const auto expected =
           fixtureCase.value(QStringLiteral("message")).toObject();
         const auto decoded = decodeServerMessage(compact(expected));
-        REQUIRE(decodedMessage(decoded) != nullptr);
-        CHECK(serverMessageType(*decodedMessage(decoded)) ==
+        REQUIRE(std::holds_alternative<ServerMessage>(decoded));
+        CHECK(serverMessageType(std::get<ServerMessage>(decoded)) ==
               expected.value(QStringLiteral("type")).toString());
     }
 
@@ -899,8 +899,8 @@ TEST_CASE("ArenaProtocol consumes every canonical Phase 2 text golden",
         serverTypes.insert(type);
         serverGoldens.insert(type, expected);
         const auto decoded = decodeServerMessage(compact(expected));
-        REQUIRE(decodedMessage(decoded) != nullptr);
-        CHECK(serverMessageType(*decodedMessage(decoded)) == type);
+        REQUIRE(std::holds_alternative<ServerMessage>(decoded));
+        CHECK(serverMessageType(std::get<ServerMessage>(decoded)) == type);
     }
 
     QSet<QString> strictClientTypes;
@@ -997,8 +997,8 @@ TEST_CASE("ArenaProtocol consumes every canonical Phase 3 text golden",
         serverTypes.insert(type);
         serverGoldens.insert(type, expected);
         const auto decoded = decodeServerMessage(compact(expected));
-        REQUIRE(decodedMessage(decoded) != nullptr);
-        CHECK(serverMessageType(*decodedMessage(decoded)) == type);
+        REQUIRE(std::holds_alternative<ServerMessage>(decoded));
+        CHECK(serverMessageType(std::get<ServerMessage>(decoded)) == type);
     }
 
     QSet<QString> strictClientTypes;
@@ -1497,7 +1497,7 @@ TEST_CASE(
                                     QStringLiteral("rounds-v1"),
                                     QStringLiteral("competition-v1") })) ==
           ProtocolFailureCode::ProtocolIncompatible);
-    for (auto result : {
+    for (const auto& result : {
            serverHello(0,
                        QJsonArray{ QStringLiteral("rooms-v1"),
                                    QStringLiteral("competition-v1") }),
@@ -1632,7 +1632,7 @@ TEST_CASE("ArenaProtocol decodes strict competition standing and result unions",
     CHECK(failureCode(decodeStandingsEntry(invalidDnf)) ==
           ProtocolFailureCode::MalformedMessage);
 
-    for (const auto key :
+    for (const auto& key :
          { QStringLiteral("judgements"), QStringLiteral("gauge") }) {
         auto invalid = canonicalEntry;
         auto telemetry = invalid.value(QStringLiteral("telemetry")).toObject();
@@ -1999,10 +1999,10 @@ TEST_CASE("ArenaProtocol decodes all server hello resume alternatives",
     };
     const auto authenticated = decodeServerMessage(
       envelope(QStringLiteral("server_hello"), authenticatedData));
-    REQUIRE(messageAs<ServerHello>(authenticated) != nullptr);
-    REQUIRE(messageAs<ServerHello>(authenticated)->identity.has_value());
-    CHECK(messageAs<ServerHello>(authenticated)->identity->displayName ==
-          QStringLiteral("Alice"));
+    const auto& authenticatedHello =
+      std::get<ServerHello>(std::get<ServerMessage>(authenticated));
+    REQUIRE(authenticatedHello.identity.has_value());
+    CHECK(authenticatedHello.identity->displayName == QStringLiteral("Alice"));
 
     authenticatedData.insert(
       QStringLiteral("resume"),
@@ -2010,11 +2010,10 @@ TEST_CASE("ArenaProtocol decodes all server hello resume alternatives",
                    { QStringLiteral("room"), roomSnapshotObject() } });
     const auto succeeded = decodeServerMessage(
       envelope(QStringLiteral("server_hello"), authenticatedData));
-    REQUIRE(messageAs<ServerHello>(succeeded) != nullptr);
-    const auto* resumed =
-      std::get_if<ResumeSucceeded>(&messageAs<ServerHello>(succeeded)->resume);
-    REQUIRE(resumed != nullptr);
-    CHECK(resumed->room.self.resumeToken == QStringLiteral("resume_token-123"));
+    const auto& succeededHello =
+      std::get<ServerHello>(std::get<ServerMessage>(succeeded));
+    const auto& resumed = std::get<ResumeSucceeded>(succeededHello.resume);
+    CHECK(resumed.room.self.resumeToken == QStringLiteral("resume_token-123"));
 
     authenticatedData.insert(
       QStringLiteral("resume"),
@@ -2108,9 +2107,9 @@ TEST_CASE("ArenaProtocol decodes every Phase 1 server event",
         CHECK(decodedMessage(decoded)->index() == expectedIndex);
     }
 
-    for (const auto reason : { QStringLiteral("left"),
-                               QStringLiteral("kicked"),
-                               QStringLiteral("grace_expired") }) {
+    for (const auto& reason : { QStringLiteral("left"),
+                                QStringLiteral("kicked"),
+                                QStringLiteral("grace_expired") }) {
         const auto decoded = decodeServerMessage(
           envelope(QStringLiteral("room_member_left"),
                    { { QStringLiteral("roomId"), QStringLiteral("room-123") },
@@ -2250,7 +2249,8 @@ TEST_CASE("ArenaProtocol reports version and capability failures precisely",
         };
     };
 
-    for (const auto [major, minor] : { std::pair{ 2, 0 }, std::pair{ 1, 3 } }) {
+    for (const auto& [major, minor] :
+         { std::pair{ 2, 0 }, std::pair{ 1, 3 } }) {
         auto data = helloData();
         data.insert(QStringLiteral("protocolMajor"), major);
         data.insert(QStringLiteral("protocolMinor"), minor);
@@ -2269,7 +2269,7 @@ TEST_CASE("ArenaProtocol reports version and capability failures precisely",
             envelope(QStringLiteral("server_hello"), missingCapability))) ==
           ProtocolFailureCode::CapabilityRequired);
 
-    for (const auto capabilities : {
+    for (const auto& capabilities : {
            QJsonArray{ QStringLiteral("rooms-v1"), QStringLiteral("rooms-v1") },
            QJsonArray{ QStringLiteral("rooms-v1"), QStringLiteral("future") },
            QJsonArray{ QStringLiteral("rounds-v1"),

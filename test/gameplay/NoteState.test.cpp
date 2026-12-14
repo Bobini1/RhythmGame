@@ -267,13 +267,13 @@ TEST_CASE("long note bodies stay visible in either scroll direction",
         TextDisplayFilter filter(column.get());
         QAbstractItemModelTester tester(
           &filter, QAbstractItemModelTester::FailureReportingMode::Fatal);
-        for (const auto range : { std::pair{ 6.0, 8.0 },
-                                  { 11.0, 13.0 },
-                                  { 2.0, 4.0 },
-                                  { 8.0, 9.0 },
-                                  { 5.0, 10.0 },
-                                  { 10.0, 10.0 },
-                                  { 6.0, 8.0 } }) {
+        for (const auto& range : { std::pair{ 6.0, 8.0 },
+                                   { 11.0, 13.0 },
+                                   { 2.0, 4.0 },
+                                   { 8.0, 9.0 },
+                                   { 5.0, 10.0 },
+                                   { 10.0, 10.0 },
+                                   { 6.0, 8.0 } }) {
             CAPTURE(range.first, range.second);
             filter.setVisibleRange(range.first, range.second);
             const auto begin = filter.mapFromSource(
@@ -308,8 +308,9 @@ TEST_CASE("note filter preserves model indexes across moves and jumps",
             int expectedCount = 0;
             for (const auto& note : column->getNotes()) {
                 if (note.note.time.position >= bottom &&
-                    note.note.time.position <= bottom + span)
+                    note.note.time.position <= bottom + span) {
                     ++expectedCount;
+                }
             }
             REQUIRE(filter.rowCount({}) == expectedCount);
             if (filter.mapFromSource(source).isValid()) {

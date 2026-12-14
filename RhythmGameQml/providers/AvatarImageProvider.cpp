@@ -5,9 +5,9 @@
 #include "AvatarImageProvider.h"
 namespace qml::providers {
 AvatarImageProvider::AvatarImageProvider(
-  std::vector<std::filesystem::path> assetsPaths)
+  std::vector<std::filesystem::path> initialAssetsPaths)
   : QQuickImageProvider(Pixmap)
-  , assetsPaths(std::move(assetsPaths))
+  , assetsPaths(std::move(initialAssetsPaths))
 {
 }
 auto
@@ -21,7 +21,7 @@ AvatarImageProvider::requestPixmap(const QString& id,
         if (pixmap.isNull()) {
             continue;
         }
-        if (size) {
+        if (size != nullptr) {
             *size = pixmap.size();
         }
         if (requestedSize.isValid()) {

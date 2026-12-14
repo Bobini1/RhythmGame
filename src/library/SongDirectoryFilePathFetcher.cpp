@@ -12,12 +12,12 @@
 
 namespace library {
 SongDirectoryFilePathFetcher::SongDirectoryFilePathFetcher(
-  db::SqliteCppDb* db,
-  library::SongAssetStore* assetStore,
+  db::SqliteCppDb* dbArg,
+  library::SongAssetStore* initialAssetStore,
   QObject* parent)
   : QObject(parent)
-  , db(db)
-  , assetStore(assetStore)
+  , db(dbArg)
+  , assetStore(initialAssetStore)
 {
 }
 auto

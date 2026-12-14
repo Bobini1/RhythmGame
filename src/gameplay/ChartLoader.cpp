@@ -39,7 +39,7 @@ ChartLoader::createChart(
     if ((isDp(chartComponents.chartData->getKeymode()) ||
          chartComponents.chartData->getKeymode() ==
            charts::ChartData::Keymode::K9) &&
-        player2) {
+        (player2 != nullptr)) {
         player2 = nullptr;
         player2AutoPlay = false;
         player2Replay = false;
@@ -60,22 +60,22 @@ ChartLoader::createChart(
     auto p1NoteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal;
     auto p1NoteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal;
     auto p1DpOptions = profiles::DpOptions::Off;
-    auto p1Pre130 = replayedScore1
+    auto p1Pre130 = (replayedScore1 != nullptr)
                       ? support::unpackVersion(
                           replayedScore1->getResult()->getGameVersion()) <
-                          std::tuple{ 1, 3, 0 }
+                          std::tuple{ 1U, 3U, 0U }
                       : false;
 
     auto p2NoteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal;
     auto p2NoteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal;
     auto p2DpOptions = profiles::DpOptions::Off;
-    auto p2Pre130 = replayedScore2
+    auto p2Pre130 = (replayedScore2 != nullptr)
                       ? support::unpackVersion(
                           replayedScore2->getResult()->getGameVersion()) <
-                          std::tuple{ 1, 3, 0 }
+                          std::tuple{ 1U, 3U, 0U }
                       : false;
 
-    if (replayedScore1) {
+    if (replayedScore1 != nullptr) {
         // prefer settings stored in the replay
         p1NoteOrderAlgorithm =
           replayedScore1->getResult()->getNoteOrderAlgorithm();
@@ -86,21 +86,21 @@ ChartLoader::createChart(
         p1NoteOrderAlgorithm =
           player1->getVars()->getGeneralVars()->getNoteOrderAlgorithm();
         p1NoteOrderAlgorithmP2 =
-          player2
+          (player2 != nullptr)
             ? profiles::NoteOrderAlgorithm::Normal
             : player1->getVars()->getGeneralVars()->getNoteOrderAlgorithmP2();
-        p1DpOptions = player2
+        p1DpOptions = (player2 != nullptr)
                         ? profiles::DpOptions::Off
                         : player1->getVars()->getGeneralVars()->getDpOptions();
     }
 
-    if (replayedScore2) {
+    if (replayedScore2 != nullptr) {
         p2NoteOrderAlgorithm =
           replayedScore2->getResult()->getNoteOrderAlgorithm();
         p2NoteOrderAlgorithmP2 =
           replayedScore2->getResult()->getNoteOrderAlgorithmP2();
         p2DpOptions = replayedScore2->getResult()->getDpOptions();
-    } else if (player2) {
+    } else if (player2 != nullptr) {
         p2NoteOrderAlgorithm =
           player2->getVars()->getGeneralVars()->getNoteOrderAlgorithm();
         p2NoteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal;
@@ -143,8 +143,9 @@ ChartLoader::createChart(
                 chartComponents.chartData->getScratchCount()) *
                multiplier;
     };
-    if (popnRank)
+    if (popnRank) {
         p1DpOptions = profiles::DpOptions::Off;
+    }
     const auto player1GaugeNoteCount = getStandardGaugeNoteCount(p1DpOptions);
 
     auto player1data = gameplay::ChartFactory::PlayerSpecificData{
@@ -174,20 +175,21 @@ ChartLoader::createChart(
     }();
     const auto player2GaugeNoteCount = getStandardGaugeNoteCount(p2DpOptions);
     auto player2data =
-      player2 ? std::make_optional<gameplay::ChartFactory::PlayerSpecificData>(
-                  player2,
-                  gaugeFactory(player2,
-                               chartComponents.chartData->getTotal(),
-                               player2GaugeNoteCount),
-                  gameplay::rules::HitRules(timingWindows, hitValueFactory),
-                  player2Replay ? replayedScore2 : nullptr,
-                  p2NoteOrderAlgorithm,
-                  p2NoteOrderAlgorithmP2,
-                  p2DpOptions,
-                  randomSeed2,
-                  player2AutoPlay,
-                  p2Pre130)
-              : std::nullopt;
+      (player2 != nullptr)
+        ? std::make_optional<gameplay::ChartFactory::PlayerSpecificData>(
+            player2,
+            gaugeFactory(player2,
+                         chartComponents.chartData->getTotal(),
+                         player2GaugeNoteCount),
+            gameplay::rules::HitRules(timingWindows, hitValueFactory),
+            player2Replay ? replayedScore2 : nullptr,
+            p2NoteOrderAlgorithm,
+            p2NoteOrderAlgorithmP2,
+            p2DpOptions,
+            randomSeed2,
+            player2AutoPlay,
+            p2Pre130)
+        : std::nullopt;
     return chartFactory->createChart(std::move(chartComponents),
                                      std::move(player1data),
                                      std::move(player2data),
@@ -299,9 +301,10 @@ ChartLoader::loadChart(const QString& filename,
                         score2)) {
         return nullptr;
     }
-    auto randomSequence = score1   ? score1->getResult()->getRandomSequence()
-                          : score2 ? score2->getResult()->getRandomSequence()
-                                   : QList<qint64>{};
+    auto randomSequence =
+      (score1 != nullptr)   ? score1->getResult()->getRandomSequence()
+      : (score2 != nullptr) ? score2->getResult()->getRandomSequence()
+                            : QList<qint64>{};
     auto randomGenerator =
       [randomSequence = std::move(randomSequence), counter = 0](
         const charts::ParsedBmsChart::RandomRange randomRange) mutable {
@@ -467,8 +470,9 @@ ChartLoader::loadCourse(const library::Course& course,
 {
     const auto usableScore = [&course](const scores::BmsScoreCourse* score,
                                        bool replay) {
-        if (!score)
+        if (!score) {
             return true;
+        }
         if (score->getResult()->getIdentifier() != course.getIdentifier() ||
             score->getScores().size() != course.getChartIds().size()) {
             spdlog::error(
@@ -481,8 +485,9 @@ ChartLoader::loadCourse(const library::Course& course,
           });
     };
     if (!usableScore(score1, player1Replay) ||
-        !usableScore(score2, player2Replay))
+        !usableScore(score2, player2Replay)) {
         return nullptr;
+    }
     if (!validateParams(player1,
                         player1AutoPlay,
                         player1Replay,
@@ -509,8 +514,9 @@ ChartLoader::loadCourse(const library::Course& course,
                 return nullptr;
             }
             auto randomSequence =
-              score1 ? score1->getScores()[i]->getResult()->getRandomSequence()
-              : score2
+              (score1 != nullptr)
+                ? score1->getScores()[i]->getResult()->getRandomSequence()
+              : (score2 != nullptr)
                 ? score2->getScores()[i]->getResult()->getRandomSequence()
                 : QList<qint64>{};
 
@@ -538,14 +544,15 @@ ChartLoader::loadCourse(const library::Course& course,
             return nullptr;
         }
     }
-    if (isDp(chartComponents[0].chartData->getKeymode()) && player1 &&
-        player2) {
+    if (isDp(chartComponents[0].chartData->getKeymode()) &&
+        (player1 != nullptr) && (player2 != nullptr)) {
         spdlog::error("Can't launch DP for two players");
         return nullptr;
     }
     if (chartComponents[0].chartData->getKeymode() ==
-        charts::ChartData::Keymode::K9)
+        charts::ChartData::Keymode::K9) {
         player2 = nullptr;
+    }
     // check if keymode is the same for all charts
     const auto keymode = chartComponents[0].chartData->getKeymode();
     for (const auto& chartComponent : chartComponents) {
@@ -564,14 +571,13 @@ ChartLoader::loadCourse(const library::Course& course,
             if (first) {
                 return support::unpackVersion(
                          first->getResult()->getGameVersion()) <
-                       std::tuple{ 1, 3, 0 };
+                       std::tuple{ 1U, 3U, 0U };
             }
         }
         return false;
     }();
 
     auto p2NoteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal;
-    auto p2NoteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal;
     auto p2DpOptions = profiles::DpOptions::Off;
     auto p2Pre130 = [&] {
         if (score2 && !score2->getScores().isEmpty()) {
@@ -579,17 +585,17 @@ ChartLoader::loadCourse(const library::Course& course,
             if (first) {
                 return support::unpackVersion(
                          first->getResult()->getGameVersion()) <
-                       std::tuple{ 1, 3, 0 };
+                       std::tuple{ 1U, 3U, 0U };
             }
         }
         return false;
     }();
 
-    if (score1 && !score1->getScores().isEmpty()) {
+    if ((score1 != nullptr) && !score1->getScores().isEmpty()) {
         // Use the first score's result as representative for course-level
         // playback options when a replay is provided.
         const auto* first = score1->getScores().first();
-        if (first) {
+        if (first != nullptr) {
             p1NoteOrderAlgorithm = first->getResult()->getNoteOrderAlgorithm();
             p1NoteOrderAlgorithmP2 =
               first->getResult()->getNoteOrderAlgorithmP2();
@@ -599,26 +605,23 @@ ChartLoader::loadCourse(const library::Course& course,
         p1NoteOrderAlgorithm =
           player1->getVars()->getGeneralVars()->getNoteOrderAlgorithm();
         p1NoteOrderAlgorithmP2 =
-          player2
+          (player2 != nullptr)
             ? profiles::NoteOrderAlgorithm::Normal
             : player1->getVars()->getGeneralVars()->getNoteOrderAlgorithmP2();
-        p1DpOptions = player2
+        p1DpOptions = (player2 != nullptr)
                         ? profiles::DpOptions::Off
                         : player1->getVars()->getGeneralVars()->getDpOptions();
     }
 
-    if (score2 && !score2->getScores().isEmpty()) {
+    if ((score2 != nullptr) && !score2->getScores().isEmpty()) {
         const auto* first = score2->getScores().first();
-        if (first) {
+        if (first != nullptr) {
             p2NoteOrderAlgorithm = first->getResult()->getNoteOrderAlgorithm();
-            p2NoteOrderAlgorithmP2 =
-              first->getResult()->getNoteOrderAlgorithmP2();
             p2DpOptions = first->getResult()->getDpOptions();
         }
-    } else if (player2) {
+    } else if (player2 != nullptr) {
         p2NoteOrderAlgorithm =
           player2->getVars()->getGeneralVars()->getNoteOrderAlgorithm();
-        p2NoteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal;
         p2DpOptions = profiles::DpOptions::Off;
     }
 
@@ -683,25 +686,25 @@ ChartLoader::loadCourse(const library::Course& course,
             }
             gauges2 = gaugeFactoryCourse(player2, previous2Vals);
         }
-        auto course = loadCourseChart(chartComponents[index],
-                                      player1,
-                                      player1AutoPlay,
-                                      replays1.value(index).get(),
-                                      player2,
-                                      player2AutoPlay,
-                                      replays2.value(index).get(),
-                                      gauges1,
-                                      gauges2,
-                                      p1NoteOrderAlgorithm,
-                                      p1NoteOrderAlgorithmP2,
-                                      p1DpOptions,
-                                      p2NoteOrderAlgorithm,
-                                      p1Pre130,
-                                      p2Pre130);
+        auto loadedChart = loadCourseChart(chartComponents[index],
+                                           player1,
+                                           player1AutoPlay,
+                                           replays1.value(index).get(),
+                                           player2,
+                                           player2AutoPlay,
+                                           replays2.value(index).get(),
+                                           gauges1,
+                                           gauges2,
+                                           p1NoteOrderAlgorithm,
+                                           p1NoteOrderAlgorithmP2,
+                                           p1DpOptions,
+                                           p2NoteOrderAlgorithm,
+                                           p1Pre130,
+                                           p2Pre130);
         previous1 = std::move(gauges1);
         previous2 = std::move(gauges2);
         index++;
-        return course;
+        return loadedChart;
     };
     auto chartDatas = QList<charts::ChartData*>{};
     chartDatas.reserve(chartComponents.size());
@@ -728,7 +731,8 @@ ChartLoader::loadCourse(const library::Course& course,
     }();
 
     auto* coursePlayer1 = new gameplay::CoursePlayer(guid1);
-    auto* coursePlayer2 = player2 ? new gameplay::CoursePlayer(guid2) : nullptr;
+    auto* coursePlayer2 =
+      (player2 != nullptr) ? new gameplay::CoursePlayer(guid2) : nullptr;
     return new gameplay::CourseRunner{ coursePlayer1,
                                        coursePlayer2,
                                        course,
@@ -779,7 +783,7 @@ ChartLoader::loadChartData(const QString& filename,
 }
 constexpr int maxVariables = 999;
 auto
-ChartLoader::loadChartDataFromDb(QList<QString> identifiers) const
+ChartLoader::loadChartDataFromDb(const QList<QString>& identifiers) const
   -> QVariantMap
 {
     auto uniqueIds = QSet<QString>{};
@@ -792,19 +796,24 @@ ChartLoader::loadChartDataFromDb(QList<QString> identifiers) const
     auto ret = QVariantMap{};
     for (const bool sha256 : { false, true }) {
         QList<QString> hashes;
-        for (const auto& id : idsToFetch)
-            if (id.startsWith("SHA256/") == sha256)
+        for (const auto& id : idsToFetch) {
+            if (id.startsWith("SHA256/") == sha256) {
                 hashes.append(sha256 ? id.mid(7) : id);
+            }
+        }
         allResults.clear();
         for (int i = 0; i < hashes.size(); i += maxVariables) {
             auto chunk = hashes.mid(i, maxVariables);
             auto statement = db->createStatement(
               "SELECT c.id, c.title, c.artist, c.subtitle, c.subartist, "
-              "c.genre, c.stage_file, c.banner, c.back_bmp, c.rank, c.total, "
+              "c.genre, c.stage_file, c.banner, c.back_bmp, c.rank, "
+              "c.total, "
               "c.play_level, c.difficulty, c.is_random, c.random_sequence, "
-              "c.normal_note_count, c.scratch_count, c.ln_count, c.bss_count, "
+              "c.normal_note_count, c.scratch_count, c.ln_count, "
+              "c.bss_count, "
               "c.mine_count, c.length, c.initial_bpm, "
-              "c.max_bpm, c.min_bpm, c.main_bpm, c.avg_bpm, c.peak_density, "
+              "c.max_bpm, c.min_bpm, c.main_bpm, c.avg_bpm, "
+              "c.peak_density, "
               "c.avg_density, c.end_density, c.path, c.directory, "
               "c.sha256, c.md5, "
               "c.keymode, c.game_version, h.bpms, h.histogram_data "
@@ -850,7 +859,8 @@ ChartLoader::loadCourseChart(
   bool p2Pre130) const -> std::unique_ptr<gameplay::ChartRunner>
 {
     auto hitRules = std::vector<std::unique_ptr<gameplay::rules::HitRules>>{};
-    // Use ChartData's timing windows (new scheme) and convert to TimingWindows
+    // Use ChartData's timing windows (new scheme) and convert to
+    // TimingWindows
     const auto popnRank =
       chartComponents.chartData->getKeymode() == charts::ChartData::Keymode::K9
         ? std::optional{ chartComponents.chartData->getRank() }
@@ -889,45 +899,46 @@ ChartLoader::loadCourseChart(
         return randomSeed1;
     }();
     auto player2data =
-      player2 ? std::make_optional<gameplay::ChartFactory::PlayerSpecificData>(
-                  player2,
-                  std::move(gauges2),
-                  gameplay::rules::HitRules(timingWindows, hitValueFactory),
-                  score2,
-                  p2NoteOrderAlgorithm,
-                  profiles::NoteOrderAlgorithm::Normal,
-                  profiles::DpOptions::Off,
-                  randomSeed2,
-                  player2AutoPlay,
-                  p2Pre130)
-              : std::nullopt;
+      (player2 != nullptr)
+        ? std::make_optional<gameplay::ChartFactory::PlayerSpecificData>(
+            player2,
+            std::move(gauges2),
+            gameplay::rules::HitRules(timingWindows, hitValueFactory),
+            score2,
+            p2NoteOrderAlgorithm,
+            profiles::NoteOrderAlgorithm::Normal,
+            profiles::DpOptions::Off,
+            randomSeed2,
+            player2AutoPlay,
+            p2Pre130)
+        : std::nullopt;
     return chartFactory->createChart(std::move(chartComponents),
                                      std::move(player1data),
                                      std::move(player2data),
                                      maxHitValue);
 }
-ChartLoader::ChartLoader(profiles::ProfileList* profileList,
-                         input::InputTranslator* inputTranslator,
-                         charts::ChartDataFactory* chartDataFactory,
-                         library::SongAssetStore* assetStore,
-                         HitValueFactory hitValueFactory,
-                         GaugeFactory gaugeFactory,
-                         GaugeFactoryCourse gaugeFactoryCourse,
-                         FindChartPath findChartPath,
-                         gameplay::ChartFactory* chartFactory,
-                         db::SqliteCppDb* db,
+ChartLoader::ChartLoader(profiles::ProfileList* initialProfileList,
+                         input::InputTranslator* initialInputTranslator,
+                         charts::ChartDataFactory* initialChartDataFactory,
+                         library::SongAssetStore* initialAssetStore,
+                         HitValueFactory initialHitValueFactory,
+                         GaugeFactory initialGaugeFactory,
+                         GaugeFactoryCourse initialGaugeFactoryCourse,
+                         FindChartPath initialFindChartPath,
+                         gameplay::ChartFactory* initialChartFactory,
+                         db::SqliteCppDb* dbArg,
                          QObject* parent)
   : QObject(parent)
-  , chartDataFactory(chartDataFactory)
-  , assetStore(assetStore)
-  , hitValueFactory(std::move(hitValueFactory))
-  , gaugeFactory(std::move(gaugeFactory))
-  , gaugeFactoryCourse(std::move(gaugeFactoryCourse))
-  , findChartPath(std::move(findChartPath))
-  , chartFactory(chartFactory)
-  , profileList(profileList)
-  , inputTranslator(inputTranslator)
-  , db(db)
+  , chartDataFactory(initialChartDataFactory)
+  , assetStore(initialAssetStore)
+  , hitValueFactory(std::move(initialHitValueFactory))
+  , gaugeFactory(std::move(initialGaugeFactory))
+  , gaugeFactoryCourse(std::move(initialGaugeFactoryCourse))
+  , findChartPath(std::move(initialFindChartPath))
+  , chartFactory(initialChartFactory)
+  , profileList(initialProfileList)
+  , inputTranslator(initialInputTranslator)
+  , db(dbArg)
 {
 }
 } // namespace gameplay

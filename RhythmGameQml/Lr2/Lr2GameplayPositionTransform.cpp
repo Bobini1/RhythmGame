@@ -19,16 +19,16 @@ Lr2GameplayPositionTransform::Lr2GameplayPositionTransform(QObject* parent)
 Lr2GameplayFrameState*
 Lr2GameplayPositionTransform::frameState() const
 {
-    return m_frameState;
+    return frameStateValue;
 }
 
 void
 Lr2GameplayPositionTransform::setFrameState(Lr2GameplayFrameState* state)
 {
-    if (m_frameState == state) {
+    if (frameStateValue == state) {
         return;
     }
-    m_frameState = state;
+    frameStateValue = state;
     reconnectPositionSignal();
     emit frameStateChanged();
     update();
@@ -37,16 +37,16 @@ Lr2GameplayPositionTransform::setFrameState(Lr2GameplayFrameState* state)
 QObject*
 Lr2GameplayPositionTransform::player() const
 {
-    return m_player;
+    return playerValue;
 }
 
 void
 Lr2GameplayPositionTransform::setPlayer(QObject* player)
 {
-    if (m_player == player) {
+    if (playerValue == player) {
         return;
     }
-    m_player = player;
+    playerValue = player;
     reconnectPositionSignal();
     emit playerChanged();
     update();
@@ -55,41 +55,42 @@ Lr2GameplayPositionTransform::setPlayer(QObject* player)
 QQuickItem*
 Lr2GameplayPositionTransform::targetItem() const
 {
-    return m_targetItem;
+    return targetItemValue;
 }
 
 void
 Lr2GameplayPositionTransform::setTargetItem(QQuickItem* item)
 {
-    if (m_targetItem == item) {
+    if (targetItemValue == item) {
         return;
     }
 
-    if (m_targetWindowConnection) {
-        disconnect(m_targetWindowConnection);
-        m_targetWindowConnection = {};
+    if (targetWindowConnection != nullptr) {
+        disconnect(targetWindowConnection);
+        targetWindowConnection = {};
     }
-    if (m_targetDestroyedConnection) {
-        disconnect(m_targetDestroyedConnection);
-        m_targetDestroyedConnection = {};
+    if (targetDestroyedConnection != nullptr) {
+        disconnect(targetDestroyedConnection);
+        targetDestroyedConnection = {};
     }
 
-    m_targetItem = item;
-    if (m_targetItem) {
-        m_targetWindowConnection =
-          connect(m_targetItem,
+    targetItemValue = item;
+    if (targetItemValue) {
+        targetWindowConnection =
+          connect(targetItemValue,
                   &QQuickItem::windowChanged,
                   this,
                   &Lr2GameplayPositionTransform::reconnectRenderFrameSignal);
-        m_targetDestroyedConnection =
-          connect(m_targetItem, &QObject::destroyed, this, [this]() {
-              m_targetItem = nullptr;
+        targetDestroyedConnection =
+          connect(targetItemValue, &QObject::destroyed, this, [this]() {
+              targetItemValue = nullptr;
               reconnectRenderFrameSignal(nullptr);
               emit targetItemChanged();
           });
     }
 
-    reconnectRenderFrameSignal(m_targetItem ? m_targetItem->window() : nullptr);
+    reconnectRenderFrameSignal(targetItemValue ? targetItemValue->window()
+                                               : nullptr);
     emit targetItemChanged();
     update();
 }
@@ -97,17 +98,17 @@ Lr2GameplayPositionTransform::setTargetItem(QQuickItem* item)
 int
 Lr2GameplayPositionTransform::side() const
 {
-    return m_side;
+    return sideValue;
 }
 
 void
 Lr2GameplayPositionTransform::setSide(int side)
 {
     side = side == 2 ? 2 : 1;
-    if (m_side == side) {
+    if (sideValue == side) {
         return;
     }
-    m_side = side;
+    sideValue = side;
     reconnectPositionSignal();
     emit sideChanged();
     update();
@@ -116,7 +117,7 @@ Lr2GameplayPositionTransform::setSide(int side)
 qreal
 Lr2GameplayPositionTransform::multiplier() const
 {
-    return m_multiplier;
+    return multiplierValue;
 }
 
 void
@@ -125,10 +126,10 @@ Lr2GameplayPositionTransform::setMultiplier(qreal multiplier)
     if (!std::isfinite(multiplier)) {
         multiplier = 0.0;
     }
-    if (std::abs(m_multiplier - multiplier) <= 0.000001) {
+    if (std::abs(multiplierValue - multiplier) <= 0.000001) {
         return;
     }
-    m_multiplier = multiplier;
+    multiplierValue = multiplier;
     emit multiplierChanged();
     update();
 }
@@ -136,60 +137,60 @@ Lr2GameplayPositionTransform::setMultiplier(qreal multiplier)
 void
 Lr2GameplayPositionTransform::applyTo(QMatrix4x4* matrix) const
 {
-    if (!matrix || m_multiplier == 0.0) {
+    if ((matrix == nullptr) || multiplierValue == 0.0) {
         return;
     }
 
     qreal position = 0.0;
-    if (m_frameState) {
-        position = m_frameState->positionAtRenderTime(m_side);
-    } else if (const auto* player = qobject_cast<Player*>(m_player.data())) {
+    if (frameStateValue) {
+        position = frameStateValue->positionAtRenderTime(sideValue);
+    } else if (const auto* player = qobject_cast<Player*>(playerValue.data())) {
         position = player->getPosition();
     }
     if (std::isfinite(position)) {
-        matrix->translate(0.0F, static_cast<float>(position * m_multiplier));
+        matrix->translate(0.0F, static_cast<float>(position * multiplierValue));
     }
 }
 
 void
 Lr2GameplayPositionTransform::reconnectPositionSignal()
 {
-    if (m_positionConnection) {
-        disconnect(m_positionConnection);
-        m_positionConnection = {};
+    if (positionConnection != nullptr) {
+        disconnect(positionConnection);
+        positionConnection = {};
     }
 
-    if (auto* player = qobject_cast<Player*>(m_player.data())) {
-        m_positionConnection = connect(player,
-                                       &Player::positionChanged,
-                                       this,
-                                       &Lr2GameplayPositionTransform::update);
+    if (auto* player = qobject_cast<Player*>(playerValue.data())) {
+        positionConnection = connect(player,
+                                     &Player::positionChanged,
+                                     this,
+                                     &Lr2GameplayPositionTransform::update);
         return;
     }
 
-    if (m_frameState) {
-        m_positionConnection =
-          m_side == 2 ? connect(m_frameState,
-                                &Lr2GameplayFrameState::position2Changed,
-                                this,
-                                &Lr2GameplayPositionTransform::update)
-                      : connect(m_frameState,
-                                &Lr2GameplayFrameState::position1Changed,
-                                this,
-                                &Lr2GameplayPositionTransform::update);
+    if (frameStateValue) {
+        positionConnection =
+          sideValue == 2 ? connect(frameStateValue,
+                                   &Lr2GameplayFrameState::position2Changed,
+                                   this,
+                                   &Lr2GameplayPositionTransform::update)
+                         : connect(frameStateValue,
+                                   &Lr2GameplayFrameState::position1Changed,
+                                   this,
+                                   &Lr2GameplayPositionTransform::update);
     }
 }
 
 void
 Lr2GameplayPositionTransform::reconnectRenderFrameSignal(QQuickWindow* window)
 {
-    if (m_renderFrameConnection) {
-        disconnect(m_renderFrameConnection);
-        m_renderFrameConnection = {};
+    if (renderFrameConnection != nullptr) {
+        disconnect(renderFrameConnection);
+        renderFrameConnection = {};
     }
 
-    if (window) {
-        m_renderFrameConnection =
+    if (window != nullptr) {
+        renderFrameConnection =
           connect(window,
                   &QQuickWindow::beforeSynchronizing,
                   this,

@@ -43,29 +43,29 @@ Lr2BitmapFontTexture::Lr2BitmapFontTexture(QQuickItem* parent) : QQuickItem(pare
 }
 
 QString Lr2BitmapFontTexture::fontPath() const {
-    return m_fontPath;
+    return fontPathValue;
 }
 
 void Lr2BitmapFontTexture::setFontPath(const QString& value) {
-    if (m_fontPath == value) {
+    if (fontPathValue == value) {
         return;
     }
 
-    m_fontPath = value;
+    fontPathValue = value;
     emit fontPathChanged();
     rebuildImage();
 }
 
 QString Lr2BitmapFontTexture::text() const {
-    return m_text;
+    return textValue;
 }
 
 void Lr2BitmapFontTexture::setText(const QString& value) {
-    if (m_text == value) {
+    if (textValue == value) {
         return;
     }
 
-    m_text = value;
+    textValue = value;
     emit textChanged();
     if (updateRenderedText()) {
         rebuildImage();
@@ -73,60 +73,60 @@ void Lr2BitmapFontTexture::setText(const QString& value) {
 }
 
 QColor Lr2BitmapFontTexture::textColor() const {
-    return m_textColor;
+    return textColorValue;
 }
 
 void Lr2BitmapFontTexture::setTextColor(const QColor& value) {
-    if (m_textColor == value) {
+    if (textColorValue == value) {
         return;
     }
 
-    m_textColor = value;
+    textColorValue = value;
     emit textColorChanged();
-    m_image = colorNeedsTint(m_textColor) ? tintedImage(m_baseImage, m_textColor) : m_baseImage;
-    m_textureDirty = true;
+    imageValue = colorNeedsTint(textColorValue) ? tintedImage(baseImage, textColorValue) : baseImage;
+    textureDirty = true;
     update();
 }
 
 int Lr2BitmapFontTexture::textureFilter() const {
-    return m_textureFilter;
+    return textureFilterValue;
 }
 
 void Lr2BitmapFontTexture::setTextureFilter(int value) {
-    if (m_textureFilter == value) {
+    if (textureFilterValue == value) {
         return;
     }
 
-    m_textureFilter = value;
+    textureFilterValue = value;
     emit textureFilterChanged();
-    m_textureDirty = true;
+    textureDirty = true;
     update();
 }
 
 int Lr2BitmapFontTexture::alignment() const {
-    return m_alignment;
+    return alignmentValue;
 }
 
 void Lr2BitmapFontTexture::setAlignment(int value) {
-    if (m_alignment == value) {
+    if (alignmentValue == value) {
         return;
     }
 
-    m_alignment = value;
+    alignmentValue = value;
     emit alignmentChanged();
     update();
 }
 
 bool Lr2BitmapFontTexture::uppercase() const {
-    return m_uppercase;
+    return uppercaseValue;
 }
 
 void Lr2BitmapFontTexture::setUppercase(bool value) {
-    if (m_uppercase == value) {
+    if (uppercaseValue == value) {
         return;
     }
 
-    m_uppercase = value;
+    uppercaseValue = value;
     emit uppercaseChanged();
     if (updateRenderedText()) {
         rebuildImage();
@@ -134,15 +134,15 @@ void Lr2BitmapFontTexture::setUppercase(bool value) {
 }
 
 bool Lr2BitmapFontTexture::isActive() const {
-    return m_active;
+    return activeValue;
 }
 
 void Lr2BitmapFontTexture::setActive(bool value) {
-    if (m_active == value) {
+    if (activeValue == value) {
         return;
     }
 
-    m_active = value;
+    activeValue = value;
     emit activeChanged();
     if (updateRenderedText()) {
         rebuildImage();
@@ -150,54 +150,54 @@ void Lr2BitmapFontTexture::setActive(bool value) {
 }
 
 qreal Lr2BitmapFontTexture::naturalWidth() const {
-    return m_naturalSize.width();
+    return naturalSize.width();
 }
 
 qreal Lr2BitmapFontTexture::naturalHeight() const {
-    return m_naturalSize.height();
+    return naturalSize.height();
 }
 
 qreal Lr2BitmapFontTexture::textureHeight() const {
-    return m_baseImage.height();
+    return baseImage.height();
 }
 
 QSGNode* Lr2BitmapFontTexture::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*) {
     const QRectF targetRect = renderRect();
-    if (!window() || m_image.isNull() || targetRect.isEmpty()) {
+    if ((window() == nullptr) || imageValue.isNull() || targetRect.isEmpty()) {
         delete oldNode;
-        m_textureDirty = false;
+        textureDirty = false;
         return nullptr;
     }
 
     auto* node = static_cast<QSGSimpleTextureNode*>(oldNode);
-    const auto filtering = m_textureFilter == 0 ? QSGTexture::Nearest : QSGTexture::Linear;
-    if (!node || m_textureDirty) {
+    const auto filtering = textureFilterValue == 0 ? QSGTexture::Nearest : QSGTexture::Linear;
+    if ((node == nullptr) || textureDirty) {
         delete node;
         node = new QSGSimpleTextureNode;
         const QSize targetSize = sceneTextureSizeForItemSize(*this, targetRect.size());
         QImage textureImage =
           qml::providers::Lr2FontImageProvider::scaledTextImage(
-              m_fontPath,
-              m_renderedText,
+              fontPathValue,
+              renderedTextValue,
               targetSize,
               filtering == QSGTexture::Linear);
         if (textureImage.isNull()) {
-            textureImage = m_image.scaled(targetSize,
+            textureImage = imageValue.scaled(targetSize,
                                           Qt::IgnoreAspectRatio,
                                           filtering == QSGTexture::Linear
                                               ? Qt::SmoothTransformation
                                               : Qt::FastTransformation);
-        } else if (colorNeedsTint(m_textColor)) {
-            textureImage = tintedImage(textureImage, m_textColor);
+        } else if (colorNeedsTint(textColorValue)) {
+            textureImage = tintedImage(textureImage, textColorValue);
         }
         auto* texture = window()->createTextureFromImage(textureImage);
-        if (texture) {
+        if (texture != nullptr) {
             texture->setHorizontalWrapMode(QSGTexture::ClampToEdge);
             texture->setVerticalWrapMode(QSGTexture::ClampToEdge);
         }
         node->setTexture(texture);
         node->setOwnsTexture(true);
-        m_textureDirty = false;
+        textureDirty = false;
     }
 
     if (auto* texture = node->texture()) {
@@ -211,66 +211,66 @@ QSGNode* Lr2BitmapFontTexture::updatePaintNode(QSGNode* oldNode, UpdatePaintNode
 void Lr2BitmapFontTexture::geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) {
     QQuickItem::geometryChange(newGeometry, oldGeometry);
     if (newGeometry.size() != oldGeometry.size()) {
-        m_textureDirty = true;
+        textureDirty = true;
         update();
     }
 }
 
 QRectF Lr2BitmapFontTexture::renderRect() const {
-    if (m_fontPath.isEmpty()
-            || m_renderedText.isEmpty()
+    if (fontPathValue.isEmpty()
+            || renderedTextValue.isEmpty()
             || width() <= 0.0
             || height() <= 0.0
-            || m_naturalSize.width() <= 0.0
-            || m_naturalSize.height() <= 0.0
-            || m_baseImage.height() <= 0) {
+            || naturalSize.width() <= 0.0
+            || naturalSize.height() <= 0.0
+            || baseImage.height() <= 0) {
         return {};
     }
 
-    const qreal scaleY = height() / m_naturalSize.height();
-    const qreal fitScaleX = m_naturalSize.width() > width()
-        ? width() / m_naturalSize.width()
+    const qreal scaleY = height() / naturalSize.height();
+    const qreal fitScaleX = naturalSize.width() > width()
+        ? width() / naturalSize.width()
         : 1.0;
-    const qreal drawnWidth = m_naturalSize.width() * scaleY * fitScaleX;
-    const qreal drawnHeight = m_baseImage.height() * scaleY;
+    const qreal drawnWidth = naturalSize.width() * scaleY * fitScaleX;
+    const qreal drawnHeight = baseImage.height() * scaleY;
     qreal x = 0.0;
-    if (m_alignment == 1) {
+    if (alignmentValue == 1) {
         x = (width() - drawnWidth) / 2.0;
-    } else if (m_alignment == 2) {
+    } else if (alignmentValue == 2) {
         x = width() - drawnWidth;
     }
     return QRectF(x, 0.0, drawnWidth, drawnHeight);
 }
 
 bool Lr2BitmapFontTexture::updateRenderedText() {
-    const QString nextText = !m_active ? QString() : (m_uppercase ? m_text.toUpper() : m_text);
-    if (m_renderedText == nextText) {
+    const QString nextText = !activeValue ? QString() : (uppercaseValue ? textValue.toUpper() : textValue);
+    if (renderedTextValue == nextText) {
         return false;
     }
 
-    m_renderedText = nextText;
+    renderedTextValue = nextText;
     return true;
 }
 
 void Lr2BitmapFontTexture::rebuildImage() {
-    const QSizeF oldNaturalSize = m_naturalSize;
-    const int oldTextureHeight = m_baseImage.height();
+    const QSizeF oldNaturalSize = naturalSize;
+    const int oldTextureHeight = baseImage.height();
 
-    if (m_fontPath.isEmpty() || m_renderedText.isEmpty()) {
-        m_baseImage = {};
-        m_image = {};
-        m_naturalSize = {};
+    if (fontPathValue.isEmpty() || renderedTextValue.isEmpty()) {
+        baseImage = {};
+        imageValue = {};
+        naturalSize = {};
     } else {
         const auto rendered =
-          qml::providers::Lr2FontImageProvider::renderedText(m_fontPath, m_renderedText);
-        m_baseImage = rendered.image;
-        m_naturalSize = rendered.naturalSize;
-        m_image = colorNeedsTint(m_textColor) ? tintedImage(m_baseImage, m_textColor) : m_baseImage;
+          qml::providers::Lr2FontImageProvider::renderedText(fontPathValue, renderedTextValue);
+        baseImage = rendered.image;
+        naturalSize = rendered.naturalSize;
+        imageValue = colorNeedsTint(textColorValue) ? tintedImage(baseImage, textColorValue) : baseImage;
     }
 
-    m_textureDirty = true;
+    textureDirty = true;
 
-    if (m_naturalSize != oldNaturalSize || m_baseImage.height() != oldTextureHeight) {
+    if (naturalSize != oldNaturalSize || baseImage.height() != oldTextureHeight) {
         emit naturalSizeChanged();
     }
 
@@ -278,8 +278,8 @@ void Lr2BitmapFontTexture::rebuildImage() {
 }
 
 bool Lr2BitmapFontTexture::colorNeedsTint(const QColor& color) {
-    return std::abs(color.redF() - 1.0) > 0.001 || std::abs(color.greenF() - 1.0) > 0.001 ||
-           std::abs(color.blueF() - 1.0) > 0.001;
+    return std::abs(static_cast<double>(color.redF()) - 1.0) > 0.001 || std::abs(static_cast<double>(color.greenF()) - 1.0) > 0.001 ||
+           std::abs(static_cast<double>(color.blueF()) - 1.0) > 0.001;
 }
 
 QImage Lr2BitmapFontTexture::tintedImage(const QImage& image, const QColor& color) {

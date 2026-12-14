@@ -49,7 +49,7 @@ namespace {
 void
 ensureApplication()
 {
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         static int argc = 1;
         static char name[] = "OnlineOperations.test";
         static char* argv[] = { name, nullptr };
@@ -103,8 +103,9 @@ class Reply final : public QNetworkReply
     qint64 readData(char* buffer, qint64 size) override
     {
         const auto count = std::min(size, bytes.size() - position);
-        if (count <= 0)
+        if (count <= 0) {
             return -1;
+        }
         std::memcpy(
           buffer, bytes.constData() + position, static_cast<size_t>(count));
         position += count;
@@ -123,7 +124,7 @@ class Network final : public QNetworkAccessManager
     {
         auto* reply = new Reply(request, this);
         requests.append(reply);
-        bodies.append(body ? body->readAll() : QByteArray{});
+        bodies.append((body != nullptr) ? body->readAll() : QByteArray{});
         return reply;
     }
 };
@@ -203,8 +204,9 @@ struct RankingHarness
                          &QQmlEngine::warnings,
                          engine.get(),
                          [this](const QList<QQmlError>& errors) {
-                             for (const auto& error : errors)
+                             for (const auto& error : errors) {
                                  warnings.append(error.toString());
+                             }
                          });
         QQmlComponent component(
           engine.get(),
@@ -228,8 +230,9 @@ struct RankingHarness
 
     static void drain()
     {
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; ++i) {
             QCoreApplication::processEvents();
+        }
     }
 
     void run(const QString& script, bool processEvents = true)
@@ -237,8 +240,9 @@ struct RankingHarness
         const auto result = engine->evaluate(script);
         INFO(result.toString().toStdString());
         REQUIRE_FALSE(result.isError());
-        if (processEvents)
+        if (processEvents) {
             drain();
+        }
     }
 
     void check(const QString& expression)
@@ -446,8 +450,9 @@ TEST_CASE("Tachi completion respects logout during data notification",
     {
         QObject::connect(
           &profile, &profiles::Profile::tachiDataChanged, &profile, [&] {
-              if (!profile.getTachiData().isNull())
+              if (!profile.getTachiData().isNull()) {
                   profile.logout();
+              }
           });
     }
     reply->complete(R"({"success":true,"body":{"username":"Test"}})");
@@ -461,8 +466,9 @@ TEST_CASE("Score sync limits work and finishes once after partial failure",
 {
     online::ScoreSyncOperation operation;
     QStringList guids;
-    for (int i = 0; i < 20; ++i)
+    for (int i = 0; i < 20; ++i) {
         guids.append(QString::number(i));
+    }
     int dispatched = 0;
     int completions = 0;
     QObject::connect(&operation,
@@ -516,16 +522,17 @@ TEST_CASE("Downloads stay bounded and malformed scores are counted as failures",
     auto* operation = fixture.profile->downloadScores();
     REQUIRE(waitUntil([&] { return fixture.network.requests.size() == 1; }));
     QJsonArray guids;
-    for (int i = 0; i < 12; ++i)
+    for (int i = 0; i < 12; ++i) {
         guids.append(QJsonObject{ { "guid", QString::number(i) } });
+    }
     fixture.network.requests[0]->complete(QJsonDocument(guids).toJson());
     REQUIRE(fixture.network.requests.size() == 1 + operation->concurrency);
     bool malformedSent = false;
-    REQUIRE(waitUntil([&] {
+    const bool finished = waitUntil([&] {
         int inFlight = 0;
         const auto requests = fixture.network.requests;
         for (qsizetype i = 1; i < requests.size(); ++i) {
-            auto reply = requests[i];
+            const auto& reply = requests[i];
             if (reply && !reply->isFinished()) {
                 ++inFlight;
                 const auto guid = reply->url().path().section('/', -1);
@@ -537,7 +544,8 @@ TEST_CASE("Downloads stay bounded and malformed scores are counted as failures",
         }
         CHECK(inFlight <= operation->concurrency);
         return operation->isFinished();
-    }));
+    });
+    REQUIRE(finished);
     CHECK(operation->getDone() == 12);
     CHECK(operation->getErrorCount() == 1);
     CHECK(fixture.profile->getDb()
@@ -589,11 +597,11 @@ TEST_CASE("Uploads prepare only a bounded batch of scores",
     REQUIRE(waitUntil([&] {
         return fixture.network.requests.size() == 1 + operation->concurrency;
     }));
-    REQUIRE(waitUntil([&] {
+    const bool finished = waitUntil([&] {
         const auto requests = fixture.network.requests;
         int inFlight = 0;
         for (qsizetype i = 1; i < requests.size(); ++i) {
-            auto reply = requests[i];
+            const auto& reply = requests[i];
             if (reply && !reply->isFinished()) {
                 ++inFlight;
                 CHECK(QJsonDocument::fromJson(fixture.network.bodies[i])
@@ -606,7 +614,8 @@ TEST_CASE("Uploads prepare only a bounded batch of scores",
         }
         CHECK(inFlight <= operation->concurrency);
         return operation->isFinished();
-    }));
+    });
+    REQUIRE(finished);
     CHECK(operation->getDone() == 12);
     CHECK(operation->getErrorCount() == 1);
 }
@@ -637,8 +646,9 @@ TEST_CASE(
     CHECK(model->getGameId() == "bms-7k");
     auto firstPage = network.requests.back();
     QJsonArray page;
-    for (int i = 0; i < 100; ++i)
+    for (int i = 0; i < 100; ++i) {
         page.append(QJsonObject{});
+    }
     firstPage->complete(
       QJsonDocument(QJsonObject{ { "body",
                                    QJsonObject{ { "pbs", page },
@@ -706,8 +716,9 @@ TEST_CASE(
     CHECK(backup.readAll() == "{broken");
     {
         profiles::ConfigWriter writer;
-        for (int i = 0; i < 1000; ++i)
+        for (int i = 0; i < 1000; ++i) {
             writer.write(path, { { "value", i } });
+        }
     }
     CHECK(profiles::readJsonConfig(path)["value"].toInt() == 999);
     profiles::writeJsonConfig(path, { { "other", 2 } }, true);
@@ -722,9 +733,10 @@ TEST_CASE("Profile destruction flushes delayed settings changes",
     ProfileFixture fixture;
     const auto path =
       fixture.profile->getPath().parent_path() / "generalVars.json";
-    for (int i = 0; i < 100; ++i)
+    for (int i = 0; i < 100; ++i) {
         fixture.profile->getVars()->getGeneralVars()->setName(
           QString::number(i));
+    }
     fixture.profile.reset();
     CHECK(profiles::readJsonConfig(path)["name"].toString() == "99");
 }
@@ -820,8 +832,9 @@ TEST_CASE("Leaderboard filters and paging expose a consistent model",
     QObject::connect(&model, &QAbstractItemModel::modelReset, [&] {
         ++resets;
         CHECK((model.rowCount() <= model.getLimit() || model.getLimit() == 0));
-        for (int row = 0; row < model.rowCount(); ++row)
+        for (int row = 0; row < model.rowCount(); ++row) {
             CHECK(model.data(model.index(row), Model::UserNameRole).isValid());
+        }
     });
     QObject::connect(&model, &QAbstractItemModel::rowsInserted, [&] {
         FAIL("Pagination must reset its filtered slice");

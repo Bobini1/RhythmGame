@@ -70,8 +70,7 @@ class ChartRunner final : public QObject
      * @note This is the property used to determine which gampley screen to
      * load.
      */
-    Q_PROPERTY(
-      charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
+    Q_PROPERTY(charts::ChartData::Keymode keymode READ getKeymode CONSTANT)
     /**
      * @brief The player 1 object.
      * @details When playing single player, this is the only player object
@@ -97,8 +96,7 @@ class ChartRunner final : public QObject
     charts::ChartData* chartData;
     gameplay::BgaContainer* bga{};
     QFuture<std::unique_ptr<gameplay::BgaContainer>> bgaFuture;
-    QFutureWatcher<std::unique_ptr<gameplay::BgaContainer>>
-      bgaFutureWatcher;
+    QFutureWatcher<std::unique_ptr<gameplay::BgaContainer>> bgaFutureWatcher;
     Status status{ Loading };
     ChartStartGate startGate;
     charts::ChartData::Keymode keymode;
@@ -112,22 +110,22 @@ class ChartRunner final : public QObject
         Gameplay
     };
     std::array<KeyState, physicalKeyCount> pressedInputKeys{};
-    bool m_inputSuppressed{};
+    bool inputSuppressedValue{};
 
     void updateElapsed();
     void startNow();
     void clearPressedInputKeys();
     int numberOfSetupCalls = 0;
-    void setStatus(Status ready);
+    void setStatus(Status newStatus);
     void setup();
 
   public:
     explicit ChartRunner(
-      charts::ChartData* chartData,
-      QFuture<std::unique_ptr<gameplay::BgaContainer>> bgaFuture,
-      charts::ChartData::Keymode keymode,
-      Player* player1,
-      Player* player2,
+      charts::ChartData* initialChartData,
+      QFuture<std::unique_ptr<gameplay::BgaContainer>> initialBgaFuture,
+      charts::ChartData::Keymode initialKeymode,
+      Player* initialPlayer1,
+      Player* initialPlayer2,
       QObject* parent = nullptr);
 
     Q_INVOKABLE void start();
@@ -149,7 +147,7 @@ class ChartRunner final : public QObject
     auto getPlayer1() const -> Player*;
     auto getPlayer2() const -> Player*;
     auto getInputMapping() const -> QList<int>;
-    void setInputMapping(QList<int> inputMapping);
+    void setInputMapping(QList<int> newInputMapping);
     [[nodiscard]] auto inputSuppressed() const -> bool;
     void setInputSuppressed(bool suppressed);
     auto currentOffsetFromStart() const -> std::chrono::nanoseconds;
@@ -244,8 +242,8 @@ class Player : public QObject
     double speedMultiplier = 1.0;
 
     void setElapsed(int64_t newElapsed);
-    void setPosition(BmsGameReferee::Position position);
-    void setBeatPosition(BmsGameReferee::Position beatPosition);
+    void setPosition(BmsGameReferee::Position newPosition);
+    void setBeatPosition(BmsGameReferee::Position newBeatPosition);
     void setBpm(double newBpm);
     void setScroll(double second);
     auto positionInfoAt(std::chrono::nanoseconds offsetFromStart) const
@@ -259,12 +257,12 @@ class Player : public QObject
     std::optional<BmsGameReferee> referee;
 
   public:
-    explicit Player(charts::BmsNotes* notes,
-                    BmsLiveScore* score,
-                    GameplayState* state,
-                    profiles::Profile* profile,
-                    QFuture<BmsGameReferee> referee,
-                    std::chrono::nanoseconds chartLength,
+    explicit Player(charts::BmsNotes* initialNotes,
+                    BmsLiveScore* initialScore,
+                    GameplayState* initialState,
+                    profiles::Profile* initialProfile,
+                    QFuture<BmsGameReferee> initialReferee,
+                    std::chrono::nanoseconds initialChartLength,
                     double initialBpm,
                     QObject* parent = nullptr);
     virtual void update(std::chrono::nanoseconds offsetFromStart,
@@ -291,7 +289,7 @@ class Player : public QObject
       -> double;
     auto getElapsed() const -> int64_t;
     auto getStatus() const -> ChartRunner::Status;
-    void setStatus(ChartRunner::Status status);
+    void setStatus(ChartRunner::Status newStatus);
     auto getChartLength() const -> int64_t;
     auto getBpm() const -> double;
     auto getScroll() const -> double;
@@ -324,14 +322,14 @@ class RePlayer final : public Player
     std::span<const HitEvent> events;
 
   public:
-    explicit RePlayer(charts::BmsNotes* notes,
-                      BmsLiveScore* score,
-                      GameplayState* state,
-                      profiles::Profile* profile,
-                      QFuture<BmsGameReferee> referee,
-                      std::chrono::nanoseconds chartLength,
+    explicit RePlayer(charts::BmsNotes* newNotes,
+                      BmsLiveScore* newScore,
+                      GameplayState* newState,
+                      profiles::Profile* newProfile,
+                      QFuture<BmsGameReferee> newReferee,
+                      std::chrono::nanoseconds newChartLength,
                       double initialBpm,
-                      scores::BmsScore* replayedScore,
+                      scores::BmsScore* initialReplayedScore,
                       QObject* parent = nullptr);
     void passKey(input::BmsKey key,
                  ChartRunner::EventType eventType,
@@ -353,14 +351,14 @@ class AutoPlayer final : public Player
     std::span<const HitEvent> events;
 
   public:
-    explicit AutoPlayer(charts::BmsNotes* notes,
-                        BmsLiveScore* score,
-                        GameplayState* state,
-                        profiles::Profile* profile,
-                        QFuture<BmsGameReferee> referee,
-                        std::chrono::nanoseconds chartLength,
+    explicit AutoPlayer(charts::BmsNotes* newNotes,
+                        BmsLiveScore* newScore,
+                        GameplayState* newState,
+                        profiles::Profile* newProfile,
+                        QFuture<BmsGameReferee> newReferee,
+                        std::chrono::nanoseconds newChartLength,
                         double initialBpm,
-                        std::vector<HitEvent> events,
+                        std::vector<HitEvent> initialEvents,
                         QObject* parent = nullptr);
     void passKey(input::BmsKey key,
                  ChartRunner::EventType eventType,

@@ -28,9 +28,9 @@ class SlicedSoundBuffer : public SoundBuffer
      * @param startFrame The first frame (inclusive) of the slice.
      * @param frameCount The number of frames in the slice.
      */
-    SlicedSoundBuffer(std::shared_ptr<const SoundBuffer> parent,
-                      ma_uint64 startFrame,
-                      ma_uint64 frameCount);
+    SlicedSoundBuffer(std::shared_ptr<const SoundBuffer> parentArg,
+                      ma_uint64 initialStartFrame,
+                      ma_uint64 initialFrameCount);
 
     auto getFrames() const -> ma_uint64 override;
     auto getSamples() const -> std::span<const float> override;

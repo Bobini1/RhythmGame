@@ -23,14 +23,14 @@ Lr2SelectBarModel::Lr2SelectBarModel(QObject* parent)
 	: QAbstractListModel(parent) {}
 
 int Lr2SelectBarModel::rowCount(const QModelIndex& parent) const {
-	return parent.isValid() ? 0 : m_rows.size();
+	return parent.isValid() ? 0 : static_cast<int>(rows.size());
 }
 
 QVariant Lr2SelectBarModel::data(const QModelIndex& index, int role) const {
-	if (!index.isValid() || index.row() < 0 || index.row() >= m_rows.size()) {
+	if (!index.isValid() || index.row() < 0 || index.row() >= rows.size()) {
 		return {};
 	}
-	return roleData(m_rows.at(index.row()), role);
+	return roleData(rows.at(index.row()), role);
 }
 
 QHash<int, QByteArray> Lr2SelectBarModel::roleNames() const {
@@ -60,81 +60,81 @@ QHash<int, QByteArray> Lr2SelectBarModel::roleNames() const {
 }
 
 Lr2SelectItemModel* Lr2SelectBarModel::sourceModel() const {
-	return m_sourceModel;
+	return sourceModelValue;
 }
 
 void Lr2SelectBarModel::setSourceModel(Lr2SelectItemModel* model) {
-	if (m_sourceModel == model) {
+	if (sourceModelValue == model) {
 		return;
 	}
 	disconnectSourceModel();
-	m_sourceModel = model;
+	sourceModelValue = model;
 	connectSourceModel();
 	rebuildRows();
 	emit sourceModelChanged();
 }
 
 int Lr2SelectBarModel::logicalCount() const {
-	return m_logicalCount;
+	return logicalCountValue;
 }
 
 void Lr2SelectBarModel::setLogicalCount(int count) {
 	const int next = std::max(0, count);
-	if (m_logicalCount == next) {
+	if (logicalCountValue == next) {
 		return;
 	}
-	m_logicalCount = next;
+	logicalCountValue = next;
 	const int countForRows = sourceCount();
-	m_currentIndex = countForRows > 0 ? positiveModulo(m_currentIndex, countForRows) : 0;
+	currentIndexValue = countForRows > 0 ? positiveModulo(currentIndexValue, countForRows) : 0;
 	rebuildRows();
 	emit logicalCountChanged();
 }
 
 int Lr2SelectBarModel::rowCountLimit() const {
-	return m_rowCountLimit;
+	return rowCountLimitValue;
 }
 
 void Lr2SelectBarModel::setRowCountLimit(int count) {
 	const int next = std::max(0, count);
-	if (m_rowCountLimit == next) {
+	if (rowCountLimitValue == next) {
 		return;
 	}
-	m_rowCountLimit = next;
+	rowCountLimitValue = next;
 	rebuildRows();
 	emit rowCountLimitChanged();
 }
 
 int Lr2SelectBarModel::centerRow() const {
-	return m_centerRow;
+	return centerRowValue;
 }
 
 void Lr2SelectBarModel::setCenterRow(int row) {
-	if (m_centerRow == row) {
+	if (centerRowValue == row) {
 		return;
 	}
-	m_centerRow = row;
+	centerRowValue = row;
 	rebuildRows();
 	emit centerRowChanged();
 }
 
 int Lr2SelectBarModel::currentIndex() const {
-	return m_currentIndex;
+	return currentIndexValue;
 }
 
 void Lr2SelectBarModel::setCurrentIndex(int index) {
 	const int count = sourceCount();
 	const int nextIndex = count > 0 ? positiveModulo(index, count) : 0;
-	if (m_currentIndex == nextIndex) {
+	if (currentIndexValue == nextIndex) {
 		return;
 	}
 	if (count <= 0) {
-		m_currentIndex = 0;
+		currentIndexValue = 0;
 		rebuildRows();
 		emit currentIndexChanged();
 		return;
 	}
 
-	int delta = nextIndex - m_currentIndex;
+	int delta = nextIndex - currentIndexValue;
 	if (count > 1) {
 		if (delta > count / 2) {
 			delta -= count;
@@ -142,40 +142,40 @@ void Lr2SelectBarModel::setCurrentIndex(int index) {
 			delta += count;
 		}
 	}
-	if (std::abs(delta) >= 1 && std::abs(delta) <= m_rows.size() && m_rows.size() > 1) {
+	if (std::abs(delta) >= 1 && std::abs(delta) <= rows.size() && rows.size() > 1) {
 		const int step = delta > 0 ? 1 : -1;
 		for (int i = 0; i < std::abs(delta); ++i) {
-			m_currentIndex = positiveModulo(m_currentIndex + step, count);
+			currentIndexValue = positiveModulo(currentIndexValue + step, count);
 			scrollBy(step);
 		}
 	} else {
-		m_currentIndex = nextIndex;
+		currentIndexValue = nextIndex;
 		rebuildRows();
 	}
 	emit currentIndexChanged();
 }
 
 Lr2SelectVisualState* Lr2SelectBarModel::visualState() const {
-	return m_visualState;
+	return visualStateValue;
 }
 
 void Lr2SelectBarModel::setVisualState(Lr2SelectVisualState* state) {
-	if (m_visualState == state) {
+	if (visualStateValue == state) {
 		return;
 	}
 	disconnectVisualState();
-	m_visualState = state;
+	visualStateValue = state;
 	connectVisualState();
 	syncCurrentIndexFromVisualState();
 	emit visualStateChanged();
 }
 
 int Lr2SelectBarModel::slotOffset() const {
-	return m_slotOffset;
+	return slotOffsetValue;
 }
 
 QVariantList Lr2SelectBarModel::cells() const {
-	return m_cellValues;
+	return cellValues;
 }
 
 void Lr2SelectBarModel::rebuild() {
@@ -183,7 +183,7 @@ void Lr2SelectBarModel::rebuild() {
 }
 
 void Lr2SelectBarModel::scrollBy(int delta) {
-	if (delta == 0 || m_rows.size() <= 1) {
+	if (delta == 0 || rows.size() <= 1) {
 		emitAllRowsChanged();
 		return;
 	}
@@ -194,24 +194,24 @@ void Lr2SelectBarModel::scrollBy(int delta) {
 	}
 
 	if (delta > 0) {
-		const int last = m_rows.size() - 1;
-		const int recycledSlot = m_slotOffset;
-		BarRow row = m_rows.takeFirst();
-		m_rows.append(row);
-		setSlotOffsetValue(m_slotOffset + 1);
+		const int last = static_cast<int>(rows.size() - 1);
+		const int recycledSlot = slotOffsetValue;
+		BarRow row = rows.takeFirst();
+		rows.append(row);
+		setSlotOffsetValue(slotOffsetValue + 1);
 		syncRowSlots();
-		BarRow& recycled = m_rows[last];
+		BarRow& recycled = rows[last];
 		recycled.visualRow = last;
 		recycled.sourceRow = sourceRowForVisualRow(last);
 		recycled.slot = recycledSlot;
 		updateCellAtSlot(recycledSlot, recycled);
 	} else {
-		const int recycledSlot = positiveModulo(m_slotOffset - 1, m_rows.size());
-		BarRow row = m_rows.takeLast();
-		m_rows.prepend(row);
-		setSlotOffsetValue(m_slotOffset - 1);
+		const int recycledSlot = positiveModulo(slotOffsetValue - 1, static_cast<int>(rows.size()));
+		BarRow row = rows.takeLast();
+		rows.prepend(row);
+		setSlotOffsetValue(slotOffsetValue - 1);
 		syncRowSlots();
-		BarRow& recycled = m_rows[0];
+		BarRow& recycled = rows[0];
 		recycled.visualRow = 0;
 		recycled.sourceRow = sourceRowForVisualRow(0);
 		recycled.slot = recycledSlot;
@@ -220,14 +220,16 @@ void Lr2SelectBarModel::scrollBy(int delta) {
 }
 
 int Lr2SelectBarModel::slotForRow(int row) const {
-	return row >= 0 && row < m_rows.size() ? positiveModulo(row + m_slotOffset, m_rows.size()) : -1;
+	return row >= 0 && row < rows.size() ? positiveModulo(row + slotOffsetValue,
+							  static_cast<int>(rows.size())) : -1;
 }
 
 QVariant Lr2SelectBarModel::sourceData(const BarRow& row, int sourceRole) const {
-	if (!m_sourceModel || row.sourceRow < 0 || row.sourceRow >= m_sourceModel->rowCount()) {
+	const auto* model = sourceModelValue.data();
+	if (model == nullptr || row.sourceRow < 0 || row.sourceRow >= model->rowCount()) {
 		return {};
 	}
-	return m_sourceModel->data(m_sourceModel->index(row.sourceRow, 0), sourceRole);
+	return model->data(model->index(row.sourceRow, 0), sourceRole);
 }
 
 QVariant Lr2SelectBarModel::roleData(const BarRow& row, int role) const {
@@ -259,11 +261,12 @@ QVariant Lr2SelectBarModel::roleData(const BarRow& row, int role) const {
 }
 
 int Lr2SelectBarModel::sourceCount() const {
-	const int modelCount = m_sourceModel ? m_sourceModel->rowCount() : 0;
+	const auto* model = sourceModelValue.data();
+	const int modelCount = model != nullptr ? model->rowCount() : 0;
 	if (modelCount <= 0) {
 		return 0;
 	}
-	return m_logicalCount > 0 ? std::min(m_logicalCount, modelCount) : modelCount;
+	return logicalCountValue > 0 ? std::min(logicalCountValue, modelCount) : modelCount;
 }
 
 int Lr2SelectBarModel::normalizedSourceRow(int row) const {
@@ -272,26 +275,26 @@ int Lr2SelectBarModel::normalizedSourceRow(int row) const {
 }
 
 int Lr2SelectBarModel::sourceRowForVisualRow(int visualRow) const {
-	return normalizedSourceRow(m_currentIndex + visualRow - m_centerRow);
+	return normalizedSourceRow(currentIndexValue + visualRow - centerRowValue);
 }
 
 void Lr2SelectBarModel::disconnectSourceModel() {
-	for (const QMetaObject::Connection& connection : m_sourceConnections) {
+	for (const QMetaObject::Connection& connection : sourceConnections) {
 		disconnect(connection);
 	}
-	m_sourceConnections.clear();
+	sourceConnections.clear();
 }
 
 void Lr2SelectBarModel::connectSourceModel() {
-	if (!m_sourceModel) {
+	if (!sourceModelValue) {
 		return;
 	}
-	m_sourceConnections.append(connect(m_sourceModel, &QAbstractItemModel::modelReset, this, &Lr2SelectBarModel::rebuildRows));
-	m_sourceConnections.append(connect(m_sourceModel, &QAbstractItemModel::rowsInserted, this, &Lr2SelectBarModel::rebuildRows));
-	m_sourceConnections.append(connect(m_sourceModel, &QAbstractItemModel::rowsRemoved, this, &Lr2SelectBarModel::rebuildRows));
-	m_sourceConnections.append(connect(m_sourceModel, &QAbstractItemModel::rowsMoved, this, &Lr2SelectBarModel::rebuildRows));
-	m_sourceConnections.append(connect(
-		m_sourceModel,
+	sourceConnections.append(connect(sourceModelValue, &QAbstractItemModel::modelReset, this, &Lr2SelectBarModel::rebuildRows));
+	sourceConnections.append(connect(sourceModelValue, &QAbstractItemModel::rowsInserted, this, &Lr2SelectBarModel::rebuildRows));
+	sourceConnections.append(connect(sourceModelValue, &QAbstractItemModel::rowsRemoved, this, &Lr2SelectBarModel::rebuildRows));
+	sourceConnections.append(connect(sourceModelValue, &QAbstractItemModel::rowsMoved, this, &Lr2SelectBarModel::rebuildRows));
+	sourceConnections.append(connect(
+		sourceModelValue,
 		&QAbstractItemModel::dataChanged,
 		this,
 		[this](const QModelIndex& topLeft, const QModelIndex& bottomRight, const QList<int>& roles) {
@@ -299,8 +302,8 @@ void Lr2SelectBarModel::connectSourceModel() {
 			if (!roles.isEmpty() && !roles.contains(Lr2SelectItemModel::ArenaAvailabilityRole)) {
 				return;
 			}
-			for (int row = 0; row < m_rows.size(); ++row) {
-				const int sourceRow = m_rows.at(row).sourceRow;
+			for (int row = 0; row < rows.size(); ++row) {
+				const int sourceRow = rows.at(row).sourceRow;
 				if (sourceRow >= topLeft.row() && sourceRow <= bottomRight.row()) {
 					emit dataChanged(index(row, 0), index(row, 0), { ArenaAvailabilityRole });
 				}
@@ -309,46 +312,46 @@ void Lr2SelectBarModel::connectSourceModel() {
 }
 
 void Lr2SelectBarModel::disconnectVisualState() {
-	if (m_visualStateConnection) {
-		disconnect(m_visualStateConnection);
-		m_visualStateConnection = {};
+	if (visualStateConnection != nullptr) {
+		disconnect(visualStateConnection);
+		visualStateConnection = {};
 	}
 }
 
 void Lr2SelectBarModel::connectVisualState() {
-	if (!m_visualState) {
+	if (!visualStateValue) {
 		return;
 	}
-	m_visualStateConnection = connect(
-		m_visualState,
+	visualStateConnection = connect(
+		visualStateValue,
 		&Lr2SelectVisualState::baseIndexChanged,
 		this,
 		&Lr2SelectBarModel::syncCurrentIndexFromVisualState);
 }
 
 void Lr2SelectBarModel::syncCurrentIndexFromVisualState() {
-	if (!m_visualState) {
+	if (!visualStateValue) {
 		return;
 	}
-	setCurrentIndex(m_visualState->baseIndex());
+	setCurrentIndex(visualStateValue->baseIndex());
 }
 
 void Lr2SelectBarModel::rebuildRows() {
 	beginResetModel();
-	m_rows.clear();
+	rows.clear();
 	const int count = sourceCount();
-	if (count > 0 && m_rowCountLimit > 0) {
-		m_rows.reserve(m_rowCountLimit);
-		for (int row = 0; row < m_rowCountLimit; ++row) {
-			m_rows.append(BarRow{
+	if (count > 0 && rowCountLimitValue > 0) {
+		rows.reserve(rowCountLimitValue);
+		for (int row = 0; row < rowCountLimitValue; ++row) {
+			rows.append(BarRow{
 				.visualRow = row,
 				.sourceRow = sourceRowForVisualRow(row),
 				.slot = row,
 			});
 		}
 	}
-	ensureCellList(m_rows.size());
-	m_slotOffset = 0;
+	ensureCellList(static_cast<int>(rows.size()));
+	slotOffsetValue = 0;
 	updateAllCells();
 	endResetModel();
 	emit slotOffsetChanged();
@@ -356,67 +359,67 @@ void Lr2SelectBarModel::rebuildRows() {
 }
 
 void Lr2SelectBarModel::emitAllRowsChanged() {
-	if (m_rows.isEmpty()) {
+	if (rows.isEmpty()) {
 		return;
 	}
 	updateAllCells();
 }
 
 void Lr2SelectBarModel::ensureCellList(int count) {
-	while (m_cellObjects.size() > count) {
-		delete m_cellObjects.takeLast();
-		m_cellValues.removeLast();
+	while (cellObjects.size() > count) {
+		delete cellObjects.takeLast();
+		cellValues.removeLast();
 	}
-	while (m_cellObjects.size() < count) {
+	while (cellObjects.size() < count) {
 		auto* cell = new Lr2SelectBarCell(this);
 		QQmlEngine::setObjectOwnership(cell, QQmlEngine::CppOwnership);
-		m_cellObjects.append(cell);
-		m_cellValues.append(QVariant::fromValue(static_cast<QObject*>(cell)));
+		cellObjects.append(cell);
+		cellValues.append(QVariant::fromValue(static_cast<QObject*>(cell)));
 	}
 }
 
 void Lr2SelectBarModel::setSlotOffsetValue(int offset) {
-	const int next = positiveModulo(offset, m_rows.size());
-	if (m_slotOffset == next) {
+	const int next = positiveModulo(offset, static_cast<int>(rows.size()));
+	if (slotOffsetValue == next) {
 		return;
 	}
-	m_slotOffset = next;
+	slotOffsetValue = next;
 	emit slotOffsetChanged();
 }
 
 void Lr2SelectBarModel::syncRowSlots() {
-	for (int row = 0; row < m_rows.size(); ++row) {
-		m_rows[row].visualRow = row;
-		m_rows[row].slot = slotForRow(row);
+	for (int row = 0; row < rows.size(); ++row) {
+		rows[row].visualRow = row;
+		rows[row].slot = slotForRow(row);
 	}
 }
 
 void Lr2SelectBarModel::updateCellAtSlot(int slot, const BarRow& row) {
-	if (slot < 0 || slot >= m_cellObjects.size() || !m_cellObjects.at(slot)) {
+	if (slot < 0 || slot >= cellObjects.size() || !cellObjects.at(slot)) {
 		return;
 	}
-	auto* cell = m_cellObjects.at(slot).data();
-	if (!m_sourceModel || !m_sourceModel->populateBarCell(row.sourceRow, row.visualRow, cell)) {
+	auto* cell = cellObjects.at(slot).data();
+	if (!sourceModelValue || !sourceModelValue->populateBarCell(row.sourceRow, row.visualRow, cell)) {
 		return;
 	}
 }
 
 void Lr2SelectBarModel::updateCellForVisualRow(int row) {
-	if (row < 0 || row >= m_rows.size()) {
+	if (row < 0 || row >= rows.size()) {
 		return;
 	}
-	updateCellAtSlot(m_rows.at(row).slot, m_rows.at(row));
+	updateCellAtSlot(rows.at(row).slot, rows.at(row));
 }
 
 void Lr2SelectBarModel::updateCellsForSourceRows(int first, int last) {
-	if (m_rows.isEmpty()) {
+	if (rows.isEmpty()) {
 		return;
 	}
 	if (first > last) {
 		std::swap(first, last);
 	}
-	for (int row = 0; row < m_rows.size(); ++row) {
-		const int sourceRow = m_rows.at(row).sourceRow;
+	for (int row = 0; row < rows.size(); ++row) {
+		const int sourceRow = rows.at(row).sourceRow;
 		if (sourceRow < first || sourceRow > last) {
 			continue;
 		}
@@ -425,8 +428,8 @@ void Lr2SelectBarModel::updateCellsForSourceRows(int first, int last) {
 }
 
 void Lr2SelectBarModel::updateAllCells() {
-	ensureCellList(m_rows.size());
-	for (int row = 0; row < m_rows.size(); ++row) {
+	ensureCellList(static_cast<int>(rows.size()));
+	for (int row = 0; row < rows.size(); ++row) {
 		updateCellForVisualRow(row);
 	}
 }

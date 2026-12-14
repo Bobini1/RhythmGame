@@ -11,21 +11,21 @@ Lr2SelectUpdateController::Lr2SelectUpdateController(QObject* parent)
     : QObject(parent) {}
 
 themes::lr2::Lr2SkinModel* Lr2SelectUpdateController::skinModel() const {
-    return m_skinModel;
+    return skinModelValue;
 }
 
 void Lr2SelectUpdateController::setSkinModel(themes::lr2::Lr2SkinModel* model) {
-    if (m_skinModel == model) {
+    if (skinModelValue == model) {
         return;
     }
-    if (m_skinMetadataConnection) {
-        QObject::disconnect(m_skinMetadataConnection);
-        m_skinMetadataConnection = {};
+    if (skinMetadataConnection != nullptr) {
+        QObject::disconnect(skinMetadataConnection);
+        skinMetadataConnection = {};
     }
-    m_skinModel = model;
-    if (m_skinModel) {
-        m_skinMetadataConnection = QObject::connect(
-            m_skinModel,
+    skinModelValue = model;
+    if (skinModelValue) {
+        skinMetadataConnection = QObject::connect(
+            skinModelValue,
             SIGNAL(skinMetadataChanged()),
             this,
             SLOT(refreshSkinOptionUsage()));
@@ -35,205 +35,205 @@ void Lr2SelectUpdateController::setSkinModel(themes::lr2::Lr2SkinModel* model) {
 }
 
 Lr2SkinRuntime* Lr2SelectUpdateController::skinRuntime() const {
-    return m_skinRuntime;
+    return skinRuntimeValue;
 }
 
 void Lr2SelectUpdateController::setSkinRuntime(Lr2SkinRuntime* runtime) {
-    if (m_skinRuntime == runtime) {
+    if (skinRuntimeValue == runtime) {
         return;
     }
-    m_skinRuntime = runtime;
+    skinRuntimeValue = runtime;
     emit skinRuntimeChanged();
-    applyRuntimeActiveOptions(m_runtimeActiveOptions);
+    applyRuntimeActiveOptions(currentRuntimeActiveOptions);
 }
 
-bool Lr2SelectUpdateController::screenUpdatesActive() const { return m_screenUpdatesActive; }
+bool Lr2SelectUpdateController::screenUpdatesActive() const { return screenUpdatesActiveValue; }
 void Lr2SelectUpdateController::setScreenUpdatesActive(bool active) {
-    if (m_screenUpdatesActive == active) {
+    if (screenUpdatesActiveValue == active) {
         return;
     }
-    m_screenUpdatesActive = active;
-    m_selectRuntimeActiveOptionsDirty = true;
+    screenUpdatesActiveValue = active;
+    selectRuntimeActiveOptionsDirty = true;
     emit screenUpdatesActiveChanged();
     refreshCurrentRuntimeActiveOptions();
 }
 
-QString Lr2SelectUpdateController::effectiveScreenKey() const { return m_effectiveScreenKey; }
+QString Lr2SelectUpdateController::effectiveScreenKey() const { return effectiveScreenKeyValue; }
 void Lr2SelectUpdateController::setEffectiveScreenKey(const QString& key) {
-    if (m_effectiveScreenKey == key) {
+    if (effectiveScreenKeyValue == key) {
         return;
     }
-    m_effectiveScreenKey = key;
-    m_selectRuntimeActiveOptionsDirty = true;
+    effectiveScreenKeyValue = key;
+    selectRuntimeActiveOptionsDirty = true;
     emit effectiveScreenKeyChanged();
     refreshCurrentRuntimeActiveOptions();
 }
 
-bool Lr2SelectUpdateController::componentReady() const { return m_componentReady; }
+bool Lr2SelectUpdateController::componentReady() const { return componentReadyValue; }
 void Lr2SelectUpdateController::setComponentReady(bool ready) {
-    if (m_componentReady == ready) {
+    if (componentReadyValue == ready) {
         return;
     }
-    m_componentReady = ready;
+    componentReadyValue = ready;
     emit componentReadyChanged();
     refreshCurrentRuntimeActiveOptions();
 }
 
-bool Lr2SelectUpdateController::rankingMode() const { return m_rankingMode; }
+bool Lr2SelectUpdateController::rankingMode() const { return rankingModeValue; }
 void Lr2SelectUpdateController::setRankingMode(bool active) {
-    if (m_rankingMode == active) {
+    if (rankingModeValue == active) {
         return;
     }
-    m_rankingMode = active;
+    rankingModeValue = active;
     emit rankingModeChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
-int Lr2SelectUpdateController::selectPanel() const { return m_selectPanel; }
+int Lr2SelectUpdateController::selectPanel() const { return selectPanelValue; }
 void Lr2SelectUpdateController::setSelectPanel(int panel) {
-    if (m_selectPanel == panel) {
+    if (selectPanelValue == panel) {
         return;
     }
-    m_selectPanel = panel;
+    selectPanelValue = panel;
     emit selectPanelChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
-QList<int> Lr2SelectUpdateController::parseActiveOptions() const { return m_parseActiveOptions; }
+QList<int> Lr2SelectUpdateController::parseActiveOptions() const { return currentParseActiveOptions; }
 void Lr2SelectUpdateController::setParseActiveOptions(const QList<int>& options) {
-    if (m_parseActiveOptions == options) {
+    if (currentParseActiveOptions == options) {
         return;
     }
-    m_parseActiveOptions = options;
+    currentParseActiveOptions = options;
     emit parseActiveOptionsChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
-QList<int> Lr2SelectUpdateController::runtimeActiveOptions() const { return m_runtimeActiveOptions; }
+QList<int> Lr2SelectUpdateController::runtimeActiveOptions() const { return currentRuntimeActiveOptions; }
 void Lr2SelectUpdateController::setRuntimeActiveOptions(const QList<int>& options) {
-    if (m_runtimeActiveOptions == options) {
+    if (currentRuntimeActiveOptions == options) {
         return;
     }
-    m_runtimeActiveOptions = options;
+    currentRuntimeActiveOptions = options;
     emit runtimeActiveOptionsChanged();
 }
 
-QList<int> Lr2SelectUpdateController::barActiveOptions() const { return m_barActiveOptions; }
+QList<int> Lr2SelectUpdateController::barActiveOptions() const { return currentBarActiveOptions; }
 void Lr2SelectUpdateController::setBarActiveOptions(const QList<int>& options) {
-    if (m_barActiveOptions == options) {
+    if (currentBarActiveOptions == options) {
         return;
     }
-    m_barActiveOptions = options;
+    currentBarActiveOptions = options;
     emit barActiveOptionsChanged();
 }
 
-QList<int> Lr2SelectUpdateController::baseActiveOptions() const { return m_baseActiveOptions; }
+QList<int> Lr2SelectUpdateController::baseActiveOptions() const { return currentBaseActiveOptions; }
 void Lr2SelectUpdateController::setBaseActiveOptions(const QList<int>& options) {
-    if (m_baseActiveOptions == options) {
+    if (currentBaseActiveOptions == options) {
         return;
     }
-    m_baseActiveOptions = options;
+    currentBaseActiveOptions = options;
     emit baseActiveOptionsChanged();
 }
 
-QList<int> Lr2SelectUpdateController::selectCommonActiveOptions() const { return m_selectCommonActiveOptions; }
+QList<int> Lr2SelectUpdateController::selectCommonActiveOptions() const { return currentSelectCommonActiveOptions; }
 void Lr2SelectUpdateController::setSelectCommonActiveOptions(const QList<int>& options) {
-    if (m_selectCommonActiveOptions == options) {
+    if (currentSelectCommonActiveOptions == options) {
         return;
     }
-    m_selectCommonActiveOptions = options;
-    m_selectRuntimeActiveOptionsDirty = true;
+    currentSelectCommonActiveOptions = options;
+    selectRuntimeActiveOptionsDirty = true;
     emit selectCommonActiveOptionsChanged();
 }
 
-bool Lr2SelectUpdateController::selectCommonActiveOptionsReady() const { return m_selectCommonActiveOptionsReady; }
+bool Lr2SelectUpdateController::selectCommonActiveOptionsReady() const { return selectCommonActiveOptionsReadyValue; }
 void Lr2SelectUpdateController::setSelectCommonActiveOptionsReady(bool ready) {
-    if (m_selectCommonActiveOptionsReady == ready) {
+    if (selectCommonActiveOptionsReadyValue == ready) {
         return;
     }
-    m_selectCommonActiveOptionsReady = ready;
+    selectCommonActiveOptionsReadyValue = ready;
     emit selectCommonActiveOptionsReadyChanged();
 }
 
-QList<int> Lr2SelectUpdateController::selectRuntimeActiveOptions() const { return m_selectRuntimeActiveOptions; }
+QList<int> Lr2SelectUpdateController::selectRuntimeActiveOptions() const { return currentSelectRuntimeActiveOptions; }
 void Lr2SelectUpdateController::setSelectRuntimeActiveOptions(const QList<int>& options) {
-    if (m_selectRuntimeActiveOptions == options) {
+    if (currentSelectRuntimeActiveOptions == options) {
         return;
     }
-    m_selectRuntimeActiveOptions = options;
+    currentSelectRuntimeActiveOptions = options;
     emit selectRuntimeActiveOptionsChanged();
 }
 
-QList<int> Lr2SelectUpdateController::gameplayRuntimeActiveOptions() const { return m_gameplayRuntimeActiveOptions; }
+QList<int> Lr2SelectUpdateController::gameplayRuntimeActiveOptions() const { return currentGameplayRuntimeActiveOptions; }
 void Lr2SelectUpdateController::setGameplayRuntimeActiveOptions(const QList<int>& options) {
-    if (m_gameplayRuntimeActiveOptions == options) {
+    if (currentGameplayRuntimeActiveOptions == options) {
         return;
     }
-    m_gameplayRuntimeActiveOptions = options;
+    currentGameplayRuntimeActiveOptions = options;
     emit gameplayRuntimeActiveOptionsChanged();
 }
 
 QList<int> Lr2SelectUpdateController::barRuntimeActiveOptions() const {
-    return m_barRuntimeActiveOptions;
+    return currentBarRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setBarRuntimeActiveOptions(const QList<int>& options) {
-    if (m_barRuntimeActiveOptions == options) {
+    if (currentBarRuntimeActiveOptions == options) {
         return;
     }
-    m_barRuntimeActiveOptions = options;
+    currentBarRuntimeActiveOptions = options;
     emit barRuntimeActiveOptionsChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
 QList<int> Lr2SelectUpdateController::baseRuntimeActiveOptions() const {
-    return m_baseRuntimeActiveOptions;
+    return currentBaseRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setBaseRuntimeActiveOptions(const QList<int>& options) {
-    if (m_baseRuntimeActiveOptions == options) {
+    if (currentBaseRuntimeActiveOptions == options) {
         return;
     }
-    m_baseRuntimeActiveOptions = options;
+    currentBaseRuntimeActiveOptions = options;
     emit baseRuntimeActiveOptionsChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
 QList<int> Lr2SelectUpdateController::selectCommonRuntimeActiveOptions() const {
-    return m_selectCommonRuntimeActiveOptions;
+    return currentSelectCommonRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setSelectCommonRuntimeActiveOptions(const QList<int>& options) {
-    if (m_selectCommonRuntimeActiveOptions == options) {
+    if (currentSelectCommonRuntimeActiveOptions == options) {
         return;
     }
-    m_selectCommonRuntimeActiveOptions = options;
+    currentSelectCommonRuntimeActiveOptions = options;
     emit selectCommonRuntimeActiveOptionsChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
 QList<int> Lr2SelectUpdateController::selectRequiredRuntimeActiveOptions() const {
-    return m_selectRequiredRuntimeActiveOptions;
+    return currentSelectRequiredRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setSelectRequiredRuntimeActiveOptions(const QList<int>& options) {
-    if (m_selectRequiredRuntimeActiveOptions == options) {
+    if (currentSelectRequiredRuntimeActiveOptions == options) {
         return;
     }
-    m_selectRequiredRuntimeActiveOptions = options;
+    currentSelectRequiredRuntimeActiveOptions = options;
     emit selectRequiredRuntimeActiveOptionsChanged();
     refreshBaseActiveOptions();
     refreshCurrentRuntimeActiveOptions();
 }
 
 QList<int> Lr2SelectUpdateController::selectRuntimeGeneratedActiveOptions() const {
-    return m_selectRuntimeGeneratedActiveOptions;
+    return currentSelectRuntimeGeneratedActiveOptions;
 }
 
 void Lr2SelectUpdateController::setSelectRuntimeGeneratedActiveOptions(const QList<int>& options) {
@@ -241,7 +241,7 @@ void Lr2SelectUpdateController::setSelectRuntimeGeneratedActiveOptions(const QLi
 }
 
 QList<int> Lr2SelectUpdateController::selectDetailRuntimeActiveOptions() const {
-    return m_selectDetailRuntimeActiveOptions;
+    return currentSelectDetailRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setSelectDetailRuntimeActiveOptions(const QList<int>& options) {
@@ -249,87 +249,87 @@ void Lr2SelectUpdateController::setSelectDetailRuntimeActiveOptions(const QList<
 }
 
 QList<int> Lr2SelectUpdateController::screenRuntimeActiveOptions() const {
-    return m_screenRuntimeActiveOptions;
+    return currentScreenRuntimeActiveOptions;
 }
 
 void Lr2SelectUpdateController::setScreenRuntimeActiveOptions(const QList<int>& options) {
-    if (m_screenRuntimeActiveOptions == options) {
+    if (currentScreenRuntimeActiveOptions == options) {
         return;
     }
-    m_screenRuntimeActiveOptions = options;
+    currentScreenRuntimeActiveOptions = options;
     emit screenRuntimeActiveOptionsChanged();
     refreshCurrentRuntimeActiveOptions();
 }
 
 bool Lr2SelectUpdateController::gameplayScreen() const {
-    return m_gameplayScreen;
+    return gameplayScreenValue;
 }
 
 void Lr2SelectUpdateController::setGameplayScreen(bool active) {
-    if (m_gameplayScreen == active) {
+    if (gameplayScreenValue == active) {
         return;
     }
-    m_gameplayScreen = active;
+    gameplayScreenValue = active;
     emit gameplayScreenChanged();
     refreshCurrentRuntimeActiveOptions();
 }
 
 bool Lr2SelectUpdateController::selectReplayOptionsUsed() const {
-    return m_selectReplayOptionsUsed;
+    return selectReplayOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectScoreOptionIdsUsed() const {
-    return m_selectScoreOptionIdsUsed;
+    return selectScoreOptionIdsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectEntryStatusOptionsUsed() const {
-    return m_selectEntryStatusOptionsUsed;
+    return selectEntryStatusOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectDifficultyBarOptionsUsed() const {
-    return m_selectDifficultyBarOptionsUsed;
+    return selectDifficultyBarOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectDifficultyLampOptionsUsed() const {
-    return m_selectDifficultyLampOptionsUsed;
+    return selectDifficultyLampOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectDifficultyStateUsed() const {
-    return m_selectDifficultyStateUsed;
+    return selectDifficultyStateUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectCourseDetailOptionsUsed() const {
-    return m_selectCourseDetailOptionsUsed;
+    return selectCourseDetailOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::selectRankingStatusOptionsUsed() const {
-    return m_selectRankingStatusOptionsUsed;
+    return selectRankingStatusOptionsUsedValue;
 }
 
 bool Lr2SelectUpdateController::refreshBaseActiveOptions() {
     const QList<int> nextBar = mergedNumberArray(
         selectStaticOptions(true, false),
-        m_barRuntimeActiveOptions);
-    const bool barChanged = m_barActiveOptions != nextBar;
+        currentBarRuntimeActiveOptions);
+    const bool barChanged = currentBarActiveOptions != nextBar;
     if (barChanged) {
         setBarActiveOptions(nextBar);
     }
 
     const QList<int> nextBase = mergedNumberArray(
         mergedNumberArray(nextBar, selectStaticOptions(false, true)),
-        m_baseRuntimeActiveOptions);
-    const bool baseChanged = m_baseActiveOptions != nextBase;
+        currentBaseRuntimeActiveOptions);
+    const bool baseChanged = currentBaseActiveOptions != nextBase;
     if (baseChanged) {
         setBaseActiveOptions(nextBase);
     }
 
     const QList<int> nextSelectCommonBase = mergedNumberArray(
         nextBase,
-        m_selectCommonRuntimeActiveOptions);
+        currentSelectCommonRuntimeActiveOptions);
     const QList<int> nextSelectCommon = mergedNumberArray(
         nextSelectCommonBase,
-        m_selectRequiredRuntimeActiveOptions);
-    const bool selectCommonChanged = m_selectCommonActiveOptions != nextSelectCommon;
+        currentSelectRequiredRuntimeActiveOptions);
+    const bool selectCommonChanged = currentSelectCommonActiveOptions != nextSelectCommon;
     setSelectCommonActiveOptionsReady(true);
     if (selectCommonChanged) {
         setSelectCommonActiveOptions(nextSelectCommon);
@@ -339,54 +339,54 @@ bool Lr2SelectUpdateController::refreshBaseActiveOptions() {
 }
 
 bool Lr2SelectUpdateController::refreshSelectRuntimeActiveOptions() {
-    if (!m_screenUpdatesActive) {
+    if (!screenUpdatesActiveValue) {
         return false;
     }
-    if (m_effectiveScreenKey != QStringLiteral("select")) {
-        const QList<int> next = m_screenRuntimeActiveOptions;
-        if (m_runtimeActiveOptions == next) {
+    if (effectiveScreenKeyValue != QStringLiteral("select")) {
+        const QList<int> next = currentScreenRuntimeActiveOptions;
+        if (currentRuntimeActiveOptions == next) {
             return false;
         }
         applyChangedRuntimeActiveOptions(next);
         return true;
     }
-    if (!m_selectCommonActiveOptionsReady) {
+    if (!selectCommonActiveOptionsReadyValue) {
         refreshBaseActiveOptions();
     }
-    if (!m_selectRuntimeActiveOptionsDirty) {
+    if (!selectRuntimeActiveOptionsDirty) {
         return false;
     }
 
-    QList<int> next = m_selectCommonActiveOptions;
-    next.reserve(m_selectCommonActiveOptions.size()
-        + m_selectRuntimeGeneratedActiveOptions.size()
-        + m_selectDetailRuntimeActiveOptions.size());
-    for (int value : m_selectRuntimeGeneratedActiveOptions) {
+    QList<int> next = currentSelectCommonActiveOptions;
+    next.reserve(currentSelectCommonActiveOptions.size()
+        + currentSelectRuntimeGeneratedActiveOptions.size()
+        + currentSelectDetailRuntimeActiveOptions.size());
+    for (int value : currentSelectRuntimeGeneratedActiveOptions) {
         appendUniqueOption(next, value);
     }
-    for (int value : m_selectDetailRuntimeActiveOptions) {
+    for (int value : currentSelectDetailRuntimeActiveOptions) {
         appendUniqueOption(next, value);
     }
-    if (m_runtimeActiveOptions == next) {
-        m_selectRuntimeActiveOptionsDirty = false;
+    if (currentRuntimeActiveOptions == next) {
+        selectRuntimeActiveOptionsDirty = false;
         return false;
     }
-    if (m_selectRuntimeActiveOptions != next) {
-        m_selectRuntimeActiveOptions = next;
+    if (currentSelectRuntimeActiveOptions != next) {
+        currentSelectRuntimeActiveOptions = next;
         emit selectRuntimeActiveOptionsChanged();
     }
-    m_selectRuntimeActiveOptionsDirty = false;
+    selectRuntimeActiveOptionsDirty = false;
     applyChangedRuntimeActiveOptions(next);
     return true;
 }
 
 bool Lr2SelectUpdateController::refreshGameplayRuntimeActiveOptions() {
-    if (!m_gameplayScreen) {
+    if (!gameplayScreenValue) {
         return false;
     }
 
-    const QList<int> next = m_screenRuntimeActiveOptions;
-    if (m_runtimeActiveOptions == next) {
+    const QList<int> next = currentScreenRuntimeActiveOptions;
+    if (currentRuntimeActiveOptions == next) {
         return false;
     }
     setGameplayRuntimeActiveOptions(next);
@@ -395,27 +395,27 @@ bool Lr2SelectUpdateController::refreshGameplayRuntimeActiveOptions() {
 }
 
 bool Lr2SelectUpdateController::updateSelectRuntimeGeneratedActiveOptions(const QList<int>& options) {
-    if (m_selectRuntimeGeneratedActiveOptions == options) {
+    if (currentSelectRuntimeGeneratedActiveOptions == options) {
         return false;
     }
-    m_selectRuntimeGeneratedActiveOptions = options;
-    m_selectRuntimeActiveOptionsDirty = true;
+    currentSelectRuntimeGeneratedActiveOptions = options;
+    selectRuntimeActiveOptionsDirty = true;
     emit selectRuntimeGeneratedActiveOptionsChanged();
     return true;
 }
 
 bool Lr2SelectUpdateController::updateSelectDetailRuntimeActiveOptions(const QList<int>& options) {
-    if (m_selectDetailRuntimeActiveOptions == options) {
+    if (currentSelectDetailRuntimeActiveOptions == options) {
         return false;
     }
-    m_selectDetailRuntimeActiveOptions = options;
-    m_selectRuntimeActiveOptionsDirty = true;
+    currentSelectDetailRuntimeActiveOptions = options;
+    selectRuntimeActiveOptionsDirty = true;
     emit selectDetailRuntimeActiveOptionsChanged();
     return true;
 }
 
 void Lr2SelectUpdateController::refreshCurrentRuntimeActiveOptions() {
-    if (!m_screenUpdatesActive) {
+    if (!screenUpdatesActiveValue) {
         return;
     }
     refreshSelectRuntimeActiveOptions();
@@ -423,20 +423,20 @@ void Lr2SelectUpdateController::refreshCurrentRuntimeActiveOptions() {
 }
 
 void Lr2SelectUpdateController::applyRuntimeActiveOptions(const QList<int>& value) {
-    if (m_runtimeActiveOptions != value) {
-        m_runtimeActiveOptions = value;
+    if (currentRuntimeActiveOptions != value) {
+        currentRuntimeActiveOptions = value;
         emit runtimeActiveOptionsChanged();
     }
-    if (m_skinRuntime) {
-        m_skinRuntime->setRuntimeActiveOptions(value);
+    if (skinRuntimeValue) {
+        skinRuntimeValue->setRuntimeActiveOptions(value);
     }
 }
 
 void Lr2SelectUpdateController::applyChangedRuntimeActiveOptions(const QList<int>& value) {
-    m_runtimeActiveOptions = value;
+    currentRuntimeActiveOptions = value;
     emit runtimeActiveOptionsChanged();
-    if (m_skinRuntime) {
-        m_skinRuntime->setRuntimeActiveOptions(value);
+    if (skinRuntimeValue) {
+        skinRuntimeValue->setRuntimeActiveOptions(value);
     }
 }
 
@@ -459,9 +459,9 @@ QList<int> Lr2SelectUpdateController::selectStaticOptions(
     bool includeRankingOption,
     bool includePanelOption) const {
     QList<int> result;
-    const QList<int> source = m_effectiveSkinActiveOptions.isEmpty()
-        ? m_parseActiveOptions
-        : m_effectiveSkinActiveOptions;
+    const QList<int> source = effectiveSkinActiveOptions.isEmpty()
+        ? currentParseActiveOptions
+        : effectiveSkinActiveOptions;
     for (int option : source) {
         if (!Lr2SkinOptionRules::isRuntimeOwnedOptionValue(option)) {
             appendUniqueSkinOption(result, option);
@@ -479,27 +479,27 @@ QList<int> Lr2SelectUpdateController::selectStaticOptions(
     appendUniqueSkinOption(result, 624);
 
     if (includeRankingOption) {
-        appendUniqueSkinOption(result, m_rankingMode ? 621 : 620);
+        appendUniqueSkinOption(result, rankingModeValue ? 621 : 620);
     }
     if (includePanelOption) {
-        appendUniqueSkinOption(result, m_selectPanel > 0 ? 20 + m_selectPanel : 20);
+        appendUniqueSkinOption(result, selectPanelValue > 0 ? 20 + selectPanelValue : 20);
     }
     return result;
 }
 
 bool Lr2SelectUpdateController::skinUsesOption(int option) const {
-    if (!m_skinOptionFilterActive) {
+    if (!skinOptionFilterActive) {
         return true;
     }
-    return m_usedSkinOptions.contains(std::abs(option));
+    return usedSkinOptions.contains(std::abs(option));
 }
 
 bool Lr2SelectUpdateController::skinUsesAnyOption(std::initializer_list<int> options) const {
-    if (!m_skinOptionFilterActive) {
+    if (!skinOptionFilterActive) {
         return true;
     }
     for (int option : options) {
-        if (m_usedSkinOptions.contains(std::abs(option))) {
+        if (usedSkinOptions.contains(std::abs(option))) {
             return true;
         }
     }
@@ -507,11 +507,11 @@ bool Lr2SelectUpdateController::skinUsesAnyOption(std::initializer_list<int> opt
 }
 
 bool Lr2SelectUpdateController::skinUsesOptionRange(int first, int last) const {
-    if (!m_skinOptionFilterActive) {
+    if (!skinOptionFilterActive) {
         return true;
     }
     for (int option = first; option <= last; ++option) {
-        if (m_usedSkinOptions.contains(std::abs(option))) {
+        if (usedSkinOptions.contains(std::abs(option))) {
             return true;
         }
     }
@@ -519,11 +519,11 @@ bool Lr2SelectUpdateController::skinUsesOptionRange(int first, int last) const {
 }
 
 bool Lr2SelectUpdateController::skinUsesAnySelectElementOption(std::initializer_list<int> options) const {
-    if (!m_selectElementOptionsAvailable) {
+    if (!selectElementOptionsAvailable) {
         return skinUsesAnyOption(options);
     }
     for (int option : options) {
-        if (m_usedSelectElementOptions.contains(std::abs(option))) {
+        if (usedSelectElementOptions.contains(std::abs(option))) {
             return true;
         }
     }
@@ -531,11 +531,11 @@ bool Lr2SelectUpdateController::skinUsesAnySelectElementOption(std::initializer_
 }
 
 bool Lr2SelectUpdateController::skinUsesSelectElementOptionRange(int first, int last) const {
-    if (!m_selectElementOptionsAvailable) {
+    if (!selectElementOptionsAvailable) {
         return skinUsesOptionRange(first, last);
     }
     for (int option = first; option <= last; ++option) {
-        if (m_usedSelectElementOptions.contains(std::abs(option))) {
+        if (usedSelectElementOptions.contains(std::abs(option))) {
             return true;
         }
     }
@@ -543,12 +543,15 @@ bool Lr2SelectUpdateController::skinUsesSelectElementOptionRange(int first, int 
 }
 
 void Lr2SelectUpdateController::refreshSkinOptionUsage() {
-    auto* model = m_skinModel.data();
-    const QVariantList usedOptionsValue = model ? model->usedOptions() : QVariantList {};
-    const QVariantList usedElementOptionsValue = model ? model->usedElementOptions() : QVariantList {};
+    auto* model = skinModelValue.data();
+    const QVariantList usedOptionsValue =
+      (model != nullptr) ? model->usedOptions() : QVariantList {};
+    const QVariantList usedElementOptionsValue =
+      (model != nullptr) ? model->usedElementOptions() : QVariantList {};
     const QList<int> nextEffectiveSkinActiveOptions = intList(
-        model ? model->effectiveActiveOptions() : QVariantList {});
-    const bool nextSkinUsesSelectDifficultySource = model && model->usesSelectDifficultySource();
+      (model != nullptr) ? model->effectiveActiveOptions() : QVariantList {});
+    const bool nextSkinUsesSelectDifficultySource =
+      (model != nullptr) && model->usesSelectDifficultySource();
 
     QSet<int> nextUsedSkinOptions;
     for (int option : intList(usedOptionsValue)) {
@@ -564,22 +567,22 @@ void Lr2SelectUpdateController::refreshSkinOptionUsage() {
 
     const bool nextSkinOptionFilterActive = !nextUsedSkinOptions.isEmpty();
     const bool nextSelectElementOptionsAvailable = model != nullptr;
-    const bool metadataChanged = m_usedSkinOptions != nextUsedSkinOptions
-        || m_usedSelectElementOptions != nextUsedSelectElementOptions
-        || m_effectiveSkinActiveOptions != nextEffectiveSkinActiveOptions
-        || m_skinUsesSelectDifficultySource != nextSkinUsesSelectDifficultySource
-        || m_skinOptionFilterActive != nextSkinOptionFilterActive
-        || m_selectElementOptionsAvailable != nextSelectElementOptionsAvailable;
+    const bool metadataChanged = usedSkinOptions != nextUsedSkinOptions
+        || usedSelectElementOptions != nextUsedSelectElementOptions
+        || effectiveSkinActiveOptions != nextEffectiveSkinActiveOptions
+        || skinUsesSelectDifficultySource != nextSkinUsesSelectDifficultySource
+        || skinOptionFilterActive != nextSkinOptionFilterActive
+        || selectElementOptionsAvailable != nextSelectElementOptionsAvailable;
     if (!metadataChanged) {
         return;
     }
 
-    m_usedSkinOptions = nextUsedSkinOptions;
-    m_usedSelectElementOptions = nextUsedSelectElementOptions;
-    m_effectiveSkinActiveOptions = nextEffectiveSkinActiveOptions;
-    m_skinUsesSelectDifficultySource = nextSkinUsesSelectDifficultySource;
-    m_skinOptionFilterActive = nextSkinOptionFilterActive;
-    m_selectElementOptionsAvailable = nextSelectElementOptionsAvailable;
+    usedSkinOptions = nextUsedSkinOptions;
+    usedSelectElementOptions = nextUsedSelectElementOptions;
+    effectiveSkinActiveOptions = nextEffectiveSkinActiveOptions;
+    skinUsesSelectDifficultySource = nextSkinUsesSelectDifficultySource;
+    skinOptionFilterActive = nextSkinOptionFilterActive;
+    selectElementOptionsAvailable = nextSelectElementOptionsAvailable;
 
     const bool nextReplayOptionsUsed = skinUsesAnySelectElementOption({
         196, 197, 198, 1196, 1197, 1198,
@@ -595,7 +598,7 @@ void Lr2SelectUpdateController::refreshSkinOptionUsage() {
         || skinUsesSelectElementOptionRange(500, 570);
     const bool nextDifficultyLampOptionsUsed = skinUsesSelectElementOptionRange(520, 570);
     const bool nextDifficultyStateUsed = nextDifficultyBarOptionsUsed
-        || m_skinUsesSelectDifficultySource;
+        || skinUsesSelectDifficultySource;
     const bool nextCourseDetailOptionsUsed = skinUsesAnySelectElementOption({ 290, 293 })
         || skinUsesSelectElementOptionRange(1002, 1017)
         || skinUsesSelectElementOptionRange(580, 589)
@@ -611,14 +614,14 @@ void Lr2SelectUpdateController::refreshSkinOptionUsage() {
         usageChanged = true;
     };
 
-    assignUsage(m_selectReplayOptionsUsed, nextReplayOptionsUsed);
-    assignUsage(m_selectScoreOptionIdsUsed, nextScoreOptionIdsUsed);
-    assignUsage(m_selectEntryStatusOptionsUsed, nextEntryStatusOptionsUsed);
-    assignUsage(m_selectDifficultyBarOptionsUsed, nextDifficultyBarOptionsUsed);
-    assignUsage(m_selectDifficultyLampOptionsUsed, nextDifficultyLampOptionsUsed);
-    assignUsage(m_selectDifficultyStateUsed, nextDifficultyStateUsed);
-    assignUsage(m_selectCourseDetailOptionsUsed, nextCourseDetailOptionsUsed);
-    assignUsage(m_selectRankingStatusOptionsUsed, nextRankingStatusOptionsUsed);
+    assignUsage(selectReplayOptionsUsedValue, nextReplayOptionsUsed);
+    assignUsage(selectScoreOptionIdsUsedValue, nextScoreOptionIdsUsed);
+    assignUsage(selectEntryStatusOptionsUsedValue, nextEntryStatusOptionsUsed);
+    assignUsage(selectDifficultyBarOptionsUsedValue, nextDifficultyBarOptionsUsed);
+    assignUsage(selectDifficultyLampOptionsUsedValue, nextDifficultyLampOptionsUsed);
+    assignUsage(selectDifficultyStateUsedValue, nextDifficultyStateUsed);
+    assignUsage(selectCourseDetailOptionsUsedValue, nextCourseDetailOptionsUsed);
+    assignUsage(selectRankingStatusOptionsUsedValue, nextRankingStatusOptionsUsed);
 
     if (usageChanged) {
         emit selectOptionUsageChanged();

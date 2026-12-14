@@ -21,6 +21,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QStringConverter>
 #include <QTemporaryFile>
 #include <QUrl>
@@ -41,12 +42,12 @@
 namespace library {
 namespace {
 
-constexpr auto archiveReadBlockSize = size_t{ 1024 * 64 };
+constexpr auto archiveReadBlockSize = size_t{ 1024LL * 64 };
 
 void
 throwIfCancelled(const std::atomic_bool* stop)
 {
-    if (stop && stop->load()) {
+    if ((stop != nullptr) && stop->load()) {
         throw std::runtime_error("Song asset request cancelled");
     }
 }
@@ -175,10 +176,11 @@ assetExtensions() -> const QStringList&
 auto
 zipError(const QString& prefix, zip_error_t* error) -> std::runtime_error
 {
-    const auto* detail = error ? zip_error_strerror(error) : nullptr;
+    const auto* detail =
+      (error != nullptr) ? zip_error_strerror(error) : nullptr;
     return std::runtime_error(QStringLiteral("%1: %2")
                                 .arg(prefix,
-                                     detail
+                                     (detail != nullptr)
                                        ? QString::fromUtf8(detail)
                                        : QStringLiteral("unknown ZIP error"))
                                 .toStdString());
@@ -187,14 +189,15 @@ zipError(const QString& prefix, zip_error_t* error) -> std::runtime_error
 auto
 zipArchiveError(zip_t* archive, const QString& prefix) -> std::runtime_error
 {
-    return zipError(prefix, archive ? zip_get_error(archive) : nullptr);
+    return zipError(prefix,
+                    (archive != nullptr) ? zip_get_error(archive) : nullptr);
 }
 
 struct ZipArchiveDeleter
 {
     void operator()(zip_t* value) const
     {
-        if (value) {
+        if (value != nullptr) {
             zip_discard(value);
         }
     }
@@ -204,7 +207,7 @@ struct ZipFileDeleter
 {
     void operator()(zip_file_t* value) const
     {
-        if (value) {
+        if (value != nullptr) {
             zip_fclose(value);
         }
     }
@@ -223,6 +226,7 @@ openPhysicalZip(const std::filesystem::path& path) -> ZipArchiveHandle
 
     auto error = zip_error_t{};
     zip_error_init(&error);
+    const auto releaseError = qScopeGuard([&error] { zip_error_fini(&error); });
 #ifdef _WIN32
     const auto file =
       CreateFileW(path.c_str(),
@@ -233,7 +237,6 @@ openPhysicalZip(const std::filesystem::path& path) -> ZipArchiveHandle
                   FILE_ATTRIBUTE_NORMAL,
                   nullptr);
     if (file == INVALID_HANDLE_VALUE) {
-        zip_error_fini(&error);
         throw std::system_error(static_cast<int>(GetLastError()),
                                 std::system_category(),
                                 QStringLiteral("Could not open ZIP archive %1")
@@ -242,33 +245,26 @@ openPhysicalZip(const std::filesystem::path& path) -> ZipArchiveHandle
     }
     auto* source =
       zip_source_win32handle_create(file, 0, ZIP_LENGTH_TO_END, &error);
-    if (!source) {
+    if (source == nullptr) {
         CloseHandle(file);
     }
 #else
     auto* source =
       zip_source_file_create(path.c_str(), 0, ZIP_LENGTH_TO_END, &error);
 #endif
-    if (!source) {
-        auto exception =
-          zipError(QStringLiteral("Could not open ZIP archive %1")
-                     .arg(support::pathToQString(path)),
-                   &error);
-        zip_error_fini(&error);
-        throw exception;
+    if (source == nullptr) {
+        throw zipError(QStringLiteral("Could not open ZIP archive %1")
+                         .arg(support::pathToQString(path)),
+                       &error);
     }
 
     auto* archive = zip_open_from_source(source, ZIP_RDONLY, &error);
-    if (!archive) {
-        auto exception =
-          zipError(QStringLiteral("Could not open ZIP archive %1")
-                     .arg(support::pathToQString(path)),
-                   &error);
+    if (archive == nullptr) {
         zip_source_free(source);
-        zip_error_fini(&error);
-        throw exception;
+        throw zipError(QStringLiteral("Could not open ZIP archive %1")
+                         .arg(support::pathToQString(path)),
+                       &error);
     }
-    zip_error_fini(&error);
     return ZipArchiveHandle{ archive };
 }
 
@@ -371,7 +367,7 @@ unicodeExtraPath(zip_t* archive,
     auto size = zip_uint16_t{};
     const auto* extra = zip_file_extra_field_get_by_id(
       archive, index, 0x7075, 0, &size, ZIP_FL_CENTRAL | ZIP_FL_UNCHANGED);
-    if (!extra || size < 5 || extra[0] != 1) {
+    if ((extra == nullptr) || size < 5 || extra[0] != 1) {
         return std::nullopt;
     }
     const auto expectedCrc = static_cast<zip_uint32_t>(extra[1]) |
@@ -395,7 +391,7 @@ decodeEntryName(zip_t* archive, const zip_uint64_t index, Cp932Decoder& cp932)
 {
     const auto* rawValue =
       zip_get_name(archive, index, ZIP_FL_ENC_RAW | ZIP_FL_UNCHANGED);
-    if (!rawValue) {
+    if (rawValue == nullptr) {
         throw zipArchiveError(archive,
                               QStringLiteral("Could not read ZIP entry name"));
     }
@@ -406,11 +402,11 @@ decodeEntryName(zip_t* archive, const zip_uint64_t index, Cp932Decoder& cp932)
     }
     const auto* strict =
       zip_get_name(archive, index, ZIP_FL_ENC_STRICT | ZIP_FL_UNCHANGED);
-    if (!strict) {
+    if (strict == nullptr) {
         throw zipArchiveError(
           archive, QStringLiteral("Could not decode ZIP entry name"));
     }
-    const auto strictName = QString::fromUtf8(strict);
+    auto strictName = QString::fromUtf8(strict);
     if (const auto utf8 = decodeUtf8(raw); utf8 && *utf8 == strictName) {
         // In strict mode libzip only preserves non-ASCII UTF-8 when the ZIP
         // entry explicitly has the UTF-8 flag. Without that flag, prefer the
@@ -439,12 +435,13 @@ struct IndexedZipLookup
 class IndexedZipArchive
 {
   public:
-    explicit IndexedZipArchive(ZipArchiveHandle archive)
-      : archive(std::move(archive))
+    explicit IndexedZipArchive(ZipArchiveHandle initialArchive)
+      : archive(std::move(initialArchive))
     {
         buildIndex();
     }
 
+    ~IndexedZipArchive() = default;
     IndexedZipArchive(const IndexedZipArchive&) = delete;
     IndexedZipArchive& operator=(const IndexedZipArchive&) = delete;
 
@@ -558,7 +555,7 @@ class IndexedZipArchive
     [[nodiscard]] auto openFile(const zip_uint64_t index) const -> ZipFileHandle
     {
         auto* value = zip_fopen_index(archive.get(), index, ZIP_FL_UNCHANGED);
-        if (!value) {
+        if (value == nullptr) {
             throw zipArchiveError(archive.get(),
                                   QStringLiteral("Could not open ZIP entry"));
         }
@@ -748,8 +745,7 @@ existingMaterialization(const std::filesystem::path& materializationDirectory,
         !targetName.startsWith(QStringLiteral("source-"))) {
         return std::nullopt;
     }
-    const auto target =
-      materializationDirectory / support::qStringToPath(targetName);
+    auto target = materializationDirectory / support::qStringToPath(targetName);
     if (std::filesystem::is_regular_file(target, ec)) {
         return target;
     }
@@ -921,8 +917,8 @@ class SongAssetStore::Impl
         std::filesystem::path virtualPath;
     };
 
-    explicit Impl(std::filesystem::path materializationDirectory)
-      : materializationDirectory(std::move(materializationDirectory))
+    explicit Impl(std::filesystem::path initialMaterializationDirectory)
+      : materializationDirectory(std::move(initialMaterializationDirectory))
     {
     }
 
@@ -934,7 +930,7 @@ class SongAssetStore::Impl
         {
             auto lock = std::scoped_lock{ cacheMutex };
             if (const auto* found = physicalArchives.object(identity);
-                found && found->key == key) {
+                (found != nullptr) && found->key == key) {
                 return found->archive;
             }
         }
@@ -943,14 +939,14 @@ class SongAssetStore::Impl
           std::make_shared<IndexedZipArchive>(openPhysicalZip(path));
         auto lock = std::scoped_lock{ cacheMutex };
         if (const auto* found = physicalArchives.object(identity);
-            found && found->key == key) {
+            (found != nullptr) && found->key == key) {
             return found->archive;
         }
         // Charge at least one slot per archive as well as its entry index.
         // An oversized archive occupies the whole cache, so successive asset
         // reads still reuse its index. Active readers survive cache eviction.
         const auto cost =
-          std::min<size_t>(physicalArchives.maxCost(),
+          std::min<size_t>(static_cast<quint64>(physicalArchives.maxCost()),
                            std::max<size_t>(4096, opened->allEntries().size()));
         physicalArchives.insert(
           identity, new RetainedArchive{ key, opened }, static_cast<int>(cost));
@@ -1109,7 +1105,7 @@ class SongAssetStore::Impl
 
     std::filesystem::path materializationDirectory;
     mutable std::mutex cacheMutex;
-    mutable QCache<QString, RetainedArchive> physicalArchives{ 32 * 4096 };
+    mutable QCache<QString, RetainedArchive> physicalArchives{ 32LL * 4096 };
 };
 
 SongAssetStore::SongAssetStore(QObject* parent)
@@ -1226,7 +1222,7 @@ SongAssetStore::walkArchive(const std::filesystem::path& archivePath,
     auto entryIndex = zip_uint64_t{};
     for (const auto& entry : archive->allEntries()) {
         const auto currentEntryIndex = entryIndex++;
-        if (stop && *stop) {
+        if ((stop != nullptr) && *stop) {
             return;
         }
         const auto& relative = entry.path;

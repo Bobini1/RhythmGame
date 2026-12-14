@@ -142,7 +142,7 @@ QVariant
 objectFieldValue(const QVariant& value, const QString& key)
 {
     QObject* object = objectFromVariant(value);
-    if (!object) {
+    if (object == nullptr) {
         return {};
     }
 
@@ -158,12 +158,13 @@ objectFieldValue(const QVariant& value, const QString& key)
 QVariant
 gadgetFieldValue(const QVariant& value, const QString& key)
 {
-    if (!value.isValid() || value.isNull() || objectFromVariant(value)) {
+    if (!value.isValid() || value.isNull() ||
+        (objectFromVariant(value) != nullptr)) {
         return {};
     }
 
     const QMetaObject* metaObject = value.metaType().metaObject();
-    if (!metaObject) {
+    if (metaObject == nullptr) {
         return {};
     }
 
@@ -184,7 +185,7 @@ gadgetFieldValue(const QVariant& value, const QString& key)
     if (value.metaType().flags().testFlag(QMetaType::PointerToGadget)) {
         gadget = *static_cast<void* const*>(value.constData());
     }
-    if (!gadget) {
+    if (gadget == nullptr) {
         return {};
     }
 
@@ -207,7 +208,7 @@ variantFieldValue(const QVariant& value, const QString& key)
         }
     }
 
-    const QVariant objectField = objectFieldValue(value, key);
+    QVariant objectField = objectFieldValue(value, key);
     if (objectField.isValid()) {
         return objectField;
     }
@@ -217,7 +218,7 @@ variantFieldValue(const QVariant& value, const QString& key)
 QVariant
 fieldValue(const QVariant& value, const QVariantMap& map, const QString& key)
 {
-    const QVariant mapField = mapFieldValue(map, key);
+    QVariant mapField = mapFieldValue(map, key);
     if (mapField.isValid()) {
         return mapField;
     }
@@ -275,26 +276,33 @@ variantHasType(const QVariant& value)
 ItemKind
 resourceItemKind(const QVariant& value)
 {
-    if (variantHasType<library::Entry>(value))
+    if (variantHasType<library::Entry>(value)) {
         return EntryKind;
-    if (variantHasType<library::Course>(value))
+    }
+    if (variantHasType<library::Course>(value)) {
         return CourseKind;
-    if (variantHasType<library::Table>(value))
+    }
+    if (variantHasType<library::Table>(value)) {
         return TableKind;
-    if (variantHasType<library::Level>(value))
+    }
+    if (variantHasType<library::Level>(value)) {
         return LevelKind;
+    }
     return UnknownKind;
 }
 
 ItemKind
 kindFromFolderKey(const QString& key)
 {
-    if (key.startsWith(QStringLiteral("table:")))
+    if (key.startsWith(QStringLiteral("table:"))) {
         return TableKind;
-    if (key.startsWith(QStringLiteral("level:")))
+    }
+    if (key.startsWith(QStringLiteral("level:"))) {
         return LevelKind;
-    if (key.startsWith(QStringLiteral("folder:")))
+    }
+    if (key.startsWith(QStringLiteral("folder:"))) {
         return FolderKind;
+    }
     return UnknownKind;
 }
 
@@ -314,7 +322,8 @@ kindFor(const QVariant& value, const QVariantMap& map)
         rawItem.typeId() == QMetaType::QString) {
         return FolderKind;
     }
-    if (chartDataObject(value) || chartDataObject(rawItem)) {
+    if ((chartDataObject(value) != nullptr) ||
+        (chartDataObject(rawItem) != nullptr)) {
         return ChartKind;
     }
 
@@ -334,25 +343,31 @@ kindFor(const QVariant& value, const QVariantMap& map)
 
     const QString type =
       stringField(value, map, QStringLiteral("type")).toLower();
-    if (type == QStringLiteral("chart"))
+    if (type == QStringLiteral("chart")) {
         return ChartKind;
-    if (type == QStringLiteral("entry"))
+    }
+    if (type == QStringLiteral("entry")) {
         return EntryKind;
-    if (type == QStringLiteral("course"))
+    }
+    if (type == QStringLiteral("course")) {
         return CourseKind;
-    if (type == QStringLiteral("table"))
+    }
+    if (type == QStringLiteral("table")) {
         return TableKind;
-    if (type == QStringLiteral("level"))
+    }
+    if (type == QStringLiteral("level")) {
         return LevelKind;
-    if (type == QStringLiteral("folder"))
+    }
+    if (type == QStringLiteral("folder")) {
         return FolderKind;
+    }
     return UnknownKind;
 }
 
 QString
 courseCompatibleClearType(const QString& clear)
 {
-    const QString value = clear.isEmpty() ? QStringLiteral("NOPLAY") : clear;
+    QString value = clear.isEmpty() ? QStringLiteral("NOPLAY") : clear;
     if (value == QStringLiteral("DAN")) {
         return QStringLiteral("NORMAL");
     }
@@ -369,24 +384,33 @@ int
 clearTypePriority(const QString& clear)
 {
     const QString value = courseCompatibleClearType(clear);
-    if (value == QStringLiteral("FAILED"))
+    if (value == QStringLiteral("FAILED")) {
         return 1;
-    if (value == QStringLiteral("AEASY"))
+    }
+    if (value == QStringLiteral("AEASY")) {
         return 2;
-    if (value == QStringLiteral("EASY"))
+    }
+    if (value == QStringLiteral("EASY")) {
         return 4;
-    if (value == QStringLiteral("NORMAL"))
+    }
+    if (value == QStringLiteral("NORMAL")) {
         return 5;
-    if (value == QStringLiteral("HARD"))
+    }
+    if (value == QStringLiteral("HARD")) {
         return 6;
-    if (value == QStringLiteral("EXHARD"))
+    }
+    if (value == QStringLiteral("EXHARD")) {
         return 7;
-    if (value == QStringLiteral("FC"))
+    }
+    if (value == QStringLiteral("FC")) {
         return 8;
-    if (value == QStringLiteral("PERFECT"))
+    }
+    if (value == QStringLiteral("PERFECT")) {
         return 9;
-    if (value == QStringLiteral("MAX"))
+    }
+    if (value == QStringLiteral("MAX")) {
         return 10;
+    }
     return 0;
 }
 
@@ -452,12 +476,14 @@ fillScoreFields(SortEntry& entry, const QVariantMap& scores)
     int minBadPoor = -1;
     for (const QVariant& scoreValue : scoreList) {
         const auto* score = scoreObject(scoreValue);
-        const QObject* result =
-          score ? score->getResult() : scoreValue.value<QObject*>();
+        const QObject* result = (score != nullptr)
+                                  ? score->getResult()
+                                  : scoreValue.value<QObject*>();
         if (const auto* course =
-              qobject_cast<const scores::BmsScoreCourse*>(result))
+              qobject_cast<const scores::BmsScoreCourse*>(result)) {
             result = course->getResult();
-        if (!result) {
+        }
+        if (result == nullptr) {
             continue;
         }
 
@@ -635,16 +661,21 @@ compareNumberWithMissing(double aValue,
                          bool bMissing,
                          bool missingLast = true)
 {
-    if (aMissing && bMissing)
+    if (aMissing && bMissing) {
         return 0;
-    if (aMissing)
+    }
+    if (aMissing) {
         return missingLast ? 1 : -1;
-    if (bMissing)
+    }
+    if (bMissing) {
         return missingLast ? -1 : 1;
-    if (aValue < bValue)
+    }
+    if (aValue < bValue) {
         return -1;
-    if (aValue > bValue)
+    }
+    if (aValue > bValue) {
         return 1;
+    }
     return 0;
 }
 
@@ -677,12 +708,15 @@ compareByArtist(const SortEntry& a, const SortEntry& b)
 double
 bpmForSort(const SortEntry& entry)
 {
-    if (entry.mainBpm > 0.0)
+    if (entry.mainBpm > 0.0) {
         return entry.mainBpm;
-    if (entry.maxBpm > 0.0)
+    }
+    if (entry.maxBpm > 0.0) {
         return entry.maxBpm;
-    if (entry.minBpm > 0.0)
+    }
+    if (entry.minBpm > 0.0) {
         return entry.minBpm;
+    }
     return 0.0;
 }
 
@@ -913,7 +947,7 @@ sameEntry(const SortEntry& a, const SortEntry& b)
 }
 
 bool
-isWordBoundary(const QString& text, int index)
+isWordBoundary(const QString& text, qsizetype index)
 {
     if (index < 0 || index >= text.size()) {
         return true;
@@ -924,7 +958,7 @@ isWordBoundary(const QString& text, int index)
 bool
 containsWord(const QString& text, const QString& word)
 {
-    int index = 0;
+    qsizetype index = 0;
     while ((index = text.indexOf(word, index)) >= 0) {
         if (isWordBoundary(text, index - 1) &&
             isWordBoundary(text, index + word.size())) {
@@ -942,20 +976,25 @@ difficultyHint(const FolderIndexEntry& chart)
       chart.title.isEmpty() && chart.subtitle.isEmpty()
         ? QString()
         : (chart.title + QLatin1Char(' ') + chart.subtitle).toLower();
-    if (containsWord(text, QStringLiteral("insane")))
+    if (containsWord(text, QStringLiteral("insane"))) {
         return 5;
-    if (containsWord(text, QStringLiteral("another")))
+    }
+    if (containsWord(text, QStringLiteral("another"))) {
         return 4;
-    if (containsWord(text, QStringLiteral("hyper")))
+    }
+    if (containsWord(text, QStringLiteral("hyper"))) {
         return 3;
-    if (containsWord(text, QStringLiteral("normal")))
+    }
+    if (containsWord(text, QStringLiteral("normal"))) {
         return 2;
+    }
     if (containsWord(text, QStringLiteral("beginner")) ||
         containsWord(text, QStringLiteral("bgn"))) {
         return 1;
     }
-    if (chart.playLevel <= 1)
+    if (chart.playLevel <= 1) {
         return 1;
+    }
     return 0;
 }
 
@@ -1035,14 +1074,13 @@ inferGroupDifficulties(QVector<FolderIndexEntry> group)
         return result;
     }
 
-    std::stable_sort(group.begin(),
-                     group.end(),
-                     [](const FolderIndexEntry& a, const FolderIndexEntry& b) {
-                         if (a.noteCount != b.noteCount) {
-                             return a.noteCount < b.noteCount;
-                         }
-                         return a.path < b.path;
-                     });
+    std::ranges::stable_sort(
+      group, [](const FolderIndexEntry& a, const FolderIndexEntry& b) {
+          if (a.noteCount != b.noteCount) {
+              return a.noteCount < b.noteCount;
+          }
+          return a.path < b.path;
+      });
 
     int inferred = 1;
     for (const FolderIndexEntry& chart : group) {
@@ -1079,80 +1117,80 @@ library::ChartFolderModel::ChartFolderModel(QObject* parent)
 int
 library::ChartFolderModel::sortMode() const
 {
-    return m_sortMode;
+    return sortModeValue;
 }
 
 void
 library::ChartFolderModel::setSortMode(int value)
 {
-    if (m_sortMode == value) {
+    if (sortModeValue == value) {
         return;
     }
-    m_sortMode = value;
+    sortModeValue = value;
     emit sortModeChanged();
 }
 
 int
 library::ChartFolderModel::keymodeFilter() const
 {
-    return m_keymodeFilter;
+    return keymodeFilterValue;
 }
 
 void
 library::ChartFolderModel::setKeymodeFilter(int value)
 {
-    if (m_keymodeFilter == value) {
+    if (keymodeFilterValue == value) {
         return;
     }
-    m_keymodeFilter = value;
+    keymodeFilterValue = value;
     emit keymodeFilterChanged();
 }
 
 int
 library::ChartFolderModel::difficultyFilter() const
 {
-    return m_difficultyFilter;
+    return difficultyFilterValue;
 }
 
 void
 library::ChartFolderModel::setDifficultyFilter(int value)
 {
-    if (m_difficultyFilter == value) {
+    if (difficultyFilterValue == value) {
         return;
     }
-    m_difficultyFilter = value;
+    difficultyFilterValue = value;
     emit difficultyFilterChanged();
 }
 
 bool
 library::ChartFolderModel::unscoredItemsLast() const
 {
-    return m_unscoredItemsLast;
+    return unscoredItemsLastValue;
 }
 
 void
 library::ChartFolderModel::setUnscoredItemsLast(bool value)
 {
-    if (m_unscoredItemsLast == value) {
+    if (unscoredItemsLastValue == value) {
         return;
     }
-    m_unscoredItemsLast = value;
+    unscoredItemsLastValue = value;
     emit unscoredItemsLastChanged();
 }
 
 QVariantMap
 library::ChartFolderModel::scores() const
 {
-    return m_scores;
+    return currentScores;
 }
 
 void
 library::ChartFolderModel::setScores(const QVariantMap& value)
 {
-    if (m_scores == value) {
+    if (currentScores == value) {
         return;
     }
-    m_scores = value;
+    currentScores = value;
     emit scoresChanged();
 }
 
@@ -1163,14 +1201,14 @@ library::ChartFolderModel::filterAndSort(const QVariantList& input) const
     QVector<SortEntry> chartEntries;
     const QVariantMap emptyScores;
     const QVariantMap& scoresForSort =
-      sortModeUsesScores() ? m_scores : emptyScores;
+      sortModeUsesScores() ? currentScores : emptyScores;
     for (qsizetype i = 0; i < input.size(); ++i) {
         SortEntry entry = makeEntry(input.at(i),
                                     static_cast<int>(i),
-                                    m_chartDifficultyByPath,
+                                    chartDifficultyByPathValue,
                                     scoresForSort);
         if (isSortableChartLike(entry)) {
-            if (keyFilterMatches(entry, m_keymodeFilter)) {
+            if (keyFilterMatches(entry, keymodeFilterValue)) {
                 chartEntries.append(std::move(entry));
             }
         } else {
@@ -1178,18 +1216,18 @@ library::ChartFolderModel::filterAndSort(const QVariantList& input) const
         }
     }
 
-    chartEntries = difficultyFilteredCharts(chartEntries, m_difficultyFilter);
-    if (m_sortMode != 0 && chartEntries.size() > 1) {
-        std::stable_sort(chartEntries.begin(),
-                         chartEntries.end(),
-                         [this](const SortEntry& a, const SortEntry& b) {
-                             const int result = compareEntries(
-                               a, b, m_sortMode, m_unscoredItemsLast);
-                             if (result != 0) {
-                                 return result < 0;
-                             }
-                             return a.sourceIndex < b.sourceIndex;
-                         });
+    chartEntries =
+      difficultyFilteredCharts(chartEntries, difficultyFilterValue);
+    if (sortModeValue != 0 && chartEntries.size() > 1) {
+        std::ranges::stable_sort(
+          chartEntries, [this](const SortEntry& a, const SortEntry& b) {
+              const int result =
+                compareEntries(a, b, sortModeValue, unscoredItemsLastValue);
+              if (result != 0) {
+                  return result < 0;
+              }
+              return a.sourceIndex < b.sourceIndex;
+          });
     }
 
     QVariantList resultItems;
@@ -1212,11 +1250,11 @@ library::ChartFolderModel::indexOfItem(const QVariantList& items,
     }
     const QVariantMap emptyScores;
     const SortEntry needle =
-      makeEntry(item, -1, m_chartDifficultyByPath, emptyScores);
+      makeEntry(item, -1, chartDifficultyByPathValue, emptyScores);
     for (qsizetype i = 0; i < items.size(); ++i) {
         const SortEntry entry = makeEntry(items.at(i),
                                           static_cast<int>(i),
-                                          m_chartDifficultyByPath,
+                                          chartDifficultyByPathValue,
                                           emptyScores);
         if (sameEntry(entry, needle)) {
             return static_cast<int>(i);
@@ -1228,15 +1266,15 @@ library::ChartFolderModel::indexOfItem(const QVariantList& items,
 bool
 library::ChartFolderModel::sortModeUsesScores(int mode) const
 {
-    const int effectiveMode = mode < 0 ? m_sortMode : mode;
+    const int effectiveMode = mode < 0 ? sortModeValue : mode;
     return effectiveMode == 6 || effectiveMode == 7 || effectiveMode == 8;
 }
 
 void
 library::ChartFolderModel::rebuildFolderIndexes(const QVariantList& input)
 {
-    m_chartGroupsByFolderKeymode.clear();
-    m_chartDifficultyByPath.clear();
+    chartGroupsByFolderKeymode.clear();
+    chartDifficultyByPathValue.clear();
 
     QHash<QString, QVector<FolderIndexEntry>> difficultyGroups;
     QVector<QString> difficultyGroupOrder;
@@ -1247,7 +1285,7 @@ library::ChartFolderModel::rebuildFolderIndexes(const QVariantList& input)
             continue;
         }
 
-        m_chartGroupsByFolderKeymode[entry.folderKey][entry.keymodeKey].append(
+        chartGroupsByFolderKeymode[entry.folderKey][entry.keymodeKey].append(
           entry.value);
 
         const QString groupKey =
@@ -1264,7 +1302,7 @@ library::ChartFolderModel::rebuildFolderIndexes(const QVariantList& input)
         for (auto it = groupDifficulties.cbegin();
              it != groupDifficulties.cend();
              ++it) {
-            m_chartDifficultyByPath.insert(it.key(), it.value());
+            chartDifficultyByPathValue.insert(it.key(), it.value());
         }
     }
 }
@@ -1278,9 +1316,8 @@ library::ChartFolderModel::chartsForSameFolderAndKeymode(
         return {};
     }
 
-    const auto folderIt =
-      m_chartGroupsByFolderKeymode.constFind(entry.folderKey);
-    if (folderIt == m_chartGroupsByFolderKeymode.constEnd()) {
+    const auto folderIt = chartGroupsByFolderKeymode.constFind(entry.folderKey);
+    if (folderIt == chartGroupsByFolderKeymode.constEnd()) {
         return {};
     }
 
@@ -1299,8 +1336,8 @@ library::ChartFolderModel::difficultyForChart(const QVariant& chart) const
         return 0;
     }
 
-    const auto difficultyIt = m_chartDifficultyByPath.constFind(entry.path);
-    if (difficultyIt != m_chartDifficultyByPath.constEnd()) {
+    const auto difficultyIt = chartDifficultyByPathValue.constFind(entry.path);
+    if (difficultyIt != chartDifficultyByPathValue.constEnd()) {
         return std::max(0, difficultyIt.value());
     }
     return std::max(0, entry.difficulty);

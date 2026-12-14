@@ -8,12 +8,13 @@
 
 namespace audio {
 
-SlicedSoundBuffer::SlicedSoundBuffer(std::shared_ptr<const SoundBuffer> parent,
-                                     ma_uint64 startFrame,
-                                     ma_uint64 frameCount)
-  : parent(std::move(parent))
-  , startFrame(startFrame)
-  , frameCount(frameCount)
+SlicedSoundBuffer::SlicedSoundBuffer(
+  std::shared_ptr<const SoundBuffer> parentArg,
+  ma_uint64 initialStartFrame,
+  ma_uint64 initialFrameCount)
+  : parent(std::move(parentArg))
+  , startFrame(initialStartFrame)
+  , frameCount(initialFrameCount)
 {
 }
 

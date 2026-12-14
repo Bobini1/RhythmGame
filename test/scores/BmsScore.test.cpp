@@ -28,7 +28,8 @@ makeResult(const QString& guid, QList<qint64> randomSequence = {})
       0,
       0,
       QStringLiteral("HARD"),
-      QList<int>(magic_enum::enum_count<gameplay::Judgement>()),
+      QList<int>(static_cast<qsizetype>(
+        static_cast<qsizetype>(magic_enum::enum_count<gameplay::Judgement>()))),
       0,
       150.0,
       80,
@@ -341,6 +342,7 @@ TEST_CASE("Remote scores reject invalid documents and mismatched identity",
     {
         object["judgementCounts"] = QJsonArray{ 0, 0, 0, 0, 0, 0 };
         CHECK(decode()->getResult()->getJudgementCounts().size() ==
-              magic_enum::enum_count<gameplay::Judgement>());
+              static_cast<qsizetype>(
+                magic_enum::enum_count<gameplay::Judgement>()));
     }
 }

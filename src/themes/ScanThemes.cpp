@@ -195,8 +195,9 @@ themes::scanThemes(const std::filesystem::path& themesFolder,
     Families families;
     Imports imports;
     scanFolder(themesFolder, families, imports);
-    if (!userThemesFolder.empty())
+    if (!userThemesFolder.empty()) {
         scanFolder(userThemesFolder, families, imports);
+    }
 
     // Preserve the old key for one copy, preferring the user's installation.
     // Sorting paths also makes the choice independent of directory iteration.
@@ -206,12 +207,13 @@ themes::scanThemes(const std::filesystem::path& themesFolder,
         auto preferred = copies.begin();
         if (!userThemesFolder.empty()) {
             const auto user =
-              std::find_if(copies.begin(), copies.end(), [&](const auto& skin) {
+              std::ranges::find_if(copies, [&](const auto& skin) {
                   return QDir::fromNativeSeparators(skin.getPath())
                     .startsWith(userRoot);
               });
-            if (user != copies.end())
+            if (user != copies.end()) {
                 preferred = user;
+            }
         }
         const bool reserved = families.contains(name);
         for (auto it = copies.begin(); it != copies.end(); ++it) {
@@ -226,8 +228,9 @@ themes::scanThemes(const std::filesystem::path& themesFolder,
                     key = base;
                     for (int n = 2;
                          families.contains(key) || imports.contains(key);
-                         ++n)
+                         ++n) {
                         key = base + " " + QString::number(n);
+                    }
                 }
             }
             families.insert(key, *it);

@@ -17,7 +17,7 @@ class DiscordIpcClient : public QObject
 
   public:
     explicit DiscordIpcClient(QObject* parent = nullptr);
-    DiscordIpcClient(QStringList endpoints, QObject* parent);
+    DiscordIpcClient(QStringList initialEndpoints, QObject* parent);
     ~DiscordIpcClient() override;
     static void registerLaunchCommand();
     auto activity() const -> QJsonObject { return currentActivity; }

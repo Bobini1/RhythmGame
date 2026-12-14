@@ -151,10 +151,8 @@ struct ChartFolderModelForeign
         QML_UNCREATABLE("Provided by the game")                                \
     }
 
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProgramSettingsForeign,
-                                 app::ProgramSettings);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ChartLoaderForeign,
-                                 gameplay::ChartLoader);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProgramSettingsForeign, app::ProgramSettings);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ChartLoaderForeign, gameplay::ChartLoader);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFoldersConfigForeign,
                                  library::RootSongFoldersConfig);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongFolderFactoryForeign,
@@ -164,24 +162,20 @@ RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongDirectoryFilePathFetcherForeign,
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(FileQueryForeign, platform::FileQuery);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemesForeign, themes::Themes);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GamepadManagerForeign, input::GamepadManager);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProfileListForeign,
-                                 profiles::ProfileList);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProfileListForeign, profiles::ProfileList);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BattleProfilesForeign,
                                  profiles::BattleProfiles);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(VarsForeign, profiles::Vars);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GeneralVarsForeign,
-                                 profiles::GeneralVars);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GeneralVarsForeign, profiles::GeneralVars);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScoreDbForeign, scores::ScoreDb);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScoreSyncOperationForeign,
                                  online::ScoreSyncOperation);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ReplayImportOperationForeign,
                                  scores::importers::ReplayImportOperation);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TablesForeign, library::Tables);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(LanguagesForeign,
-                                 app::Languages);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(LanguagesForeign, app::Languages);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(AudioEngineForeign, audio::AudioEngine);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(OnlineScoresForeign,
-                                 online::OnlineScores);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(OnlineScoresForeign, online::OnlineScores);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(PendingReplyForeign, support::PendingReply);
 struct ArenaRoomListModelForeign
 {
@@ -500,55 +494,55 @@ struct QmlUtilsForeign
     QML_UNCREATABLE("Supplied by the game")
 };
 
-namespace JudgementForeign {
+namespace judgement_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(gameplay::judgement)
 QML_NAMED_ELEMENT(Judgement)
 }
 
-namespace BmsKeyForeign {
+namespace bms_key_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(input)
 QML_NAMED_ELEMENT(BmsKey)
 }
 
-namespace DpOptionsForeign {
+namespace dp_options_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::dp_options)
 QML_NAMED_ELEMENT(DpOptions)
 }
 
-namespace HiSpeedFixForeign {
+namespace hi_speed_fix_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::hi_speed_fix)
 QML_NAMED_ELEMENT(HiSpeedFix)
 }
 
-namespace GaugeModeForeign {
+namespace gauge_mode_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::gauge_mode)
 QML_NAMED_ELEMENT(GaugeMode)
 }
 
-namespace ScoreTargetForeign {
+namespace score_target_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::score_target)
 QML_NAMED_ELEMENT(ScoreTarget)
 }
 
-namespace SelectSortModeForeign {
+namespace select_sort_mode_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::select_sort_mode)
 QML_NAMED_ELEMENT(SelectSortMode)
 }
 
-namespace SelectKeymodeFilterForeign {
+namespace select_keymode_filter_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::select_keymode_filter)
 QML_NAMED_ELEMENT(SelectKeymodeFilter)
 }
 
-namespace NoteOrderAlgorithmForeign {
+namespace note_order_algorithm_foreign {
 Q_NAMESPACE
 QML_FOREIGN_NAMESPACE(profiles::note_order_algorithm)
 QML_NAMED_ELEMENT(NoteOrderAlgorithm)
@@ -558,21 +552,17 @@ RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TimeForeign, charts::Time);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(StringListModelForeign, QStringListModel);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BpmChangeForeign, charts::BpmChange);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SnapForeign, charts::Snap);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(CoursePlayerForeign,
-                                 gameplay::CoursePlayer);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(CoursePlayerForeign, gameplay::CoursePlayer);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(JudgementCountsForeign,
                                  gameplay::JudgementCounts);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BmsGaugeInfoForeign,
-                                 scores::BmsGaugeInfo);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BmsGaugeInfoForeign, scores::BmsGaugeInfo);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(MappingForeign, input::Mapping);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFolderForeign,
                                  library::RootSongFolder);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFoldersForeign,
                                  library::RootSongFolders);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScanningQueueForeign,
-                                 library::ScanningQueue);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemeFamilyForeign,
-                                 themes::ThemeFamily);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScanningQueueForeign, library::ScanningQueue);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemeFamilyForeign, themes::ThemeFamily);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScreenForeign, themes::Screen);
 
 #undef RHYTHMGAME_QML_ANONYMOUS_FOREIGN

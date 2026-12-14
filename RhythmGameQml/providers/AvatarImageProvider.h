@@ -11,8 +11,9 @@ namespace qml::providers {
 class AvatarImageProvider final : public QQuickImageProvider
 {
     std::vector<std::filesystem::path> assetsPaths;
+
   public:
-    AvatarImageProvider(std::vector<std::filesystem::path> assetsPaths);
+    AvatarImageProvider(std::vector<std::filesystem::path> initialAssetsPaths);
     QPixmap requestPixmap(const QString& id,
                           QSize* size,
                           const QSize& requestedSize) override;

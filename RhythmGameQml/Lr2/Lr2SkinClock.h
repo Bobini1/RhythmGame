@@ -85,19 +85,19 @@ private:
     void advanceTo(qreal now, bool notifyNow);
     static bool sameReal(qreal lhs, qreal rhs);
 
-    qreal m_nowMs = 0.0;
-    qreal m_sceneStartMs = 0.0;
-    int m_resolutionMs = 10;
-    QString m_screenKey;
-    int m_selectAnimationLimit = 3200;
-    int m_barAnimationLimit = 2200;
-    int m_selectInfoAnimationLimit = 1000;
-    int m_selectInfoStartSkinTime = 0;
-    int m_globalSkinTime = 0;
-    int m_selectLiveSkinTime = 0;
-    int m_selectSourceSkinTime = 0;
-    int m_selectInfoElapsed = 0;
-    int m_renderSkinTime = 0;
-    int m_barSkinTime = 0;
+    qreal currentNowMs = 0.0;
+    qreal currentSceneStartMs = 0.0;
+    int currentResolutionMs = 10;
+    QString screenKeyValue;
+    int selectAnimationLimitValue = 3200;
+    int barAnimationLimitValue = 2200;
+    int selectInfoAnimationLimitValue = 1000;
+    int selectInfoStartSkinTimeValue = 0;
+    int globalSkinTimeValue = 0;
+    int selectLiveSkinTimeValue = 0;
+    int selectSourceSkinTimeValue = 0;
+    int selectInfoElapsedValue = 0;
+    int renderSkinTimeValue = 0;
+    int barSkinTimeValue = 0;
 };
 } // namespace qml::lr2

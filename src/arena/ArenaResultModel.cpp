@@ -11,80 +11,80 @@ namespace arena {
 
 ArenaResultModel::ArenaResultModel(QObject* parent)
   : QObject(parent)
-  , m_standings(this)
+  , currentStandings(this)
 {
 }
 
 auto
 ArenaResultModel::finalized() const -> bool
 {
-    return m_finalized;
+    return finalizedValue;
 }
 
 auto
 ArenaResultModel::roundId() const -> const QString&
 {
-    return m_roundId;
+    return roundIdValue;
 }
 
 auto
 ArenaResultModel::resultRevision() const -> qint64
 {
-    return m_resultRevision;
+    return resultRevisionValue;
 }
 
 auto
 ArenaResultModel::participantCount() const -> int
 {
-    return m_participantCount;
+    return participantCountValue;
 }
 
 auto
 ArenaResultModel::winnerMemberIds() const -> const QStringList&
 {
-    return m_winnerMemberIds;
+    return currentWinnerMemberIds;
 }
 
 auto
 ArenaResultModel::winnerNames() const -> const QStringList&
 {
-    return m_winnerNames;
+    return currentWinnerNames;
 }
 
 auto
 ArenaResultModel::localRank() const -> int
 {
-    return m_localRank;
+    return currentLocalRank;
 }
 
 auto
 ArenaResultModel::localDnf() const -> bool
 {
-    return m_localDnf;
+    return currentLocalDnf;
 }
 
 auto
 ArenaResultModel::localWinner() const -> bool
 {
-    return m_localWinner;
+    return localWinnerValue;
 }
 
 auto
 ArenaResultModel::selectionTitle() const -> const QString&
 {
-    return m_selectionTitle;
+    return selectionTitleValue;
 }
 
 auto
 ArenaResultModel::selectionOptionsSummary() const -> const QString&
 {
-    return m_selectionOptionsSummary;
+    return selectionOptionsSummaryValue;
 }
 
 auto
 ArenaResultModel::standings() -> ArenaStandingsModel*
 {
-    return &m_standings;
+    return &currentStandings;
 }
 
 auto
@@ -96,30 +96,31 @@ ArenaResultModel::setPending(QString roundId,
 {
     if (roundId.isEmpty() || participantCount < 1 ||
         participantCount > RoomCapacity ||
-        (!m_roundId.isEmpty() && (m_finalized || m_roundId != roundId))) {
+        (!roundIdValue.isEmpty() &&
+         (finalizedValue || roundIdValue != roundId))) {
         return false;
     }
-    if (!m_roundId.isEmpty() && m_participantCount == participantCount &&
-        m_selectionTitle == selectionTitle &&
-        m_selectionOptionsSummary == selectionOptionsSummary &&
-        m_localDnf == localDnf) {
+    if (!roundIdValue.isEmpty() && participantCountValue == participantCount &&
+        selectionTitleValue == selectionTitle &&
+        selectionOptionsSummaryValue == selectionOptionsSummary &&
+        currentLocalDnf == localDnf) {
         return false;
     }
 
-    const auto generation = ++m_mutationGeneration;
-    m_finalized = false;
-    m_roundId = std::move(roundId);
-    m_resultRevision = 0;
-    m_participantCount = participantCount;
-    m_winnerMemberIds.clear();
-    m_winnerNames.clear();
-    m_localRank = 0;
-    m_localDnf = localDnf;
-    m_localWinner = false;
-    m_selectionTitle = std::move(selectionTitle);
-    m_selectionOptionsSummary = std::move(selectionOptionsSummary);
-    m_standings.clear();
-    if (generation != m_mutationGeneration) {
+    const auto generation = ++mutationGeneration;
+    finalizedValue = false;
+    roundIdValue = std::move(roundId);
+    resultRevisionValue = 0;
+    participantCountValue = participantCount;
+    currentWinnerMemberIds.clear();
+    currentWinnerNames.clear();
+    currentLocalRank = 0;
+    currentLocalDnf = localDnf;
+    localWinnerValue = false;
+    selectionTitleValue = std::move(selectionTitle);
+    selectionOptionsSummaryValue = std::move(selectionOptionsSummary);
+    currentStandings.clear();
+    if (generation != mutationGeneration) {
         return true;
     }
     emit changed();
@@ -131,11 +132,12 @@ ArenaResultModel::replaceFinal(const RoundResultSnapshot& snapshot,
                                QStringView localMemberId,
                                QString selectionOptionsSummary) -> bool
 {
-    if (!m_roundId.isEmpty() && !m_finalized && m_roundId != snapshot.roundId) {
+    if (!roundIdValue.isEmpty() && !finalizedValue &&
+        roundIdValue != snapshot.roundId) {
         return false;
     }
-    if (!m_roundId.isEmpty() && m_finalized &&
-        snapshot.resultRevision <= m_resultRevision) {
+    if (!roundIdValue.isEmpty() && finalizedValue &&
+        snapshot.resultRevision <= resultRevisionValue) {
         return false;
     }
 
@@ -174,47 +176,46 @@ ArenaResultModel::replaceFinal(const RoundResultSnapshot& snapshot,
         winnerNamesValue.push_back(*name);
     }
 
-    const auto oldFinalized = m_finalized;
-    const auto oldRoundId = m_roundId;
-    const auto oldResultRevision = m_resultRevision;
-    const auto oldParticipantCount = m_participantCount;
-    const auto oldWinnerMemberIds = m_winnerMemberIds;
-    const auto oldWinnerNames = m_winnerNames;
-    const auto oldLocalRank = m_localRank;
-    const auto oldLocalDnf = m_localDnf;
-    const auto oldLocalWinner = m_localWinner;
-    const auto oldSelectionTitle = m_selectionTitle;
-    const auto oldSelectionOptionsSummary = m_selectionOptionsSummary;
-    const auto generation = ++m_mutationGeneration;
-    m_finalized = true;
-    m_roundId = snapshot.roundId;
-    m_resultRevision = snapshot.resultRevision;
-    m_participantCount = snapshot.participantCount;
-    m_winnerMemberIds = std::move(winnerMemberIdsValue);
-    m_winnerNames = std::move(winnerNamesValue);
-    m_localRank = localRankValue;
-    m_localDnf = localDnfValue;
-    m_localWinner = std::any_of(
-      m_winnerMemberIds.cbegin(),
-      m_winnerMemberIds.cend(),
+    const auto oldFinalized = finalizedValue;
+    const auto oldRoundId = roundIdValue;
+    const auto oldResultRevision = resultRevisionValue;
+    const auto oldParticipantCount = participantCountValue;
+    const auto oldWinnerMemberIds = currentWinnerMemberIds;
+    const auto oldWinnerNames = currentWinnerNames;
+    const auto oldLocalRank = currentLocalRank;
+    const auto oldLocalDnf = currentLocalDnf;
+    const auto oldLocalWinner = localWinnerValue;
+    const auto oldSelectionTitle = selectionTitleValue;
+    const auto oldSelectionOptionsSummary = selectionOptionsSummaryValue;
+    const auto generation = ++mutationGeneration;
+    finalizedValue = true;
+    roundIdValue = snapshot.roundId;
+    resultRevisionValue = snapshot.resultRevision;
+    participantCountValue = snapshot.participantCount;
+    currentWinnerMemberIds = std::move(winnerMemberIdsValue);
+    currentWinnerNames = std::move(winnerNamesValue);
+    currentLocalRank = localRankValue;
+    currentLocalDnf = localDnfValue;
+    localWinnerValue = std::ranges::any_of(
+      std::as_const(currentWinnerMemberIds),
       [&](const QString& winnerId) { return winnerId == localMemberId; });
-    m_selectionTitle = snapshot.selection.title;
-    m_selectionOptionsSummary = std::move(selectionOptionsSummary);
-    if (!m_standings.replaceFinal(snapshot)) {
-        m_finalized = oldFinalized;
-        m_roundId = oldRoundId;
-        m_resultRevision = oldResultRevision;
-        m_participantCount = oldParticipantCount;
-        m_winnerMemberIds = oldWinnerMemberIds;
-        m_winnerNames = oldWinnerNames;
-        m_localRank = oldLocalRank;
-        m_localDnf = oldLocalDnf;
-        m_localWinner = oldLocalWinner;
-        m_selectionTitle = oldSelectionTitle;
-        m_selectionOptionsSummary = oldSelectionOptionsSummary;
+    selectionTitleValue = snapshot.selection.title;
+    selectionOptionsSummaryValue = std::move(selectionOptionsSummary);
+    if (!currentStandings.replaceFinal(snapshot)) {
+        finalizedValue = oldFinalized;
+        roundIdValue = oldRoundId;
+        resultRevisionValue = oldResultRevision;
+        participantCountValue = oldParticipantCount;
+        currentWinnerMemberIds = oldWinnerMemberIds;
+        currentWinnerNames = oldWinnerNames;
+        currentLocalRank = oldLocalRank;
+        currentLocalDnf = oldLocalDnf;
+        localWinnerValue = oldLocalWinner;
+        selectionTitleValue = oldSelectionTitle;
+        selectionOptionsSummaryValue = oldSelectionOptionsSummary;
         return false;
     }
-    if (generation != m_mutationGeneration) {
+    if (generation != mutationGeneration) {
         return true;
     }
     emit changed();
@@ -224,28 +225,30 @@ ArenaResultModel::replaceFinal(const RoundResultSnapshot& snapshot,
 void
 ArenaResultModel::clear()
 {
-    if (!m_finalized && m_roundId.isEmpty() && m_resultRevision == 0 &&
-        m_participantCount == 0 && m_winnerMemberIds.isEmpty() &&
-        m_winnerNames.isEmpty() && m_localRank == 0 && !m_localDnf &&
-        !m_localWinner && m_selectionTitle.isEmpty() &&
-        m_selectionOptionsSummary.isEmpty() && m_standings.rowCount() == 0) {
+    if (!finalizedValue && roundIdValue.isEmpty() && resultRevisionValue == 0 &&
+        participantCountValue == 0 && currentWinnerMemberIds.isEmpty() &&
+        currentWinnerNames.isEmpty() && currentLocalRank == 0 &&
+        !currentLocalDnf && !localWinnerValue &&
+        selectionTitleValue.isEmpty() &&
+        selectionOptionsSummaryValue.isEmpty() &&
+        currentStandings.rowCount() == 0) {
         return;
     }
 
-    const auto generation = ++m_mutationGeneration;
-    m_finalized = false;
-    m_roundId.clear();
-    m_resultRevision = 0;
-    m_participantCount = 0;
-    m_winnerMemberIds.clear();
-    m_winnerNames.clear();
-    m_localRank = 0;
-    m_localDnf = false;
-    m_localWinner = false;
-    m_selectionTitle.clear();
-    m_selectionOptionsSummary.clear();
-    m_standings.clear();
-    if (generation != m_mutationGeneration) {
+    const auto generation = ++mutationGeneration;
+    finalizedValue = false;
+    roundIdValue.clear();
+    resultRevisionValue = 0;
+    participantCountValue = 0;
+    currentWinnerMemberIds.clear();
+    currentWinnerNames.clear();
+    currentLocalRank = 0;
+    currentLocalDnf = false;
+    localWinnerValue = false;
+    selectionTitleValue.clear();
+    selectionOptionsSummaryValue.clear();
+    currentStandings.clear();
+    if (generation != mutationGeneration) {
         return;
     }
     emit changed();

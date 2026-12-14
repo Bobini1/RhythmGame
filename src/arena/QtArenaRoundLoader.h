@@ -83,7 +83,7 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
     struct FileCheckResult
     {
         FileCheckFailure failure{ FileCheckFailure::None };
-        QByteArray observedSha256;
+        QByteArray observedSha256{};
     };
 
     struct Operation
@@ -92,27 +92,26 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
         quint64 serial{};
         std::shared_ptr<std::atomic_bool> cancelled;
         QPointer<QFutureWatcher<FileCheckResult>> watcher;
-        QPointer<gameplay::ChartRunner> runner;
+        QPointer<gameplay::ChartRunner> runner{};
         QString path;
         std::optional<gameplay::ChartPlayConfig> playConfig;
         bool completionReported{};
     };
 
-    PlayConfigProvider m_playConfigProvider;
-    PathResolver m_pathResolver;
-    RunnerLoader m_runnerLoader;
-    SeedGenerator m_seedGenerator;
-    library::SongAssetStore* m_songAssets = nullptr;
-    QHash<quint64, Operation> m_operations;
-    quint64 m_nextSerial{ 1 };
+    PlayConfigProvider playConfigProviderValue;
+    PathResolver pathResolverValue;
+    RunnerLoader runnerLoaderValue;
+    SeedGenerator seedGeneratorValue;
+    library::SongAssetStore* currentSongAssets = nullptr;
+    QHash<quint64, Operation> operations;
+    quint64 nextSerial{ 1 };
 
     void discard(quint64 requestId);
-    void startFileCheck(
-      quint64 requestId,
-      OperationKind kind,
-      const QByteArray& expectedSha256,
-      QString path,
-      std::optional<gameplay::ChartPlayConfig> playConfig);
+    void startFileCheck(quint64 requestId,
+                        OperationKind kind,
+                        const QByteArray& expectedSha256,
+                        QString path,
+                        std::optional<gameplay::ChartPlayConfig> playConfig);
     void finishFileCheck(quint64 requestId, quint64 serial);
     void prepareRunner(quint64 requestId, quint64 serial);
     void observeRunner(quint64 requestId, quint64 serial);

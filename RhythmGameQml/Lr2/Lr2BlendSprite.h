@@ -23,7 +23,8 @@ class Lr2BlendSprite : public QQuickItem
                  transColorChanged)
     Q_PROPERTY(bool colorKeyEnabled READ colorKeyEnabled WRITE
                  setColorKeyEnabled NOTIFY colorKeyEnabledChanged)
-    Q_PROPERTY(bool smooth READ smooth WRITE setSmooth NOTIFY smoothChanged)
+    Q_PROPERTY(bool smooth READ textureSmooth WRITE setTextureSmooth NOTIFY
+                 smoothChanged)
     Q_PROPERTY(
       int blendMode READ blendMode WRITE setBlendMode NOTIFY blendModeChanged)
     Q_PROPERTY(
@@ -51,8 +52,8 @@ class Lr2BlendSprite : public QQuickItem
     [[nodiscard]] bool colorKeyEnabled() const;
     void setColorKeyEnabled(bool enabled);
 
-    [[nodiscard]] bool smooth() const;
-    void setSmooth(bool smooth);
+    [[nodiscard]] bool textureSmooth() const;
+    void setTextureSmooth(bool smooth);
 
     [[nodiscard]] int blendMode() const;
     void setBlendMode(int blendMode);
@@ -84,17 +85,17 @@ class Lr2BlendSprite : public QQuickItem
     void updateSourceRectFromAnimationState();
     void updateTintFromTimelineState();
 
-    QPointer<QQuickItem> m_source;
-    QPointer<Lr2AnimationFrameState> m_animationFrameState;
-    QPointer<Lr2TimelineFrameState> m_timelineFrameState;
-    QMetaObject::Connection m_animationFrameConnection;
-    QMetaObject::Connection m_timelineFrameConnection;
-    QRectF m_sourceRect;
-    QColor m_tint = Qt::white;
-    QColor m_transColor = Qt::black;
-    bool m_colorKeyEnabled = false;
-    bool m_smooth = true;
-    int m_blendMode = 1;
-    bool m_sourceChanged = false;
+    QPointer<QQuickItem> sourceValue;
+    QPointer<Lr2AnimationFrameState> animationFrameStateValue;
+    QPointer<Lr2TimelineFrameState> timelineFrameStateValue;
+    QMetaObject::Connection animationFrameConnection;
+    QMetaObject::Connection timelineFrameConnection;
+    QRectF sourceRectValue;
+    QColor tintValue = Qt::white;
+    QColor transColorValue = Qt::black;
+    bool colorKeyEnabledValue = false;
+    bool smoothValue = true;
+    int blendModeValue = 1;
+    bool sourceChangedValue = false;
 };
 } // namespace qml::lr2

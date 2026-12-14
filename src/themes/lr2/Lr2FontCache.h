@@ -36,14 +36,15 @@ class Lr2FontCache
     // of the process.
     const Lr2FontDict* load(const QString& path);
 
+    ~Lr2FontCache() = default;
     Lr2FontCache(const Lr2FontCache&) = delete;
     Lr2FontCache& operator=(const Lr2FontCache&) = delete;
 
   private:
     Lr2FontCache() = default;
 
-    std::mutex m_mutex;
-    QHash<QString, std::shared_ptr<Lr2FontDict>> m_cache;
+    std::mutex mutexValue;
+    QHash<QString, std::shared_ptr<Lr2FontDict>> cache;
 };
 
 } // namespace themes::lr2

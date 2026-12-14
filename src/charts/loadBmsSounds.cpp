@@ -28,7 +28,7 @@ namespace {
 auto
 isCancelled(const std::atomic_bool* cancellation) -> bool
 {
-    return cancellation && cancellation->load();
+    return (cancellation != nullptr) && cancellation->load();
 }
 
 } // namespace
@@ -75,7 +75,7 @@ loadArchivedSoundData(
     return encodedSounds;
 }
 
-#if _WIN32
+#ifdef _WIN32
 auto
 getActualPathWindows(std::filesystem::path filePath)
   -> std::optional<std::filesystem::path>
@@ -136,7 +136,7 @@ getActualPath(const std::unordered_map<std::string, std::filesystem::path>&
 }
 
 auto
-createLowerCaseFilesMap(std::filesystem::path dirToSearch)
+createLowerCaseFilesMap(const std::filesystem::path& dirToSearch)
   -> std::unordered_map<std::string, std::filesystem::path>
 {
     auto lowerCaseFilesMap =
@@ -311,24 +311,24 @@ loadBmsSounds(audio::AudioEngine* engine,
       std::unordered_map<std::filesystem::path,
                          std::shared_ptr<const audio::SoundBuffer>>>(
       uniqueSoundPaths,
-      [engine, cancellation](const auto& path)
+      [engine, cancellation](const auto& pathArg)
         -> std::optional<std::pair<std::filesystem::path,
                                    std::shared_ptr<const audio::SoundBuffer>>> {
           if (isCancelled(cancellation)) {
               return std::nullopt;
           }
           try {
-              auto decoded = std::pair{
-                  path,
-                  std::make_shared<const audio::NormalSoundBuffer>(engine, path)
-              };
+              auto decoded =
+                std::pair{ pathArg,
+                           std::make_shared<const audio::NormalSoundBuffer>(
+                             engine, pathArg) };
               if (isCancelled(cancellation)) {
                   return std::nullopt;
               }
               return decoded;
           } catch (const std::exception& e) {
               spdlog::warn("Failed to load sound {}: {}",
-                           support::pathToUtfString(path),
+                           support::pathToUtfString(pathArg),
                            e.what());
               return std::nullopt;
           }

@@ -183,7 +183,7 @@ auto
 isLowerHex(QStringView value, qsizetype expectedSize) -> bool
 {
     return value.size() == expectedSize &&
-           std::all_of(value.begin(), value.end(), [](QChar ch) {
+           std::ranges::all_of(value, [](QChar ch) {
                const auto c = ch.unicode();
                return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
            });
@@ -193,7 +193,7 @@ auto
 isTransferId(QStringView value) -> bool
 {
     return value.size() == TransferIdCharacters &&
-           std::all_of(value.begin(), value.end(), [](QChar ch) {
+           std::ranges::all_of(value, [](QChar ch) {
                const auto c = ch.unicode();
                return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
                       (c >= '0' && c <= '9') || c == '_' || c == '-';
@@ -238,7 +238,7 @@ isSafeIdentifier(QStringView value, int maximum) -> bool
     if (value.isEmpty() || value.size() > maximum) {
         return false;
     }
-    return std::all_of(value.begin(), value.end(), [](QChar ch) {
+    return std::ranges::all_of(value, [](QChar ch) {
         const auto c = ch.unicode();
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
                (c >= '0' && c <= '9') || c == '.' || c == '_' || c == ':' ||
@@ -1218,7 +1218,7 @@ parseLiveStandingEntry(const QJsonObject& object) -> LiveStandingEntry
         if (active.rank.has_value() != active.telemetry.has_value()) {
             fail();
         }
-        entry.state = std::move(active);
+        entry.state = active;
         return entry;
     }
     if (competitionState == QStringLiteral("finished")) {
@@ -1928,7 +1928,7 @@ encodeChatSend(const ChatSend& command) -> QJsonObject
     if (!validCodePointString(text, MaxChatCodePoints)) {
         fail();
     }
-    data.insert(QStringLiteral("text"), std::move(text));
+    data.insert(QStringLiteral("text"), text);
     return requestEnvelope(
       QStringLiteral("chat_send"), command.requestId, std::move(data));
 }
@@ -2128,8 +2128,8 @@ auto
 roundResultData(QString roomId,
                 qint64 roomGeneration,
                 qint64 connectionGeneration,
-                QString roundId,
-                QString launchAttemptId,
+                const QString& roundId,
+                const QString& launchAttemptId,
                 qint64 selectionRevision,
                 qint64 availabilityRevision,
                 qint64 inventoryRevision) -> QJsonObject
@@ -2141,8 +2141,8 @@ roundResultData(QString roomId,
     validatePositiveGeneration(selectionRevision);
     validatePositiveGeneration(availabilityRevision);
     validatePositiveGeneration(inventoryRevision);
-    data.insert(QStringLiteral("roundId"), std::move(roundId));
-    data.insert(QStringLiteral("launchAttemptId"), std::move(launchAttemptId));
+    data.insert(QStringLiteral("roundId"), roundId);
+    data.insert(QStringLiteral("launchAttemptId"), launchAttemptId);
     data.insert(QStringLiteral("selectionRevision"), selectionRevision);
     data.insert(QStringLiteral("availabilityRevision"), availabilityRevision);
     data.insert(QStringLiteral("inventoryRevision"), inventoryRevision);
@@ -2219,15 +2219,15 @@ auto
 competitionData(QString roomId,
                 qint64 roomGeneration,
                 qint64 connectionGeneration,
-                QString roundId,
-                QString launchAttemptId) -> QJsonObject
+                const QString& roundId,
+                const QString& launchAttemptId) -> QJsonObject
 {
     auto data =
       generationData(std::move(roomId), roomGeneration, connectionGeneration);
     validateOpaqueId(roundId);
     validateOpaqueId(launchAttemptId);
-    data.insert(QStringLiteral("roundId"), std::move(roundId));
-    data.insert(QStringLiteral("launchAttemptId"), std::move(launchAttemptId));
+    data.insert(QStringLiteral("roundId"), roundId);
+    data.insert(QStringLiteral("launchAttemptId"), launchAttemptId);
     return data;
 }
 
@@ -2976,7 +2976,7 @@ parseRoundTerminalAccepted(QString requestId, const QJsonObject& data)
     validateOpaqueId(roundId);
     validateOpaqueId(launchAttemptId);
     const auto terminal = requiredString(data, "terminal");
-    TerminalKind terminalKind;
+    TerminalKind terminalKind{};
     if (terminal == QStringLiteral("finished")) {
         terminalKind = TerminalKind::Finished;
     } else if (terminal == QStringLiteral("dnf")) {

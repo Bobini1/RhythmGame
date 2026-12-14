@@ -57,46 +57,48 @@ logicalColumnFor(const input::BmsKey key) -> int
 } // namespace
 
 ChartRunner::ChartRunner(
-  charts::ChartData* chartData,
-  QFuture<std::unique_ptr<gameplay::BgaContainer>> bgaFuture,
-  charts::ChartData::Keymode keymode,
-  Player* player1,
-  Player* player2,
+  charts::ChartData* initialChartData,
+  QFuture<std::unique_ptr<gameplay::BgaContainer>> initialBgaFuture,
+  charts::ChartData::Keymode initialKeymode,
+  Player* initialPlayer1,
+  Player* initialPlayer2,
   QObject* parent)
   : QObject(parent)
-  , player1(player1)
-  , player2(player2)
-  , chartData(chartData)
-  , bgaFuture(std::move(bgaFuture))
-  , keymode(keymode)
+  , player1(initialPlayer1)
+  , player2(initialPlayer2)
+  , chartData(initialChartData)
+  , bgaFuture(std::move(initialBgaFuture))
+  , keymode(initialKeymode)
 {
-    player1->setParent(this);
-    if (player2 != nullptr) {
-        player2->setParent(this);
+    initialPlayer1->setParent(this);
+    if (initialPlayer2 != nullptr) {
+        initialPlayer2->setParent(this);
     }
-    auto p1keymode = player1->getScore()->getKeymode();
+    auto p1keymode = initialPlayer1->getScore()->getKeymode();
     if (p1keymode == charts::ChartData::Keymode::K10) {
         inputMapping = { 0, 1, 2, 3, 4, 5, 6, 7, 14, 13, 8, 9, 10, 11, 12, 15 };
     } else {
         inputMapping = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
     }
-    chartData->setParent(this);
+    initialChartData->setParent(this);
     connect(&bgaFutureWatcher,
             &QFutureWatcher<gameplay::Bga*>::finished,
             this,
             &ChartRunner::setup);
     bgaFutureWatcher.setFuture(this->bgaFuture);
-    connect(player1, &Player::statusChanged, this, [player1, this] {
-        if (player1->getStatus() == Ready) {
-            setup();
-        }
-    });
-    if (player2) {
-        connect(player2, &Player::statusChanged, this, [player2, this] {
-            if (player2->getStatus() == Ready) {
-                setup();
-            }
-        });
+    connect(
+      initialPlayer1, &Player::statusChanged, this, [initialPlayer1, this] {
+          if (initialPlayer1->getStatus() == Ready) {
+              setup();
+          }
+      });
+    if (initialPlayer2 != nullptr) {
+        connect(
+          initialPlayer2, &Player::statusChanged, this, [initialPlayer2, this] {
+              if (initialPlayer2->getStatus() == Ready) {
+                  setup();
+              }
+          });
     }
 }
 
@@ -180,7 +182,7 @@ ChartRunner::passKey(input::BmsKey key,
         key == input::BmsKey::Start2 || key == input::BmsKey::Select2) {
         return;
     }
-    if (m_inputSuppressed) {
+    if (inputSuppressedValue) {
         return;
     }
     const auto keyIndex = static_cast<int>(mappingKeyFor(key));
@@ -200,8 +202,9 @@ ChartRunner::passKey(input::BmsKey key,
       restoreScratchDirection(static_cast<input::BmsKey>(mappedIndex), key);
     const auto index = playerIndexFromKey(mapped);
     const bool popn = keymode == charts::ChartData::Keymode::K9;
-    if (popn && (mappedIndex == 7 || mappedIndex > 9))
+    if (popn && (mappedIndex == 7 || mappedIndex > 9)) {
         return;
+    }
     const auto doublePlay = charts::isDp(keymode) || popn;
     // key pressed for a player side that is not present
     if (!doublePlay && index == 1 && player2 == nullptr) {
@@ -229,13 +232,14 @@ ChartRunner::passKey(input::BmsKey key,
         constexpr auto visualOffset = std::chrono::nanoseconds{ 0 };
         const auto logicalColumn = logicalColumnFor(mapped);
         if (eventType == ChartRunner::EventType::KeyPress) {
-            player->getScore()->sendVisualOnlyTap({ logicalColumn,
-                                                    mapped,
-                                                    std::nullopt,
-                                                    visualOffset.count(),
-                                                    std::nullopt,
-                                                    HitEvent::Action::Press,
-                                                    /*noteRemoved=*/false });
+            player->getScore()->sendVisualOnlyTap(
+              { logicalColumn,
+                mapped,
+                std::nullopt,
+                visualOffset.count(),
+                std::nullopt,
+                HitEvent::Action::Press,
+                /*initialNoteRemoved=*/false });
         } else {
             player->getScore()->sendVisualOnlyRelease(
               HitEvent{ logicalColumn,
@@ -244,7 +248,7 @@ ChartRunner::passKey(input::BmsKey key,
                         visualOffset.count(),
                         std::nullopt,
                         HitEvent::Action::Release,
-                        /*noteRemoved=*/false });
+                        /*initialNoteRemoved=*/false });
         }
         return;
     }
@@ -262,13 +266,13 @@ ChartRunner::clearPressedInputKeys()
 auto
 ChartRunner::inputSuppressed() const -> bool
 {
-    return m_inputSuppressed;
+    return inputSuppressedValue;
 }
 
 void
 ChartRunner::setInputSuppressed(bool suppressed)
 {
-    if (m_inputSuppressed == suppressed) {
+    if (inputSuppressedValue == suppressed) {
         return;
     }
     if (suppressed) {
@@ -287,7 +291,7 @@ ChartRunner::setInputSuppressed(bool suppressed)
         }
         clearPressedInputKeys();
     }
-    m_inputSuppressed = suppressed;
+    inputSuppressedValue = suppressed;
 }
 
 auto
@@ -307,16 +311,16 @@ ChartRunner::getStatus() const -> Status
 }
 
 void
-ChartRunner::setStatus(const Status status)
+ChartRunner::setStatus(const Status newStatus)
 {
-    if (this->status != status) {
-        this->status = status;
-        if (status == Finished) {
+    if (this->status != newStatus) {
+        this->status = newStatus;
+        if (newStatus == Finished) {
             clearPressedInputKeys();
         }
-        player1->setStatus(status);
+        player1->setStatus(newStatus);
         if (player2 != nullptr) {
-            player2->setStatus(status);
+            player2->setStatus(newStatus);
         }
         emit statusChanged();
     }
@@ -332,7 +336,7 @@ ChartRunner::setup()
         return;
     }
     bga = bgaFuture.takeResult().release();
-    if (!bga) {
+    if (bga == nullptr) {
         return;
     }
     bga->setParent(this);
@@ -408,17 +412,17 @@ ChartRunner::getInputMapping() const -> QList<int>
     return inputMapping;
 }
 void
-ChartRunner::setInputMapping(QList<int> inputMapping)
+ChartRunner::setInputMapping(QList<int> newInputMapping)
 {
-    if (this->inputMapping == inputMapping) {
+    if (this->inputMapping == newInputMapping) {
         return;
     }
-    if (inputMapping.size() != inputMappingSize) {
-        spdlog::error("Invalid input mapping size: {}", inputMapping.size());
+    if (newInputMapping.size() != inputMappingSize) {
+        spdlog::error("Invalid input mapping size: {}", newInputMapping.size());
         return;
     }
     // validate input mapping
-    auto sortedInputMapping = inputMapping;
+    auto sortedInputMapping = newInputMapping;
     std::ranges::sort(sortedInputMapping);
     auto expectedInputMapping = QList<int>{};
     expectedInputMapping.reserve(inputMappingSize);
@@ -427,10 +431,10 @@ ChartRunner::setInputMapping(QList<int> inputMapping)
     }
     if (sortedInputMapping != expectedInputMapping) {
         spdlog::error("Invalid input mapping: {}",
-                      fmt::join(inputMapping, ","));
+                      fmt::join(newInputMapping, ","));
         return;
     }
-    this->inputMapping = inputMapping;
+    this->inputMapping = newInputMapping;
     emit inputMappingChanged();
 }
 auto
@@ -442,35 +446,35 @@ ChartRunner::currentOffsetFromStart() const -> std::chrono::nanoseconds
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - startTimepoint);
 }
-Player::Player(charts::BmsNotes* notes,
-               BmsLiveScore* score,
-               GameplayState* state,
-               profiles::Profile* profile,
-               QFuture<BmsGameReferee> referee,
-               std::chrono::nanoseconds chartLength,
+Player::Player(charts::BmsNotes* initialNotes,
+               BmsLiveScore* initialScore,
+               GameplayState* initialState,
+               profiles::Profile* initialProfile,
+               QFuture<BmsGameReferee> initialReferee,
+               std::chrono::nanoseconds initialChartLength,
                double initialBpm,
                QObject* parent)
   : QObject(parent)
-  , notes(notes)
-  , state(state)
-  , profile(profile)
-  , chartLength(chartLength)
-  , refereeFuture(std::move(referee))
-  , score(score)
+  , notes(initialNotes)
+  , state(initialState)
+  , profile(initialProfile)
+  , chartLength(initialChartLength)
   , bpm(initialBpm)
+  , refereeFuture(std::move(initialReferee))
+  , score(initialScore)
 {
-    notes->setParent(this);
-    score->setParent(this);
-    state->setParent(this);
+    initialNotes->setParent(this);
+    initialScore->setParent(this);
+    initialState->setParent(this);
     connect(&refereeWatcher,
             &QFutureWatcher<BmsGameReferee>::finished,
             this,
             &Player::setup);
     refereeWatcher.setFuture(refereeFuture);
-    const auto columnStates = state->getColumnStates();
+    const auto columnStates = initialState->getColumnStates();
     for (qsizetype index = 0; index < columnStates.size(); ++index) {
         auto* column = columnStates[index];
-        connect(score,
+        connect(initialScore,
                 &BmsLiveScore::hit,
                 column,
                 [column, index](const HitEvent& event) {
@@ -507,11 +511,11 @@ Player::setPosition(BmsGameReferee::Position newPosition)
     }
 }
 void
-Player::setBeatPosition(BmsGameReferee::Position beatPosition)
+Player::setBeatPosition(BmsGameReferee::Position newBeatPosition)
 {
-    if (beatPosition != this->beatPosition) {
-        const auto delta = beatPosition - this->beatPosition;
-        this->beatPosition = beatPosition;
+    if (newBeatPosition != this->beatPosition) {
+        const auto delta = newBeatPosition - this->beatPosition;
+        this->beatPosition = newBeatPosition;
         emit beatPositionChanged(delta);
     }
 }
@@ -535,10 +539,10 @@ Player::update(std::chrono::nanoseconds offsetFromStart, bool lastUpdate)
             speedMultiplier = newSpeed;
             emit speedMultiplierChanged();
         }
-        auto position =
+        auto localPosition =
           referee->getPosition(bpmChange, offsetFromStart + visualOffset);
-        setPosition(position.position);
-        setBeatPosition(position.beatPosition);
+        setPosition(localPosition.position);
+        setBeatPosition(localPosition.beatPosition);
         if (lastUpdate) {
             for (auto i = static_cast<int>(input::BmsKey::Col11);
                  i <= static_cast<int>(input::BmsKey::Col2sDown);
@@ -567,15 +571,16 @@ Player::passKey(input::BmsKey key,
                                        offset.count(),
                                        std::nullopt,
                                        HitEvent::Action::Press,
-                                       /*noteRemoved=*/false });
+                                       /*initialNoteRemoved=*/false });
         } else {
-            score->sendVisualOnlyRelease(HitEvent{ logicalColumn,
-                                                   key,
-                                                   std::nullopt,
-                                                   offset.count(),
-                                                   std::nullopt,
-                                                   HitEvent::Action::Release,
-                                                   /*noteRemoved=*/false });
+            score->sendVisualOnlyRelease(
+              HitEvent{ logicalColumn,
+                        key,
+                        std::nullopt,
+                        offset.count(),
+                        std::nullopt,
+                        HitEvent::Action::Release,
+                        /*initialNoteRemoved=*/false });
         }
     } else {
         if (eventType == ChartRunner::EventType::KeyPress) {
@@ -614,14 +619,16 @@ Player::getColumns() const -> QList<int>
     const auto keymode = score->getKeymode();
     const auto fiveKeys = keymode == charts::ChartData::Keymode::K5 ||
                           keymode == charts::ChartData::Keymode::K10;
-    if (keymode == charts::ChartData::Keymode::K9)
+    if (keymode == charts::ChartData::Keymode::K9) {
         return { 0, 1, 2, 3, 4, 5, 6, 8, 9 };
+    }
     auto columns = fiveKeys ? QList<int>{ 7, 0, 1, 2, 3, 4 }
                             : QList<int>{ 7, 0, 1, 2, 3, 4, 5, 6 };
-    if (keymode == charts::ChartData::Keymode::K10)
+    if (keymode == charts::ChartData::Keymode::K10) {
         columns.append({ 8, 9, 10, 11, 12, 15 });
-    else if (keymode == charts::ChartData::Keymode::K14)
+    } else if (keymode == charts::ChartData::Keymode::K14) {
         columns.append({ 8, 9, 10, 11, 12, 13, 14, 15 });
+    }
     return columns;
 }
 bool
@@ -703,10 +710,10 @@ Player::getStatus() const -> ChartRunner::Status
     return status;
 }
 void
-Player::setStatus(const ChartRunner::Status status)
+Player::setStatus(const ChartRunner::Status newStatus)
 {
-    if (this->status != status) {
-        this->status = status;
+    if (this->status != newStatus) {
+        this->status = newStatus;
         emit statusChanged();
     }
 }
@@ -737,28 +744,29 @@ Player::finish(const charts::ChartData& chartData) -> scores::BmsScore*
     auto result = score->getResult();
     auto replayData = score->getReplayData();
     auto gaugeHistory = score->getGaugeHistory();
-    auto score = std::make_unique<scores::BmsScore>(
+    auto currentScore = std::make_unique<scores::BmsScore>(
       std::move(result), std::move(replayData), std::move(gaugeHistory));
     if (auto* profilePtr = profile.get()) {
         try {
-            score->save(profilePtr->getDb());
-            profilePtr->getScoreDb()->rememberScore(score.get());
+            currentScore->save(profilePtr->getDb());
+            profilePtr->getScoreDb()->rememberScore(currentScore.get());
         } catch (const std::exception& e) {
             spdlog::error("Failed to save score: {}", e.what());
         }
         if (profilePtr->getLoginState() ==
               profiles::Profile::LoginState::LoggedIn &&
-            !score->getResult()->getGuid().isEmpty() &&
-            score->getSubmissionState() !=
+            !currentScore->getResult()->getGuid().isEmpty() &&
+            currentScore->getSubmissionState() !=
               scores::BmsScore::SubmissionState::Submitted) {
-            score->setSubmissionState(
+            currentScore->setSubmissionState(
               scores::BmsScore::SubmissionState::Submitting);
-            auto* submission = profilePtr->submitScore(*score, chartData);
+            auto* submission =
+              profilePtr->submitScore(*currentScore, chartData);
             connect(
               submission,
               &QNetworkReply::finished,
-              score.get(),
-              [score = score.get(), submission]() {
+              currentScore.get(),
+              [score = currentScore.get(), submission]() {
                   if (submission->error() != QNetworkReply::NoError) {
                       const auto qtError = submission->error();
                       const auto httpStatus =
@@ -777,7 +785,8 @@ Player::finish(const charts::ChartData& chartData) -> scores::BmsScore*
                         httpStatus,
                         submission->errorString().toStdString(),
                         contentTypeHeader.toStdString(),
-                        std::string(respBody.constData(), respBody.size()));
+                        std::string(respBody.constData(),
+                                    static_cast<std::size_t>(respBody.size())));
                       if (submission
                             ->attribute(
                               QNetworkRequest::HttpStatusCodeAttribute)
@@ -796,40 +805,40 @@ Player::finish(const charts::ChartData& chartData) -> scores::BmsScore*
               });
         } else if (profilePtr->getLoginState() !=
                      profiles::Profile::LoginState::LoggedIn ||
-                   score->getResult()->getGuid().isEmpty()) {
-            score->setSubmissionState(
+                   currentScore->getResult()->getGuid().isEmpty()) {
+            currentScore->setSubmissionState(
               scores::BmsScore::SubmissionState::NotSubmitting);
         }
     } else {
         spdlog::warn("Profile was deleted before saving score");
     }
-    return score.release();
+    return currentScore.release();
 }
-RePlayer::RePlayer(charts::BmsNotes* notes,
-                   BmsLiveScore* score,
-                   GameplayState* state,
-                   profiles::Profile* profile,
-                   QFuture<BmsGameReferee> referee,
-                   std::chrono::nanoseconds chartLength,
+RePlayer::RePlayer(charts::BmsNotes* newNotes,
+                   BmsLiveScore* newScore,
+                   GameplayState* newState,
+                   profiles::Profile* newProfile,
+                   QFuture<BmsGameReferee> newReferee,
+                   std::chrono::nanoseconds newChartLength,
                    double initialBpm,
-                   scores::BmsScore* replayedScore,
+                   scores::BmsScore* initialReplayedScore,
                    QObject* parent)
-  : Player(notes,
-           score,
-           state,
-           profile,
-           std::move(referee),
-           chartLength,
+  : Player(newNotes,
+           newScore,
+           newState,
+           newProfile,
+           std::move(newReferee),
+           newChartLength,
            initialBpm,
            parent)
-  , replayedScore(replayedScore->clone(this).release())
+  , replayedScore(initialReplayedScore->clone(this).release())
   , events(this->replayedScore->getReplayData()->getHitEvents())
 {
 }
 void
-RePlayer::passKey(input::BmsKey key,
-                  ChartRunner::EventType eventType,
-                  std::chrono::nanoseconds offset)
+RePlayer::passKey(input::BmsKey /*key*/,
+                  ChartRunner::EventType /*eventType*/,
+                  std::chrono::nanoseconds /*offset*/)
 {
 }
 void
@@ -863,31 +872,31 @@ RePlayer::getReplayedScore() const -> scores::BmsScore*
 {
     return replayedScore;
 }
-AutoPlayer::AutoPlayer(charts::BmsNotes* notes,
-                       BmsLiveScore* score,
-                       GameplayState* state,
-                       profiles::Profile* profile,
-                       QFuture<BmsGameReferee> referee,
-                       std::chrono::nanoseconds chartLength,
+AutoPlayer::AutoPlayer(charts::BmsNotes* newNotes,
+                       BmsLiveScore* newScore,
+                       GameplayState* newState,
+                       profiles::Profile* newProfile,
+                       QFuture<BmsGameReferee> newReferee,
+                       std::chrono::nanoseconds newChartLength,
                        double initialBpm,
-                       std::vector<HitEvent> events,
+                       std::vector<HitEvent> initialEvents,
                        QObject* parent)
-  : Player(notes,
-           score,
-           state,
-           profile,
-           std::move(referee),
-           chartLength,
+  : Player(newNotes,
+           newScore,
+           newState,
+           newProfile,
+           std::move(newReferee),
+           newChartLength,
            initialBpm,
            parent)
-  , eventsVec(std::move(events))
+  , eventsVec(std::move(initialEvents))
   , events(eventsVec)
 {
 }
 void
-AutoPlayer::passKey(input::BmsKey key,
-                    ChartRunner::EventType eventType,
-                    std::chrono::nanoseconds offset)
+AutoPlayer::passKey(input::BmsKey /*key*/,
+                    ChartRunner::EventType /*eventType*/,
+                    std::chrono::nanoseconds /*offset*/)
 {
 }
 void

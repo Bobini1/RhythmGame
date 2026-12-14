@@ -16,31 +16,31 @@ Lr2GameplayJudgeState::Lr2GameplayJudgeState(QObject* parent)
 int
 Lr2GameplayJudgeState::lastJudgeTiming1() const
 {
-    return m_lastJudgeTimingByDisplaySide[0];
+    return lastJudgeTimingByDisplaySide[0];
 }
 
 int
 Lr2GameplayJudgeState::lastJudgeTiming2() const
 {
-    return m_lastJudgeTimingByDisplaySide[1];
+    return lastJudgeTimingByDisplaySide[1];
 }
 
 int
 Lr2GameplayJudgeState::lastJudgeTiming3() const
 {
-    return m_lastJudgeTimingByDisplaySide[2];
+    return lastJudgeTimingByDisplaySide[2];
 }
 
 int
 Lr2GameplayJudgeState::judgeNowValue1() const
 {
-    return m_sides[0].judgeNowValue;
+    return sides[0].judgeNowValue;
 }
 
 int
 Lr2GameplayJudgeState::judgeNowValue2() const
 {
-    return m_sides[1].judgeNowValue;
+    return sides[1].judgeNowValue;
 }
 
 void
@@ -57,13 +57,14 @@ Lr2GameplayJudgeState::record(int scoreSide,
     // Beatoraja stores display timing even for misses. Keep those out of
     // the player's timing statistics.
     if (beatoraja && nowJudgeValue(judgement) != 0) {
-        setLastJudgeTiming(region, static_cast<int>(-deviationNanos / 1'000'000));
+        setLastJudgeTiming(region,
+                           static_cast<int>(-deviationNanos / 1'000'000));
     }
     if (bucket < 0) {
         return;
     }
 
-    SideState& state = m_sides[side];
+    SideState& state = sides[side];
     // Beatoraja counts an exactly on-time hit in the fast column.
     const bool early = deviationNanos < 0 || (beatoraja && deviationNanos == 0);
     auto& counts = early ? state.earlyCounts : state.lateCounts;
@@ -73,8 +74,9 @@ Lr2GameplayJudgeState::record(int scoreSide,
     const int timing = static_cast<int>(std::floor(timingValue + 0.5));
     if (judgement >= static_cast<int>(Judgement::Bad) &&
         judgement <= static_cast<int>(Judgement::Perfect)) {
-        if (!beatoraja)
+        if (!beatoraja) {
             setLastJudgeTiming(region, timing);
+        }
         ++state.timingCount;
         state.timingSum += timing;
         state.timingSumSquares += static_cast<qint64>(timing) * timing;
@@ -90,10 +92,10 @@ Lr2GameplayJudgeState::record(int scoreSide,
 void
 Lr2GameplayJudgeState::reset()
 {
-    const auto previous = m_sides;
-    const auto previousTiming = m_lastJudgeTimingByDisplaySide;
-    m_sides = {};
-    m_lastJudgeTimingByDisplaySide = {};
+    const auto previous = sides;
+    const auto previousTiming = lastJudgeTimingByDisplaySide;
+    sides = {};
+    lastJudgeTimingByDisplaySide = {};
     if (previousTiming[0] != 0) {
         emit lastJudgeTiming1Changed();
     }
@@ -115,10 +117,10 @@ int
 Lr2GameplayJudgeState::judgeValueForId(int numberId) const
 {
     if (numberId == 520 || numberId == 522) {
-        return m_sides[0].judgeNowValue;
+        return sides[0].judgeNowValue;
     }
     if (numberId == 521) {
-        return m_sides[1].judgeNowValue;
+        return sides[1].judgeNowValue;
     }
 
     std::size_t side = 0;
@@ -133,7 +135,7 @@ Lr2GameplayJudgeState::judgeValueForId(int numberId) const
         offset = numberId - 1610 + 10;
     }
     return offset >= 0 && offset < laneCount
-             ? m_sides[side].laneValues[static_cast<std::size_t>(offset)]
+             ? sides[side].laneValues[static_cast<std::size_t>(offset)]
              : 0;
 }
 
@@ -166,7 +168,7 @@ Lr2GameplayJudgeState::timingNumber(int numberId, int scoreSide) const
 qreal
 Lr2GameplayJudgeState::timingMean(int scoreSide) const
 {
-    const SideState& state = m_sides[sideIndex(scoreSide)];
+    const SideState& state = sides[sideIndex(scoreSide)];
     return state.timingCount > 0
              ? static_cast<qreal>(state.timingSum) / state.timingCount
              : 0.0;
@@ -175,7 +177,7 @@ Lr2GameplayJudgeState::timingMean(int scoreSide) const
 qreal
 Lr2GameplayJudgeState::timingStdDev(int scoreSide) const
 {
-    const SideState& state = m_sides[sideIndex(scoreSide)];
+    const SideState& state = sides[sideIndex(scoreSide)];
     if (state.timingCount <= 0) {
         return 0.0;
     }
@@ -253,21 +255,21 @@ Lr2GameplayJudgeState::timingCount(std::size_t side,
                                    bool early) const
 {
     if (bucket < 0 ||
-        bucket >= static_cast<int>(m_sides[side].earlyCounts.size())) {
+        bucket >= static_cast<int>(sides[side].earlyCounts.size())) {
         return 0;
     }
     const auto& counts =
-      early ? m_sides[side].earlyCounts : m_sides[side].lateCounts;
+      early ? sides[side].earlyCounts : sides[side].lateCounts;
     return counts[static_cast<std::size_t>(bucket)];
 }
 
 void
 Lr2GameplayJudgeState::setLastJudgeTiming(std::size_t side, int value)
 {
-    if (m_lastJudgeTimingByDisplaySide[side] == value) {
+    if (lastJudgeTimingByDisplaySide[side] == value) {
         return;
     }
-    m_lastJudgeTimingByDisplaySide[side] = value;
+    lastJudgeTimingByDisplaySide[side] = value;
     if (side == 0) {
         emit lastJudgeTiming1Changed();
     } else if (side == 1) {
@@ -280,10 +282,10 @@ Lr2GameplayJudgeState::setLastJudgeTiming(std::size_t side, int value)
 void
 Lr2GameplayJudgeState::setJudgeNowValue(std::size_t side, int value)
 {
-    if (m_sides[side].judgeNowValue == value) {
+    if (sides[side].judgeNowValue == value) {
         return;
     }
-    m_sides[side].judgeNowValue = value;
+    sides[side].judgeNowValue = value;
     if (side == 0) {
         emit judgeNowValue1Changed();
     } else {

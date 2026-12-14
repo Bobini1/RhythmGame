@@ -2,6 +2,7 @@
 // Created by PC on 06/02/2025.
 //
 
+#include <algorithm>
 #include "NoteState.h"
 
 #include <cmath>
@@ -9,26 +10,26 @@
 
 namespace gameplay {
 void
-ColumnState::setPressed(bool pressed)
+ColumnState::setPressed(bool newPressed)
 {
-    if (this->pressed == pressed) {
+    if (this->pressed == newPressed) {
         return;
     }
-    this->pressed = pressed;
+    this->pressed = newPressed;
     emit pressedChanged();
 }
 void
-ColumnState::setHoldingLongNote(bool holdingLongNote)
+ColumnState::setHoldingLongNote(bool newHoldingLongNote)
 {
-    if (this->holdingLongNote == holdingLongNote) {
+    if (this->holdingLongNote == newHoldingLongNote) {
         return;
     }
-    this->holdingLongNote = holdingLongNote;
+    this->holdingLongNote = newHoldingLongNote;
     emit holdingLongNoteChanged();
 }
-ColumnState::ColumnState(QList<NoteState> notes, QObject* parent)
+ColumnState::ColumnState(QList<NoteState> initialNotes, QObject* parent)
   : QAbstractListModel(parent)
-  , notes(std::move(notes))
+  , notes(std::move(initialNotes))
 {
     // sort by position
     std::ranges::stable_sort(this->notes, [](const auto& a, const auto& b) {
@@ -150,24 +151,26 @@ ColumnState::onHitEvent(HitEvent hit)
             hit.getNoteRemoved()) {
             setHoldingLongNote(true);
         }
-        auto changedIndex = mapTimeIndexToPositionIndex(hit.getNoteIndex() + 1);
-        auto& nextNote = notes[changedIndex];
+        auto localChangedIndex =
+          mapTimeIndexToPositionIndex(hit.getNoteIndex() + 1);
+        auto& nextNote = notes[localChangedIndex];
         nextNote.otherEndHitData = note.hitData;
         nextNote.otherEndHit = true;
-        emit dataChanged(index(changedIndex),
-                         index(changedIndex),
+        emit dataChanged(index(localChangedIndex),
+                         index(localChangedIndex),
                          { Qt::DisplayRole,
                            NoteOtherEndHitRole,
                            HeldLongNoteRole,
                            StaticLongNoteCandidateRole });
     } else if (note.note.type == charts::Note::Type::LongNoteEnd) {
         setHoldingLongNote(false);
-        auto changedIndex = mapTimeIndexToPositionIndex(hit.getNoteIndex() - 1);
-        auto& prevNote = notes[changedIndex];
+        auto localChangedIndex =
+          mapTimeIndexToPositionIndex(hit.getNoteIndex() - 1);
+        auto& prevNote = notes[localChangedIndex];
         prevNote.otherEndHitData = note.hitData;
         prevNote.otherEndHit = true;
-        emit dataChanged(index(changedIndex),
-                         index(changedIndex),
+        emit dataChanged(index(localChangedIndex),
+                         index(localChangedIndex),
                          { Qt::DisplayRole,
                            NoteOtherEndHitRole,
                            HeldLongNoteRole,
@@ -189,9 +192,10 @@ ColumnState::mapTimeIndexToPositionIndex(int64_t timeIndex) const -> int
 {
     return timeToPositionIndexMapping[timeIndex];
 }
-BarLinesState::BarLinesState(QList<BarLineState> barLines, QObject* parent)
+BarLinesState::BarLinesState(QList<BarLineState> initialBarLines,
+                             QObject* parent)
   : QAbstractListModel(parent)
-  , barLines(std::move(barLines))
+  , barLines(std::move(initialBarLines))
 {
     std::ranges::sort(this->barLines, [](const auto& a, const auto& b) {
         return a.time.position < b.time.position;
@@ -219,21 +223,21 @@ BarLinesState::getBarlines() const -> const QList<BarLineState>&
     return barLines;
 }
 void
-Filter::setPressed(bool pressed)
+Filter::setPressed(bool newPressed)
 {
-    if (this->pressed == pressed) {
+    if (this->pressed == newPressed) {
         return;
     }
-    this->pressed = pressed;
+    this->pressed = newPressed;
     emit pressedChanged();
 }
 void
-Filter::setHoldingLongNote(bool holdingLongNote)
+Filter::setHoldingLongNote(bool newHoldingLongNote)
 {
-    if (this->holdingLongNote == holdingLongNote) {
+    if (this->holdingLongNote == newHoldingLongNote) {
         return;
     }
-    this->holdingLongNote = holdingLongNote;
+    this->holdingLongNote = newHoldingLongNote;
     emit holdingLongNoteChanged();
 }
 auto
@@ -247,24 +251,26 @@ ColumnState::getLnBeginBounds(double position) const
     return std::pair{ static_cast<int>(*it->second.begin()),
                       static_cast<int>(*it->second.rbegin()) };
 }
-Filter::Filter(ColumnState* columnState, QObject* parent)
+Filter::Filter(ColumnState* initialColumnState, QObject* parent)
   : QAbstractProxyModel(parent)
-  , columnState(columnState)
+  , columnState(initialColumnState)
 {
-    setSourceModel(columnState);
-    setPressed(columnState->isPressed());
-    setHoldingLongNote(columnState->isHoldingLongNote());
-    connect(columnState,
+    setSourceModel(initialColumnState);
+    setPressed(initialColumnState->isPressed());
+    setHoldingLongNote(initialColumnState->isHoldingLongNote());
+    connect(initialColumnState,
             &ColumnState::pressedChanged,
             this,
-            [this, columnState]() { setPressed(columnState->isPressed()); });
-    connect(columnState,
+            [this, initialColumnState]() {
+                setPressed(initialColumnState->isPressed());
+            });
+    connect(initialColumnState,
             &ColumnState::holdingLongNoteChanged,
             this,
-            [this, columnState]() {
-                setHoldingLongNote(columnState->isHoldingLongNote());
+            [this, initialColumnState]() {
+                setHoldingLongNote(initialColumnState->isHoldingLongNote());
             });
-    connect(columnState,
+    connect(initialColumnState,
             &ColumnState::dataChanged,
             this,
             [this](const QModelIndex& topLeft,
@@ -311,15 +317,11 @@ BarlineFilter::setTopPosition(double value)
     const auto& barlines =
       static_cast<BarLinesState*>(sourceModel())->getBarlines();
     const auto upper =
-      std::upper_bound(barlines.begin(),
-                       barlines.end(),
-                       value,
-                       [](const double value, const auto& barline) {
-                           return value < barline.time.position;
-                       });
+      std::ranges::upper_bound(barlines, value, {}, [](const auto& barline) {
+          return barline.time.position;
+      });
     const auto newTopRow =
       static_cast<int>(std::distance(barlines.begin(), upper));
-    const auto oldTopRow = topRow;
     if (newTopRow > topRow) {
         beginInsertRows(
           QModelIndex(), topRow - bottomRow, newTopRow - bottomRow - 1);
@@ -347,15 +349,13 @@ BarlineFilter::setBottomPosition(double value)
 
     const auto& barlines =
       static_cast<BarLinesState*>(sourceModel())->getBarlines();
-    auto lower = std::lower_bound(
-      barlines.begin(),
-      barlines.end(),
-      value,
-      [](const auto& bl, double value) { return bl.time.position < value; });
+    auto lower =
+      std::ranges::lower_bound(barlines, value, {}, [](const auto& barline) {
+          return barline.time.position;
+      });
 
     const auto newBottomRow =
       static_cast<int>(std::distance(barlines.begin(), lower));
-    const auto oldBottomRow = bottomRow;
     if (newBottomRow > bottomRow) {
         beginRemoveRows(QModelIndex(), 0, newBottomRow - bottomRow - 1);
         bottomRow = newBottomRow;
@@ -395,7 +395,7 @@ BarlineFilter::mapFromSource(const QModelIndex& sourceIndex) const
 }
 
 QModelIndex
-BarlineFilter::index(int row, int column, const QModelIndex& parent) const
+BarlineFilter::index(int row, int column, const QModelIndex& /*parent*/) const
 {
     if (row < 0 || row >= topRow - bottomRow || column != 0) {
         return QModelIndex();
@@ -408,7 +408,7 @@ BarlineFilter::index(int row, int column, const QModelIndex& parent) const
 }
 
 QModelIndex
-BarlineFilter::parent(const QModelIndex& child) const
+BarlineFilter::parent(const QModelIndex& /*child*/) const
 {
     return QModelIndex();
 }
@@ -491,24 +491,16 @@ Filter::setVisibleRange(double bottom, double top, double trailingSpan)
     topPosition = top;
 
     const auto& notes = columnState->getNotes();
-    const auto lower = std::lower_bound(
-      notes.begin(), notes.end(), bottom, [](const auto& note, double value) {
-          return note.note.time.position < value;
-      });
-    const auto upper = std::upper_bound(
-      notes.begin(), notes.end(), top, [](double value, const auto& note) {
-          return value < note.note.time.position;
-      });
+    const auto positionOf = [](const auto& note) {
+        return note.note.time.position;
+    };
+    const auto lower = std::ranges::lower_bound(notes, bottom, {}, positionOf);
+    const auto upper = std::ranges::upper_bound(notes, top, {}, positionOf);
     const auto newBottomRow = static_cast<int>(lower - notes.begin());
     auto first = newBottomRow;
     if (trailingSpan > 0) {
-        const auto trailing =
-          std::lower_bound(notes.begin(),
-                           lower,
-                           bottom - trailingSpan,
-                           [](const auto& note, double value) {
-                               return note.note.time.position < value;
-                           });
+        const auto trailing = std::ranges::lower_bound(
+          notes.begin(), lower, bottom - trailingSpan, {}, positionOf);
         first = static_cast<int>(trailing - notes.begin());
     }
     auto end = static_cast<int>(upper - notes.begin());
@@ -536,10 +528,12 @@ Filter::setVisibleRange(double bottom, double top, double trailingSpan)
             ColumnState::StaticLongNoteCandidateRole });
     }
     setRows(first, end);
-    if (bottomChanged)
+    if (bottomChanged) {
         emit bottomPositionChanged();
-    if (topChanged)
+    }
+    if (topChanged) {
         emit topPositionChanged();
+    }
 }
 QModelIndex
 Filter::index(int row, int column, const QModelIndex& parent) const
@@ -552,7 +546,7 @@ Filter::index(int row, int column, const QModelIndex& parent) const
       row, column, &columnState->getNotes().at(row + firstRow));
 }
 QModelIndex
-Filter::parent(const QModelIndex& child) const
+Filter::parent(const QModelIndex& /*child*/) const
 {
     return {};
 }
@@ -583,13 +577,13 @@ Filter::mapFromSource(const QModelIndex& sourceIndex) const
     }
     return index(sourceIndex.row() - firstRow, sourceIndex.column());
 }
-GameplayState::GameplayState(QList<ColumnState*> columnStates,
-                             BarLinesState* barLinesState,
+GameplayState::GameplayState(QList<ColumnState*> initialColumnStates,
+                             BarLinesState* initialBarLinesState,
                              QObject* parent)
   : QObject(parent)
-  , barLinesState(barLinesState)
-  , barLineFilter(new BarlineFilter(barLinesState, this))
-  , columnStates(std::move(columnStates))
+  , barLinesState(initialBarLinesState)
+  , barLineFilter(new BarlineFilter(initialBarLinesState, this))
+  , columnStates(std::move(initialColumnStates))
 {
     for (auto* const columnState : this->columnStates) {
         auto* filter = new Filter(columnState, this);
@@ -597,7 +591,7 @@ GameplayState::GameplayState(QList<ColumnState*> columnStates,
         columnFilters.append(filter);
     }
 
-    barLinesState->setParent(barLineFilter);
+    initialBarLinesState->setParent(barLineFilter);
 }
 auto
 GameplayState::getColumnStates() -> QList<ColumnState*>

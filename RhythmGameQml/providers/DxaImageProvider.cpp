@@ -32,7 +32,7 @@ DxaImageProvider::requestPixmap(const QString& id,
     std::lock_guard lock(archiveMutex);
 
     // Parse id: "archiveName:path/to/file.png"
-    int separatorIndex = id.lastIndexOf(".dxa/", Qt::CaseInsensitive);
+    auto separatorIndex = id.lastIndexOf(".dxa/", Qt::CaseInsensitive);
     if (separatorIndex == -1) {
         return {};
     }
@@ -70,7 +70,7 @@ DxaImageProvider::requestPixmap(const QString& id,
         return {};
     }
 
-    if (size) {
+    if (size != nullptr) {
         *size = image.size();
     }
 

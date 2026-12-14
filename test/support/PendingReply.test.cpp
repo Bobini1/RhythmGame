@@ -23,7 +23,7 @@ ensureCoreApplication()
     static int argc = 1;
     static char appName[] = "RhythmGame_test";
     static char* argv[] = { appName, nullptr };
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         [[maybe_unused]] static auto* app = new QCoreApplication(argc, argv);
     }
 }
@@ -45,8 +45,8 @@ class ReplyFactory final : public QObject
 class DestructionProbe final : public QObject
 {
   public:
-    explicit DestructionProbe(bool* destroyed)
-      : destroyed(destroyed)
+    explicit DestructionProbe(bool* initialDestroyed)
+      : destroyed(initialDestroyed)
     {
     }
 
@@ -486,8 +486,9 @@ TEST_CASE("PendingReply lets producers clean up rejected pointer results",
     bool destroyed = false;
     auto* value = new DestructionProbe(&destroyed);
 
-    if (!source.succeed(value))
+    if (!source.succeed(value)) {
         delete value;
+    }
 
     CHECK(destroyed);
     delete source.reply();

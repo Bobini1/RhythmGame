@@ -26,12 +26,12 @@ struct BmsNotesData
         Position beatPosition; // without scrolls
         Position position;     // with scroll applied
 
-        Time(std::chrono::nanoseconds timestamp,
-             Position beatPosition,
-             Position position)
-          : timestamp(timestamp)
-          , beatPosition(beatPosition)
-          , position(position)
+        Time(std::chrono::nanoseconds initialTimestamp,
+             Position initialBeatPosition,
+             Position initialPosition)
+          : timestamp(initialTimestamp)
+          , beatPosition(initialBeatPosition)
+          , position(initialPosition)
         {
         }
 
@@ -65,10 +65,10 @@ struct BmsNotesData
 
     struct Note
     {
-        Time time;
-        ParsedSnap snap;
-        NoteType noteType;
-        uint16_t sound;
+        Time time{};
+        ParsedSnap snap{};
+        NoteType noteType{};
+        uint16_t sound{};
     };
 
     enum class LnType
@@ -96,8 +96,9 @@ struct BmsNotesData
                                   std::chrono::nanoseconds timestamp) -> double;
 
     static constexpr auto defaultBeatsPerMeasure = 4;
-    static constexpr auto columnMapping =
-      std::array{ 0, 1, 2, 3, 4, 7, 8, 5 }; // ignore "foot pedal"
+    static constexpr auto columnMapping = std::array<std::size_t, 8>{
+        0, 1, 2, 3, 4, 7, 8, 5
+    }; // ignore "foot pedal"
     static constexpr auto columnNumber = columnMapping.size() * 2;
     std::array<std::vector<Note>, columnNumber> notes;
     std::vector<std::pair<Time, uint64_t>> bgmNotes;
@@ -155,7 +156,7 @@ struct BmsNotesData
       const std::array<std::optional<size_t>,
                        ParsedBmsChart::Measure::columnNumber>&
         lastInsertedRdmNoteP2,
-      std::span<std::vector<Note>> notes);
+      std::span<std::vector<Note>> newNotes);
     void adjustMgqLnEnds(
       double lastBpm,
       double lastScroll,

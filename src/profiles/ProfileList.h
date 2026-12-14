@@ -23,10 +23,10 @@ class BattleProfiles : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(profiles::Profile* player1Profile READ getPlayer1Profile
-                 WRITE setPlayer1Profile NOTIFY player1ProfileChanged FINAL)
-    Q_PROPERTY(profiles::Profile* player2Profile READ getPlayer2Profile
-                 WRITE setPlayer2Profile NOTIFY player2ProfileChanged FINAL)
+    Q_PROPERTY(profiles::Profile* player1Profile READ getPlayer1Profile WRITE
+                 setPlayer1Profile NOTIFY player1ProfileChanged FINAL)
+    Q_PROPERTY(profiles::Profile* player2Profile READ getPlayer2Profile WRITE
+                 setPlayer2Profile NOTIFY player2ProfileChanged FINAL)
 
     profiles::Profile* player1Profile{};
     profiles::Profile* player2Profile{};
@@ -66,13 +66,13 @@ class ProfileList final : public QObject
      * @brief The profiles used in battle mode.
      * @see battleActive
      */
-    Q_PROPERTY(profiles::BattleProfiles* battleProfiles READ
-                 getBattleProfiles CONSTANT FINAL)
+    Q_PROPERTY(profiles::BattleProfiles* battleProfiles READ getBattleProfiles
+                 CONSTANT FINAL)
     /**
      * @brief The list of all available profiles.
      */
-    Q_PROPERTY(QList<profiles::Profile*> profiles READ getProfiles
-                 NOTIFY profilesChanged FINAL)
+    Q_PROPERTY(QList<profiles::Profile*> profiles READ getProfiles NOTIFY
+                 profilesChanged FINAL)
     /**
      * @brief Launch SP charts in battle mode with two profiles.
      * @details Both battleProfiles.player1Profile and
@@ -100,14 +100,15 @@ class ProfileList final : public QObject
     void saveActiveProfiles();
 
   public:
-    explicit ProfileList(std::filesystem::path mainDbPath,
-                         db::SqliteCppDb* songDb,
-                         const QMap<QString, themes::ThemeFamily>& themeFamilies,
-                         std::filesystem::path profilesFolder,
-                         QList<QString> assetsPaths,
-                         QNetworkAccessManager* networkAccessManager,
-                         library::SongAssetStore* songAssetStore,
-                         QObject* parent = nullptr);
+    explicit ProfileList(
+      std::filesystem::path initialMainDbPath,
+      db::SqliteCppDb* initialSongDb,
+      const QMap<QString, themes::ThemeFamily>& initialThemeFamilies,
+      std::filesystem::path initialProfilesFolder,
+      QList<QString> initialAssetsPaths,
+      QNetworkAccessManager* initialNetworkAccessManager,
+      library::SongAssetStore* initialSongAssetStore,
+      QObject* parent = nullptr);
     auto getProfiles() -> const QList<profiles::Profile*>&;
 
     Q_INVOKABLE profiles::Profile* at(int index) const;

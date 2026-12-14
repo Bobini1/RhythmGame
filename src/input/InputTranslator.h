@@ -7,6 +7,7 @@
 #include "BmsKeys.h"
 #include "GamepadManager.h"
 #include "MidiManager.h"
+#include "support/NullVariant.h"
 
 #include <QKeyEvent>
 #include <QObject>
@@ -57,9 +58,9 @@ class Key
     };
     Q_ENUM(Direction)
 
-    QVariant gamepad = QVariant::fromValue(nullptr);
-    Device device;
-    quint32 code;
+    QVariant gamepad = support::nullVariant();
+    Device device{};
+    quint32 code{};
     Direction direction{};
 
     auto getMidi() const -> QVariant;
@@ -86,7 +87,7 @@ struct std::hash<input::Key>
                       : std::nullopt;
         return std::hash<std::optional<input::Gamepad>>{}(gp) ^
                std::hash<std::optional<input::MidiDevice>>{}(midi) ^
-               std::hash<int>{}(s.code) ^
+               std::hash<int>{}(static_cast<int>(s.code)) ^
                std::hash<int>{}(static_cast<int>(s.device)) ^
                std::hash<int>{}(static_cast<int>(s.direction));
     }
@@ -100,7 +101,7 @@ class Mapping
 
   public:
     Key key;
-    BmsKey button;
+    BmsKey button{};
 
     auto operator<=>(const Mapping&) const = default;
 
@@ -304,12 +305,12 @@ class InputTranslator final : public QObject
     void bindKeyToButton(const Key& key, BmsKey button, int64_t time);
     void saveKeyConfig() const;
     void saveAnalogAxisConfig() const;
-    void handleAxisChange(Gamepad gamepad,
+    void handleAxisChange(const Gamepad& gamepad,
                           Uint8 axis,
                           int64_t time,
                           bool analog,
                           int analogTickCount = 1);
-    void emitAnalogScratchTicks(Gamepad gamepad,
+    void emitAnalogScratchTicks(const Gamepad& gamepad,
                                 Uint8 axis,
                                 Key::Direction direction,
                                 int tickCount);
@@ -319,7 +320,10 @@ class InputTranslator final : public QObject
     void emitTick(BmsKey button);
 
   public:
-    void handleAxis(Gamepad gamepad, Uint8 axis, double value, int64_t time);
+    void handleAxis(const Gamepad& gamepad,
+                    Uint8 axis,
+                    double value,
+                    int64_t time);
     void handlePress(Gamepad gamepad, Uint8 button, int64_t time);
     void handleRelease(Gamepad gamepad, Uint8 button, int64_t time);
     void handleMidiNote(MidiDevice device,
@@ -336,18 +340,18 @@ class InputTranslator final : public QObject
                              int channel,
                              int value,
                              int64_t time);
-    void handleMidiDeviceRemoved(MidiDevice device, int64_t time);
+    void handleMidiDeviceRemoved(const MidiDevice& device, int64_t time);
     // Handles a single physical keyboard key event identified by its native
     // scan code.  Called by the platform-specific input path (LL hook on
     // Windows, CustomNotifyApp::notify on other platforms).
     void handleKeyEvent(quint32 nativeScanCode, bool isPress, int64_t time);
 
     void loadKeyConfig();
-    void connectAnalogAxisConfig(const AnalogAxisConfig& config);
+    void connectAnalogAxisConfig(const AnalogAxisConfig& configArg);
     void loadAnalogAxisConfig();
     void loadDebounce();
     void saveDebounce();
-    explicit InputTranslator(db::SqliteCppDb* db, QObject* parent = nullptr);
+    explicit InputTranslator(db::SqliteCppDb* dbArg, QObject* parent = nullptr);
     void setConfiguredButton(const QVariant& button);
     auto getConfiguredButton() const -> QVariant;
     auto isConfiguring() const -> bool;
@@ -357,9 +361,9 @@ class InputTranslator final : public QObject
     void setGameplayKeymode(int mode);
     void setEditingKeymode(int mode);
     void setPopnMenus(bool enabled);
-    void setKeyConfig(const QList<Mapping>& config);
+    void setKeyConfig(const QList<Mapping>& newConfig);
     auto getKeyConfig() -> QList<Mapping>;
-    void setKeyConfig(const QHash<Key, BmsKey>& config);
+    void setKeyConfig(const QHash<Key, BmsKey>& configArg);
     auto getKeyConfigHash() -> QHash<Key, BmsKey>;
     Q_INVOKABLE void resetButton(BmsKey key);
     auto col11() const -> bool;
@@ -386,8 +390,8 @@ class InputTranslator final : public QObject
     auto select2() const -> bool;
     auto getAnalogAxisConfig1() -> AnalogAxisConfig*;
     auto getAnalogAxisConfig2() -> AnalogAxisConfig*;
-    void eventFilter(std::chrono::milliseconds timePoint, QEvent* event);
-    Q_INVOKABLE static QString scancodeToString(int virtualKey);
+    void handleInputEvent(std::chrono::milliseconds timePoint, QEvent* event);
+    Q_INVOKABLE static QString scancodeToString(int scanCode);
     static auto computeAnalogScratchTicks(double oldValue, double newValue)
       -> int;
     auto getDebounceMs() const -> double;

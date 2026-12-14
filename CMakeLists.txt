@@ -67,7 +67,7 @@ find_package(spdlog REQUIRED)
 
 # <------------ boost --------------->
 
-find_package(Boost REQUIRED COMPONENTS headers)
+find_package(Boost CONFIG REQUIRED COMPONENTS headers)
 
 # <------------ miniaudio (audio playback) --------------->
 
@@ -79,6 +79,8 @@ message(STATUS "miniaudio include dirs: ${MINIAUDIO_INCLUDE_DIRS}")
 
 find_package(Qt6 6.10 COMPONENTS ShaderTools Quick Concurrent Multimedia Svg LinguistTools QuickControls2 Network WebSockets REQUIRED)
 qt_standard_project_setup(I18N_TRANSLATED_LANGUAGES pl jp zh_CN)
+# Keep generated moc includes relative to target include directories.
+set(CMAKE_AUTOMOC_PATH_PREFIX ON)
 
 # <------------ QtKeychain (storing login data) --------------->
 find_package(Qt6Keychain CONFIG REQUIRED)
@@ -327,6 +329,7 @@ qt_add_library(RhythmGame_lib OBJECT
         src/support/Exception.h
         src/support/Exception.cpp
         src/support/FolderName.h
+        src/support/NullVariant.h
         src/support/PathToQString.h
         src/support/PathToQString.cpp
         src/support/PathToUtfString.h
@@ -463,8 +466,6 @@ add_subdirectory(src/plugins/dds)
 
 # ---- Declare QML modules and executable ----
 add_subdirectory(RhythmGameQml)
-qt_import_qml_plugins(RhythmGame_qmlplugin)
-qt_import_qml_plugins(RhythmGame_lr2_qmlplugin)
 
 if (NOT APPLE)
     if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "GNU" OR "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")

@@ -17,8 +17,9 @@ TgaHandler::canRead() const
 bool
 TgaHandler::canRead(QIODevice* device)
 {
-    if (!device)
+    if (device == nullptr) {
         return false;
+    }
     QByteArray header = device->peek(18);
     if (header.size() < 18) {
         return false;
@@ -53,24 +54,27 @@ TgaHandler::canRead(QIODevice* device)
 bool
 TgaHandler::read(QImage* image)
 {
-    if (!image || !device()) {
+    if ((image == nullptr) || (device() == nullptr)) {
         return false;
     }
 
     QByteArray data = device()->readAll();
 
-    SDL_RWops* rw = SDL_RWFromConstMem(data.constData(), data.size());
-    if (!rw)
+    SDL_RWops* rw =
+      SDL_RWFromConstMem(data.constData(), static_cast<int>(data.size()));
+    if (rw == nullptr) {
         return false;
+    }
 
     SDL_Surface* surface = IMG_LoadTGA_RW(rw);
     SDL_RWclose(rw);
 
-    if (!surface)
+    if (surface == nullptr) {
         return false;
+    }
 
-    QImage::Format format;
-    Uint32 sdlFormat;
+    QImage::Format format{};
+    Uint32 sdlFormat{};
     if (surface->format->BitsPerPixel == 32) {
         format = QImage::Format_RGBA8888;
         sdlFormat = SDL_PIXELFORMAT_RGBA32;
@@ -84,8 +88,9 @@ TgaHandler::read(QImage* image)
 
     SDL_Surface* converted = SDL_ConvertSurfaceFormat(surface, sdlFormat, 0);
     SDL_FreeSurface(surface);
-    if (!converted)
+    if (converted == nullptr) {
         return false;
+    }
 
     QImage result(converted->w, converted->h, format);
     if (result.isNull()) {
@@ -98,17 +103,19 @@ TgaHandler::read(QImage* image)
     for (int y = 0; y < converted->h; ++y) {
         const auto bytesToCopy = static_cast<std::size_t>(std::min<qsizetype>(
           result.bytesPerLine(), static_cast<qsizetype>(converted->pitch)));
-        std::memcpy(
-          result.scanLine(y), sourcePixels + y * converted->pitch, bytesToCopy);
+        std::memcpy(result.scanLine(y),
+                    sourcePixels +
+                      static_cast<std::ptrdiff_t>(y) * converted->pitch,
+                    bytesToCopy);
     }
 
     SDL_FreeSurface(converted);
 
-    if (m_clipRect.isValid()) {
-        result = result.copy(m_clipRect);
+    if (clipRect.isValid()) {
+        result = result.copy(clipRect);
     }
-    if (m_scaledClipRect.isValid()) {
-        result = result.copy(m_scaledClipRect);
+    if (scaledClipRect.isValid()) {
+        result = result.copy(scaledClipRect);
     }
     *image = result;
     return !image->isNull();
@@ -118,10 +125,10 @@ QVariant
 TgaHandler::option(const ImageOption option) const
 {
     if (option == ClipRect) {
-        return m_clipRect;
+        return clipRect;
     }
     if (option == ScaledClipRect) {
-        return m_scaledClipRect;
+        return scaledClipRect;
     }
     return {};
 }
@@ -130,9 +137,9 @@ void
 TgaHandler::setOption(const ImageOption option, const QVariant& value)
 {
     if (option == ClipRect) {
-        m_clipRect = value.toRect();
+        clipRect = value.toRect();
     } else if (option == ScaledClipRect) {
-        m_scaledClipRect = value.toRect();
+        scaledClipRect = value.toRect();
     }
 }
 

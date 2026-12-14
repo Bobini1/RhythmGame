@@ -9,7 +9,8 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2ChartDataSnapshot : public QObject {
+class Lr2ChartDataSnapshot : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QVariant chart READ chart WRITE setChart NOTIFY chartChanged)
@@ -22,10 +23,11 @@ class Lr2ChartDataSnapshot : public QObject {
     Q_PROPERTY(int bssCount READ bssCount NOTIFY dataChanged)
     Q_PROPERTY(int mineCount READ mineCount NOTIFY dataChanged)
     Q_PROPERTY(QVariantList histogramData READ histogramData NOTIFY dataChanged)
-    Q_PROPERTY(QVariantList normalDensityData READ normalDensityData NOTIFY dataChanged)
+    Q_PROPERTY(
+      QVariantList normalDensityData READ normalDensityData NOTIFY dataChanged)
     Q_PROPERTY(int normalDensityMax READ normalDensityMax NOTIFY dataChanged)
 
-public:
+  public:
     explicit Lr2ChartDataSnapshot(QObject* parent = nullptr);
 
     QVariant chart() const;
@@ -44,24 +46,24 @@ public:
     QVariantList normalDensityData() const;
     int normalDensityMax() const;
 
-signals:
+  signals:
     void chartChanged();
     void dataChanged();
 
-private:
+  private:
     void refresh();
 
-    QPointer<QObject> m_chart;
-    bool m_hasHistogram = false;
-    QString m_md5;
-    qint64 m_length = 0;
-    int m_normalNoteCount = 0;
-    int m_scratchCount = 0;
-    int m_lnCount = 0;
-    int m_bssCount = 0;
-    int m_mineCount = 0;
-    QVariantList m_histogramData;
-    QVariantList m_normalDensityData;
-    int m_normalDensityMax = 20;
+    QPointer<QObject> chartValue;
+    bool hasHistogramValue = false;
+    QString md5Value;
+    qint64 lengthValue = 0;
+    int normalNoteCountValue = 0;
+    int scratchCountValue = 0;
+    int lnCountValue = 0;
+    int bssCountValue = 0;
+    int mineCountValue = 0;
+    QVariantList histogramDataValue;
+    QVariantList normalDensityDataValue;
+    int normalDensityMaxValue = 20;
 };
 } // namespace qml::lr2

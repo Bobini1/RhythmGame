@@ -5,30 +5,30 @@
 namespace qml::lr2 {
 Lr2BarInterpolatedState::Lr2BarInterpolatedState(QObject* parent)
     : QObject(parent),
-      m_state(hiddenState()) {}
+      stateValue(hiddenState()) {}
 
 Lr2BarBaseStateResolver* Lr2BarInterpolatedState::baseStateResolver() const {
-    return m_baseStateResolver;
+    return baseStateResolverValue;
 }
 
 void Lr2BarInterpolatedState::setBaseStateResolver(Lr2BarBaseStateResolver* resolver) {
-    if (m_baseStateResolver == resolver) {
+    if (baseStateResolverValue == resolver) {
         return;
     }
 
-    if (m_baseStateResolverConnection) {
-        disconnect(m_baseStateResolverConnection);
+    if (baseStateResolverConnection != nullptr) {
+        disconnect(baseStateResolverConnection);
     }
 
-    m_baseStateResolver = resolver;
-    if (m_baseStateResolver) {
-        m_baseStateResolverConnection = connect(
-            m_baseStateResolver,
+    baseStateResolverValue = resolver;
+    if (baseStateResolverValue) {
+        baseStateResolverConnection = connect(
+            baseStateResolverValue,
             &Lr2BarBaseStateResolver::baseStatesChanged,
             this,
             &Lr2BarInterpolatedState::updateState);
     } else {
-        m_baseStateResolverConnection = {};
+        baseStateResolverConnection = {};
     }
 
     emit baseStateResolverChanged();
@@ -36,27 +36,27 @@ void Lr2BarInterpolatedState::setBaseStateResolver(Lr2BarBaseStateResolver* reso
 }
 
 Lr2BarPositionMap* Lr2BarInterpolatedState::positionMap() const {
-    return m_positionMap;
+    return positionMapValue;
 }
 
 void Lr2BarInterpolatedState::setPositionMap(Lr2BarPositionMap* map) {
-    if (m_positionMap == map) {
+    if (positionMapValue == map) {
         return;
     }
 
-    if (m_coordinatesConnection) {
-        disconnect(m_coordinatesConnection);
+    if (coordinatesConnection != nullptr) {
+        disconnect(coordinatesConnection);
     }
 
-    m_positionMap = map;
-    if (m_positionMap) {
-        m_coordinatesConnection = connect(
-            m_positionMap,
+    positionMapValue = map;
+    if (positionMapValue) {
+        coordinatesConnection = connect(
+            positionMapValue,
             &Lr2BarPositionMap::coordinatesChanged,
             this,
             &Lr2BarInterpolatedState::updateState);
     } else {
-        m_coordinatesConnection = {};
+        coordinatesConnection = {};
     }
 
     emit positionMapChanged();
@@ -64,101 +64,101 @@ void Lr2BarInterpolatedState::setPositionMap(Lr2BarPositionMap* map) {
 }
 
 int Lr2BarInterpolatedState::row() const {
-    return m_row;
+    return rowValue;
 }
 
 void Lr2BarInterpolatedState::setRow(int row) {
-    if (m_row == row) {
+    if (rowValue == row) {
         return;
     }
-    m_row = row;
+    rowValue = row;
     emit rowChanged();
     updateState();
 }
 
 bool Lr2BarInterpolatedState::isEnabled() const {
-    return m_enabled;
+    return enabledValue;
 }
 
 void Lr2BarInterpolatedState::setEnabled(bool enabled) {
-    if (m_enabled == enabled) {
+    if (enabledValue == enabled) {
         return;
     }
-    m_enabled = enabled;
+    enabledValue = enabled;
     emit enabledChanged();
     updateState();
 }
 
 bool Lr2BarInterpolatedState::isValid() const {
-    return m_state.valid;
+    return stateValue.valid;
 }
 
 qreal Lr2BarInterpolatedState::x() const {
-    return m_state.x;
+    return stateValue.x;
 }
 
 qreal Lr2BarInterpolatedState::y() const {
-    return m_state.y;
+    return stateValue.y;
 }
 
 qreal Lr2BarInterpolatedState::w() const {
-    return m_state.w;
+    return stateValue.w;
 }
 
 qreal Lr2BarInterpolatedState::h() const {
-    return m_state.h;
+    return stateValue.h;
 }
 
 qreal Lr2BarInterpolatedState::a() const {
-    return m_state.a;
+    return stateValue.a;
 }
 
 qreal Lr2BarInterpolatedState::r() const {
-    return m_state.r;
+    return stateValue.r;
 }
 
 qreal Lr2BarInterpolatedState::g() const {
-    return m_state.g;
+    return stateValue.g;
 }
 
 qreal Lr2BarInterpolatedState::b() const {
-    return m_state.b;
+    return stateValue.b;
 }
 
 qreal Lr2BarInterpolatedState::angle() const {
-    return m_state.angle;
+    return stateValue.angle;
 }
 
 qreal Lr2BarInterpolatedState::center() const {
-    return m_state.center;
+    return stateValue.center;
 }
 
 qreal Lr2BarInterpolatedState::sortId() const {
-    return m_state.sortId;
+    return stateValue.sortId;
 }
 
 qreal Lr2BarInterpolatedState::blend() const {
-    return m_state.blend;
+    return stateValue.blend;
 }
 
 qreal Lr2BarInterpolatedState::filter() const {
-    return m_state.filter;
+    return stateValue.filter;
 }
 
 qreal Lr2BarInterpolatedState::op1() const {
-    return m_state.op1;
+    return stateValue.op1;
 }
 
 qreal Lr2BarInterpolatedState::op2() const {
-    return m_state.op2;
+    return stateValue.op2;
 }
 
 qreal Lr2BarInterpolatedState::op3() const {
-    return m_state.op3;
+    return stateValue.op3;
 }
 
 qreal Lr2BarInterpolatedState::op4() const {
-    return m_state.op4;
+    return stateValue.op4;
 }
 
 bool Lr2BarInterpolatedState::sameReal(qreal lhs, qreal rhs) {
@@ -204,16 +204,16 @@ Lr2BarInterpolatedState::State Lr2BarInterpolatedState::interpolate(
 
 void Lr2BarInterpolatedState::updateState() {
     State next = hiddenState();
-    const int stateCount = m_baseStateResolver ? m_baseStateResolver->stateCount() : 0;
-    if (m_enabled && m_row >= 0 && m_row < stateCount) {
-        const State from = visibleState(m_baseStateResolver->stateValueAt(m_row));
+    const int stateCount = baseStateResolverValue ? baseStateResolverValue->stateCount() : 0;
+    if (enabledValue && rowValue >= 0 && rowValue < stateCount) {
+        const State from = visibleState(baseStateResolverValue->stateValueAt(rowValue));
         next = from;
 
-        const qreal progress = m_positionMap ? m_positionMap->scrollOffset() : 0.0;
-        const State previous = progress > 0.001 && m_row > 0
-            ? visibleState(m_baseStateResolver->stateValueAt(m_row - 1))
+        const qreal progress = positionMapValue ? positionMapValue->scrollOffset() : 0.0;
+        const State previous = progress > 0.001 && rowValue > 0
+            ? visibleState(baseStateResolverValue->stateValueAt(rowValue - 1))
             : hiddenState();
-        if (progress > 0.001 && m_row > 0 && previous.valid) {
+        if (progress > 0.001 && rowValue > 0 && previous.valid) {
             next = interpolate(from, previous, progress);
         }
     }
@@ -224,26 +224,26 @@ void Lr2BarInterpolatedState::updateState() {
 }
 
 bool Lr2BarInterpolatedState::assignState(const State& state) {
-    const bool changed = m_state.valid != state.valid
-        || !sameReal(m_state.x, state.x)
-        || !sameReal(m_state.y, state.y)
-        || !sameReal(m_state.w, state.w)
-        || !sameReal(m_state.h, state.h)
-        || !sameReal(m_state.a, state.a)
-        || !sameReal(m_state.r, state.r)
-        || !sameReal(m_state.g, state.g)
-        || !sameReal(m_state.b, state.b)
-        || !sameReal(m_state.angle, state.angle)
-        || !sameReal(m_state.center, state.center)
-        || !sameReal(m_state.sortId, state.sortId)
-        || !sameReal(m_state.blend, state.blend)
-        || !sameReal(m_state.filter, state.filter)
-        || !sameReal(m_state.op1, state.op1)
-        || !sameReal(m_state.op2, state.op2)
-        || !sameReal(m_state.op3, state.op3)
-        || !sameReal(m_state.op4, state.op4);
+    const bool changed = stateValue.valid != state.valid
+        || !sameReal(stateValue.x, state.x)
+        || !sameReal(stateValue.y, state.y)
+        || !sameReal(stateValue.w, state.w)
+        || !sameReal(stateValue.h, state.h)
+        || !sameReal(stateValue.a, state.a)
+        || !sameReal(stateValue.r, state.r)
+        || !sameReal(stateValue.g, state.g)
+        || !sameReal(stateValue.b, state.b)
+        || !sameReal(stateValue.angle, state.angle)
+        || !sameReal(stateValue.center, state.center)
+        || !sameReal(stateValue.sortId, state.sortId)
+        || !sameReal(stateValue.blend, state.blend)
+        || !sameReal(stateValue.filter, state.filter)
+        || !sameReal(stateValue.op1, state.op1)
+        || !sameReal(stateValue.op2, state.op2)
+        || !sameReal(stateValue.op3, state.op3)
+        || !sameReal(stateValue.op4, state.op4);
     if (changed) {
-        m_state = state;
+        stateValue = state;
     }
     return changed;
 }

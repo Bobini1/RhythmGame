@@ -17,7 +17,7 @@ prepareOptionsApplication()
     static int argc = 1;
     static char appName[] = "RhythmGame_test";
     static char* argv[] = { appName, nullptr };
-    if (!QCoreApplication::instance()) {
+    if (QCoreApplication::instance() == nullptr) {
         [[maybe_unused]] static auto* app = new QCoreApplication(argc, argv);
     }
     static const auto registration = qmlRegisterUncreatableMetaObject(

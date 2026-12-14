@@ -63,19 +63,22 @@ ReplayImportOperation::incrementErrored()
 int
 ReplayImportOperation::rowCount(const QModelIndex& parent) const
 {
-    if (parent.isValid())
+    if (parent.isValid()) {
         return 0;
-    return errorMessages.size();
+    }
+    return static_cast<int>(errorMessages.size());
 }
 
 QVariant
 ReplayImportOperation::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid() || index.row() < 0 ||
-        index.row() >= errorMessages.size())
+        index.row() >= errorMessages.size()) {
         return {};
-    if (role == MessageRole)
+    }
+    if (role == MessageRole) {
         return errorMessages.at(index.row());
+    }
     return {};
 }
 
@@ -88,7 +91,9 @@ ReplayImportOperation::roleNames() const
 void
 ReplayImportOperation::reportError(const QString& message)
 {
-    beginInsertRows(QModelIndex(), errorMessages.size(), errorMessages.size());
+    beginInsertRows(QModelIndex(),
+                    static_cast<int>(errorMessages.size()),
+                    static_cast<int>(errorMessages.size()));
     errorMessages.append(message);
     endInsertRows();
     emit countChanged();

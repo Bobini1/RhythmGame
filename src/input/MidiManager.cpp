@@ -101,12 +101,12 @@ MidiManager::addInput(MidiDevice device, libremidi::input_port port)
         auto input =
           std::make_unique<libremidi::midi_in>(libremidi::input_configuration{
             .on_message =
-              [this, device](libremidi::message&& message) {
+              [this, device](const libremidi::message& message) {
                   processMessage(device, message);
               },
-            .ignore_sysex = true,
-            .ignore_timing = true,
-            .ignore_sensing = true,
+            .ignore_sysex = 1u,
+            .ignore_timing = 1u,
+            .ignore_sensing = 1u,
           });
         const auto error = input->open_port(port, "RhythmGame MIDI Input");
         if (error != stdx::error{}) {

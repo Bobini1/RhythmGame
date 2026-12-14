@@ -132,6 +132,8 @@ readFontImage(const FontData& data, const QString& imagePath) -> QImage
 auto
 invalidIconv() -> iconv_t
 {
+    // iconv_open specifies (iconv_t)-1 as its error sentinel.
+    // NOLINTNEXTLINE(performance-no-int-to-ptr)
     return reinterpret_cast<iconv_t>(static_cast<std::intptr_t>(-1));
 }
 
@@ -206,14 +208,14 @@ class Cp932Decoder
 {
   public:
     Cp932Decoder()
-      : m_iconv(openCp932Iconv())
+      : iconvValue(openCp932Iconv())
     {
     }
 
     ~Cp932Decoder()
     {
-        if (m_iconv != invalidIconv()) {
-            iconv_close(m_iconv);
+        if (iconvValue != invalidIconv()) {
+            iconv_close(iconvValue);
         }
     }
 
@@ -222,15 +224,15 @@ class Cp932Decoder
 
     auto decode(const QByteArray& data) -> std::optional<QString>
     {
-        if (m_iconv != invalidIconv()) {
-            return decodeWithIconv(m_iconv, data);
+        if (iconvValue != invalidIconv()) {
+            return decodeWithIconv(iconvValue, data);
         }
 
         return decodeWithQtCp932(data);
     }
 
   private:
-    iconv_t m_iconv = invalidIconv();
+    iconv_t iconvValue = invalidIconv();
 };
 
 auto
@@ -307,9 +309,9 @@ Lr2FontCache::instance()
 const Lr2FontDict*
 Lr2FontCache::load(const QString& path)
 {
-    std::lock_guard<std::mutex> lock(m_mutex);
+    std::lock_guard<std::mutex> lock(mutexValue);
 
-    if (const auto it = m_cache.find(path); it != m_cache.end()) {
+    if (const auto it = cache.find(path); it != cache.end()) {
         return it.value().get();
     }
 
@@ -366,7 +368,7 @@ Lr2FontCache::load(const QString& path)
     }
 
     auto iterator =
-      m_cache.insert(path, std::make_shared<Lr2FontDict>(std::move(dict)));
+      cache.insert(path, std::make_shared<Lr2FontDict>(std::move(dict)));
     return iterator.value().get();
 }
 

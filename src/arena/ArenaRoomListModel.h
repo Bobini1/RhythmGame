@@ -43,7 +43,7 @@ class ArenaRoomListModel : public QAbstractListModel
     void countChanged();
 
   private:
-    QVector<RoomSummary> m_rooms{};
+    QVector<RoomSummary> currentRooms{};
 };
 
 } // namespace arena

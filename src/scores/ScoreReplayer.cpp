@@ -35,7 +35,7 @@ ScoreReplayer::setHitEvents(const QList<gameplay::HitEvent>& newHitEvents)
         return;
     }
     hitEvents = newHitEvents;
-    m_savedPointsByNote.clear();
+    savedPointsByNote.clear();
 
     // Index the saved replay by note.  We only care about noteRemoved=true
     // events: those fire exactly once per note (on hit or on timeout) and give
@@ -56,13 +56,13 @@ ScoreReplayer::setHitEvents(const QList<gameplay::HitEvent>& newHitEvents)
             }
             pts = p->getValue();
         }
-        m_savedPointsByNote[key] += pts;
+        savedPointsByNote[key] += pts;
     }
 
     // Resetting accumulated points when the target changes makes sense:
     // the new target is a different reference curve.
-    const double prev = m_accumulatedPoints;
-    m_accumulatedPoints = 0.0;
+    const double prev = accumulatedPoints;
+    accumulatedPoints = 0.0;
     if (prev != 0.0) {
         emit pointsChanged();
     }
@@ -78,7 +78,7 @@ ScoreReplayer::resetHitEvents()
 auto
 ScoreReplayer::getPoints() const -> double
 {
-    return m_accumulatedPoints;
+    return accumulatedPoints;
 }
 
 void
@@ -91,9 +91,9 @@ ScoreReplayer::notifyHit(const gameplay::HitEvent& currentHit)
     }
 
     const auto key = noteKey(currentHit.getColumn(), currentHit.getNoteIndex());
-    const auto it = m_savedPointsByNote.constFind(key);
-    if (it != m_savedPointsByNote.constEnd()) {
-        m_accumulatedPoints += it.value();
+    const auto it = savedPointsByNote.constFind(key);
+    if (it != savedPointsByNote.constEnd()) {
+        accumulatedPoints += it.value();
         emit pointsChanged();
     }
     // Note absent from saved replay → saved player never reached it; add 0.
@@ -102,10 +102,10 @@ ScoreReplayer::notifyHit(const gameplay::HitEvent& currentHit)
 void
 ScoreReplayer::resetPoints()
 {
-    if (m_accumulatedPoints == 0.0) {
+    if (accumulatedPoints == 0.0) {
         return;
     }
-    m_accumulatedPoints = 0.0;
+    accumulatedPoints = 0.0;
     emit pointsChanged();
 }
 

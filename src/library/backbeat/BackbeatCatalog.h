@@ -17,17 +17,17 @@ class BackbeatCatalog : public QObject
   public:
     struct Update
     {
-        QList<library::Table> collections;
-        QString error;
-        std::optional<qint64> revision;
+        QList<library::Table> collections{};
+        QString error{};
+        std::optional<qint64> revision{};
         int added = 0;
         int removed = 0;
     };
 
-    BackbeatCatalog(std::shared_ptr<BackbeatSource> source,
-                    const std::filesystem::path& databasePath,
-                    db::SqliteCppDb* modelDatabase,
-                    db::SqliteCppDb* writeDatabase,
+    BackbeatCatalog(std::shared_ptr<BackbeatSource> sourceArg,
+                    const std::filesystem::path& initialDatabasePath,
+                    db::SqliteCppDb* initialModelDatabase,
+                    db::SqliteCppDb* initialWriteDatabase,
                     QObject* parent = nullptr);
     ~BackbeatCatalog() override;
     void refresh(bool force = false);

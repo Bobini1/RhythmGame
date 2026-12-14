@@ -80,6 +80,9 @@ decodeHexHash(QStringView hex) -> std::optional<std::array<char, 32>>
 auto
 containsRecord(const QByteArray& packed, const char* target) -> bool
 {
+    if (packed.isNull()) {
+        return false;
+    }
     qsizetype first = 0;
     auto last = recordCount(packed);
     while (first < last) {
@@ -195,27 +198,27 @@ ArenaAvailabilityIndex::ArenaAvailabilityIndex(QObject* parent)
 auto
 ArenaAvailabilityIndex::state() const -> State
 {
-    return m_state;
+    return stateValue;
 }
 
 auto
 ArenaAvailabilityIndex::revision() const -> qint64
 {
-    return m_revision;
+    return revisionValue;
 }
 
 auto
 ArenaAvailabilityIndex::availability(QStringView sha256Hex) const
   -> Availability
 {
-    if (m_state == State::NotApplicable) {
+    if (stateValue == State::NotApplicable) {
         return Availability::NotApplicable;
     }
-    if (m_state == State::Syncing) {
+    if (stateValue == State::Syncing) {
         return Availability::Syncing;
     }
     const auto hash = decodeHexHash(sha256Hex);
-    return hash && containsRecord(m_packedHashes, hash->data())
+    return hash && containsRecord(packedHashes, hash->data())
              ? Availability::AvailableToAll
              : Availability::UnavailableToSome;
 }
@@ -231,13 +234,13 @@ auto
 ArenaAvailabilityIndex::applyReset(qint64 targetRevision, QByteArray packed)
   -> bool
 {
-    if (targetRevision <= 0 || targetRevision < m_revision ||
+    if (targetRevision <= 0 || targetRevision < revisionValue ||
         !validPackedVector(packed)) {
         return false;
     }
-    m_packedHashes = std::move(packed);
-    m_revision = targetRevision;
-    m_state = State::Ready;
+    packedHashes = std::move(packed);
+    revisionValue = targetRevision;
+    stateValue = State::Ready;
     emit changed();
     return true;
 }
@@ -245,10 +248,10 @@ ArenaAvailabilityIndex::applyReset(qint64 targetRevision, QByteArray packed)
 auto
 ArenaAvailabilityIndex::applyDelta(qint64 baseRevision,
                                    qint64 targetRevision,
-                                   QByteArray added,
-                                   QByteArray removed) -> bool
+                                   const QByteArray& added,
+                                   const QByteArray& removed) -> bool
 {
-    if (m_state != State::Ready || baseRevision != m_revision ||
+    if (stateValue != State::Ready || baseRevision != revisionValue ||
         targetRevision <= baseRevision || !validPackedVector(added) ||
         !validPackedVector(removed) ||
         recordCount(added) + recordCount(removed) > ArenaMaxInventoryHashes ||
@@ -257,7 +260,7 @@ ArenaAvailabilityIndex::applyDelta(qint64 baseRevision,
     }
 
     QByteArray retained;
-    if (!removeRecords(m_packedHashes, removed, retained)) {
+    if (!removeRecords(packedHashes, removed, retained)) {
         return false;
     }
     QByteArray merged;
@@ -265,8 +268,8 @@ ArenaAvailabilityIndex::applyDelta(qint64 baseRevision,
         return false;
     }
 
-    m_packedHashes = std::move(merged);
-    m_revision = targetRevision;
+    packedHashes = std::move(merged);
+    revisionValue = targetRevision;
     emit changed();
     return true;
 }
@@ -274,23 +277,23 @@ ArenaAvailabilityIndex::applyDelta(qint64 baseRevision,
 void
 ArenaAvailabilityIndex::setSyncing()
 {
-    if (m_state == State::Syncing) {
+    if (stateValue == State::Syncing) {
         return;
     }
-    m_state = State::Syncing;
+    stateValue = State::Syncing;
     emit changed();
 }
 
 void
 ArenaAvailabilityIndex::clear()
 {
-    if (m_state == State::NotApplicable && m_revision == 0 &&
-        m_packedHashes.isEmpty()) {
+    if (stateValue == State::NotApplicable && revisionValue == 0 &&
+        packedHashes.isEmpty()) {
         return;
     }
-    m_state = State::NotApplicable;
-    m_revision = 0;
-    m_packedHashes.clear();
+    stateValue = State::NotApplicable;
+    revisionValue = 0;
+    packedHashes.clear();
     emit changed();
 }
 

@@ -45,7 +45,8 @@ class SongAssetStore : public QObject
     explicit SongAssetStore(QObject* parent = nullptr);
     ~SongAssetStore() override;
 #ifdef RHYTHMGAME_USE_BACKBEAT
-    void setBackbeatSource(std::shared_ptr<library::backbeat::BackbeatSource> source);
+    void setBackbeatSource(
+      std::shared_ptr<library::backbeat::BackbeatSource> source);
 #endif
 
     [[nodiscard]] auto read(const std::filesystem::path& virtualPath,
@@ -66,7 +67,7 @@ class SongAssetStore : public QObject
 
     [[nodiscard]] auto isArchived(
       const std::filesystem::path& virtualPath) const -> bool;
-    [[nodiscard]] auto isVirtual(const std::filesystem::path& virtualPath) const
+    [[nodiscard]] auto isVirtual(const std::filesystem::path& path) const
       -> bool;
 
     [[nodiscard]] static auto isArchivePath(const std::filesystem::path& path)

@@ -40,6 +40,7 @@ set_target_properties(
         "${PROJECT_SOURCE_DIR}/share/RhythmGame/themes/Default"
 )
 
+target_include_directories(RhythmGame_exe PRIVATE ${PROJECT_SOURCE_DIR}/RhythmGameQml)
 target_compile_features(RhythmGame_exe PRIVATE cxx_std_20)
 target_link_libraries(
         RhythmGame_exe

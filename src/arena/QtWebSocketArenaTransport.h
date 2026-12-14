@@ -21,8 +21,8 @@ class QtWebSocketArenaTransport final : public ArenaTransport
     void close(Generation generation) override;
 
   private:
-    QPointer<QWebSocket> m_socket;
-    Generation m_generation{ InvalidGeneration };
+    QPointer<QWebSocket> socketValue;
+    Generation generationValue{ InvalidGeneration };
 
     void retireCurrent();
 };

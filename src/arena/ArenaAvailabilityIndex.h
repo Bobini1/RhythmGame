@@ -45,8 +45,8 @@ class ArenaAvailabilityIndex : public QObject
       -> bool;
     [[nodiscard]] auto applyDelta(qint64 baseRevision,
                                   qint64 targetRevision,
-                                  QByteArray added,
-                                  QByteArray removed) -> bool;
+                                  const QByteArray& added,
+                                  const QByteArray& removed) -> bool;
     void setSyncing();
     void clear();
 
@@ -54,9 +54,9 @@ class ArenaAvailabilityIndex : public QObject
     void changed();
 
   private:
-    State m_state{ State::NotApplicable };
-    qint64 m_revision{};
-    QByteArray m_packedHashes{};
+    State stateValue{ State::NotApplicable };
+    qint64 revisionValue{};
+    QByteArray packedHashes{};
 };
 
 } // namespace arena

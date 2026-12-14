@@ -23,9 +23,9 @@ getBmstableLink(const QByteArray& html) -> QString
     // Parse the HTML content using htmlReadMemory
     const htmlDocPtr doc =
       htmlReadMemory(html.data(),
-                     html.size(),
-                     NULL,
-                     NULL,
+                     static_cast<int>(html.size()),
+                     nullptr,
+                     nullptr,
                      HTML_PARSE_RECOVER | HTML_PARSE_NOBLANKS |
                        HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING);
     if (doc == nullptr) {
@@ -137,17 +137,20 @@ queryCharts(db::SqliteCppDb& db,
 
     auto query = db.createStatement(queryStr);
     for (const auto& [index, entry] : std::ranges::views::enumerate(entries)) {
-        query.bind(index * 5 + 1, entry.md5.toUpper().toStdString());
-        query.bind(index * 5 + 2, entry.sha256.toUpper().toStdString());
-        query.bind(index * 5 + 3, entry.path.toStdString());
-        query.bind(index * 5 + 4, entry.exactPath);
-        query.bind(index * 5 + 5, static_cast<int64_t>(index));
+        query.bind(static_cast<int>(index * 5 + 1),
+                   entry.md5.toUpper().toStdString());
+        query.bind(static_cast<int>(index * 5 + 2),
+                   entry.sha256.toUpper().toStdString());
+        query.bind(static_cast<int>(index * 5 + 3), entry.path.toStdString());
+        query.bind(static_cast<int>(index * 5 + 4), entry.exactPath);
+        query.bind(static_cast<int>(index * 5 + 5),
+                   static_cast<int64_t>(index));
     }
     struct ChartDTOWithIndex
     {
-        int64_t index;
+        int64_t index{};
         charts::ChartData::DTO chartData;
-        int choice;
+        int choice{};
     };
     auto queryResult = query.executeAndGetAll<ChartDTOWithIndex>();
     for (const auto& result : queryResult) {
@@ -254,8 +257,9 @@ library::Course::getChartIds() const -> QStringList
     auto ids = md5s;
     ids.resize(std::max(md5s.size(), sha256s.size()));
     for (qsizetype i = 0; i < ids.size(); ++i) {
-        if (ids[i].isEmpty() && !sha256s.value(i).isEmpty())
+        if (ids[i].isEmpty() && !sha256s.value(i).isEmpty()) {
             ids[i] = "sha256/" + sha256s[i];
+        }
     }
     return ids;
 }
@@ -411,7 +415,8 @@ library::Tables::setErrorFlag(const QUrl& url)
     for (const auto& [index, table] : std::ranges::views::enumerate(tables)) {
         if (table.url == url) {
             table.status = Table::Error;
-            emit dataChanged(createIndex(index, 0), createIndex(index, 0));
+            emit dataChanged(createIndex(static_cast<int>(index), 0),
+                             createIndex(static_cast<int>(index), 0));
         }
     }
 }
@@ -440,7 +445,7 @@ save(const QDir& tableLocation,
          std::ranges::views::enumerate(existingJson.array())) {
         if (entry.toObject()["url"].toString() == url.toString()) {
             thisTableObject = entry.toObject();
-            entryIndex = index;
+            entryIndex = static_cast<int>(index);
         }
     }
     for (auto it = contents.begin(); it != contents.end(); ++it) {
@@ -474,10 +479,10 @@ reorderInFile(const QDir& tableLocation, const QUrl& url1, const QUrl& url2)
     for (const auto& [index, entry] :
          std::ranges::views::enumerate(existingArray)) {
         if (entry.toObject()["url"].toString() == url1.toString()) {
-            index1 = index;
+            index1 = static_cast<int>(index);
         }
         if (entry.toObject()["url"].toString() == url2.toString()) {
-            index2 = index;
+            index2 = static_cast<int>(index);
         }
     }
 
@@ -526,8 +531,8 @@ library::Tables::readData(Table& table, const QJsonArray& data) const
     }
     auto extraLevelValues = extraLevels.values();
     std::ranges::sort(extraLevelValues, [](const auto& a, const auto& b) {
-        bool ok1;
-        bool ok2;
+        bool ok1{};
+        bool ok2{};
         auto aNum = a.name.toDouble(&ok1);
         auto bNum = b.name.toDouble(&ok2);
         ok1 = ok1 && std::isfinite(aNum);
@@ -577,15 +582,16 @@ library::Tables::handleHeaderReply(const QUrl& url,
     request(url,
             headerUrl.resolved(QUrl(dataUrl)),
             [this, url, header = json.object()](QNetworkReply* dataReply) {
-                const auto json = QJsonDocument::fromJson(dataReply->readAll());
-                if (!json.isArray()) {
+                const auto localJson =
+                  QJsonDocument::fromJson(dataReply->readAll());
+                if (!localJson.isArray()) {
                     spdlog::error("Failed to parse json");
                     setErrorFlag(url);
                     return;
                 }
                 auto replacement = Table{ .url = url };
                 readHeader(replacement, header);
-                readData(replacement, json.array());
+                readData(replacement, localJson.array());
                 if (replacement.status == Table::Error) {
                     setErrorFlag(url);
                     return;
@@ -595,15 +601,14 @@ library::Tables::handleHeaderReply(const QUrl& url,
                         continue;
                     }
                     tables[i] = std::move(replacement);
-                    fileOperationThreadPool.start(
-                      [tableLocation = tableLocation,
-                       url,
-                       header,
-                       data = json.array()] {
-                          save(tableLocation,
-                               url,
-                               { { "header", header }, { "data", data } });
-                      });
+                    fileOperationThreadPool.start([location = tableLocation,
+                                                   url,
+                                                   header,
+                                                   data = localJson.array()] {
+                        save(location,
+                             url,
+                             { { "header", header }, { "data", data } });
+                    });
                     emit dataChanged(index(i), index(i));
                     emit contentsChanged();
                     break;
@@ -654,21 +659,22 @@ library::Tables::readHeader(Table& table, const QJsonObject& header) const
         table.courses.push_back(courseListObj);
     }
 }
-library::Tables::Tables(QNetworkAccessManager* networkManager,
-                        const QDir& tableLocation,
-                        db::SqliteCppDb* db,
+library::Tables::Tables(QNetworkAccessManager* initialNetworkManager,
+                        const QDir& initialTableLocation,
+                        db::SqliteCppDb* dbArg,
                         QObject* parent)
   : QAbstractListModel(parent)
-  , networkManager(networkManager)
-  , tableLocation(tableLocation)
-  , db(db)
+  , networkManager(initialNetworkManager)
+  , tableLocation(initialTableLocation)
+  , db(dbArg)
 {
     fileOperationThreadPool.setMaxThreadCount(1);
-    if (!tableLocation.mkpath(".")) {
-        spdlog::error("Failed to create folder for tables file: {}",
-                      tableLocation.filePath("tables.json").toStdString());
+    if (!initialTableLocation.mkpath(".")) {
+        spdlog::error(
+          "Failed to create folder for tables file: {}",
+          initialTableLocation.filePath("tables.json").toStdString());
     }
-    const auto filePath = tableLocation.filePath("tables.json");
+    const auto filePath = initialTableLocation.filePath("tables.json");
     QFile file(filePath);
     if (!file.open(QIODevice::ReadWrite)) {
         spdlog::error("Failed to open/create tables file: {}",
@@ -700,7 +706,7 @@ library::Tables::Tables(QNetworkAccessManager* networkManager,
 auto
 library::Tables::rowCount(const QModelIndex& parent) const -> int
 {
-    return parent.isValid() ? 0 : tables.size();
+    return parent.isValid() ? 0 : static_cast<int>(tables.size());
 }
 auto
 library::Tables::data(const QModelIndex& index, const int role) const
@@ -758,8 +764,8 @@ library::Tables::removeAt(int index)
     cancelRequest(tables[index].url);
 
     fileOperationThreadPool.start(
-      [tableLocation = tableLocation, url = tables[index].url] {
-          removeFromFile(tableLocation, url);
+      [location = tableLocation, url = tables[index].url] {
+          removeFromFile(location, url);
       });
 
     beginRemoveRows(QModelIndex(), index, index);
@@ -773,7 +779,7 @@ library::Tables::add(const QUrl& url)
     int indexToRemove = -1;
     for (const auto& [index, table] : std::ranges::views::enumerate(tables)) {
         if (table.url == url) {
-            indexToRemove = index;
+            indexToRemove = static_cast<int>(index);
         }
     }
     if (indexToRemove != -1) {
@@ -782,8 +788,10 @@ library::Tables::add(const QUrl& url)
     spdlog::info("Adding table: {}", url.toString().toStdString());
     // add to file
     fileOperationThreadPool.start(
-      [tableLocation = tableLocation, url] { save(tableLocation, url); });
-    beginInsertRows(QModelIndex(), tables.size(), tables.size());
+      [location = tableLocation, url] { save(location, url); });
+    beginInsertRows(QModelIndex(),
+                    static_cast<int>(tables.size()),
+                    static_cast<int>(tables.size()));
     tables.push_back(Table{ .url = url });
     endInsertRows();
     request(url, url, [this, url](QNetworkReply* reply) {
@@ -827,7 +835,7 @@ auto
 library::Tables::resolveTable(const Table& table) const -> QVariant
 {
     const auto* current = findTable(table);
-    return current ? QVariant::fromValue(*current) : QVariant{};
+    return (current != nullptr) ? QVariant::fromValue(*current) : QVariant{};
 }
 
 auto
@@ -847,7 +855,7 @@ library::Tables::resolveLevel(const Table& table, const Level& level) const
 auto
 library::Tables::reloadTable(const Table& table) -> bool
 {
-    if (!findTable(table)) {
+    if (findTable(table) == nullptr) {
         return false;
     }
     if (table.managedExternally) {
@@ -878,7 +886,8 @@ library::Tables::reorder(int from, int to)
     if (to < 0) {
         return;
     }
-    if (from == to || !beginMoveRows({}, from, from, {}, to + (from < to))) {
+    if (from == to ||
+        !beginMoveRows({}, from, from, {}, to + static_cast<int>(from < to))) {
         return;
     }
     const auto fromUrl = tables[from].url;
@@ -886,10 +895,9 @@ library::Tables::reorder(int from, int to)
     tables.move(from, to);
     endMoveRows();
     emit contentsChanged();
-    fileOperationThreadPool.start(
-      [fromUrl, toUrl, tableLocation = tableLocation] {
-          reorderInFile(tableLocation, fromUrl, toUrl);
-      });
+    fileOperationThreadPool.start([fromUrl, toUrl, location = tableLocation] {
+        reorderInFile(location, fromUrl, toUrl);
+    });
 }
 auto
 library::Tables::getList() -> QVariantList

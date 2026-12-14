@@ -293,10 +293,10 @@ directorySnapshot(qint64 revision,
 }
 
 auto
-compact(QJsonObject object) -> QString
+compact(const QJsonObject& object) -> QString
 {
     return QString::fromUtf8(
-      QJsonDocument(std::move(object)).toJson(QJsonDocument::Compact));
+      QJsonDocument(object).toJson(QJsonDocument::Compact));
 }
 
 auto
@@ -351,12 +351,12 @@ member(QString memberId,
 
 auto
 withRoundMemberFields(QJsonObject result,
-                      QString inventoryState = QStringLiteral("missing"),
+                      const QString& inventoryState = QStringLiteral("missing"),
                       qint64 inventoryRevision = 0,
                       qint64 availabilityAppliedRevision = 0) -> QJsonObject
 {
     result.insert(QStringLiteral("ready"), false);
-    result.insert(QStringLiteral("inventoryState"), std::move(inventoryState));
+    result.insert(QStringLiteral("inventoryState"), inventoryState);
     result.insert(QStringLiteral("inventoryRevision"), inventoryRevision);
     result.insert(QStringLiteral("availabilityAppliedRevision"),
                   availabilityAppliedRevision);
@@ -367,13 +367,13 @@ withRoundMemberFields(QJsonObject result,
 auto
 phase2Member(QString memberId,
              QString displayName,
-             QString inventoryState = QStringLiteral("missing"),
+             const QString& inventoryState = QStringLiteral("missing"),
              qint64 inventoryRevision = 0,
              qint64 availabilityAppliedRevision = 0) -> QJsonObject
 {
     return withRoundMemberFields(
       member(std::move(memberId), std::move(displayName)),
-      std::move(inventoryState),
+      inventoryState,
       inventoryRevision,
       availabilityAppliedRevision);
 }
@@ -1330,6 +1330,8 @@ TEST_CASE("ArenaSession selects only a locally common immutable snapshot",
         .randomizationVersion = 1,
     };
     fixture.session.selectChart(
+      // Opaque non-null sentinel, never dereferenced.
+      // NOLINTNEXTLINE(performance-no-int-to-ptr)
       reinterpret_cast<charts::ChartData*>(quintptr{ 1 }));
     const auto selection =
       messageObject(fixture.transport.textCalls.back().message);

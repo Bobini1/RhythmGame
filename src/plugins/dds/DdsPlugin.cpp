@@ -11,7 +11,7 @@ DdsPlugin::capabilities(QIODevice* device, const QByteArray& format) const
     if (!format.isEmpty()) {
         return {};
     }
-    if (device && DdsHandler::canRead(device)) {
+    if ((device != nullptr) && DdsHandler::canRead(device)) {
         return CanRead;
     }
     return {};

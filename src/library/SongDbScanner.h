@@ -17,7 +17,7 @@ class SongDbScanner
     SongAssetStore* assetStore;
 
   public:
-    SongDbScanner(db::SqliteCppDb* db, SongAssetStore* assetStore);
+    SongDbScanner(db::SqliteCppDb* dbArg, SongAssetStore* initialAssetStore);
     void scanDirectory(
       const std::filesystem::path& directory,
       const std::function<void(QString)>& updateCurrentScannedFolder,

@@ -21,17 +21,17 @@ class Screen
     QUrl settings;
     QString settingsData;
     QUrl settingsScript;
-    bool aliased;
+    bool aliased{};
     QString csvPath;
 
   public:
     Screen() = default; // necessary for Qt
-    Screen(QUrl script,
-           QUrl settings,
-           QString settingsData,
-           QUrl settingsScript,
-           bool aliased = false,
-           QString csvPath = {});
+    Screen(QUrl initialScript,
+           QUrl initialSettings,
+           QString initialSettingsData,
+           QUrl initialSettingsScript,
+           bool initialAliased = false,
+           QString initialCsvPath = {});
     auto getScript() const -> QUrl;
     auto getSettings() const -> QUrl;
     auto getSettingsData() const -> QString;
@@ -53,9 +53,9 @@ class ThemeFamily
     auto getScreensVariant() const -> QVariantMap;
     auto getScreens() const -> const QMap<QString, Screen>&;
     ThemeFamily() = default; // necessary for Qt
-    ThemeFamily(QString path,
-                QMap<QString, Screen> screens,
-                QMap<QString, QUrl> translations);
+    ThemeFamily(QString pathArg,
+                QMap<QString, Screen> initialScreens,
+                QMap<QString, QUrl> initialTranslations);
     auto getTranslations() const -> QMap<QString, QUrl>;
 
   private:

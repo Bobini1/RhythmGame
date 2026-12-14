@@ -27,7 +27,7 @@ class ConfigWriter
     struct PendingWrite
     {
         QJsonObject values;
-        bool merge;
+        bool merge{};
     };
     std::mutex mutex;
     QHash<QString, PendingWrite> pending;
@@ -46,8 +46,7 @@ writeConfig(const std::filesystem::path& path, QQmlPropertyMap& object) -> void;
 auto
 readConfig(const std::filesystem::path& path,
            QQmlPropertyMap& object,
-           const QMap<QString, themes::ThemeFamily>& themeFamilies)
-  -> void;
+           const QMap<QString, themes::ThemeFamily>& themeFamilies) -> void;
 
 } // namespace profiles
 

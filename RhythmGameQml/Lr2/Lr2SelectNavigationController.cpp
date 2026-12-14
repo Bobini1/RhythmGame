@@ -10,213 +10,213 @@ namespace qml::lr2 {
 Lr2SelectNavigationController::Lr2SelectNavigationController(QObject* parent) : QObject(parent) {}
 
 Lr2SelectVisualState* Lr2SelectNavigationController::visualState() const {
-    return m_visualState;
+    return visualStateValue;
 }
 
 void Lr2SelectNavigationController::setVisualState(Lr2SelectVisualState* state) {
-    if (m_visualState == state) {
+    if (visualStateValue == state) {
         return;
     }
-    if (m_visualCursorConnection) {
-        disconnect(m_visualCursorConnection);
-        m_visualCursorConnection = {};
+    if (visualCursorConnection != nullptr) {
+        disconnect(visualCursorConnection);
+        visualCursorConnection = {};
     }
-    if (m_visualAnimationConnection) {
-        disconnect(m_visualAnimationConnection);
-        m_visualAnimationConnection = {};
+    if (visualAnimationConnection != nullptr) {
+        disconnect(visualAnimationConnection);
+        visualAnimationConnection = {};
     }
-    m_visualState = state;
+    visualStateValue = state;
     connectVisualStateSignals();
     emit visualStateChanged();
 }
 
-int Lr2SelectNavigationController::currentIndex() const { return m_currentIndex; }
+int Lr2SelectNavigationController::currentIndex() const { return currentIndexValue; }
 void Lr2SelectNavigationController::setCurrentIndex(int value) {
-    if (m_currentIndex == value) {
+    if (currentIndexValue == value) {
         return;
     }
-    m_currentIndex = value;
+    currentIndexValue = value;
     emit currentIndexChanged();
 }
 
-int Lr2SelectNavigationController::targetIndex() const { return m_targetIndex; }
+int Lr2SelectNavigationController::targetIndex() const { return targetIndexValue; }
 void Lr2SelectNavigationController::setTargetIndex(int value) {
-    if (m_targetIndex == value) {
+    if (targetIndexValue == value) {
         return;
     }
-    m_targetIndex = value;
+    targetIndexValue = value;
     emit targetIndexChanged();
 }
 
-int Lr2SelectNavigationController::selectedOffset() const { return m_selectedOffset; }
+int Lr2SelectNavigationController::selectedOffset() const { return selectedOffsetValue; }
 void Lr2SelectNavigationController::setSelectedOffset(int value) {
-    if (m_selectedOffset == value) {
+    if (selectedOffsetValue == value) {
         return;
     }
-    m_selectedOffset = value;
+    selectedOffsetValue = value;
     emit selectedOffsetChanged();
 }
 
-qreal Lr2SelectNavigationController::targetVisualIndex() const { return m_targetVisualIndex; }
+qreal Lr2SelectNavigationController::targetVisualIndex() const { return targetVisualIndexValue; }
 void Lr2SelectNavigationController::setTargetVisualIndex(qreal value) {
-    if (m_targetVisualIndex == value) {
+    if (targetVisualIndexValue == value) {
         return;
     }
-    m_targetVisualIndex = value;
+    targetVisualIndexValue = value;
     emit targetVisualIndexChanged();
 }
 
-int Lr2SelectNavigationController::oldBarFixed() const { return m_oldBarFixed; }
+int Lr2SelectNavigationController::oldBarFixed() const { return oldBarFixedValue; }
 void Lr2SelectNavigationController::setOldBarFixed(int value) {
-    if (m_oldBarFixed == value) {
+    if (oldBarFixedValue == value) {
         return;
     }
-    m_oldBarFixed = value;
+    oldBarFixedValue = value;
     emit oldBarFixedChanged();
 }
 
-int Lr2SelectNavigationController::nowBarFixed() const { return m_nowBarFixed; }
+int Lr2SelectNavigationController::nowBarFixed() const { return nowBarFixedValue; }
 void Lr2SelectNavigationController::setNowBarFixed(int value) {
-    if (m_nowBarFixed == value) {
+    if (nowBarFixedValue == value) {
         return;
     }
-    m_nowBarFixed = value;
+    nowBarFixedValue = value;
     emit nowBarFixedChanged();
 }
 
-qreal Lr2SelectNavigationController::barMoveStartMs() const { return m_barMoveStartMs; }
+qreal Lr2SelectNavigationController::barMoveStartMs() const { return currentBarMoveStartMs; }
 void Lr2SelectNavigationController::setBarMoveStartMs(qreal value) {
-    if (m_barMoveStartMs == value) {
+    if (currentBarMoveStartMs == value) {
         return;
     }
-    m_barMoveStartMs = value;
+    currentBarMoveStartMs = value;
     emit barMoveStartMsChanged();
 }
 
-qreal Lr2SelectNavigationController::barMoveEndMs() const { return m_barMoveEndMs; }
+qreal Lr2SelectNavigationController::barMoveEndMs() const { return currentBarMoveEndMs; }
 void Lr2SelectNavigationController::setBarMoveEndMs(qreal value) {
-    if (m_barMoveEndMs == value) {
+    if (currentBarMoveEndMs == value) {
         return;
     }
-    m_barMoveEndMs = value;
+    currentBarMoveEndMs = value;
     emit barMoveEndMsChanged();
 }
 
-bool Lr2SelectNavigationController::updatesActive() const { return m_updatesActive; }
+bool Lr2SelectNavigationController::updatesActive() const { return updatesActiveValue; }
 void Lr2SelectNavigationController::setUpdatesActive(bool value) {
-    if (m_updatesActive == value) {
+    if (updatesActiveValue == value) {
         return;
     }
-    m_updatesActive = value;
+    updatesActiveValue = value;
     emit updatesActiveChanged();
 }
 
-bool Lr2SelectNavigationController::suppressVisualIndexPublish() const { return m_suppressVisualIndexPublish; }
+bool Lr2SelectNavigationController::suppressVisualIndexPublish() const { return suppressVisualIndexPublishValue; }
 void Lr2SelectNavigationController::setSuppressVisualIndexPublish(bool value) {
-    if (m_suppressVisualIndexPublish == value) {
+    if (suppressVisualIndexPublishValue == value) {
         return;
     }
-    m_suppressVisualIndexPublish = value;
+    suppressVisualIndexPublishValue = value;
     emit suppressVisualIndexPublishChanged();
 }
 
-int Lr2SelectNavigationController::scrollDirection() const { return m_scrollDirection; }
+int Lr2SelectNavigationController::scrollDirection() const { return scrollDirectionValue; }
 void Lr2SelectNavigationController::setScrollDirection(int value) {
-    if (m_scrollDirection == value) {
+    if (scrollDirectionValue == value) {
         return;
     }
-    m_scrollDirection = value;
+    scrollDirectionValue = value;
     emit scrollDirectionChanged();
 }
 
-bool Lr2SelectNavigationController::suppressNextSelectionSound() const { return m_suppressNextSelectionSound; }
+bool Lr2SelectNavigationController::suppressNextSelectionSound() const { return suppressNextSelectionSoundValue; }
 void Lr2SelectNavigationController::setSuppressNextSelectionSound(bool value) {
-    if (m_suppressNextSelectionSound == value) {
+    if (suppressNextSelectionSoundValue == value) {
         return;
     }
-    m_suppressNextSelectionSound = value;
+    suppressNextSelectionSoundValue = value;
     emit suppressNextSelectionSoundChanged();
 }
 
-int Lr2SelectNavigationController::lastSyncedCursorBaseIndex() const { return m_lastSyncedCursorBaseIndex; }
+int Lr2SelectNavigationController::lastSyncedCursorBaseIndex() const { return lastSyncedCursorBaseIndexValue; }
 void Lr2SelectNavigationController::setLastSyncedCursorBaseIndex(int value) {
-    if (m_lastSyncedCursorBaseIndex == value) {
+    if (lastSyncedCursorBaseIndexValue == value) {
         return;
     }
-    m_lastSyncedCursorBaseIndex = value;
+    lastSyncedCursorBaseIndexValue = value;
     emit lastSyncedCursorBaseIndexChanged();
 }
 
-bool Lr2SelectNavigationController::rankingMode() const { return m_rankingMode; }
+bool Lr2SelectNavigationController::rankingMode() const { return rankingModeValue; }
 void Lr2SelectNavigationController::setRankingMode(bool value) {
-    if (m_rankingMode == value) {
+    if (rankingModeValue == value) {
         return;
     }
-    m_rankingMode = value;
+    rankingModeValue = value;
     emit rankingModeChanged();
 }
 
-int Lr2SelectNavigationController::logicalCount() const { return m_logicalCount; }
+int Lr2SelectNavigationController::logicalCount() const { return logicalCountValue; }
 void Lr2SelectNavigationController::setLogicalCount(int value) {
     value = std::max(0, value);
-    if (m_logicalCount == value) {
+    if (logicalCountValue == value) {
         return;
     }
-    m_logicalCount = value;
+    logicalCountValue = value;
     emit logicalCountChanged();
 }
 
-int Lr2SelectNavigationController::lr2SpeedFirst() const { return m_lr2SpeedFirst; }
+int Lr2SelectNavigationController::lr2SpeedFirst() const { return lr2SpeedFirstValue; }
 void Lr2SelectNavigationController::setLr2SpeedFirst(int value) {
-    if (m_lr2SpeedFirst == value) {
+    if (lr2SpeedFirstValue == value) {
         return;
     }
-    m_lr2SpeedFirst = value;
+    lr2SpeedFirstValue = value;
     emit lr2SpeedFirstChanged();
 }
 
-int Lr2SelectNavigationController::lr2SpeedNext() const { return m_lr2SpeedNext; }
+int Lr2SelectNavigationController::lr2SpeedNext() const { return lr2SpeedNextValue; }
 void Lr2SelectNavigationController::setLr2SpeedNext(int value) {
-    if (m_lr2SpeedNext == value) {
+    if (lr2SpeedNextValue == value) {
         return;
     }
-    m_lr2SpeedNext = value;
+    lr2SpeedNextValue = value;
     emit lr2SpeedNextChanged();
 }
 
-int Lr2SelectNavigationController::lr2ScrollUp() const { return m_lr2ScrollUp; }
+int Lr2SelectNavigationController::lr2ScrollUp() const { return lr2ScrollUpValue; }
 void Lr2SelectNavigationController::setLr2ScrollUp(int value) {
-    if (m_lr2ScrollUp == value) {
+    if (lr2ScrollUpValue == value) {
         return;
     }
-    m_lr2ScrollUp = value;
+    lr2ScrollUpValue = value;
     emit lr2ScrollUpChanged();
 }
 
-int Lr2SelectNavigationController::lr2ScrollDown() const { return m_lr2ScrollDown; }
+int Lr2SelectNavigationController::lr2ScrollDown() const { return lr2ScrollDownValue; }
 void Lr2SelectNavigationController::setLr2ScrollDown(int value) {
-    if (m_lr2ScrollDown == value) {
+    if (lr2ScrollDownValue == value) {
         return;
     }
-    m_lr2ScrollDown = value;
+    lr2ScrollDownValue = value;
     emit lr2ScrollDownChanged();
 }
 
 bool Lr2SelectNavigationController::refreshFocusedState() {
-    const int focusedIndex = m_logicalCount > 0 ? m_currentIndex : 0;
-    if (!m_focusedStateDirty
-            && m_cachedFocusedStateIndex == focusedIndex
-            && m_cachedFocusedStateRankingMode == m_rankingMode) {
+    const int focusedIndex = logicalCountValue > 0 ? currentIndexValue : 0;
+    if (!focusedStateDirty
+            && cachedFocusedStateIndex == focusedIndex
+            && cachedFocusedStateRankingMode == rankingModeValue) {
         return false;
     }
 
-    m_cachedFocusedStateIndex = focusedIndex;
-    m_cachedFocusedStateRankingMode = m_rankingMode;
-    m_focusedStateDirty = false;
+    cachedFocusedStateIndex = focusedIndex;
+    cachedFocusedStateRankingMode = rankingModeValue;
+    focusedStateDirty = false;
 
-    m_focusedStateRefreshResult = false;
+    focusedStateRefreshResult = false;
     emit focusedStateRefreshRequested();
-    if (m_focusedStateRefreshResult) {
+    if (focusedStateRefreshResult) {
         emit focusedStateChanged();
         return true;
     }
@@ -225,7 +225,7 @@ bool Lr2SelectNavigationController::refreshFocusedState() {
 
 bool Lr2SelectNavigationController::touchSelection() {
     refreshFocusedState();
-    if (m_suppressNextSelectionSound) {
+    if (suppressNextSelectionSoundValue) {
         setSuppressNextSelectionSound(false);
     } else {
         emitEntryChangeSoundsRequested(1);
@@ -234,17 +234,17 @@ bool Lr2SelectNavigationController::touchSelection() {
 }
 
 void Lr2SelectNavigationController::invalidateFocusedState() {
-    m_focusedStateDirty = true;
+    focusedStateDirty = true;
 }
 
 bool Lr2SelectNavigationController::commitLogicalSelection(int index) {
-    if (m_logicalCount == 0) {
+    if (logicalCountValue == 0) {
         return false;
     }
 
     const int normalized = normalizeIndex(index);
     setTargetIndex(normalized);
-    if (m_currentIndex == normalized) {
+    if (currentIndexValue == normalized) {
         return false;
     }
     setCurrentIndex(normalized);
@@ -253,17 +253,17 @@ bool Lr2SelectNavigationController::commitLogicalSelection(int index) {
 }
 
 bool Lr2SelectNavigationController::syncCurrentToVisual(int cursorBaseIndex) {
-    Lr2SelectVisualState* visualState = m_visualState.data();
-    if (!visualState || m_logicalCount == 0) {
+    Lr2SelectVisualState* visualState = visualStateValue.data();
+    if ((visualState == nullptr) || logicalCountValue == 0) {
         return false;
     }
 
     const int baseIndex = cursorBaseIndex >= 0 ? cursorBaseIndex : visualState->cursorBaseIndex();
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    const int nextIndex = (visualMoveActive() || static_cast<qreal>(now) < m_barMoveEndMs)
-        ? normalizeIndex(m_targetIndex)
-        : normalizeIndex(baseIndex + m_selectedOffset);
-    if (m_currentIndex == nextIndex) {
+    const int nextIndex = (visualMoveActive() || static_cast<qreal>(now) < currentBarMoveEndMs)
+        ? normalizeIndex(targetIndexValue)
+        : normalizeIndex(baseIndex + selectedOffsetValue);
+    if (currentIndexValue == nextIndex) {
         return false;
     }
     setCurrentIndex(nextIndex);
@@ -273,8 +273,8 @@ bool Lr2SelectNavigationController::syncCurrentToVisual(int cursorBaseIndex) {
 }
 
 void Lr2SelectNavigationController::applyLr2ScrollDelta(qreal entries, int durationMs, qreal nowMs, int currentFixed) {
-    Lr2SelectVisualState* visualState = m_visualState.data();
-    if (!visualState || m_logicalCount == 0 || entries == 0.0) {
+    Lr2SelectVisualState* visualState = visualStateValue.data();
+    if ((visualState == nullptr) || logicalCountValue == 0 || entries == 0.0) {
         return;
     }
 
@@ -287,11 +287,11 @@ void Lr2SelectNavigationController::applyLr2ScrollDelta(qreal entries, int durat
     setOldBarFixed(topbarFixed);
 
     const int roundedEntries = static_cast<int>(std::lround(entries));
-    const int nextNowBarFixed = m_nowBarFixed + static_cast<int>(std::lround(entries * 1000.0));
+    const int nextNowBarFixed = nowBarFixedValue + static_cast<int>(std::lround(entries * 1000.0));
     setNowBarFixed(nextNowBarFixed);
-    setScrollDirection(entries < 0.0 ? m_lr2ScrollUp : m_lr2ScrollDown);
+    setScrollDirection(entries < 0.0 ? lr2ScrollUpValue : lr2ScrollDownValue);
 
-    const int nextIndex = normalizeIndex(static_cast<int>(std::lround(nextNowBarFixed / 1000.0)) + m_selectedOffset);
+    const int nextIndex = normalizeIndex(static_cast<int>(std::lround(nextNowBarFixed / 1000.0)) + selectedOffsetValue);
     setTargetIndex(nextIndex);
     emitEntryChangeSoundsRequested(std::abs(roundedEntries));
     setSuppressNextSelectionSound(true);
@@ -304,19 +304,19 @@ void Lr2SelectNavigationController::applyLr2ScrollDelta(qreal entries, int durat
 }
 
 void Lr2SelectNavigationController::scrollBy(qreal entries, int durationMs) {
-    if (m_logicalCount == 0 || entries == 0.0) {
+    if (logicalCountValue == 0 || entries == 0.0) {
         return;
     }
     const qreal now = static_cast<qreal>(QDateTime::currentMSecsSinceEpoch());
-    const int duration = durationMs >= 0 ? durationMs : m_lr2SpeedFirst;
+    const int duration = durationMs >= 0 ? durationMs : lr2SpeedFirstValue;
     applyLr2ScrollDelta(entries, duration, now, animatedTopbarFixed());
 }
 
 void Lr2SelectNavigationController::scrollByKey(qreal entries, bool repeated) {
-    if (m_logicalCount == 0 || entries == 0.0) {
+    if (logicalCountValue == 0 || entries == 0.0) {
         return;
     }
-    scrollBy(entries, repeated ? m_lr2SpeedNext : m_lr2SpeedFirst);
+    scrollBy(entries, repeated ? lr2SpeedNextValue : lr2SpeedFirstValue);
 }
 
 void Lr2SelectNavigationController::decrementViewIndex(bool repeated) {
@@ -328,36 +328,36 @@ void Lr2SelectNavigationController::incrementViewIndex(bool repeated) {
 }
 
 void Lr2SelectNavigationController::completeFocusedStateRefresh(bool refreshed) {
-    m_focusedStateRefreshResult = refreshed;
+    focusedStateRefreshResult = refreshed;
 }
 
 int Lr2SelectNavigationController::normalizeIndex(int index) const {
-    return m_logicalCount > 0 ? (index % m_logicalCount + m_logicalCount) % m_logicalCount : 0;
+    return logicalCountValue > 0 ? (index % logicalCountValue + logicalCountValue) % logicalCountValue : 0;
 }
 
 int Lr2SelectNavigationController::animatedTopbarFixed() const {
-    const Lr2SelectVisualState* visualState = m_visualState.data();
-    return visualState ? visualState->rawFixed() : 0;
+    const Lr2SelectVisualState* visualState = visualStateValue.data();
+    return (visualState != nullptr) ? visualState->rawFixed() : 0;
 }
 
 qreal Lr2SelectNavigationController::nearestVisualIndex(int index, qreal anchor) const {
-    if (m_logicalCount == 0) {
+    if (logicalCountValue == 0) {
         return 0.0;
     }
     qreal target = index;
-    const qreal halfCount = m_logicalCount / 2.0;
+    const qreal halfCount = logicalCountValue / 2.0;
     while (target - anchor > halfCount) {
-        target -= m_logicalCount;
+        target -= logicalCountValue;
     }
     while (target - anchor < -halfCount) {
-        target += m_logicalCount;
+        target += logicalCountValue;
     }
     return target;
 }
 
 bool Lr2SelectNavigationController::visualMoveActive() const {
-    const Lr2SelectVisualState* visualState = m_visualState.data();
-    return visualState && std::abs(m_nowBarFixed - visualState->rawFixed()) > 0;
+    const Lr2SelectVisualState* visualState = visualStateValue.data();
+    return (visualState != nullptr) && std::abs(nowBarFixedValue - visualState->rawFixed()) > 0;
 }
 
 void Lr2SelectNavigationController::emitEntryChangeSoundsRequested(int count) {
@@ -368,8 +368,8 @@ void Lr2SelectNavigationController::emitEntryChangeSoundsRequested(int count) {
 }
 
 bool Lr2SelectNavigationController::beginVisualMove(int durationMs, qreal nowMs) {
-    Lr2SelectVisualState* visualState = m_visualState.data();
-    if (!visualState) {
+    Lr2SelectVisualState* visualState = visualStateValue.data();
+    if (visualState == nullptr) {
         return false;
     }
 
@@ -379,9 +379,9 @@ bool Lr2SelectNavigationController::beginVisualMove(int durationMs, qreal nowMs)
 
     setSuppressVisualIndexPublish(true);
     visualState->jumpTo(visualState->rawFixed() / 1000.0);
-    const qreal nextTargetVisualIndex = m_nowBarFixed / 1000.0;
+    const qreal nextTargetVisualIndex = nowBarFixedValue / 1000.0;
     setTargetVisualIndex(nextTargetVisualIndex);
-    visualState->startAnimation(m_oldBarFixed / 1000.0,
+    visualState->startAnimation(oldBarFixedValue / 1000.0,
                                 nextTargetVisualIndex,
                                 durationMs,
                                 nowMs);
@@ -390,12 +390,12 @@ bool Lr2SelectNavigationController::beginVisualMove(int durationMs, qreal nowMs)
 }
 
 bool Lr2SelectNavigationController::publishCursorBaseIndex(bool force) {
-    Lr2SelectVisualState* visualState = m_visualState.data();
-    if (!visualState || !m_updatesActive || m_suppressVisualIndexPublish) {
+    Lr2SelectVisualState* visualState = visualStateValue.data();
+    if ((visualState == nullptr) || !updatesActiveValue || suppressVisualIndexPublishValue) {
         return false;
     }
     const int cursorBaseIndex = visualState->cursorBaseIndex();
-    if (force || m_lastSyncedCursorBaseIndex != cursorBaseIndex) {
+    if (force || lastSyncedCursorBaseIndexValue != cursorBaseIndex) {
         setLastSyncedCursorBaseIndex(cursorBaseIndex);
         return syncCurrentToVisual(cursorBaseIndex);
     }
@@ -403,19 +403,19 @@ bool Lr2SelectNavigationController::publishCursorBaseIndex(bool force) {
 }
 
 void Lr2SelectNavigationController::connectVisualStateSignals() {
-    Lr2SelectVisualState* visualState = m_visualState.data();
-    if (!visualState) {
+    Lr2SelectVisualState* visualState = visualStateValue.data();
+    if (visualState == nullptr) {
         return;
     }
 
-    m_visualCursorConnection = connect(
+    visualCursorConnection = connect(
         visualState,
         &Lr2SelectVisualState::cursorBaseIndexChanged,
         this,
         [this]() {
             publishCursorBaseIndex(false);
         });
-    m_visualAnimationConnection = connect(
+    visualAnimationConnection = connect(
         visualState,
         &Lr2SelectVisualState::animationFinished,
         this,

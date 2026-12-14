@@ -105,7 +105,8 @@ class SongFolderFactory : public QObject
       db->createStatement("SELECT parent_dir FROM parent_dir WHERE dir IS ?");
 
   public:
-    explicit SongFolderFactory(db::SqliteCppDb* db, QObject* parent = nullptr);
+    explicit SongFolderFactory(db::SqliteCppDb* dbArg,
+                               QObject* parent = nullptr);
     Q_INVOKABLE QVariantList open(const QString& path);
     Q_INVOKABLE QVariantList openChartDirectory(const QString& path);
     Q_INVOKABLE QVariantList openRecursive(const QString& path);

@@ -59,19 +59,19 @@ class ArenaResultModel : public QObject
     void changed();
 
   private:
-    bool m_finalized{};
-    QString m_roundId{};
-    qint64 m_resultRevision{};
-    int m_participantCount{};
-    QStringList m_winnerMemberIds{};
-    QStringList m_winnerNames{};
-    int m_localRank{};
-    bool m_localDnf{};
-    bool m_localWinner{};
-    QString m_selectionTitle{};
-    QString m_selectionOptionsSummary{};
-    ArenaStandingsModel m_standings;
-    quint64 m_mutationGeneration{};
+    bool finalizedValue{};
+    QString roundIdValue{};
+    qint64 resultRevisionValue{};
+    int participantCountValue{};
+    QStringList currentWinnerMemberIds{};
+    QStringList currentWinnerNames{};
+    int currentLocalRank{};
+    bool currentLocalDnf{};
+    bool localWinnerValue{};
+    QString selectionTitleValue{};
+    QString selectionOptionsSummaryValue{};
+    ArenaStandingsModel currentStandings;
+    quint64 mutationGeneration{};
 };
 
 } // namespace arena

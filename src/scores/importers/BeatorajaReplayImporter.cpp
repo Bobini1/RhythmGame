@@ -69,10 +69,10 @@ struct ReplayKeyEvent
 struct ReplayPayload
 {
     ReplaySource source{ ReplaySource::Beatoraja };
-    QString sha256;
-    QString md5;
-    QList<qint64> randomSequence;
-    QList<ReplayKeyEvent> keylog;
+    QString sha256{};
+    QString md5{};
+    QList<qint64> randomSequence{};
+    QList<ReplayKeyEvent> keylog{};
     int randomOption{};
     qint64 randomOptionSeed{ -1 };
     int randomOptionP2{};
@@ -103,7 +103,7 @@ gzipDecompress(const QByteArray& compressed) -> QByteArray
     const auto cleanup = qScopeGuard([&stream] { zng_inflateEnd(&stream); });
 
     QByteArray output;
-    std::array<char, 16 * 1024> buffer{};
+    std::array<char, 16LL * 1024> buffer{};
     int rc = Z_OK;
     do {
         stream.next_out = reinterpret_cast<uint8_t*>(buffer.data());
@@ -326,7 +326,7 @@ parseLr2ReplayPayload(const QString& filePath) -> ReplayPayload
                 payload.lr2Battle = value;
                 break;
             case 0xce:
-                payload.doubleOption = value ? 1 : 0;
+                payload.doubleOption = (value != 0) ? 1 : 0;
                 break;
             default:
                 break;
@@ -460,8 +460,9 @@ mapBeatorajaReplayKeycode(charts::ChartData::Keymode keymode, int keycode)
 
     switch (keymode) {
         case ChartData::Keymode::K9:
-            if (keycode < 0 || keycode >= 9)
+            if (keycode < 0 || keycode >= 9) {
                 return std::nullopt;
+            }
             return static_cast<BmsKey>(keycode < 7 ? keycode : keycode + 1);
         case ChartData::Keymode::K5:
             switch (keycode) {
@@ -762,7 +763,7 @@ resultScoreKeys(const scores::BmsResult& result) -> QStringList
 auto
 createScoreFromReplay(profiles::Profile& profile,
                       library::SongAssetStore& songAssetStore,
-                      ReplayPayload replay,
+                      const ReplayPayload& replay,
                       const QString& guid) -> std::unique_ptr<scores::BmsScore>
 {
     auto chartPath = getChartPath(profile, replay);
@@ -783,7 +784,9 @@ createScoreFromReplay(profiles::Profile& profile,
         charts::ParsedBmsChart::RandomRange range) mutable {
           if (lr2RandomGenerator) {
               return static_cast<charts::ParsedBmsChart::RandomRange>(
-                lr2RandomGenerator->getRand(static_cast<int>(range) - 1) + 1);
+                       lr2RandomGenerator->getRand(static_cast<int>(range) -
+                                                   1)) +
+                     1;
           }
           if (index < recordedRandoms.size()) {
               return static_cast<charts::ParsedBmsChart::RandomRange>(
@@ -852,7 +855,7 @@ createScoreFromReplay(profiles::Profile& profile,
         shuffle = gameplay::shufflePopn(
           visibleNotes,
           *algorithm,
-          replay.randomOptionSeed,
+          static_cast<uint64_t>(replay.randomOptionSeed),
           lr2RandomGenerator ? &*lr2RandomGenerator : nullptr);
     } else if (keymode == charts::ChartData::Keymode::K10 ||
                keymode == charts::ChartData::Keymode::K14) {
@@ -1018,7 +1021,9 @@ startBeatorajaReplayImport(profiles::Profile* profile,
 
     QMetaObject::invokeMethod(
       op,
-      [op, count = replayFiles.size()] { op->setTotal(count); },
+      [op, count = replayFiles.size()] {
+          op->setTotal(static_cast<int>(count));
+      },
       Qt::QueuedConnection);
 
     if (!dirExists) {
@@ -1063,8 +1068,8 @@ startBeatorajaReplayImport(profiles::Profile* profile,
             }
 
             const auto guid = QUuid::createUuid().toString();
-            auto score = createScoreFromReplay(
-              *profile, *songAssetStore, std::move(replay), guid);
+            auto score =
+              createScoreFromReplay(*profile, *songAssetStore, replay, guid);
             score->save(profile->getDb());
             // Track so a duplicate file later in the same batch is also
             // skipped.

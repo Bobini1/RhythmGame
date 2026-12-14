@@ -24,21 +24,21 @@ Lr2GameplayFrameState::Lr2GameplayFrameState(QObject* parent)
 QObject*
 Lr2GameplayFrameState::chart() const
 {
-    return m_chartObject;
+    return chartObject;
 }
 
 void
 Lr2GameplayFrameState::setChart(QObject* chart)
 {
-    if (m_chartObject == chart) {
+    if (chartObject == chart) {
         return;
     }
 
-    m_chartObject = chart;
+    chartObject = chart;
     cacheChartObjects();
     emit chartChanged();
 
-    if (!m_chartObject) {
+    if (!chartObject) {
         reset();
     }
 }
@@ -46,48 +46,47 @@ Lr2GameplayFrameState::setChart(QObject* chart)
 qreal
 Lr2GameplayFrameState::progressPosition() const
 {
-    return m_progressPosition;
+    return progressPositionValue;
 }
 
 qreal
 Lr2GameplayFrameState::position1() const
 {
-    return m_position1;
+    return position1Value;
 }
 
 qreal
 Lr2GameplayFrameState::position2() const
 {
-    return m_position2;
+    return position2Value;
 }
 
 qreal
 Lr2GameplayFrameState::beatAt(int side, qint64 timestamp) const
 {
-    const auto* player =
-      side == 2 && m_player2 ? m_player2.data() : m_player1.data();
-    return player ? player->beatPositionAt(std::chrono::nanoseconds(timestamp))
-                  : 0;
+    const auto* player = side == 2 && player2 ? player2.data() : player1.data();
+    return (player != nullptr)
+             ? player->beatPositionAt(std::chrono::nanoseconds(timestamp))
+             : 0;
 }
 
 qreal
 Lr2GameplayFrameState::positionAtRenderTime(int side) const
 {
     Player* player =
-      side == 2
-        ? (m_player2 ? m_player2.data()
-                     : (m_useDoublePlayLanes ? m_player1.data() : nullptr))
-        : m_player1.data();
-    if (!player) {
+      side == 2 ? (player2 ? player2.data()
+                           : (useDoublePlayLanes ? player1.data() : nullptr))
+                : player1.data();
+    if (player == nullptr) {
         return 0.0;
     }
     if (player->hasSpeedChanges()) {
         // QML placed notes using this frame's SPEED sample. Keep translation
         // on that same sample instead of combining it with a later position.
-        return side == 2 ? m_position2 : m_position1;
+        return side == 2 ? position2Value : position1Value;
     }
-    if (m_chart && m_chart->getStatus() == ChartRunner::Running) {
-        return player->positionAt(m_chart->currentOffsetFromStart());
+    if (chartValue && chartValue->getStatus() == ChartRunner::Running) {
+        return player->positionAt(chartValue->currentOffsetFromStart());
     }
     return player->getPosition();
 }
@@ -95,101 +94,104 @@ Lr2GameplayFrameState::positionAtRenderTime(int side) const
 qreal
 Lr2GameplayFrameState::gaugeValue1() const
 {
-    return m_gaugeValue1;
+    return gaugeValue1Value;
 }
 
 qreal
 Lr2GameplayFrameState::gaugeValue2() const
 {
-    return m_gaugeValue2;
+    return gaugeValue2Value;
 }
 
 QString
 Lr2GameplayFrameState::activeGaugeName1() const
 {
-    return m_activeGaugeName1;
+    return activeGaugeName1Value;
 }
 
 QString
 Lr2GameplayFrameState::activeGaugeName2() const
 {
-    return m_activeGaugeName2;
+    return activeGaugeName2Value;
 }
 
 int
 Lr2GameplayFrameState::rhythmTimerSkinTime() const
 {
-    return m_rhythmTimerSkinTime;
+    return rhythmTimerSkinTimeValue;
 }
 
 void
 Lr2GameplayFrameState::refresh(int frameSkinTime)
 {
-    if (!m_chartObject) {
+    if (!chartObject) {
         reset();
         return;
     }
 
-    if (!m_player1 && !m_player2) {
+    if (!player1 && !player2) {
         cacheChartObjects();
     }
 
-    Player* progressPlayer = m_player1;
-    Player* lanePlayer1 = m_player1;
-    Player* lanePlayer2 =
-      m_player2 ? m_player2.data()
-                : (m_useDoublePlayLanes ? m_player1.data() : nullptr);
+    Player* progressPlayer = player1;
+    Player* lanePlayer1 = player1;
+    Player* lanePlayer2 = player2
+                            ? player2.data()
+                            : (useDoublePlayLanes ? player1.data() : nullptr);
     const bool useLiveSample =
-      m_chart && m_chart->getStatus() == ChartRunner::Running;
-    const auto liveOffset = useLiveSample ? m_chart->currentOffsetFromStart()
+      chartValue && chartValue->getStatus() == ChartRunner::Running;
+    const auto liveOffset = useLiveSample ? chartValue->currentOffsetFromStart()
                                           : std::chrono::nanoseconds::zero();
 
     const qreal elapsed =
-      progressPlayer
+      (progressPlayer != nullptr)
         ? std::max<qreal>(0.0,
                           useLiveSample
                             ? static_cast<qreal>(liveOffset.count())
                             : static_cast<qreal>(progressPlayer->getElapsed()))
         : 0.0;
     const qreal length =
-      progressPlayer
+      (progressPlayer != nullptr)
         ? std::max<qreal>(0.0,
                           static_cast<qreal>(progressPlayer->getChartLength()))
         : 0.0;
     const qreal progress =
       length > 0.0 ? std::clamp(elapsed / length, 0.0, 1.0) : 0.0;
-    if (m_lastProgressFrameSkinTime < 0 ||
-        frameSkinTime < m_lastProgressFrameSkinTime ||
-        frameSkinTime - m_lastProgressFrameSkinTime >= 16 || progress <= 0.0 ||
+    if (lastProgressFrameSkinTime < 0 ||
+        frameSkinTime < lastProgressFrameSkinTime ||
+        frameSkinTime - lastProgressFrameSkinTime >= 16 || progress <= 0.0 ||
         progress >= 1.0) {
-        m_lastProgressFrameSkinTime = frameSkinTime;
+        lastProgressFrameSkinTime = frameSkinTime;
         setProgressPosition(progress);
     }
 
-    setPosition1(lanePlayer1
+    setPosition1((lanePlayer1 != nullptr)
                    ? (useLiveSample ? lanePlayer1->positionAt(liveOffset)
                                     : lanePlayer1->getPosition())
                    : 0.0);
-    setPosition2(lanePlayer2
+    setPosition2((lanePlayer2 != nullptr)
                    ? (useLiveSample ? lanePlayer2->positionAt(liveOffset)
                                     : lanePlayer2->getPosition())
                    : 0.0);
     const auto speed1 =
-      lanePlayer1 ? (useLiveSample ? lanePlayer1->speedMultiplierAt(liveOffset)
-                                   : lanePlayer1->getSpeedMultiplier())
-                  : 1.0;
+      (lanePlayer1 != nullptr)
+        ? (useLiveSample ? lanePlayer1->speedMultiplierAt(liveOffset)
+                         : lanePlayer1->getSpeedMultiplier())
+        : 1.0;
     const auto speed2 =
-      lanePlayer2 ? (useLiveSample ? lanePlayer2->speedMultiplierAt(liveOffset)
-                                   : lanePlayer2->getSpeedMultiplier())
-                  : 1.0;
-    if (m_speedMultiplier1 != speed1 || m_speedMultiplier2 != speed2) {
-        m_speedMultiplier1 = speed1;
-        m_speedMultiplier2 = speed2;
+      (lanePlayer2 != nullptr)
+        ? (useLiveSample ? lanePlayer2->speedMultiplierAt(liveOffset)
+                         : lanePlayer2->getSpeedMultiplier())
+        : 1.0;
+    if (speedMultiplier1Value != speed1 || speedMultiplier2Value != speed2) {
+        speedMultiplier1Value = speed1;
+        speedMultiplier2Value = speed2;
         emit speedMultipliersChanged();
     }
-    Player* rhythmPlayer = progressPlayer ? progressPlayer : m_player2.data();
+    Player* rhythmPlayer =
+      (progressPlayer != nullptr) ? progressPlayer : player2.data();
     int rhythmTimer = -1;
-    if (rhythmPlayer) {
+    if (rhythmPlayer != nullptr) {
         const qreal beatPosition = useLiveSample
                                      ? rhythmPlayer->beatPositionAt(liveOffset)
                                      : rhythmPlayer->getBeatPosition();
@@ -221,12 +223,12 @@ Lr2GameplayFrameState::refresh(int frameSkinTime)
 void
 Lr2GameplayFrameState::reset()
 {
-    m_lastProgressFrameSkinTime = -1;
+    lastProgressFrameSkinTime = -1;
     setProgressPosition(0.0);
     setPosition1(0.0);
     setPosition2(0.0);
-    m_speedMultiplier1 = 1.0;
-    m_speedMultiplier2 = 1.0;
+    speedMultiplier1Value = 1.0;
+    speedMultiplier2Value = 1.0;
     emit speedMultipliersChanged();
     setGaugeState1({});
     setGaugeState2({});
@@ -236,53 +238,53 @@ Lr2GameplayFrameState::reset()
 void
 Lr2GameplayFrameState::cacheChartObjects()
 {
-    m_chart = qobject_cast<ChartRunner*>(m_chartObject);
-    m_course = nullptr;
-    if (m_chart) {
-        m_player1 = m_chart->getPlayer1();
-        m_player2 = m_chart->getPlayer2();
-        m_useDoublePlayLanes = charts::isDp(m_chart->getKeymode());
+    chartValue = qobject_cast<ChartRunner*>(chartObject);
+    course = nullptr;
+    if (chartValue) {
+        player1 = chartValue->getPlayer1();
+        player2 = chartValue->getPlayer2();
+        useDoublePlayLanes = charts::isDp(chartValue->getKeymode());
         reconnectGaugeSignals();
         return;
     }
 
-    m_course = qobject_cast<CourseRunner*>(m_chartObject);
-    if (m_course) {
-        m_player1 = m_course->getPlayer1();
-        m_player2 = m_course->getPlayer2();
-        m_useDoublePlayLanes = charts::isDp(m_course->getKeymode());
+    course = qobject_cast<CourseRunner*>(chartObject);
+    if (course) {
+        player1 = course->getPlayer1();
+        player2 = course->getPlayer2();
+        useDoublePlayLanes = charts::isDp(course->getKeymode());
         reconnectGaugeSignals();
         return;
     }
 
-    m_player1 = nullptr;
-    m_player2 = nullptr;
-    m_useDoublePlayLanes = false;
+    player1 = nullptr;
+    player2 = nullptr;
+    useDoublePlayLanes = false;
     reconnectGaugeSignals();
 }
 
 void
 Lr2GameplayFrameState::reconnectGaugeSignals()
 {
-    for (const auto& connection : std::as_const(m_gaugeConnections)) {
+    for (const auto& connection : std::as_const(gaugeConnections)) {
         QObject::disconnect(connection);
     }
-    m_gaugeConnections.clear();
+    gaugeConnections.clear();
 
     QSet<gameplay::rules::BmsGauge*> gauges;
-    const Player* players[] = { m_player1.data(), m_player2.data() };
+    const Player* players[] = { player1.data(), player2.data() };
     for (const Player* player : players) {
-        if (!player || !player->getScore()) {
+        if ((player == nullptr) || (player->getScore() == nullptr)) {
             continue;
         }
         for (auto* gauge : player->getScore()->getGauges()) {
-            if (gauge) {
+            if (gauge != nullptr) {
                 gauges.insert(gauge);
             }
         }
     }
     for (auto* gauge : std::as_const(gauges)) {
-        m_gaugeConnections.append(
+        gaugeConnections.append(
           QObject::connect(gauge,
                            &gameplay::rules::BmsGauge::gaugeChanged,
                            this,
@@ -294,17 +296,17 @@ Lr2GameplayFrameState::reconnectGaugeSignals()
 void
 Lr2GameplayFrameState::refreshGaugeStates()
 {
-    Player* lanePlayer2 =
-      m_player2 ? m_player2.data()
-                : (m_useDoublePlayLanes ? m_player1.data() : nullptr);
-    setGaugeState1(activeGaugeForPlayer(m_player1));
+    Player* lanePlayer2 = player2
+                            ? player2.data()
+                            : (useDoublePlayLanes ? player1.data() : nullptr);
+    setGaugeState1(activeGaugeForPlayer(player1));
     setGaugeState2(activeGaugeForPlayer(lanePlayer2));
 }
 
 Lr2GameplayFrameState::GaugeSnapshot
 Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
 {
-    if (!player || !player->getScore()) {
+    if ((player == nullptr) || (player->getScore() == nullptr)) {
         return {};
     }
 
@@ -315,7 +317,7 @@ Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
 
     const gameplay::rules::BmsGauge* selected = nullptr;
     for (const auto* gauge : gauges) {
-        if (!gauge) {
+        if (gauge == nullptr) {
             continue;
         }
         if (gauge->getGauge() > gauge->getThreshold() ||
@@ -325,81 +327,82 @@ Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
             break;
         }
     }
-    if (!selected) {
+    if (selected == nullptr) {
         selected = gauges.back();
     }
-    return selected ? GaugeSnapshot{ selected->getGauge(),
-                                     selected->getName().toUpper() }
-                    : GaugeSnapshot{};
+    return (selected != nullptr)
+             ? GaugeSnapshot{ selected->getGauge(),
+                              selected->getName().toUpper() }
+             : GaugeSnapshot{};
 }
 
 void
 Lr2GameplayFrameState::setProgressPosition(qreal value)
 {
-    if (sameReal(m_progressPosition, value)) {
+    if (sameReal(progressPositionValue, value)) {
         return;
     }
-    m_progressPosition = value;
+    progressPositionValue = value;
     emit progressPositionChanged();
 }
 
 void
 Lr2GameplayFrameState::setPosition1(qreal value)
 {
-    if (sameReal(m_position1, value)) {
+    if (sameReal(position1Value, value)) {
         return;
     }
-    m_position1 = value;
+    position1Value = value;
     emit position1Changed();
 }
 
 void
 Lr2GameplayFrameState::setPosition2(qreal value)
 {
-    if (sameReal(m_position2, value)) {
+    if (sameReal(position2Value, value)) {
         return;
     }
-    m_position2 = value;
+    position2Value = value;
     emit position2Changed();
 }
 
 void
 Lr2GameplayFrameState::setGaugeValue1(qreal value)
 {
-    if (sameReal(m_gaugeValue1, value)) {
+    if (sameReal(gaugeValue1Value, value)) {
         return;
     }
-    m_gaugeValue1 = value;
+    gaugeValue1Value = value;
     emit gaugeValue1Changed();
 }
 
 void
 Lr2GameplayFrameState::setGaugeValue2(qreal value)
 {
-    if (sameReal(m_gaugeValue2, value)) {
+    if (sameReal(gaugeValue2Value, value)) {
         return;
     }
-    m_gaugeValue2 = value;
+    gaugeValue2Value = value;
     emit gaugeValue2Changed();
 }
 
 void
 Lr2GameplayFrameState::setActiveGaugeName1(const QString& value)
 {
-    if (m_activeGaugeName1 == value) {
+    if (activeGaugeName1Value == value) {
         return;
     }
-    m_activeGaugeName1 = value;
+    activeGaugeName1Value = value;
     emit activeGaugeName1Changed();
 }
 
 void
 Lr2GameplayFrameState::setActiveGaugeName2(const QString& value)
 {
-    if (m_activeGaugeName2 == value) {
+    if (activeGaugeName2Value == value) {
         return;
     }
-    m_activeGaugeName2 = value;
+    activeGaugeName2Value = value;
     emit activeGaugeName2Changed();
 }
 
@@ -420,10 +423,10 @@ Lr2GameplayFrameState::setGaugeState2(const GaugeSnapshot& state)
 void
 Lr2GameplayFrameState::setRhythmTimerSkinTime(int value)
 {
-    if (m_rhythmTimerSkinTime == value) {
+    if (rhythmTimerSkinTimeValue == value) {
         return;
     }
-    m_rhythmTimerSkinTime = value;
+    rhythmTimerSkinTimeValue = value;
     emit rhythmTimerSkinTimeChanged();
 }
 

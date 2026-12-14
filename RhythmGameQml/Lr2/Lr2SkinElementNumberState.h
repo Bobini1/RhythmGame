@@ -24,7 +24,7 @@ class Lr2SkinElementNumberState : public QObject
     void revisionChanged();
 
   private:
-    int m_dependencyMask = 0;
-    int m_revision = 0;
+    int dependencyMaskValue = 0;
+    int revisionValue = 0;
 };
 } // namespace qml::lr2

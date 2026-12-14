@@ -24,9 +24,9 @@ class QtArenaScheduler final : public ArenaScheduler
     void cancel(TaskId taskId) override;
 
   private:
-    QElapsedTimer m_clock;
-    QHash<TaskId, QPointer<QTimer>> m_timers;
-    TaskId m_nextTaskId{ 1 };
+    QElapsedTimer clock;
+    QHash<TaskId, QPointer<QTimer>> timers;
+    TaskId nextTaskId{ 1 };
 };
 
 } // namespace arena

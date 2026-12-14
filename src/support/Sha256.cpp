@@ -14,7 +14,8 @@ sha256(const std::string_view str) -> Sha256
     const QByteArray digest =
       QCryptographicHash::hash(data, QCryptographicHash::Sha256);
     const QByteArray hex = digest.toHex().toUpper();
-    return Sha256{ std::string(hex.constData(), hex.size()) };
+    return Sha256{ std::string(hex.constData(),
+                               static_cast<std::size_t>(hex.size())) };
 }
 
 auto
@@ -25,6 +26,6 @@ md5(const std::string_view str) -> Md5
     const QByteArray digest =
       QCryptographicHash::hash(data, QCryptographicHash::Md5);
     const QByteArray hex = digest.toHex().toUpper();
-    return std::string(hex.constData(), hex.size());
+    return std::string(hex.constData(), static_cast<std::size_t>(hex.size()));
 }
 } // namespace support

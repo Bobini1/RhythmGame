@@ -7,139 +7,139 @@ namespace qml::lr2 {
 Lr2SkinClock::Lr2SkinClock(QObject* parent) : QObject(parent) {}
 
 qreal Lr2SkinClock::nowMs() const {
-    return m_nowMs;
+    return currentNowMs;
 }
 
 void Lr2SkinClock::setNowMs(qreal value) {
-    if (sameReal(m_nowMs, value)) {
+    if (sameReal(currentNowMs, value)) {
         return;
     }
-    m_nowMs = value;
+    currentNowMs = value;
     emit nowMsChanged();
     recompute();
 }
 
 qreal Lr2SkinClock::sceneStartMs() const {
-    return m_sceneStartMs;
+    return currentSceneStartMs;
 }
 
 void Lr2SkinClock::setSceneStartMs(qreal value) {
-    if (sameReal(m_sceneStartMs, value)) {
+    if (sameReal(currentSceneStartMs, value)) {
         return;
     }
-    m_sceneStartMs = value;
+    currentSceneStartMs = value;
     emit sceneStartMsChanged();
     recompute();
 }
 
 int Lr2SkinClock::resolutionMs() const {
-    return m_resolutionMs;
+    return currentResolutionMs;
 }
 
 void Lr2SkinClock::setResolutionMs(int value) {
     value = std::max(1, value);
-    if (m_resolutionMs == value) {
+    if (currentResolutionMs == value) {
         return;
     }
-    m_resolutionMs = value;
+    currentResolutionMs = value;
     emit resolutionMsChanged();
 }
 
 QString Lr2SkinClock::screenKey() const {
-    return m_screenKey;
+    return screenKeyValue;
 }
 
 void Lr2SkinClock::setScreenKey(const QString& value) {
-    if (m_screenKey == value) {
+    if (screenKeyValue == value) {
         return;
     }
-    m_screenKey = value;
+    screenKeyValue = value;
     emit screenKeyChanged();
     recompute();
 }
 
 int Lr2SkinClock::selectAnimationLimit() const {
-    return m_selectAnimationLimit;
+    return selectAnimationLimitValue;
 }
 
 void Lr2SkinClock::setSelectAnimationLimit(int value) {
     value = std::max(0, value);
-    if (m_selectAnimationLimit == value) {
+    if (selectAnimationLimitValue == value) {
         return;
     }
-    m_selectAnimationLimit = value;
+    selectAnimationLimitValue = value;
     emit selectAnimationLimitChanged();
     recompute();
 }
 
 int Lr2SkinClock::barAnimationLimit() const {
-    return m_barAnimationLimit;
+    return barAnimationLimitValue;
 }
 
 void Lr2SkinClock::setBarAnimationLimit(int value) {
     value = std::max(0, value);
-    if (m_barAnimationLimit == value) {
+    if (barAnimationLimitValue == value) {
         return;
     }
-    m_barAnimationLimit = value;
+    barAnimationLimitValue = value;
     emit barAnimationLimitChanged();
     recompute();
 }
 
 int Lr2SkinClock::selectInfoAnimationLimit() const {
-    return m_selectInfoAnimationLimit;
+    return selectInfoAnimationLimitValue;
 }
 
 void Lr2SkinClock::setSelectInfoAnimationLimit(int value) {
     value = std::max(0, value);
-    if (m_selectInfoAnimationLimit == value) {
+    if (selectInfoAnimationLimitValue == value) {
         return;
     }
-    m_selectInfoAnimationLimit = value;
+    selectInfoAnimationLimitValue = value;
     emit selectInfoAnimationLimitChanged();
     recompute();
 }
 
 int Lr2SkinClock::selectInfoStartSkinTime() const {
-    return m_selectInfoStartSkinTime;
+    return selectInfoStartSkinTimeValue;
 }
 
 void Lr2SkinClock::setSelectInfoStartSkinTime(int value) {
     value = std::max(0, value);
-    if (m_selectInfoStartSkinTime == value) {
+    if (selectInfoStartSkinTimeValue == value) {
         return;
     }
-    m_selectInfoStartSkinTime = value;
+    selectInfoStartSkinTimeValue = value;
     emit selectInfoStartSkinTimeChanged();
     recompute();
 }
 
 int Lr2SkinClock::globalSkinTime() const {
-    return m_globalSkinTime;
+    return globalSkinTimeValue;
 }
 
 int Lr2SkinClock::selectLiveSkinTime() const {
-    return m_selectLiveSkinTime;
+    return selectLiveSkinTimeValue;
 }
 
 int Lr2SkinClock::selectSourceSkinTime() const {
-    return m_selectSourceSkinTime;
+    return selectSourceSkinTimeValue;
 }
 
 int Lr2SkinClock::selectInfoElapsed() const {
-    return m_selectInfoElapsed;
+    return selectInfoElapsedValue;
 }
 
 int Lr2SkinClock::renderSkinTime() const {
-    return m_renderSkinTime;
+    return renderSkinTimeValue;
 }
 
 int Lr2SkinClock::barSkinTime() const {
-    return m_barSkinTime;
+    return barSkinTimeValue;
 }
 
 qreal Lr2SkinClock::quantize(qreal now) const {
-    const auto resolution = static_cast<qreal>(std::max(1, m_resolutionMs));
+    const auto resolution = static_cast<qreal>(std::max(1, currentResolutionMs));
     return std::floor(now / resolution) * resolution;
 }
 
@@ -157,11 +157,11 @@ void Lr2SkinClock::advancePreciseFrame(qreal now) {
 
 void Lr2SkinClock::restart(qreal now) {
     const qreal nextNow = quantize(now);
-    const bool nowChanged = !sameReal(m_nowMs, nextNow);
-    const bool sceneStartChanged = !sameReal(m_sceneStartMs, nextNow);
+    const bool nowChanged = !sameReal(currentNowMs, nextNow);
+    const bool sceneStartChanged = !sameReal(currentSceneStartMs, nextNow);
 
-    m_nowMs = nextNow;
-    m_sceneStartMs = nextNow;
+    currentNowMs = nextNow;
+    currentSceneStartMs = nextNow;
 
     if (nowChanged) {
         emit nowMsChanged();
@@ -175,15 +175,15 @@ void Lr2SkinClock::restart(qreal now) {
 }
 
 void Lr2SkinClock::restartSelectInfoTimer() {
-    setSelectInfoStartSkinTime(m_selectLiveSkinTime);
+    setSelectInfoStartSkinTime(selectLiveSkinTimeValue);
 }
 
 void Lr2SkinClock::advanceTo(qreal now, bool notifyNow) {
-    if (sameReal(m_nowMs, now)) {
+    if (sameReal(currentNowMs, now)) {
         return;
     }
 
-    m_nowMs = now;
+    currentNowMs = now;
     if (notifyNow) {
         emit nowMsChanged();
     }
@@ -191,30 +191,30 @@ void Lr2SkinClock::advanceTo(qreal now, bool notifyNow) {
 }
 
 void Lr2SkinClock::recompute() {
-    const int nextGlobalSkinTime = std::max(0, static_cast<int>(std::floor(m_nowMs - m_sceneStartMs)));
-    const bool isSelect = m_screenKey == QStringLiteral("select");
-    const int nextRenderSkinTime = isSelect ? std::min(nextGlobalSkinTime, m_selectAnimationLimit) : nextGlobalSkinTime;
-    const int nextBarSkinTime = isSelect ? std::min(nextGlobalSkinTime, m_barAnimationLimit) : nextRenderSkinTime;
+    const int nextGlobalSkinTime = std::max(0, static_cast<int>(std::floor(currentNowMs - currentSceneStartMs)));
+    const bool isSelect = screenKeyValue == QStringLiteral("select");
+    const int nextRenderSkinTime = isSelect ? std::min(nextGlobalSkinTime, selectAnimationLimitValue) : nextGlobalSkinTime;
+    const int nextBarSkinTime = isSelect ? std::min(nextGlobalSkinTime, barAnimationLimitValue) : nextRenderSkinTime;
     const int nextSelectSourceSkinTime = nextGlobalSkinTime;
     const int nextSelectLiveSkinTime = isSelect ? std::max(nextRenderSkinTime, nextSelectSourceSkinTime) : nextRenderSkinTime;
     const int nextSelectInfoElapsed = std::clamp(
-        nextSelectLiveSkinTime - m_selectInfoStartSkinTime,
+        nextSelectLiveSkinTime - selectInfoStartSkinTimeValue,
         0,
-        m_selectInfoAnimationLimit);
+        selectInfoAnimationLimitValue);
 
-    const bool globalChanged = m_globalSkinTime != nextGlobalSkinTime;
-    const bool selectLiveChanged = m_selectLiveSkinTime != nextSelectLiveSkinTime;
-    const bool selectSourceChanged = m_selectSourceSkinTime != nextSelectSourceSkinTime;
-    const bool infoElapsedChanged = m_selectInfoElapsed != nextSelectInfoElapsed;
-    const bool renderChanged = m_renderSkinTime != nextRenderSkinTime;
-    const bool barChanged = m_barSkinTime != nextBarSkinTime;
+    const bool globalChanged = globalSkinTimeValue != nextGlobalSkinTime;
+    const bool selectLiveChanged = selectLiveSkinTimeValue != nextSelectLiveSkinTime;
+    const bool selectSourceChanged = selectSourceSkinTimeValue != nextSelectSourceSkinTime;
+    const bool infoElapsedChanged = selectInfoElapsedValue != nextSelectInfoElapsed;
+    const bool renderChanged = renderSkinTimeValue != nextRenderSkinTime;
+    const bool barChanged = barSkinTimeValue != nextBarSkinTime;
 
-    m_globalSkinTime = nextGlobalSkinTime;
-    m_selectLiveSkinTime = nextSelectLiveSkinTime;
-    m_selectSourceSkinTime = nextSelectSourceSkinTime;
-    m_selectInfoElapsed = nextSelectInfoElapsed;
-    m_renderSkinTime = nextRenderSkinTime;
-    m_barSkinTime = nextBarSkinTime;
+    globalSkinTimeValue = nextGlobalSkinTime;
+    selectLiveSkinTimeValue = nextSelectLiveSkinTime;
+    selectSourceSkinTimeValue = nextSelectSourceSkinTime;
+    selectInfoElapsedValue = nextSelectInfoElapsed;
+    renderSkinTimeValue = nextRenderSkinTime;
+    barSkinTimeValue = nextBarSkinTime;
 
     if (globalChanged) {
         emit globalSkinTimeChanged();
