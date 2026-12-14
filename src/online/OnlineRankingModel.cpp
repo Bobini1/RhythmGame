@@ -33,8 +33,7 @@ clearCountsForEntries(const QList<RankingEntry>& entries) -> QVariantMap
 }
 
 auto
-judgementCount(const QJsonArray& counts, gameplay::Judgement judgement)
-  -> int
+judgementCount(const QJsonArray& counts, gameplay::Judgement judgement) -> int
 {
     const auto index = static_cast<int>(judgement);
     return index >= 0 && index < counts.size() ? counts.at(index).toInt() : 0;
@@ -43,8 +42,7 @@ judgementCount(const QJsonArray& counts, gameplay::Judgement judgement)
 void
 setJudgementCountsFromArray(RankingEntry& entry, const QJsonArray& counts)
 {
-    entry.bestPerfect =
-      judgementCount(counts, gameplay::Judgement::Perfect);
+    entry.bestPerfect = judgementCount(counts, gameplay::Judgement::Perfect);
     entry.bestGreat = judgementCount(counts, gameplay::Judgement::Great);
     entry.bestGood = judgementCount(counts, gameplay::Judgement::Good);
     entry.bestBad = judgementCount(counts, gameplay::Judgement::Bad);

@@ -210,17 +210,13 @@ saveImportedResult(db::SqliteCppDb& database,
         throw std::out_of_range(
           "Chart hash was not found in the song database");
 
-    auto judgements =
-      QList<int>(magic_enum::enum_count<gameplay::Judgement>());
-    judgements[static_cast<int>(gameplay::Judgement::Poor)] =
-      imported.poor;
+    auto judgements = QList<int>(magic_enum::enum_count<gameplay::Judgement>());
+    judgements[static_cast<int>(gameplay::Judgement::Poor)] = imported.poor;
     judgements[static_cast<int>(gameplay::Judgement::EmptyPoor)] =
       imported.emptyPoor;
     judgements[static_cast<int>(gameplay::Judgement::Bad)] = imported.bad;
-    judgements[static_cast<int>(gameplay::Judgement::Good)] =
-      imported.good;
-    judgements[static_cast<int>(gameplay::Judgement::Great)] =
-      imported.great;
+    judgements[static_cast<int>(gameplay::Judgement::Good)] = imported.good;
+    judgements[static_cast<int>(gameplay::Judgement::Great)] = imported.great;
     judgements[static_cast<int>(gameplay::Judgement::Perfect)] =
       imported.perfect;
 

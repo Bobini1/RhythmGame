@@ -110,8 +110,7 @@ data(const QStringList& levels = { "1", "2" }) -> QByteArray
 }
 
 auto
-tableAt(const library::Tables& tables, int row = 0)
-  -> library::Table
+tableAt(const library::Tables& tables, int row = 0) -> library::Table
 {
     return tables.data(tables.index(row), Qt::DisplayRole)
       .value<library::Table>();
@@ -123,8 +122,8 @@ TEST_CASE("Table reload replaces levels, charts and courses", "[tables]")
     ensureApplication();
     QTemporaryDir cache;
     Network network;
-    auto tables = std::make_unique<library::Tables>(
-      &network, QDir(cache.path()), nullptr);
+    auto tables =
+      std::make_unique<library::Tables>(&network, QDir(cache.path()), nullptr);
     tables->add(QUrl("https://example.test/table.json"));
     network.requests.back()->complete(header());
     network.requests.back()->complete(data());
@@ -157,8 +156,8 @@ TEST_CASE("Removing a table invalidates each pending download stage",
     ensureApplication();
     QTemporaryDir cache;
     Network network;
-    auto tables = std::make_unique<library::Tables>(
-      &network, QDir(cache.path()), nullptr);
+    auto tables =
+      std::make_unique<library::Tables>(&network, QDir(cache.path()), nullptr);
     const auto url = QUrl("https://example.test/table.json");
     tables->add(url);
     SECTION("Initial response") {}
@@ -229,8 +228,8 @@ TEST_CASE("Table moves preserve persistent indexes and cached order",
     ensureApplication();
     QTemporaryDir cache;
     Network network;
-    auto tables = std::make_unique<library::Tables>(
-      &network, QDir(cache.path()), nullptr);
+    auto tables =
+      std::make_unique<library::Tables>(&network, QDir(cache.path()), nullptr);
     for (const auto* name : { "a", "b", "c" }) {
         tables->add(QUrl(QString("https://example.test/%1.json").arg(name)));
     }
@@ -281,8 +280,8 @@ TEST_CASE("Table search accepts MD5 and SHA-256 identifiers after download and "
     const auto sha256 = QString(64, 'b');
     const auto sha256Only = QString(64, 'c');
     const auto url = QUrl("https://example.test/table.json");
-    auto tables = std::make_unique<library::Tables>(
-      &network, QDir(cache.path()), nullptr);
+    auto tables =
+      std::make_unique<library::Tables>(&network, QDir(cache.path()), nullptr);
     tables->add(url);
     network.requests.back()->complete(header());
     network.requests.back()->complete(
@@ -424,15 +423,13 @@ TEST_CASE("Selection recognizes SHA256-only entries after metadata changes",
           "[tables][ChartFolderModel]")
 {
     library::ChartFolderModel model;
-    library::Entry original{ .title = "Old title",
-                                       .sha256 = QString(64, 'a') };
+    library::Entry original{ .title = "Old title", .sha256 = QString(64, 'a') };
     auto refreshed = original;
     refreshed.title = "New title";
-    library::Entry unrelated{ .title = "Other",
-                                        .sha256 = QString(64, 'b') };
+    library::Entry unrelated{ .title = "Other", .sha256 = QString(64, 'b') };
     const QVariantList entries{ QVariant::fromValue(unrelated),
                                 QVariant::fromValue(refreshed) };
     CHECK(model.indexOfItem(entries, QVariant::fromValue(original)) == 1);
-    CHECK(model.indexOfItem(
-            entries, QVariant::fromValue(library::Entry{})) == -1);
+    CHECK(model.indexOfItem(entries, QVariant::fromValue(library::Entry{})) ==
+          -1);
 }

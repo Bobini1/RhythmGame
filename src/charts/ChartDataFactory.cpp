@@ -122,12 +122,11 @@ ChartDataFactory::makeNotes(
         barLinesQ.append({ barLine.timestamp.count(), barLine.position });
     }
     return std::make_unique<charts::BmsNotes>(std::move(visibleNotesQ),
-                                                      std::move(barLinesQ));
+                                              std::move(barLinesQ));
 }
 auto
 ChartDataFactory::convertToQList(
-  const std::vector<charts::BmsNotesData::Note>& column)
-  -> QList<charts::Note>
+  const std::vector<charts::BmsNotesData::Note>& column) -> QList<charts::Note>
 {
     auto columnNotes = QList<charts::Note>{};
     columnNotes.reserve(column.size());
@@ -150,10 +149,10 @@ ChartDataFactory::convertToQList(
                 type = charts::Note::Type::Invisible;
                 break;
         }
-        columnNotes.append(charts::Note{
-          { note.time.timestamp.count(), note.time.position },
-          { note.snap.numerator, note.snap.denominator },
-          type });
+        columnNotes.append(
+          charts::Note{ { note.time.timestamp.count(), note.time.position },
+                        { note.snap.numerator, note.snap.denominator },
+                        type });
     }
     return columnNotes;
 }
@@ -761,41 +760,41 @@ ChartDataFactory::buildChartComponents(
     auto last = summedNoteNumberBins.back();
     auto chartData =
       std::make_unique<charts::ChartData>(std::move(metadata.title),
-                                                  std::move(metadata.artist),
-                                                  std::move(metadata.subtitle),
-                                                  std::move(metadata.subartist),
-                                                  std::move(metadata.genre),
-                                                  std::move(metadata.stageFile),
-                                                  std::move(metadata.banner),
-                                                  std::move(metadata.backBmp),
-                                                  metadata.rank,
-                                                  total,
-                                                  metadata.playLevel,
-                                                  metadata.difficulty,
-                                                  metadata.isRandom,
-                                                  metadata.randomSequence,
-                                                  normalNotes,
-                                                  scratchNotes,
-                                                  lnNotes,
-                                                  bssNotes,
-                                                  mineNotes,
-                                                  lastNoteTimestamp.count(),
-                                                  initialBpm.bpm,
-                                                  maxBpm.bpm,
-                                                  minBpm.bpm,
-                                                  mainBpm,
-                                                  avgBpm,
-                                                  peak,
-                                                  avg,
-                                                  last,
-                                                  path,
-                                                  directory,
-                                                  std::move(metadata.sha256),
-                                                  std::move(metadata.md5),
-                                                  keymode,
-                                                  histogramForDisplay,
-                                                  bpmChangesQ,
-                                                  support::currentVersion);
+                                          std::move(metadata.artist),
+                                          std::move(metadata.subtitle),
+                                          std::move(metadata.subartist),
+                                          std::move(metadata.genre),
+                                          std::move(metadata.stageFile),
+                                          std::move(metadata.banner),
+                                          std::move(metadata.backBmp),
+                                          metadata.rank,
+                                          total,
+                                          metadata.playLevel,
+                                          metadata.difficulty,
+                                          metadata.isRandom,
+                                          metadata.randomSequence,
+                                          normalNotes,
+                                          scratchNotes,
+                                          lnNotes,
+                                          bssNotes,
+                                          mineNotes,
+                                          lastNoteTimestamp.count(),
+                                          initialBpm.bpm,
+                                          maxBpm.bpm,
+                                          minBpm.bpm,
+                                          mainBpm,
+                                          avgBpm,
+                                          peak,
+                                          avg,
+                                          last,
+                                          path,
+                                          directory,
+                                          std::move(metadata.sha256),
+                                          std::move(metadata.md5),
+                                          keymode,
+                                          histogramForDisplay,
+                                          bpmChangesQ,
+                                          support::currentVersion);
     return { std::move(chartData),
              std::move(calculatedNotesData),
              std::move(wavs),

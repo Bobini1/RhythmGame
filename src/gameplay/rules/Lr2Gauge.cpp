@@ -6,10 +6,9 @@
 
 #include <utility>
 void
-gameplay::rules::Lr2Gauge::addHit(
-  std::chrono::nanoseconds offsetFromStart,
-  std::chrono::nanoseconds hitOffset,
-  Judgement judgement)
+gameplay::rules::Lr2Gauge::addHit(std::chrono::nanoseconds offsetFromStart,
+                                  std::chrono::nanoseconds hitOffset,
+                                  Judgement judgement)
 {
     auto currentGauge = getGauge();
     if (permanentDeath && currentGauge == 0.0) {
@@ -46,10 +45,9 @@ gameplay::rules::Lr2Gauge::Lr2Gauge(
 {
 }
 auto
-gameplay::rules::Lr2Gauge::getPopnGauges(
-  double total,
-  int noteCount,
-  const QHash<QString, double>* course)
+gameplay::rules::Lr2Gauge::getPopnGauges(double total,
+                                         int noteCount,
+                                         const QHash<QString, double>* course)
   -> std::vector<std::unique_ptr<BmsGauge>>
 {
     std::vector<std::unique_ptr<BmsGauge>> gauges;
@@ -369,9 +367,8 @@ gameplay::rules::Lr2Gauge::getDanGauges(
     return gauges;
 }
 void
-gameplay::rules::Lr2Gauge::addMineHit(
-  std::chrono::nanoseconds offsetFromStart,
-  double penalty)
+gameplay::rules::Lr2Gauge::addMineHit(std::chrono::nanoseconds offsetFromStart,
+                                      double penalty)
 {
     auto currentGauge = getGauge();
     if (permanentDeath &&

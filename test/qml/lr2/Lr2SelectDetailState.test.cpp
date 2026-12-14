@@ -38,37 +38,36 @@ scoreWithValues(const QString& clearType,
 {
     const QString guid =
       QStringLiteral("test-%1-%2-%3").arg(clearType).arg(maxPoints).arg(points);
-    auto result = std::make_unique<scores::BmsResult>(
-      maxPoints,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      clearType,
-      judgementCounts,
-      0,
-      points,
-      maxCombo,
-      0,
-      0,
-      QList<qint64>{},
-      0,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::DpOptions::Off,
-      charts::ChartData::Keymode::K7,
-      guid,
-      QStringLiteral("sha256-%1").arg(guid),
-      QStringLiteral("md5-%1").arg(guid));
-    return new scores::BmsScore(
-      std::move(result),
-      std::make_unique<scores::BmsReplayData>(
-        QList<gameplay::HitEvent>{}, guid),
-      std::make_unique<scores::BmsGaugeHistory>(
-        QList<scores::BmsGaugeInfo>{}, guid),
-      parent);
+    auto result =
+      std::make_unique<scores::BmsResult>(maxPoints,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          clearType,
+                                          judgementCounts,
+                                          0,
+                                          points,
+                                          maxCombo,
+                                          0,
+                                          0,
+                                          QList<qint64>{},
+                                          0,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::DpOptions::Off,
+                                          charts::ChartData::Keymode::K7,
+                                          guid,
+                                          QStringLiteral("sha256-%1").arg(guid),
+                                          QStringLiteral("md5-%1").arg(guid));
+    return new scores::BmsScore(std::move(result),
+                                std::make_unique<scores::BmsReplayData>(
+                                  QList<gameplay::HitEvent>{}, guid),
+                                std::make_unique<scores::BmsGaugeHistory>(
+                                  QList<scores::BmsGaugeInfo>{}, guid),
+                                parent);
 }
 
 scores::BmsScore*

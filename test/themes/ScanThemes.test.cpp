@@ -197,8 +197,7 @@ TEST_CASE(
     const QString key = "beatoraja default (play9.json)";
     REQUIRE(single.contains(key));
     CHECK(single[key].displayName == "beatoraja default");
-    const auto themes =
-      themes::scanThemes(root / "bundled", root / "user");
+    const auto themes = themes::scanThemes(root / "bundled", root / "user");
     REQUIRE(themes.size() == 1);
     REQUIRE(themes.contains(key));
     CHECK(themes[key].displayName == "beatoraja default");

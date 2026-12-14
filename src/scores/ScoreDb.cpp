@@ -126,10 +126,9 @@ loadStoredScore(const StoredScoreRow& row, QObject* parent = nullptr)
     auto replayData = row.replayRowExists
                         ? scores::BmsReplayData::load(row.replayData)
                         : nullptr;
-    auto gaugeHistory =
-      row.gaugeRowExists
-        ? scores::BmsGaugeHistory::load(row.gaugeHistory)
-        : nullptr;
+    auto gaugeHistory = row.gaugeRowExists
+                          ? scores::BmsGaugeHistory::load(row.gaugeHistory)
+                          : nullptr;
     return std::make_unique<scores::BmsScore>(
       scores::BmsResult::load(row.result),
       std::move(replayData),
@@ -509,8 +508,7 @@ namespace {
 auto
 copyScore(const QObject* score) -> std::unique_ptr<QObject>
 {
-    if (const auto* chart =
-          qobject_cast<const scores::BmsScore*>(score))
+    if (const auto* chart = qobject_cast<const scores::BmsScore*>(score))
         return chart->clone();
     return qobject_cast<const scores::BmsScoreCourse*>(score)->clone();
 }
@@ -521,21 +519,18 @@ scoreCost(const QObject* score)
     qsizetype bytes = 1024;
     const scores::BmsReplayData* replay;
     const scores::BmsGaugeHistory* gauges;
-    if (const auto* chart =
-          qobject_cast<const scores::BmsScore*>(score)) {
+    if (const auto* chart = qobject_cast<const scores::BmsScore*>(score)) {
         replay = chart->getReplayData();
         gauges = chart->getGaugeHistory();
     } else {
-        const auto* course =
-          qobject_cast<const scores::BmsScoreCourse*>(score);
+        const auto* course = qobject_cast<const scores::BmsScoreCourse*>(score);
         replay = course->getReplayData();
         gauges = course->getGaugeHistory();
         for (const auto* stage : course->getScores())
             bytes += scoreCost(stage);
     }
     if (replay)
-        bytes +=
-          replay->getHitEvents().size() * sizeof(gameplay::HitEvent);
+        bytes += replay->getHitEvents().size() * sizeof(gameplay::HitEvent);
     if (gauges) {
         for (const auto& info : gauges->getGaugeInfo())
             bytes +=
@@ -635,9 +630,8 @@ ScoreDb::refreshResults(const QStringList& guids)
         for (int i = 0; i < guids.size(); ++i)
             query.bind(i + 1, guids[i].toStdString());
         auto rows = query.executeAndGetAll<StoredResultRow>();
-        auto courses =
-          scoreDb->createStatement("SELECT * FROM score_course")
-            .executeAndGetAll<scores::BmsResultCourse::DTO>();
+        auto courses = scoreDb->createStatement("SELECT * FROM score_course")
+                         .executeAndGetAll<scores::BmsResultCourse::DTO>();
         transaction.commit();
 
         // Decode result metadata before replacing the published chart results.
@@ -941,8 +935,7 @@ ScoreDb::getScoreSummary(const QString& folder) -> support::PendingReply*
 }
 
 auto
-ScoreDb::getScoreSummary(const library::Table& table)
-  -> support::PendingReply*
+ScoreDb::getScoreSummary(const library::Table& table) -> support::PendingReply*
 {
     if (stopping)
         return makeStoppedReply();
@@ -961,8 +954,7 @@ ScoreDb::getScoreSummary(const library::Table& table)
 }
 
 auto
-ScoreDb::getScoreSummary(const library::Level& level)
-  -> support::PendingReply*
+ScoreDb::getScoreSummary(const library::Level& level) -> support::PendingReply*
 {
     if (stopping)
         return makeStoppedReply();

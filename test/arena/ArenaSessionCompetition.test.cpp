@@ -156,15 +156,12 @@ makeReadyRunner(std::chrono::nanoseconds length = 1s) -> RunnerFixture
         std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{},
         gameplay::rules::HitRules{
           {},
-          [](std::chrono::nanoseconds, gameplay::Judgement) {
-              return 0.0;
-          } },
+          [](std::chrono::nanoseconds, gameplay::Judgement) { return 0.0; } },
     };
     auto* player = new gameplay::Player{
         new charts::BmsNotes{},
         score,
-        new gameplay::GameplayState{
-          {}, new gameplay::BarLinesState{ {} } },
+        new gameplay::GameplayState{ {}, new gameplay::BarLinesState{ {} } },
         nullptr,
         readyFuture(std::move(referee)),
         length,
@@ -205,34 +202,34 @@ auto
 makeScore(QString guid = QStringLiteral("arena-score-guid"))
   -> std::unique_ptr<scores::BmsScore>
 {
-    auto result = std::make_unique<scores::BmsResult>(
-      200.0,
-      100,
-      100,
-      0,
-      0,
-      0,
-      0,
-      QStringLiteral("NORMAL"),
-      QList<int>{ 0, 0, 0, 0, 0, 0 },
-      0,
-      0.0,
-      0,
-      0,
-      1'000'000'000,
-      QList<qint64>{},
-      0,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::DpOptions::Off,
-      charts::ChartData::Keymode::K7,
-      guid,
-      QString(64, QChar(u'1')),
-      QString(32, QChar(u'2')));
+    auto result =
+      std::make_unique<scores::BmsResult>(200.0,
+                                          100,
+                                          100,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          QStringLiteral("NORMAL"),
+                                          QList<int>{ 0, 0, 0, 0, 0, 0 },
+                                          0,
+                                          0.0,
+                                          0,
+                                          0,
+                                          1'000'000'000,
+                                          QList<qint64>{},
+                                          0,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::DpOptions::Off,
+                                          charts::ChartData::Keymode::K7,
+                                          guid,
+                                          QString(64, QChar(u'1')),
+                                          QString(32, QChar(u'2')));
     return std::make_unique<scores::BmsScore>(
       std::move(result),
-      std::make_unique<scores::BmsReplayData>(
-        QList<gameplay::HitEvent>{}, guid),
+      std::make_unique<scores::BmsReplayData>(QList<gameplay::HitEvent>{},
+                                              guid),
       std::make_unique<scores::BmsGaugeHistory>(
         QList<scores::BmsGaugeInfo>{ gaugeInfo() }, guid));
 }
@@ -1025,8 +1022,7 @@ TEST_CASE("ArenaSessionCompetition: presents gameplay before reporting ready",
                      &observer,
                      [&](auto* value) { prepared.push_back(value); });
     fixture.loadRound(runner.runner.get(), false, false);
-    REQUIRE(prepared ==
-            QVector<gameplay::ChartRunner*>{ runner.runner.get() });
+    REQUIRE(prepared == QVector<gameplay::ChartRunner*>{ runner.runner.get() });
     CHECK_FALSE(runner.runner->startPending());
 
     const auto generation = fixture.transport.connectCalls.back().generation;
@@ -1100,8 +1096,7 @@ TEST_CASE("ArenaSessionCompetition: reconnect preserves presentation readiness",
         CHECK(fixture.roundLoader.cancellations.isEmpty());
         fixture.transport.injectText(generation, startScheduled(4, 250));
         fixture.scheduler.advanceBy(250);
-        CHECK(runner.runner->getStatus() ==
-              gameplay::ChartRunner::Running);
+        CHECK(runner.runner->getStatus() == gameplay::ChartRunner::Running);
     }
 
     SECTION("missed shared start abandons without starting at zero")
@@ -1172,17 +1167,17 @@ TEST_CASE("ArenaSessionCompetition: reports exact length and attaches before "
     CHECK(loadData.value(QStringLiteral("chartLengthMs")).toInteger() == 2);
 
     int startedSignals = 0;
-    QObject::connect(
-      &fixture.session,
-      &arena::ArenaSession::roundRunnerStarted,
-      [&](const QString& roundId, gameplay::ChartRunner* value) {
-          CHECK(fixture.gameplaySource.attachCount == 1);
-          CHECK(fixture.session.arenaRunner() == runner.runner.get());
-          CHECK(fixture.session.arenaGameplayActive());
-          CHECK(roundId == QStringLiteral("round-1"));
-          CHECK(value == runner.runner.get());
-          ++startedSignals;
-      });
+    QObject::connect(&fixture.session,
+                     &arena::ArenaSession::roundRunnerStarted,
+                     [&](const QString& roundId, gameplay::ChartRunner* value) {
+                         CHECK(fixture.gameplaySource.attachCount == 1);
+                         CHECK(fixture.session.arenaRunner() ==
+                               runner.runner.get());
+                         CHECK(fixture.session.arenaGameplayActive());
+                         CHECK(roundId == QStringLiteral("round-1"));
+                         CHECK(value == runner.runner.get());
+                         ++startedSignals;
+                     });
 
     const auto generation = fixture.transport.connectCalls.back().generation;
     fixture.transport.injectText(generation, startScheduled(99, 250));
@@ -1584,8 +1579,7 @@ TEST_CASE(
         fixture.startRound();
         const auto scores = runner.runner->finish();
         REQUIRE(scores.size() == 1);
-        auto score =
-          std::unique_ptr<scores::BmsScore>{ scores.front() };
+        auto score = std::unique_ptr<scores::BmsScore>{ scores.front() };
         REQUIRE(fixture.session.submitLocalResult(score.get()));
         CHECK(fixture.gameplaySource.detachCount == 1);
         CHECK(fixture.gameplaySource.attachedRunner == nullptr);
@@ -1753,8 +1747,7 @@ TEST_CASE("ArenaSessionCompetition: stale terminal errors resume for an "
         fixture.startRound();
         const auto scores = runner.runner->finish();
         REQUIRE(scores.size() == 1);
-        auto score =
-          std::unique_ptr<scores::BmsScore>{ scores.front() };
+        auto score = std::unique_ptr<scores::BmsScore>{ scores.front() };
         REQUIRE(fixture.session.submitLocalResult(score.get()));
         const auto submitted =
           messagesOfType(fixture.transport, u"round_result_submit").back();
@@ -1874,8 +1867,7 @@ TEST_CASE("ArenaSessionCompetition: cleanup paths synchronously clear "
         fixture.startRound();
         const auto scores = runner.runner->finish();
         REQUIRE(scores.size() == 1);
-        auto score =
-          std::unique_ptr<scores::BmsScore>{ scores.front() };
+        auto score = std::unique_ptr<scores::BmsScore>{ scores.front() };
         REQUIRE(fixture.session.submitLocalResult(score.get()));
         REQUIRE(fixture.session.resultPresentationActive());
 
@@ -2006,10 +1998,10 @@ TEST_CASE("Screen contexts match Arena gameplay and result lifetimes",
     qml::ResultContext result(
       scores, {}, runner.runner->getChartData(), gameplay, roundId);
     qml::ResultContext wrongRound(scores,
-                                              {},
-                                              runner.runner->getChartData(),
-                                              gameplay,
-                                              QStringLiteral("other-round"));
+                                  {},
+                                  runner.runner->getChartData(),
+                                  gameplay,
+                                  QStringLiteral("other-round"));
     qml::ResultContext savedResult(
       scores, {}, runner.runner->getChartData(), nullptr);
     CHECK(result.arenaActive());

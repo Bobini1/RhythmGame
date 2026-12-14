@@ -237,8 +237,7 @@ auto
 OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
   -> support::PendingReply*
 {
-    auto source =
-      support::PendingReplySource<scores::BmsScore*>{ this };
+    auto source = support::PendingReplySource<scores::BmsScore*>{ this };
     auto* operation = source.reply();
     if (stopping) {
         (void)source.fail();
@@ -291,8 +290,7 @@ OnlineScores::getScoreByGuid(const QString& webApiUrl, const QString& guid)
                   return;
 
               try {
-                  auto score =
-                    scores::BmsScore::fromRemoteJson(data, guid);
+                  auto score = scores::BmsScore::fromRemoteJson(data, guid);
                   if (stopToken.stop_requested())
                       return;
                   score->setSubmissionState(

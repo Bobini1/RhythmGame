@@ -10,12 +10,11 @@
 using namespace std::chrono_literals;
 auto
 gameplay::rules::HitRules::press(std::span<Note> notes,
-                                       const int column,
-                                       const std::chrono::nanoseconds hitOffset,
-                                       const std::optional<input::BmsKey> key,
-                                       std::span<Mine> mines,
-                                       audio::Sound* mineHitSound)
-  -> QList<HitEvent>
+                                 const int column,
+                                 const std::chrono::nanoseconds hitOffset,
+                                 const std::optional<input::BmsKey> key,
+                                 std::span<Mine> mines,
+                                 audio::Sound* mineHitSound) -> QList<HitEvent>
 {
     struct PendingHit
     {
@@ -531,11 +530,11 @@ gameplay::rules::HitRules::processMines(
     return mineHits;
 }
 auto
-gameplay::rules::HitRules::release(
-  std::span<Note> notes,
-  const int column,
-  const std::chrono::nanoseconds hitOffset,
-  const std::optional<input::BmsKey> key) -> HitEvent
+gameplay::rules::HitRules::release(std::span<Note> notes,
+                                   const int column,
+                                   const std::chrono::nanoseconds hitOffset,
+                                   const std::optional<input::BmsKey> key)
+  -> HitEvent
 {
     const auto currentNoteIndex = currentNotes[column];
     const auto windowLow = [&] {

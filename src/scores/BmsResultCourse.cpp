@@ -14,8 +14,7 @@
 #include <stdexcept>
 #include <tuple>
 auto
-scores::BmsResultCourse::load(const DTO& dto,
-                                      const QList<BmsResult*>& results)
+scores::BmsResultCourse::load(const DTO& dto, const QList<BmsResult*>& results)
   -> std::unique_ptr<BmsResultCourse>
 {
     auto constraints =
@@ -60,15 +59,14 @@ scores::BmsResultCourse::save(db::SqliteCppDb& db) const
     statement.bind(8, static_cast<int64_t>(gameVersion));
     statement.execute();
 }
-scores::BmsResultCourse::BmsResultCourse(
-  QString guid,
-  QString identifier,
-  const QList<BmsResult*>& results,
-  QString clearType,
-  int maxCombo,
-  QStringList constraints,
-  uint64_t gameVersion,
-  QObject* parent)
+scores::BmsResultCourse::BmsResultCourse(QString guid,
+                                         QString identifier,
+                                         const QList<BmsResult*>& results,
+                                         QString clearType,
+                                         int maxCombo,
+                                         QStringList constraints,
+                                         uint64_t gameVersion,
+                                         QObject* parent)
   : QObject(parent)
   , identifier(std::move(identifier))
   , clearType(std::move(clearType))
@@ -100,13 +98,13 @@ stageResults(const QList<scores::BmsScore*>& scores)
 }
 
 scores::BmsResultCourse::BmsResultCourse(QString guid,
-                                                 QString identifier,
-                                                 QList<BmsScore*> scores,
-                                                 QString clearType,
-                                                 int maxCombo,
-                                                 QStringList constraints,
-                                                 uint64_t gameVersion,
-                                                 QObject* parent)
+                                         QString identifier,
+                                         QList<BmsScore*> scores,
+                                         QString clearType,
+                                         int maxCombo,
+                                         QStringList constraints,
+                                         uint64_t gameVersion,
+                                         QObject* parent)
   : BmsResultCourse(std::move(guid),
                     std::move(identifier),
                     stageResults(scores),
@@ -157,8 +155,7 @@ scores::BmsResultCourse::updateFrom(const BmsResultCourse& other)
 }
 
 auto
-scores::BmsResultCourse::clone() const
-  -> std::unique_ptr<BmsResultCourse>
+scores::BmsResultCourse::clone() const -> std::unique_ptr<BmsResultCourse>
 {
     auto copy = std::make_unique<BmsResultCourse>(
       guid, identifier, results, clearType, maxCombo, constraints, gameVersion);
@@ -390,8 +387,7 @@ scores::BmsResultCourse::getIdentifier() const -> QString
     return identifier;
 }
 auto
-scores::BmsResultCourse::getDpOptions() const
-  -> profiles::DpOptions
+scores::BmsResultCourse::getDpOptions() const -> profiles::DpOptions
 {
     return (results.isEmpty() || !results.first())
              ? profiles::DpOptions::Off
@@ -408,10 +404,10 @@ scores::BmsResultCourse::getLength() const -> int64_t
                            });
 }
 auto
-scores::BmsResultCourse::getKeymode() const
-  -> charts::ChartData::Keymode
+scores::BmsResultCourse::getKeymode() const -> charts::ChartData::Keymode
 {
     return (results.isEmpty() || !results.first())
              ? charts::ChartData::Keymode::K7
-             : static_cast<charts::ChartData::Keymode>(results.first()->getKeymode());
+             : static_cast<charts::ChartData::Keymode>(
+                 results.first()->getKeymode());
 }

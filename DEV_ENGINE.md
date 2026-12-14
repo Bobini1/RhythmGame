@@ -232,6 +232,19 @@ These targets run clang-format to check formatting and apply fixes,
 respectively. `FORMAT_PATTERNS` selects the files and `FORMAT_COMMAND` selects
 the formatter. They do not check or format QML.
 
+To catch formatting errors before committing, put clang-format 20.1.8 on
+your PATH and enable the optional hook once per clone. If you already use
+Git hooks, check your current hooks path before changing it.
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+The hook checks staged `.cpp` and `.hpp` files under `src/` and `test/`.
+Staging `.clang-format` checks all matching files. The hook leaves your files
+and staging area unchanged. To run the full CI check from the repository
+root, use `cmake -P cmake/lint.cmake`.
+
 #### `run-exe`
 
 Runs the executable target `RhythmGame_exe`.

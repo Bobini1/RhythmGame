@@ -133,8 +133,7 @@ writeConfig(const std::filesystem::path& path, QQmlPropertyMap& object) -> void
 auto
 readConfig(const std::filesystem::path& path,
            QQmlPropertyMap& object,
-           const QMap<QString, themes::ThemeFamily>& themeFamilies)
-  -> void
+           const QMap<QString, themes::ThemeFamily>& themeFamilies) -> void
 {
     auto file = QFile{ path };
     if (!file.exists()) {

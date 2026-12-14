@@ -59,42 +59,42 @@ operator>>(QDataStream& stream, StoredBpmChanges& changes) -> QDataStream&
 }
 
 charts::ChartData::ChartData(QString title,
-                                     QString artist,
-                                     QString subtitle,
-                                     QString subartist,
-                                     QString genre,
-                                     QString stageFile,
-                                     QString banner,
-                                     QString backBmp,
-                                     double rank,
-                                     double total,
-                                     int playLevel,
-                                     int difficulty,
-                                     bool isRandom,
-                                     QList<qint64> randomSequence,
-                                     int normalNoteCount,
-                                     int scratchCount,
-                                     int lnCount,
-                                     int bssCount,
-                                     int mineCount,
-                                     int64_t length,
-                                     double bpm,
-                                     double maxBpm,
-                                     double minBpm,
-                                     double mainBpm,
-                                     double avgBpm,
-                                     double peakDensity,
-                                     double avgDensity,
-                                     double endDensity,
-                                     QString path,
-                                     int64_t directory,
-                                     QString sha256,
-                                     QString md5,
-                                     Keymode keymode,
-                                     QList<QList<qint64>> histogramData,
-                                     QList<BpmChange> bpmChanges,
-                                     quint64 gameVersion,
-                                     QObject* parent)
+                             QString artist,
+                             QString subtitle,
+                             QString subartist,
+                             QString genre,
+                             QString stageFile,
+                             QString banner,
+                             QString backBmp,
+                             double rank,
+                             double total,
+                             int playLevel,
+                             int difficulty,
+                             bool isRandom,
+                             QList<qint64> randomSequence,
+                             int normalNoteCount,
+                             int scratchCount,
+                             int lnCount,
+                             int bssCount,
+                             int mineCount,
+                             int64_t length,
+                             double bpm,
+                             double maxBpm,
+                             double minBpm,
+                             double mainBpm,
+                             double avgBpm,
+                             double peakDensity,
+                             double avgDensity,
+                             double endDensity,
+                             QString path,
+                             int64_t directory,
+                             QString sha256,
+                             QString md5,
+                             Keymode keymode,
+                             QList<QList<qint64>> histogramData,
+                             QList<BpmChange> bpmChanges,
+                             quint64 gameVersion,
+                             QObject* parent)
   : QObject(parent)
   , title(std::move(title))
   , artist(std::move(artist))
@@ -135,8 +135,7 @@ charts::ChartData::ChartData(QString title,
 {
 }
 auto
-charts::ChartData::clone(QObject* parent) const
-  -> std::unique_ptr<ChartData>
+charts::ChartData::clone(QObject* parent) const -> std::unique_ptr<ChartData>
 {
     return std::make_unique<ChartData>(title,
                                        artist,
@@ -264,16 +263,15 @@ charts::ChartData::prepareSave() const -> PreparedData
 }
 
 auto
-charts::ChartData::save(db::SqliteCppDb& db, int64_t directory) const
-  -> void
+charts::ChartData::save(db::SqliteCppDb& db, int64_t directory) const -> void
 {
     save(db, directory, prepareSave());
 }
 
 void
 charts::ChartData::save(db::SqliteCppDb& db,
-                                int64_t directory,
-                                const PreparedData& prepared) const
+                        int64_t directory,
+                        const PreparedData& prepared) const
 {
     if (!hasNotes()) {
         return;
@@ -355,8 +353,7 @@ charts::ChartData::getMd5() const -> const QString&
 }
 
 auto
-charts::ChartData::load(const DTO& chartDataDto)
-  -> std::unique_ptr<ChartData>
+charts::ChartData::load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>
 {
     auto histogramData = QList<QList<qint64>>{};
     if (!chartDataDto.histogramData.empty()) {
@@ -460,11 +457,9 @@ charts::ChartData::getBackBmpSource() const -> QString
     return assetSource(backBmp);
 }
 auto
-charts::ChartData::assetSource(const QString& relativePath) const
-  -> QString
+charts::ChartData::assetSource(const QString& relativePath) const -> QString
 {
-    return library::SongAssetStore::imageUrl(getChartDirectory(),
-                                                       relativePath);
+    return library::SongAssetStore::imageUrl(getChartDirectory(), relativePath);
 }
 auto
 charts::ChartData::getDirectory() const -> QString
@@ -659,8 +654,10 @@ charts::ChartData::getTimingWindowsHash() const
         };
         ret.insert(gameplay::Judgement::EmptyPoor, { -500 * kMs, 175 * kMs });
         window(gameplay::Judgement::Bad, 183000);
-        window(gameplay::Judgement::Good, std::clamp(1170.0 * rank, 20000.0, 183000.0));
-        window(gameplay::Judgement::Great, std::clamp(500.0 * rank, 20000.0, 183000.0));
+        window(gameplay::Judgement::Good,
+               std::clamp(1170.0 * rank, 20000.0, 183000.0));
+        window(gameplay::Judgement::Great,
+               std::clamp(500.0 * rank, 20000.0, 183000.0));
         window(gameplay::Judgement::Perfect, 20000);
         return ret;
     }

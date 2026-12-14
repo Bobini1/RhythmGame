@@ -8,9 +8,8 @@
 
 namespace gameplay::rules {
 auto
-selectGauges(
-  profiles::Profile* profile,
-  std::vector<std::unique_ptr<gameplay::rules::BmsGauge>> gauges)
+selectGauges(profiles::Profile* profile,
+             std::vector<std::unique_ptr<gameplay::rules::BmsGauge>> gauges)
   -> QList<gameplay::rules::BmsGauge*>
 {
     const auto* vars = profile->getVars()->getGeneralVars();

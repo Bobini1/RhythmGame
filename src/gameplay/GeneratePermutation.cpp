@@ -824,10 +824,9 @@ shufflePopn(std::array<std::vector<charts::BmsNotesData::Note>,
 }
 
 auto
-generateBeatorajaLanePermutation(
-  std::span<std::vector<Note>> notes,
-  profiles::NoteOrderAlgorithm algorithm,
-  int64_t seed) -> ShuffleResult
+generateBeatorajaLanePermutation(std::span<std::vector<Note>> notes,
+                                 profiles::NoteOrderAlgorithm algorithm,
+                                 int64_t seed) -> ShuffleResult
 {
     auto columns = makeLaneIdentity(static_cast<int>(notes.size()));
     auto includesScratch =
@@ -882,8 +881,7 @@ mergePermutationMap(const std::unordered_map<int, int>& randomMap,
 }
 
 auto
-isBeatorajaNoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm)
-  -> bool
+isBeatorajaNoteOrderAlgorithm(profiles::NoteOrderAlgorithm algorithm) -> bool
 {
     switch (algorithm) {
         case profiles::NoteOrderAlgorithm::BeatorajaRandom:

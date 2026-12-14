@@ -87,12 +87,11 @@ struct Scores
           guid,
           QStringLiteral("SHA256"),
           QStringLiteral("MD5"));
-        scores::BmsScore score(
-          std::move(result),
-          std::make_unique<scores::BmsReplayData>(
-            QList<gameplay::HitEvent>{}, guid),
-          std::make_unique<scores::BmsGaugeHistory>(
-            QList<scores::BmsGaugeInfo>{}, guid));
+        scores::BmsScore score(std::move(result),
+                               std::make_unique<scores::BmsReplayData>(
+                                 QList<gameplay::HitEvent>{}, guid),
+                               std::make_unique<scores::BmsGaugeHistory>(
+                                 QList<scores::BmsGaugeInfo>{}, guid));
         score.save(profile->getDb());
         profile->getDb().execute(
           "INSERT OR IGNORE INTO score_course(guid, identifier, score_guids, "
@@ -427,10 +426,9 @@ TEST_CASE("Result refresh updates imported metadata in place and invalidates "
     CHECK(score->getResult()->getPoints() == 175);
     CHECK_FALSE(score->getReplayData());
     CHECK_FALSE(score->getGaugeHistory());
-    CHECK(
-      qobject_cast<scores::BmsScore*>(first->value().value<QObject*>())
-        ->getResult()
-        ->getPoints() == 150);
+    CHECK(qobject_cast<scores::BmsScore*>(first->value().value<QObject*>())
+            ->getResult()
+            ->getPoints() == 150);
 }
 
 TEST_CASE("Full score subscribers cancel independently and share decoded data",
@@ -460,10 +458,9 @@ TEST_CASE("Full score subscribers cancel independently and share decoded data",
     waitFor(first.get());
     waitFor(second.get());
     CHECK_FALSE(cancelled->isSuccessful());
-    auto* a =
-      qobject_cast<scores::BmsScore*>(first->value().value<QObject*>());
-    auto* b = qobject_cast<scores::BmsScore*>(
-      second->value().value<QObject*>());
+    auto* a = qobject_cast<scores::BmsScore*>(first->value().value<QObject*>());
+    auto* b =
+      qobject_cast<scores::BmsScore*>(second->value().value<QObject*>());
     REQUIRE(a);
     REQUIRE(b);
     REQUIRE(a != b);
@@ -479,11 +476,10 @@ TEST_CASE("Full score subscribers cancel independently and share decoded data",
       "UPDATE replay_data SET replay_data = X'00'");
     auto cached = std::unique_ptr<support::PendingReply>(db->getScore(result));
     waitFor(cached.get());
-    CHECK(
-      qobject_cast<scores::BmsScore*>(cached->value().value<QObject*>())
-        ->getReplayData()
-        ->getHitEvents()
-        .constData() == eventsA.constData());
+    CHECK(qobject_cast<scores::BmsScore*>(cached->value().value<QObject*>())
+            ->getReplayData()
+            ->getHitEvents()
+            .constData() == eventsA.constData());
 }
 
 TEST_CASE(
@@ -505,8 +501,7 @@ TEST_CASE(
     fixture.profile->getDb().execute("DELETE FROM replay_data");
     replay.save(fixture.profile->getDb());
     scores::BmsGaugeHistory gauges(
-      { scores::BmsGaugeInfo{
-        100, 80, "NORMAL", false, { { 123, 50 } } } },
+      { scores::BmsGaugeInfo{ 100, 80, "NORMAL", false, { { 123, 50 } } } },
       "score-1");
     fixture.profile->getDb().execute("DELETE FROM gauge_history");
     gauges.save(fixture.profile->getDb());
@@ -523,8 +518,8 @@ TEST_CASE(
     CHECK(result->getPoints() == 300);
     auto reply = std::unique_ptr<support::PendingReply>(db->getScore(result));
     waitFor(reply.get());
-    auto* score = qobject_cast<scores::BmsScoreCourse*>(
-      reply->value().value<QObject*>());
+    auto* score =
+      qobject_cast<scores::BmsScoreCourse*>(reply->value().value<QObject*>());
     REQUIRE(score);
     REQUIRE(score->getScores().size() == 2);
     CHECK(score->getScores()[0] != score->getScores()[1]);
@@ -699,10 +694,10 @@ TEST_CASE("Selection sorting and LR2 summaries accept cached result objects",
     auto* db = fixture.profile->getScoreDb();
     db->refreshResults();
     const auto records = db->getChartResults();
-    const auto scored = QVariant::fromValue(
-      library::Entry{ .title = "Z", .md5 = "MD5" });
-    const auto unplayed = QVariant::fromValue(
-      library::Entry{ .title = "A", .md5 = "EMPTY" });
+    const auto scored =
+      QVariant::fromValue(library::Entry{ .title = "Z", .md5 = "MD5" });
+    const auto unplayed =
+      QVariant::fromValue(library::Entry{ .title = "A", .md5 = "EMPTY" });
     const QVariantList items{ unplayed, scored };
     library::ChartFolderModel sorting;
     sorting.setScores(records);
@@ -718,9 +713,11 @@ TEST_CASE("Selection sorting and LR2 summaries accept cached result objects",
     presentation.setItems(items);
     presentation.setScoreSummariesFromScores(records);
     CHECK(presentation
-            .data(presentation.index(1, 0), qml::lr2::Lr2SelectItemModel::ScoreRateRole)
+            .data(presentation.index(1, 0),
+                  qml::lr2::Lr2SelectItemModel::ScoreRateRole)
             .toDouble() == 0.75);
     CHECK(
-      presentation.data(presentation.index(1, 0), qml::lr2::Lr2SelectItemModel::LampRole)
+      presentation
+        .data(presentation.index(1, 0), qml::lr2::Lr2SelectItemModel::LampRole)
         .toInt() > 0);
 }

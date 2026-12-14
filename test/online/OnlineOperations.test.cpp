@@ -177,13 +177,12 @@ struct RankingHarness
     Network network;
     online::OnlineScores scores{ &network };
     qml::Rg rg{ nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-           nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-           nullptr, nullptr, nullptr, &scores, nullptr };
+                nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                nullptr, nullptr, nullptr, &scores, nullptr };
     qml::Rg* oldRg = qml::Rg::instance;
     QNetworkAccessManager* oldNetwork =
       online::OnlineRankingModel::networkManager;
-    online::OnlineScores* oldScores =
-      online::OnlineRankingModel::onlineScores;
+    online::OnlineScores* oldScores = online::OnlineRankingModel::onlineScores;
     QScopeGuard<std::function<void()>> restore{ [this] {
         qml::Rg::instance = oldRg;
         online::OnlineRankingModel::networkManager = oldNetwork;
@@ -445,13 +444,11 @@ TEST_CASE("Tachi completion respects logout during data notification",
     }
     SECTION("logout from the data notification")
     {
-        QObject::connect(&profile,
-                         &profiles::Profile::tachiDataChanged,
-                         &profile,
-                         [&] {
-                             if (!profile.getTachiData().isNull())
-                                 profile.logout();
-                         });
+        QObject::connect(
+          &profile, &profiles::Profile::tachiDataChanged, &profile, [&] {
+              if (!profile.getTachiData().isNull())
+                  profile.logout();
+          });
     }
     reply->complete(R"({"success":true,"body":{"username":"Test"}})");
     CHECK(profile.getTachiLoginState() ==

@@ -33,19 +33,19 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     audio::AudioEngine audio;
     library::SongAssetStore assets;
     profiles::ProfileList profiles(root / "songs.sqlite",
-                                         &database,
-                                         {},
-                                         root / "profiles",
-                                         {},
-                                         &network,
-                                         &assets);
+                                   &database,
+                                   {},
+                                   root / "profiles",
+                                   {},
+                                   &network,
+                                   &assets);
     REQUIRE(profiles.createProfile());
     auto* first = profiles.getMainProfile();
     auto* second = profiles.at(1);
     REQUIRE(first != second);
     qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
-           nullptr, nullptr, nullptr, &profiles, nullptr, nullptr,
-           nullptr, nullptr, &audio,  nullptr,   &assets };
+                nullptr, nullptr, nullptr, &profiles, nullptr, nullptr,
+                nullptr, nullptr, &audio,  nullptr,   &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     qml::Rg::instance = &rg;
@@ -56,8 +56,7 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     });
     gameplay::ChartFactory factory(&audio, &input, &assets);
     qml::ScreenContexts contexts;
-    const auto makePlayer = [](profiles::Profile* profile,
-                               bool course) {
+    const auto makePlayer = [](profiles::Profile* profile, bool course) {
         return gameplay::ChartFactory::PlayerSpecificData{
             .profile = profile,
             .gauges =
@@ -73,8 +72,7 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
                 } },
             .replayedScore = nullptr,
             .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
-            .noteOrderAlgorithmP2 =
-              profiles::NoteOrderAlgorithm::Normal,
+            .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
             .randomSeed = 0
         };
     };

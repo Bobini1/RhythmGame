@@ -77,8 +77,7 @@ SongDirectoryFilePathFetcher::getPreviewFilePaths(
         const auto path = iterator.value().toString();
         const auto fsPath = support::qStringToPath(path);
         if (assetStore->isVirtual(fsPath)) {
-            iterator.value() =
-              library::SongAssetStore::audioUrl(fsPath);
+            iterator.value() = library::SongAssetStore::audioUrl(fsPath);
         }
     }
     return result;

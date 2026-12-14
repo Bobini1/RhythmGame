@@ -189,8 +189,7 @@ TEST_CASE(
     CHECK(first.value("pid").toInteger() == QCoreApplication::applicationPid());
     CHECK(first.value("activity").toObject().value("details") == "Playing");
     CHECK(readFrame(*peer, 4) == "ping");
-    QSignalSpy joins(client.get(),
-                     &qml::DiscordIpcClient::joinRequested);
+    QSignalSpy joins(client.get(), &qml::DiscordIpcClient::joinRequested);
     peer->write(frame(
       1,
       R"({"cmd":"SUBSCRIBE","evt":"ACTIVITY_JOIN","data":{"secret":"ignored"}})"));

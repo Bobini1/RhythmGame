@@ -3987,9 +3987,8 @@ ArenaSession::abandonCurrentRound()
     m_localRoundAbandoned = true;
     stopTelemetrySampling();
     setChatOpen(false);
-    const auto preparing =
-      m_preparedRunner &&
-      m_preparedRunner->getStatus() < gameplay::ChartRunner::Running;
+    const auto preparing = m_preparedRunner && m_preparedRunner->getStatus() <
+                                                 gameplay::ChartRunner::Running;
     sendAbandon(DnfReason::Aborted);
     cancelPreparedRound(preparing, true);
 }

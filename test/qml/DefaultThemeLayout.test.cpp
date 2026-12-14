@@ -75,11 +75,11 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     audio::AudioEngine audio;
     library::SongAssetStore assets;
     profiles::Profile profile(root / "songs.sqlite",
-                                       root / "profile.sqlite",
-                                       { { "Default", theme } },
-                                       {},
-                                       &network,
-                                       &assets);
+                              root / "profile.sqlite",
+                              { { "Default", theme } },
+                              {},
+                              &network,
+                              &assets);
     auto* screenSettings =
       profile.getVars()->getThemeVars()->value(key).value<QQmlPropertyMap*>();
     REQUIRE(screenSettings);
@@ -100,18 +100,15 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
       [](auto) { return 1; });
     gameplay::ChartFactory::PlayerSpecificData player{
         .profile = &profile,
-        .gauges = popn
-                    ? gameplay::rules::selectGauges(
-                        &profile,
-                        gameplay::rules::Lr2Gauge::getPopnGauges(260, 1))
-                    : gameplay::rules::GaugeFactory{}.getStandardGauges(
-                        &profile, 200, 1),
+        .gauges =
+          popn ? gameplay::rules::selectGauges(
+                   &profile, gameplay::rules::Lr2Gauge::getPopnGauges(260, 1))
+               : gameplay::rules::GaugeFactory{}.getStandardGauges(
+                   &profile, 200, 1),
         .hitRules =
           gameplay::rules::HitRules{
             gameplay::rules::lr2_timing_windows::judgeNormal(),
-            [](std::chrono::nanoseconds, gameplay::Judgement) {
-                return 2.0;
-            } },
+            [](std::chrono::nanoseconds, gameplay::Judgement) { return 2.0; } },
         .replayedScore = nullptr,
         .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
         .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
@@ -125,8 +122,8 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     app::Languages languages({}, &engine);
     platform::FileQuery fileQuery;
     qml::Rg rg{ nullptr,    &input,     nullptr, nullptr, nullptr, nullptr,
-           &fileQuery, nullptr,    nullptr, nullptr, nullptr, nullptr,
-           nullptr,    &languages, &audio,  nullptr, &assets };
+                &fileQuery, nullptr,    nullptr, nullptr, nullptr, nullptr,
+                nullptr,    &languages, &audio,  nullptr, &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     qml::Rg::instance = &rg;

@@ -36,12 +36,12 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
     library::Tables tables(
       &network, QDir(directory.filePath("tables")), &database);
     profiles::ProfileList profiles(path / "songs.sqlite",
-                                         &database,
-                                         {},
-                                         path / "profiles",
-                                         {},
-                                         &network,
-                                         &assets);
+                                   &database,
+                                   {},
+                                   path / "profiles",
+                                   {},
+                                   &network,
+                                   &assets);
     auto* first = profiles.getMainProfile();
     auto* second = profiles.createProfile();
     REQUIRE(first);
@@ -56,8 +56,8 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
                               QUrl("wss://arena.example.test"),
                               "test");
     qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   &folders, nullptr,
-           nullptr, nullptr, nullptr, &profiles, &arena,   nullptr,
-           &tables, nullptr, &audio,  nullptr,   &assets };
+                nullptr, nullptr, nullptr, &profiles, &arena,   nullptr,
+                &tables, nullptr, &audio,  nullptr,   &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     qml::Rg::instance = &rg;

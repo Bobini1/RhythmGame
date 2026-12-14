@@ -1157,8 +1157,7 @@ library::ChartFolderModel::setScores(const QVariantMap& value)
 }
 
 QVariantList
-library::ChartFolderModel::filterAndSort(
-  const QVariantList& input) const
+library::ChartFolderModel::filterAndSort(const QVariantList& input) const
 {
     QVector<SortEntry> fixedEntries;
     QVector<SortEntry> chartEntries;
@@ -1206,7 +1205,7 @@ library::ChartFolderModel::filterAndSort(
 
 int
 library::ChartFolderModel::indexOfItem(const QVariantList& items,
-                                                 const QVariant& item) const
+                                       const QVariant& item) const
 {
     if (!item.isValid() || item.isNull()) {
         return -1;
@@ -1234,8 +1233,7 @@ library::ChartFolderModel::sortModeUsesScores(int mode) const
 }
 
 void
-library::ChartFolderModel::rebuildFolderIndexes(
-  const QVariantList& input)
+library::ChartFolderModel::rebuildFolderIndexes(const QVariantList& input)
 {
     m_chartGroupsByFolderKeymode.clear();
     m_chartDifficultyByPath.clear();
@@ -1294,8 +1292,7 @@ library::ChartFolderModel::chartsForSameFolderAndKeymode(
 }
 
 int
-library::ChartFolderModel::difficultyForChart(
-  const QVariant& chart) const
+library::ChartFolderModel::difficultyForChart(const QVariant& chart) const
 {
     const FolderIndexEntry entry = makeFolderIndexEntry(chart);
     if (!entry.valid) {

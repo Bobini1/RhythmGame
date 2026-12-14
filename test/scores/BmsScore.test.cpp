@@ -84,12 +84,11 @@ struct StoredProvenance
 auto
 makeCompleteScore(const QString& guid) -> scores::BmsScore
 {
-    return scores::BmsScore(
-      makeResult(guid),
-      std::make_unique<scores::BmsReplayData>(
-        QList<gameplay::HitEvent>{}, guid),
-      std::make_unique<scores::BmsGaugeHistory>(
-        QList<scores::BmsGaugeInfo>{}, guid));
+    return scores::BmsScore(makeResult(guid),
+                            std::make_unique<scores::BmsReplayData>(
+                              QList<gameplay::HitEvent>{}, guid),
+                            std::make_unique<scores::BmsGaugeHistory>(
+                              QList<scores::BmsGaugeInfo>{}, guid));
 }
 }
 
@@ -103,16 +102,15 @@ TEST_CASE("Imported scores persist without replay-owned attachments",
     createScoreTables(db);
 
     const auto guid = QStringLiteral("imported-guid");
-    auto score = scores::BmsScore::fromImportedResult(
-      makeResult(guid),
-      scores::BmsScore::Source::Lr2,
-      scores::BmsScore::LongNoteMode::Hcn);
+    auto score =
+      scores::BmsScore::fromImportedResult(makeResult(guid),
+                                           scores::BmsScore::Source::Lr2,
+                                           scores::BmsScore::LongNoteMode::Hcn);
 
     REQUIRE(score->isImported());
     REQUIRE(score->getReplayData() == nullptr);
     REQUIRE(score->getGaugeHistory() == nullptr);
-    REQUIRE(score->getLongNoteMode() ==
-            scores::BmsScore::LongNoteMode::Hcn);
+    REQUIRE(score->getLongNoteMode() == scores::BmsScore::LongNoteMode::Hcn);
 
     score->save(db);
 
@@ -209,18 +207,16 @@ TEST_CASE("Complete score data upgrades an imported score with the same GUID",
     createScoreTables(db);
 
     const auto guid = QStringLiteral("upgrade-guid");
-    scores::BmsScore::fromImportedResult(
-      makeResult(guid),
-      scores::BmsScore::Source::Lr2,
-      scores::BmsScore::LongNoteMode::Hcn)
+    scores::BmsScore::fromImportedResult(makeResult(guid),
+                                         scores::BmsScore::Source::Lr2,
+                                         scores::BmsScore::LongNoteMode::Hcn)
       ->save(db);
 
-    auto complete = scores::BmsScore(
-      makeResult(guid),
-      std::make_unique<scores::BmsReplayData>(
-        QList<gameplay::HitEvent>{}, guid),
-      std::make_unique<scores::BmsGaugeHistory>(
-        QList<scores::BmsGaugeInfo>{}, guid));
+    auto complete = scores::BmsScore(makeResult(guid),
+                                     std::make_unique<scores::BmsReplayData>(
+                                       QList<gameplay::HitEvent>{}, guid),
+                                     std::make_unique<scores::BmsGaugeHistory>(
+                                       QList<scores::BmsGaugeInfo>{}, guid));
     complete.save(db);
 
     const auto upgraded =
@@ -243,10 +239,9 @@ TEST_CASE(
     db::SqliteCppDb database(":memory:");
     createScoreTables(database);
     const auto guid = QStringLiteral("failed-upgrade");
-    scores::BmsScore::fromImportedResult(
-      makeResult(guid),
-      scores::BmsScore::Source::Lr2,
-      scores::BmsScore::LongNoteMode::Hcn)
+    scores::BmsScore::fromImportedResult(makeResult(guid),
+                                         scores::BmsScore::Source::Lr2,
+                                         scores::BmsScore::LongNoteMode::Hcn)
       ->save(database);
     database.execute(
       "CREATE TRIGGER reject_gauge BEFORE INSERT ON gauge_history "
@@ -257,8 +252,7 @@ TEST_CASE(
       database.createStatement("SELECT source, ln_mode FROM score")
         .executeAndGet<StoredProvenance>();
     REQUIRE(previous);
-    CHECK(previous->source ==
-          static_cast<int>(scores::BmsScore::Source::Lr2));
+    CHECK(previous->source == static_cast<int>(scores::BmsScore::Source::Lr2));
     CHECK(previous->longNoteMode ==
           static_cast<int>(scores::BmsScore::LongNoteMode::Hcn));
     CHECK(database.createStatement("SELECT count(*) FROM replay_data")
@@ -321,9 +315,9 @@ TEST_CASE("Remote scores reject invalid documents and mismatched identity",
     {
         object["judgementCounts"] = QJsonArray{ 1 };
         // The old decoder retained this short list; save() indexed six entries.
-        CHECK(scores::BmsResult::fromJson(object)
-                ->getJudgementCounts()
-                .size() == 1);
+        CHECK(
+          scores::BmsResult::fromJson(object)->getJudgementCounts().size() ==
+          1);
         CHECK_THROWS(decode());
     }
     SECTION("invalid judgement count")

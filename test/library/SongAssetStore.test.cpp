@@ -237,8 +237,7 @@ TEST_CASE("SongAssetStore walks and resolves ZIP song assets")
                { "song/readme.txt", QByteArray{ "readme" } } });
 
     auto store = library::SongAssetStore{};
-    auto discovered =
-      std::vector<library::SongAssetStore::ArchiveEntry>{};
+    auto discovered = std::vector<library::SongAssetStore::ArchiveEntry>{};
     store.walkArchive(
       outer,
       [](const std::filesystem::path& path) {
@@ -282,15 +281,11 @@ TEST_CASE("SongAssetStore walks and resolves ZIP song assets")
     CHECK(repeatedBanner.at(requestedBanner) ==
           materialized.at(requestedBanner));
 
-    const auto imageUrl =
-      library::SongAssetStore::imageUrl(virtualChart);
-    CHECK(library::SongAssetStore::pathFromUrl(imageUrl) ==
-          virtualChart);
-    const auto audioUrl =
-      library::SongAssetStore::audioUrl(virtualChart);
+    const auto imageUrl = library::SongAssetStore::imageUrl(virtualChart);
+    CHECK(library::SongAssetStore::pathFromUrl(imageUrl) == virtualChart);
+    const auto audioUrl = library::SongAssetStore::audioUrl(virtualChart);
     CHECK(library::SongAssetStore::isAudioUrl(audioUrl));
-    CHECK(library::SongAssetStore::pathFromUrl(audioUrl) ==
-          virtualChart);
+    CHECK(library::SongAssetStore::pathFromUrl(audioUrl) == virtualChart);
 }
 
 TEST_CASE("SongAssetImageProvider loads an archived image through QML")
@@ -321,9 +316,8 @@ TEST_CASE("SongAssetImageProvider loads an archived image through QML")
     REQUIRE(component.isReady());
     auto image = std::unique_ptr<QObject>{ component.create() };
     REQUIRE(image);
-    image->setProperty(
-      "source",
-      QUrl{ library::SongAssetStore::imageUrl(virtualImage) });
+    image->setProperty("source",
+                       QUrl{ library::SongAssetStore::imageUrl(virtualImage) });
 
     auto elapsed = QElapsedTimer{};
     elapsed.start();
@@ -447,28 +441,22 @@ TEST_CASE("SongAssetStore uses the ZIP UTF-8 flag to disambiguate entry names")
 
 TEST_CASE("SongAssetStore recognizes split archive names")
 {
-    CHECK(
-      library::SongAssetStore::isSplitArchivePath("songs.7z.001"));
-    CHECK(
-      library::SongAssetStore::isSplitArchivePath("songs.zip.001"));
-    CHECK(library::SongAssetStore::isSplitArchivePath(
-      "songs.part12.rar"));
+    CHECK(library::SongAssetStore::isSplitArchivePath("songs.7z.001"));
+    CHECK(library::SongAssetStore::isSplitArchivePath("songs.zip.001"));
+    CHECK(library::SongAssetStore::isSplitArchivePath("songs.part12.rar"));
     CHECK(library::SongAssetStore::isSplitArchivePath("songs.z01"));
     CHECK(library::SongAssetStore::isSplitArchivePath("songs.r00"));
-    CHECK_FALSE(
-      library::SongAssetStore::isSplitArchivePath("songs.zip"));
+    CHECK_FALSE(library::SongAssetStore::isSplitArchivePath("songs.zip"));
 }
 
 TEST_CASE("SongAssetStore supports ZIP archive containers only")
 {
     CHECK(library::SongAssetStore::isArchivePath("songs.zip"));
-    CHECK(
-      library::SongAssetStore::isSupportedArchivePath("songs.zip"));
+    CHECK(library::SongAssetStore::isSupportedArchivePath("songs.zip"));
 
     for (const auto& path : { "songs.7z", "songs.rar", "songs.tar" }) {
         CHECK(library::SongAssetStore::isArchivePath(path));
-        CHECK_FALSE(
-          library::SongAssetStore::isSupportedArchivePath(path));
+        CHECK_FALSE(library::SongAssetStore::isSupportedArchivePath(path));
     }
 }
 
@@ -736,14 +724,14 @@ TEST_CASE("SongDbScanner indexes charts and directory assets in ZIP archives")
     const auto folder =
       folderFactory.open(QString::fromStdString(expectedListingDirectory));
     REQUIRE(folder.size() == 1);
-    auto* chartData = qobject_cast<charts::ChartData*>(
-      folder.front().value<QObject*>());
+    auto* chartData =
+      qobject_cast<charts::ChartData*>(folder.front().value<QObject*>());
     REQUIRE(chartData);
     CHECK(chartData->getStageFile() == QStringLiteral("_title.png"));
     const auto stageFileSource = chartData->getStageFileSource();
     CHECK(stageFileSource.startsWith(QStringLiteral("image://song-assets/")));
-    const auto materializedStageFile = store.materialize(
-      library::SongAssetStore::pathFromUrl(stageFileSource));
+    const auto materializedStageFile =
+      store.materialize(library::SongAssetStore::pathFromUrl(stageFileSource));
     auto stageFileReader =
       QImageReader{ support::pathToQString(materializedStageFile) };
     CHECK(stageFileReader.read().size() == QSize{ 2, 3 });
@@ -928,8 +916,7 @@ TEST_CASE("RootSongFolders accepts an archive URL from settings")
     REQUIRE(folders.add(
       QUrl::fromLocalFile(support::pathToQString(archivePath)).toString()));
     REQUIRE(folders.rowCount() == 1);
-    const auto configured =
-      folders.at(0).value<library::RootSongFolder*>();
+    const auto configured = folders.at(0).value<library::RootSongFolder*>();
     REQUIRE(configured);
     CHECK(configured->getName() ==
           QFileInfo{ support::pathToQString(archivePath) }.canonicalFilePath());

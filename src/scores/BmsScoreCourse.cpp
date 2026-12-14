@@ -86,7 +86,8 @@ BmsScoreCourse::fromScores(std::unique_ptr<BmsResultCourse> resultCourse,
                            QObject* parent) -> std::unique_ptr<BmsScoreCourse>
 {
     auto hitEvents = QList<gameplay::HitEvent>{};
-    auto gaugeHistories = QHash<QString, QList<gameplay::rules::GaugeHistoryEntry>>{};
+    auto gaugeHistories =
+      QHash<QString, QList<gameplay::rules::GaugeHistoryEntry>>{};
     auto offset = 0LL;
     bool hasReplay = !scores.isEmpty();
     bool hasGauges = !scores.isEmpty();
@@ -97,13 +98,14 @@ BmsScoreCourse::fromScores(std::unique_ptr<BmsResultCourse> resultCourse,
         const auto& scoreHitEvents =
           replayData ? replayData->getHitEvents() : QList<gameplay::HitEvent>{};
         for (const auto& event : scoreHitEvents) {
-            hitEvents.append(gameplay::HitEvent(event.getColumn(),
-                                      event.getKeyOptional(),
-                                      event.getNoteIndex(),
-                                      event.getOffsetFromStart() + offset,
-                                      event.getPointsOptional(),
-                                      event.getAction(),
-                                      event.getNoteRemoved()));
+            hitEvents.append(
+              gameplay::HitEvent(event.getColumn(),
+                                 event.getKeyOptional(),
+                                 event.getNoteIndex(),
+                                 event.getOffsetFromStart() + offset,
+                                 event.getPointsOptional(),
+                                 event.getAction(),
+                                 event.getNoteRemoved()));
         }
         for (const auto& info : score->getGaugeHistory()
                                   ? score->getGaugeHistory()->getGaugeInfo()

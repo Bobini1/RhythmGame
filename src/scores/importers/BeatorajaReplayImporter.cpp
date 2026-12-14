@@ -452,8 +452,8 @@ replaySourceName(ReplaySource source) -> QString
 }
 
 auto
-mapBeatorajaReplayKeycode(charts::ChartData::Keymode keymode,
-                          int keycode) -> std::optional<input::BmsKey>
+mapBeatorajaReplayKeycode(charts::ChartData::Keymode keymode, int keycode)
+  -> std::optional<input::BmsKey>
 {
     using charts::ChartData;
     using input::BmsKey;
@@ -763,8 +763,7 @@ auto
 createScoreFromReplay(profiles::Profile& profile,
                       library::SongAssetStore& songAssetStore,
                       ReplayPayload replay,
-                      const QString& guid)
-  -> std::unique_ptr<scores::BmsScore>
+                      const QString& guid) -> std::unique_ptr<scores::BmsScore>
 {
     auto chartPath = getChartPath(profile, replay);
     if (!chartPath) {
@@ -850,11 +849,11 @@ createScoreFromReplay(profiles::Profile& profile,
     auto shuffleP2 = gameplay::ShuffleResult{};
     const bool popn = keymode == charts::ChartData::Keymode::K9;
     if (popn) {
-        shuffle = gameplay::shufflePopn(visibleNotes,
-                                       *algorithm,
-                                       replay.randomOptionSeed,
-                                       lr2RandomGenerator ? &*lr2RandomGenerator
-                                                          : nullptr);
+        shuffle = gameplay::shufflePopn(
+          visibleNotes,
+          *algorithm,
+          replay.randomOptionSeed,
+          lr2RandomGenerator ? &*lr2RandomGenerator : nullptr);
     } else if (keymode == charts::ChartData::Keymode::K10 ||
                keymode == charts::ChartData::Keymode::K14) {
         auto notes1 = std::span{ visibleNotes.data(), visibleNotes.size() / 2 };
@@ -941,10 +940,11 @@ createScoreFromReplay(profiles::Profile& profile,
       nullptr,
       liveScore.get(),
       {},
-      gameplay::rules::HitRules(
-        gameplay::rules::timingWindowsFromHash(chartData->getTimingWindowsHash()),
-        gameplay::rules::lr2_hit_values::getLr2HitValue,
-        popn ? std::optional{ chartData->getRank() } : std::nullopt));
+      gameplay::rules::HitRules(gameplay::rules::timingWindowsFromHash(
+                                  chartData->getTimingWindowsHash()),
+                                gameplay::rules::lr2_hit_values::getLr2HitValue,
+                                popn ? std::optional{ chartData->getRank() }
+                                     : std::nullopt));
 
     for (const auto& event : replay.keylog) {
         const auto mapped = mapReplayKeycode(replay, keymode, event.keycode);
@@ -973,10 +973,9 @@ createScoreFromReplay(profiles::Profile& profile,
         referee.passReleased(endOffset, static_cast<input::BmsKey>(i));
     }
 
-    return std::make_unique<scores::BmsScore>(
-      liveScore->getResult(),
-      liveScore->getReplayData(),
-      liveScore->getGaugeHistory());
+    return std::make_unique<scores::BmsScore>(liveScore->getResult(),
+                                              liveScore->getReplayData(),
+                                              liveScore->getGaugeHistory());
 }
 
 } // namespace

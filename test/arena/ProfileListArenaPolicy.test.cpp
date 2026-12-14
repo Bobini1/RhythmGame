@@ -113,12 +113,12 @@ TEST_CASE("ArenaSession ProfileList silently enforces the generic battle gate",
     QNetworkAccessManager networkManager;
     library::SongAssetStore songAssetStore;
     profiles::ProfileList profiles(songDbPath,
-                                         &songDb,
-                                         {},
-                                         root / "profiles",
-                                         {},
-                                         &networkManager,
-                                         &songAssetStore);
+                                   &songDb,
+                                   {},
+                                   root / "profiles",
+                                   {},
+                                   &networkManager,
+                                   &songAssetStore);
     auto* secondProfile = profiles.createProfile();
     REQUIRE(secondProfile != nullptr);
     REQUIRE(profiles.getProfiles().size() >= 2);
@@ -172,12 +172,12 @@ TEST_CASE("ArenaSession Profile queues enum-only ticket failure and "
     QNetworkAccessManager networkManager;
     library::SongAssetStore songAssetStore;
     profiles::ProfileList profiles(songDbPath,
-                                         &songDb,
-                                         {},
-                                         root / "profiles",
-                                         {},
-                                         &networkManager,
-                                         &songAssetStore);
+                                   &songDb,
+                                   {},
+                                   root / "profiles",
+                                   {},
+                                   &networkManager,
+                                   &songAssetStore);
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile != nullptr);
 
@@ -191,14 +191,13 @@ TEST_CASE("ArenaSession Profile queues enum-only ticket failure and "
     CHECK_FALSE(failure.has_value());
     QCoreApplication::processEvents();
     REQUIRE(failure.has_value());
-    CHECK(*failure ==
-          profiles::ArenaTicketOperation::Error::NotLoggedIn);
+    CHECK(*failure == profiles::ArenaTicketOperation::Error::NotLoggedIn);
 
     int terminalSignals = 0;
     auto* cancelled = profile->requestArenaTicket();
-    QObject::connect(cancelled,
-                     &profiles::ArenaTicketOperation::failed,
-                     [&] { ++terminalSignals; });
+    QObject::connect(cancelled, &profiles::ArenaTicketOperation::failed, [&] {
+        ++terminalSignals;
+    });
     QObject::connect(cancelled,
                      &profiles::ArenaTicketOperation::succeeded,
                      [&] { ++terminalSignals; });
@@ -225,7 +224,6 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
     reply->append(QByteArrayLiteral("x"));
 
     REQUIRE(failure.has_value());
-    CHECK(*failure ==
-          profiles::ArenaTicketOperation::Error::MalformedResponse);
+    CHECK(*failure == profiles::ArenaTicketOperation::Error::MalformedResponse);
     CHECK(reply->aborted);
 }

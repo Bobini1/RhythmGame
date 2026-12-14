@@ -120,7 +120,8 @@ generateResultPermutation(charts::ChartData::Keymode keymode,
     auto lr2RandomGenerator =
       gameplay::isLr2NoteOrderAlgorithm(noteOrderAlgorithm) ||
           gameplay::isLr2NoteOrderAlgorithm(noteOrderAlgorithmP2)
-        ? std::optional<gameplay::Lr2Random>{ static_cast<uint32_t>(randomSeed) }
+        ? std::optional<gameplay::Lr2Random>{ static_cast<uint32_t>(
+            randomSeed) }
         : std::nullopt;
     if (lr2RandomGenerator) {
         lr2RandomGenerator->discard(
@@ -227,33 +228,32 @@ scores::BmsResult::getRandomSequence() const -> const QList<qint64>&
 {
     return randomSequence;
 }
-scores::BmsResult::BmsResult(
-  double maxPoints,
-  int maxHits,
-  int normalNoteCount,
-  int scratchCount,
-  int lnCount,
-  int bssCount,
-  int mineCount,
-  QString clearType,
-  QList<int> judgementCounts,
-  int mineHits,
-  double points,
-  int maxCombo,
-  int64_t unixTimestamp,
-  int64_t length,
-  QList<qint64> randomSequence,
-  uint64_t randomSeed,
-  profiles::NoteOrderAlgorithm noteOrderAlgorithm,
-  profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
-  profiles::DpOptions dpOptions,
-  charts::ChartData::Keymode keymode,
-  QString guid,
-  QString sha256,
-  QString md5,
-  uint64_t gameVersion,
-  QString owner,
-  QObject* parent)
+scores::BmsResult::BmsResult(double maxPoints,
+                             int maxHits,
+                             int normalNoteCount,
+                             int scratchCount,
+                             int lnCount,
+                             int bssCount,
+                             int mineCount,
+                             QString clearType,
+                             QList<int> judgementCounts,
+                             int mineHits,
+                             double points,
+                             int maxCombo,
+                             int64_t unixTimestamp,
+                             int64_t length,
+                             QList<qint64> randomSequence,
+                             uint64_t randomSeed,
+                             profiles::NoteOrderAlgorithm noteOrderAlgorithm,
+                             profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
+                             profiles::DpOptions dpOptions,
+                             charts::ChartData::Keymode keymode,
+                             QString guid,
+                             QString sha256,
+                             QString md5,
+                             uint64_t gameVersion,
+                             QString owner,
+                             QObject* parent)
   : QObject(parent)
   , maxPoints(maxPoints)
   , maxHits(maxHits)
@@ -289,9 +289,7 @@ scores::BmsResult::BmsResult(
 {
 }
 void
-scores::BmsResult::save(db::SqliteCppDb& db,
-                                int source,
-                                int longNoteMode) const
+scores::BmsResult::save(db::SqliteCppDb& db, int source, int longNoteMode) const
 {
     if (guid.isEmpty()) {
         return;
@@ -340,9 +338,9 @@ scores::BmsResult::serializeRandomSequence() const -> QByteArray
 
 void
 scores::BmsResult::save(db::SqliteCppDb& db,
-                                const QByteArray& randomSequenceCompressed,
-                                int source,
-                                int longNoteMode) const
+                        const QByteArray& randomSequenceCompressed,
+                        int source,
+                        int longNoteMode) const
 {
     if (guid.isEmpty()) {
         return;
@@ -419,12 +417,18 @@ scores::BmsResult::save(db::SqliteCppDb& db,
     statement.bind(8, clearType.toStdString());
     statement.bind(9, points);
     statement.bind(10, maxCombo);
-    statement.bind(11, judgementCounts[static_cast<int>(gameplay::Judgement::Poor)]);
-    statement.bind(12, judgementCounts[static_cast<int>(gameplay::Judgement::EmptyPoor)]);
-    statement.bind(13, judgementCounts[static_cast<int>(gameplay::Judgement::Bad)]);
-    statement.bind(14, judgementCounts[static_cast<int>(gameplay::Judgement::Good)]);
-    statement.bind(15, judgementCounts[static_cast<int>(gameplay::Judgement::Great)]);
-    statement.bind(16, judgementCounts[static_cast<int>(gameplay::Judgement::Perfect)]);
+    statement.bind(
+      11, judgementCounts[static_cast<int>(gameplay::Judgement::Poor)]);
+    statement.bind(
+      12, judgementCounts[static_cast<int>(gameplay::Judgement::EmptyPoor)]);
+    statement.bind(13,
+                   judgementCounts[static_cast<int>(gameplay::Judgement::Bad)]);
+    statement.bind(
+      14, judgementCounts[static_cast<int>(gameplay::Judgement::Good)]);
+    statement.bind(
+      15, judgementCounts[static_cast<int>(gameplay::Judgement::Great)]);
+    statement.bind(
+      16, judgementCounts[static_cast<int>(gameplay::Judgement::Perfect)]);
     statement.bind(17, mineHits);
     statement.bind(18, guid.toStdString());
     statement.bind(19, sha256.toStdString());
@@ -448,14 +452,19 @@ scores::BmsResult::save(db::SqliteCppDb& db,
 auto
 scores::BmsResult::load(const DTO& dto) -> std::unique_ptr<BmsResult>
 {
-    auto judgementCounts = QList<int>(magic_enum::enum_count<gameplay::Judgement>());
-    judgementCounts[static_cast<int>(gameplay::Judgement::Poor)] = dto.poorCount;
+    auto judgementCounts =
+      QList<int>(magic_enum::enum_count<gameplay::Judgement>());
+    judgementCounts[static_cast<int>(gameplay::Judgement::Poor)] =
+      dto.poorCount;
     judgementCounts[static_cast<int>(gameplay::Judgement::EmptyPoor)] =
       dto.emptyPoorCount;
     judgementCounts[static_cast<int>(gameplay::Judgement::Bad)] = dto.badCount;
-    judgementCounts[static_cast<int>(gameplay::Judgement::Good)] = dto.goodCount;
-    judgementCounts[static_cast<int>(gameplay::Judgement::Great)] = dto.greatCount;
-    judgementCounts[static_cast<int>(gameplay::Judgement::Perfect)] = dto.perfectCount;
+    judgementCounts[static_cast<int>(gameplay::Judgement::Good)] =
+      dto.goodCount;
+    judgementCounts[static_cast<int>(gameplay::Judgement::Great)] =
+      dto.greatCount;
+    judgementCounts[static_cast<int>(gameplay::Judgement::Perfect)] =
+      dto.perfectCount;
     auto randomSequence = support::decompress<QList<qint64>>(
       QByteArray::fromStdString(dto.randomSequence));
     auto result = std::make_unique<BmsResult>(
@@ -475,10 +484,8 @@ scores::BmsResult::load(const DTO& dto) -> std::unique_ptr<BmsResult>
       dto.length,
       randomSequence,
       dto.randomSeed,
-      static_cast<profiles::NoteOrderAlgorithm>(
-        dto.noteOrderAlgorithm),
-      static_cast<profiles::NoteOrderAlgorithm>(
-        dto.noteOrderAlgorithmP2),
+      static_cast<profiles::NoteOrderAlgorithm>(dto.noteOrderAlgorithm),
+      static_cast<profiles::NoteOrderAlgorithm>(dto.noteOrderAlgorithmP2),
       static_cast<profiles::DpOptions>(dto.dpOptions),
       static_cast<charts::ChartData::Keymode>(dto.keymode),
       QString::fromStdString(dto.guid),
@@ -519,8 +526,7 @@ scores::BmsResult::getRandomSeed() const -> uint64_t
     return randomSeed;
 }
 auto
-scores::BmsResult::getNoteOrderAlgorithm() const
-  -> profiles::NoteOrderAlgorithm
+scores::BmsResult::getNoteOrderAlgorithm() const -> profiles::NoteOrderAlgorithm
 {
     return noteOrderAlgorithm;
 }
@@ -643,7 +649,8 @@ scores::BmsResult::fromJson(const QJsonObject& obj)
             judgementCounts.append(v.toInt());
         }
     } else {
-        judgementCounts = QList<int>(magic_enum::enum_count<gameplay::Judgement>());
+        judgementCounts =
+          QList<int>(magic_enum::enum_count<gameplay::Judgement>());
     }
     int mineHits = obj["mineHits"].toInt();
     auto clearType = obj["clearType"].toString();
@@ -667,8 +674,7 @@ scores::BmsResult::fromJson(const QJsonObject& obj)
       obj["noteOrderAlgorithm"].toInt());
     auto noaP2 = static_cast<profiles::NoteOrderAlgorithm>(
       obj["noteOrderAlgorithmP2"].toInt());
-    auto dpo =
-      static_cast<profiles::DpOptions>(obj["dpOptions"].toInt());
+    auto dpo = static_cast<profiles::DpOptions>(obj["dpOptions"].toInt());
 
     auto keymode = obj.contains("keymode") ? obj["keymode"].toInt() : 0;
 
@@ -676,31 +682,31 @@ scores::BmsResult::fromJson(const QJsonObject& obj)
 
     auto owner = obj["_links"]["user"].toString();
 
-    auto result =
-      std::make_unique<BmsResult>(maxPoints,
-                                  maxHits,
-                                  normalNoteCount,
-                                  scratchCount,
-                                  lnCount,
-                                  bssCount,
-                                  mineCount,
-                                  clearType,
-                                  judgementCounts,
-                                  mineHits,
-                                  points,
-                                  maxCombo,
-                                  unixTimestamp,
-                                  length,
-                                  randomSequence,
-                                  randomSeed,
-                                  noa,
-                                  noaP2,
-                                  dpo,
-                                  static_cast<charts::ChartData::Keymode>(keymode),
-                                  guid,
-                                  sha256,
-                                  md5,
-                                  gameVersion,
-                                  owner);
+    auto result = std::make_unique<BmsResult>(
+      maxPoints,
+      maxHits,
+      normalNoteCount,
+      scratchCount,
+      lnCount,
+      bssCount,
+      mineCount,
+      clearType,
+      judgementCounts,
+      mineHits,
+      points,
+      maxCombo,
+      unixTimestamp,
+      length,
+      randomSequence,
+      randomSeed,
+      noa,
+      noaP2,
+      dpo,
+      static_cast<charts::ChartData::Keymode>(keymode),
+      guid,
+      sha256,
+      md5,
+      gameVersion,
+      owner);
     return result;
 }

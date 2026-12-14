@@ -18,7 +18,8 @@ namespace scores {
 auto
 BmsReplayData::clone() const -> std::unique_ptr<BmsReplayData>
 {
-    auto copy = std::make_unique<BmsReplayData>(QList<gameplay::HitEvent>{}, guid);
+    auto copy =
+      std::make_unique<BmsReplayData>(QList<gameplay::HitEvent>{}, guid);
     copy->hitEvents = hitEvents;
     copy->earlyTimingCounts = earlyTimingCounts;
     copy->lateTimingCounts = lateTimingCounts;
@@ -66,8 +67,9 @@ operator>>(QDataStream& stream, LegacyHitEvent& tap) -> QDataStream&
     stream >> offsetFromStart >> points >> column >> noteIndex >> action >>
       noteRemoved;
     tap.offsetFromStart = offsetFromStart;
-    tap.points =
-      points.isNull() ? std::nullopt : std::optional(points.value<gameplay::BmsPoints>());
+    tap.points = points.isNull()
+                   ? std::nullopt
+                   : std::optional(points.value<gameplay::BmsPoints>());
     tap.noteIndex = noteIndex == -1 ? std::nullopt : std::optional(noteIndex);
     tap.column = column;
     tap.action = action;
@@ -191,12 +193,12 @@ deserializeReplayData(const QByteArray& data) -> QList<gameplay::HitEvent>
     hitEvents.reserve(legacyEvents.size());
     for (const auto& legacy : legacyEvents) {
         hitEvents.append(gameplay::HitEvent(legacy.column,
-                                  inferLegacyKey(legacy.column),
-                                  legacy.noteIndex,
-                                  legacy.offsetFromStart,
-                                  legacy.points,
-                                  legacy.action,
-                                  legacy.noteRemoved));
+                                            inferLegacyKey(legacy.column),
+                                            legacy.noteIndex,
+                                            legacy.offsetFromStart,
+                                            legacy.points,
+                                            legacy.action,
+                                            legacy.noteRemoved));
     }
     return hitEvents;
 }
@@ -333,7 +335,8 @@ BmsReplayData::toJsonArray() const -> QJsonArray
 }
 
 auto
-BmsReplayData::fromJsonArray(const QJsonArray& array) -> QList<gameplay::HitEvent>
+BmsReplayData::fromJsonArray(const QJsonArray& array)
+  -> QList<gameplay::HitEvent>
 {
     QList<gameplay::HitEvent> ret;
     for (const auto& v : array) {
@@ -346,7 +349,8 @@ BmsReplayData::fromJsonArray(const QJsonArray& array) -> QList<gameplay::HitEven
         if (o.contains("points") && o["points"].isObject()) {
             auto p = o["points"].toObject();
             double value = p["value"].toDouble();
-            auto judgement = static_cast<gameplay::Judgement>(p["judgement"].toInt());
+            auto judgement =
+              static_cast<gameplay::Judgement>(p["judgement"].toInt());
             int64_t deviation =
               static_cast<int64_t>(p["deviation"].toVariant().toLongLong());
             pts = gameplay::BmsPoints(value, judgement, deviation);
@@ -354,7 +358,8 @@ BmsReplayData::fromJsonArray(const QJsonArray& array) -> QList<gameplay::HitEven
         const auto column = o["column"].toInt();
         const auto key = o.contains("key") ? o["key"].toInt(-1) : -1;
         const auto noteIndex = o["noteIndex"].toInt(-1);
-        const auto action = static_cast<gameplay::HitEvent::Action>(o["action"].toInt());
+        const auto action =
+          static_cast<gameplay::HitEvent::Action>(o["action"].toInt());
         const auto noteRemoved = o["noteRemoved"].toBool();
         ret.append(gameplay::HitEvent(
           column,

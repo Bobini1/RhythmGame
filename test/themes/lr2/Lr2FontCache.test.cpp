@@ -64,8 +64,7 @@ writeFractionalFont(const QString& path) -> void
 
 } // namespace
 
-TEST_CASE("LR2 font character ids decode as CP932",
-          "[LR2FONT][themes]")
+TEST_CASE("LR2 font character ids decode as CP932", "[LR2FONT][themes]")
 {
     QTemporaryDir tempDir;
     REQUIRE(tempDir.isValid());
@@ -73,8 +72,7 @@ TEST_CASE("LR2 font character ids decode as CP932",
     const auto fontPath = tempDir.filePath("font.lr2font");
     writeTestFont(fontPath);
 
-    const auto* dict =
-      themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     REQUIRE(dict != nullptr);
 
     CHECK(dict->kerning == -2);
@@ -146,8 +144,7 @@ TEST_CASE("LR2 font parser truncates fractional numeric fields",
     const auto fontPath = tempDir.filePath("fractional-font.lr2font");
     writeFractionalFont(fontPath);
 
-    const auto* dict =
-      themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     REQUIRE(dict != nullptr);
 
     CHECK(dict->height == 18);

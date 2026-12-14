@@ -20,47 +20,45 @@ auto
 makeChart(QString sha256 = QString(64, QChar(u'a')),
           QString md5 = QString(32, QChar(u'b')),
           QList<qint64> randomSequence = { 2, 1, 7 },
-          charts::ChartData::Keymode mode =
-            charts::ChartData::Keymode::K7)
+          charts::ChartData::Keymode mode = charts::ChartData::Keymode::K7)
   -> std::unique_ptr<charts::ChartData>
 {
-    return std::make_unique<charts::ChartData>(
-      QStringLiteral("Arena title"),
-      QStringLiteral("Arena artist"),
-      QStringLiteral("Arena subtitle"),
-      QString{},
-      QString{},
-      QString{},
-      QString{},
-      QString{},
-      75.0,
-      160.0,
-      10,
-      3,
-      !randomSequence.isEmpty(),
-      std::move(randomSequence),
-      3,
-      2,
-      1,
-      4,
-      5,
-      1000,
-      120.0,
-      120.0,
-      120.0,
-      120.0,
-      120.0,
-      0.0,
-      0.0,
-      0.0,
-      QStringLiteral("chart.bms"),
-      0,
-      std::move(sha256),
-      std::move(md5),
-      mode,
-      QList<QList<qint64>>{},
-      QList<charts::BpmChange>{},
-      0);
+    return std::make_unique<charts::ChartData>(QStringLiteral("Arena title"),
+                                               QStringLiteral("Arena artist"),
+                                               QStringLiteral("Arena subtitle"),
+                                               QString{},
+                                               QString{},
+                                               QString{},
+                                               QString{},
+                                               QString{},
+                                               75.0,
+                                               160.0,
+                                               10,
+                                               3,
+                                               !randomSequence.isEmpty(),
+                                               std::move(randomSequence),
+                                               3,
+                                               2,
+                                               1,
+                                               4,
+                                               5,
+                                               1000,
+                                               120.0,
+                                               120.0,
+                                               120.0,
+                                               120.0,
+                                               120.0,
+                                               0.0,
+                                               0.0,
+                                               0.0,
+                                               QStringLiteral("chart.bms"),
+                                               0,
+                                               std::move(sha256),
+                                               std::move(md5),
+                                               mode,
+                                               QList<QList<qint64>>{},
+                                               QList<charts::BpmChange>{},
+                                               0);
 }
 
 auto
@@ -351,20 +349,17 @@ TEST_CASE(
     };
     auto expectedConfig = defaultConfig();
     expectedConfig.randomSequence = requestedConfig.randomSequence;
-    expectedConfig.noteOrderP1 =
-      profiles::NoteOrderAlgorithm::SRandomPlus;
-    expectedConfig.noteOrderP2 =
-      profiles::NoteOrderAlgorithm::Lr2RandomEx;
+    expectedConfig.noteOrderP1 = profiles::NoteOrderAlgorithm::SRandomPlus;
+    expectedConfig.noteOrderP2 = profiles::NoteOrderAlgorithm::Lr2RandomEx;
     expectedConfig.dpMode = profiles::DpOptions::Lr2Flip;
     expectedConfig.laneSeed = requestedConfig.laneSeed;
     int loadCalls = 0;
     auto loader = testLoader(
       [] { return defaultConfig(); },
       [path](QByteArrayView) -> std::optional<QString> { return path; },
-      [&loadCalls,
-       expectedConfig](const QString& resolvedPath,
-                       const gameplay::ChartPlayConfig& config)
-        -> gameplay::ChartRunner* {
+      [&loadCalls, expectedConfig](
+        const QString& resolvedPath,
+        const gameplay::ChartPlayConfig& config) -> gameplay::ChartRunner* {
           ++loadCalls;
           CHECK(resolvedPath.endsWith(QStringLiteral("chart.bms")));
           CHECK(config == expectedConfig);
@@ -410,14 +405,11 @@ TEST_CASE("ArenaRoundLoader resolves Normal/Mirror from local options",
     auto loader = testLoader(
       [localConfig] { return localConfig; },
       [path](QByteArrayView) -> std::optional<QString> { return path; },
-      [&loadCalls](const QString&,
-                   const gameplay::ChartPlayConfig& config)
+      [&loadCalls](const QString&, const gameplay::ChartPlayConfig& config)
         -> gameplay::ChartRunner* {
           ++loadCalls;
-          CHECK(config.noteOrderP1 ==
-                profiles::NoteOrderAlgorithm::Mirror);
-          CHECK(config.noteOrderP2 ==
-                profiles::NoteOrderAlgorithm::Normal);
+          CHECK(config.noteOrderP1 == profiles::NoteOrderAlgorithm::Mirror);
+          CHECK(config.noteOrderP2 == profiles::NoteOrderAlgorithm::Normal);
           return nullptr;
       });
     std::optional<arena::ArenaLoadFailure> failure;

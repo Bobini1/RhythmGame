@@ -19,27 +19,24 @@ class TextDisplayFilter : public gameplay::Filter
       -> QVariant override
     {
         return role == Qt::DisplayRole
-                 ? QVariant(
-                     Filter::data(index,
-                                  gameplay::ColumnState::NotePositionRole)
-                       .toString())
+                 ? QVariant(Filter::data(
+                              index, gameplay::ColumnState::NotePositionRole)
+                              .toString())
                  : Filter::data(index, role);
     }
 };
 
 auto
-makeColumn(std::initializer_list<double> positions)
-  -> gameplay::ColumnState*
+makeColumn(std::initializer_list<double> positions) -> gameplay::ColumnState*
 {
     auto notes = QList<gameplay::NoteState>{};
     notes.reserve(static_cast<qsizetype>(positions.size()));
     auto index = qint64{ 0 };
     for (const auto position : positions) {
-        notes.append(
-          { charts::Note{ charts::Time{ 0, position, position },
-                                  charts::Snap{ 0.0, 1.0 },
-                                  charts::Note::Type::Normal },
-            index++ });
+        notes.append({ charts::Note{ charts::Time{ 0, position, position },
+                                     charts::Snap{ 0.0, 1.0 },
+                                     charts::Note::Type::Normal },
+                       index++ });
     }
     return new gameplay::ColumnState(std::move(notes));
 }
@@ -52,8 +49,7 @@ makeBarLines(std::initializer_list<double> positions)
     barLines.reserve(static_cast<qsizetype>(positions.size()));
     auto index = qint64{ 0 };
     for (const auto position : positions) {
-        barLines.append(
-          { charts::Time{ 0, position, position }, index++ });
+        barLines.append({ charts::Time{ 0, position, position }, index++ });
     }
     return new gameplay::BarLinesState(std::move(barLines));
 }
@@ -64,12 +60,12 @@ makeLongNoteColumn(double begin = 1.0, double end = 3.0)
 {
     auto notes = QList<gameplay::NoteState>{
         { charts::Note{ charts::Time{ 0, begin, begin },
-                                charts::Snap{ 0.0, 1.0 },
-                                charts::Note::Type::LongNoteBegin },
+                        charts::Snap{ 0.0, 1.0 },
+                        charts::Note::Type::LongNoteBegin },
           0 },
         { charts::Note{ charts::Time{ 0, end, end },
-                                charts::Snap{ 0.0, 1.0 },
-                                charts::Note::Type::LongNoteEnd },
+                        charts::Snap{ 0.0, 1.0 },
+                        charts::Note::Type::LongNoteEnd },
           1 },
     };
     return new gameplay::ColumnState(std::move(notes));
@@ -78,11 +74,10 @@ makeLongNoteColumn(double begin = 1.0, double end = 3.0)
 
 TEST_CASE("gameplay viewport updates all note and barline filters")
 {
-    auto state = gameplay::GameplayState{
-        { makeColumn({ 0.0, 1.0, 2.0, 3.0 }),
-          makeColumn({ 0.0, 1.0, 2.0, 3.0 }) },
-        makeBarLines({ 0.0, 1.0, 2.0, 3.0, 4.0 })
-    };
+    auto state =
+      gameplay::GameplayState{ { makeColumn({ 0.0, 1.0, 2.0, 3.0 }),
+                                 makeColumn({ 0.0, 1.0, 2.0, 3.0 }) },
+                               makeBarLines({ 0.0, 1.0, 2.0, 3.0, 4.0 }) };
 
     state.setVisiblePositionSpans(2.0, 1.0);
     state.setPosition(1.0);
@@ -110,10 +105,9 @@ TEST_CASE("gameplay viewport updates all note and barline filters")
 
 TEST_CASE("changing viewport spans immediately refilters the current position")
 {
-    auto state = gameplay::GameplayState{
-        { makeColumn({ 0.0, 1.0, 2.0, 3.0 }) },
-        makeBarLines({ 0.0, 1.0, 2.0, 3.0, 4.0 })
-    };
+    auto state =
+      gameplay::GameplayState{ { makeColumn({ 0.0, 1.0, 2.0, 3.0 }) },
+                               makeBarLines({ 0.0, 1.0, 2.0, 3.0, 4.0 }) };
     state.setPosition(1.0);
     state.setVisiblePositionSpans(2.0, 1.0);
 
@@ -131,9 +125,8 @@ TEST_CASE("changing viewport spans immediately refilters the current position")
 TEST_CASE("SPEED viewport spans can reverse and collapse the playfield",
           "[NoteState][SPEED]")
 {
-    auto state =
-      gameplay::GameplayState{ { makeColumn({ 0, 1, 2, 3, 4 }) },
-                                     makeBarLines({ 0, 1, 2, 3, 4 }) };
+    auto state = gameplay::GameplayState{ { makeColumn({ 0, 1, 2, 3, 4 }) },
+                                          makeBarLines({ 0, 1, 2, 3, 4 }) };
     state.setPosition(3);
     state.setVisiblePositionSpans(-2, -1);
     auto* notes = state.getColumnFilters().front();
@@ -162,17 +155,15 @@ TEST_CASE(
   "A trailing note span retains past taps without moving the judgement line",
   "[NoteState]")
 {
-    auto state =
-      gameplay::GameplayState{ { makeColumn({ 0, 1, 2, 3, 4 }) },
-                                     makeBarLines({ 0, 1, 2, 3, 4 }) };
+    auto state = gameplay::GameplayState{ { makeColumn({ 0, 1, 2, 3, 4 }) },
+                                          makeBarLines({ 0, 1, 2, 3, 4 }) };
     state.setPosition(2);
     state.setVisiblePositionSpans(1, 1, 1.5);
     auto* notes = state.getColumnFilters().front();
     CHECK(notes->rowCount({}) == 3);
     CHECK(notes->getBottomPosition() == 2);
-    CHECK(
-      notes->data(notes->index(0), gameplay::ColumnState::BelowBottomRole)
-        .toBool());
+    CHECK(notes->data(notes->index(0), gameplay::ColumnState::BelowBottomRole)
+            .toBool());
     CHECK_FALSE(
       notes->data(notes->index(1), gameplay::ColumnState::BelowBottomRole)
         .toBool());
@@ -183,24 +174,19 @@ TEST_CASE(
 
 TEST_CASE("belowBottom follows the viewport through the proxy model")
 {
-    auto column =
-      std::unique_ptr<gameplay::ColumnState>(makeLongNoteColumn());
+    auto column = std::unique_ptr<gameplay::ColumnState>(makeLongNoteColumn());
     auto filter = gameplay::Filter(column.get());
 
     filter.setVisibleRange(2.0, 3.0);
 
     REQUIRE(filter.rowCount({}) == 2);
     const auto retainedBegin = filter.index(0);
-    CHECK(
-      filter.data(retainedBegin, gameplay::ColumnState::NotePositionRole)
-        .toDouble() == 1.0);
-    CHECK(
-      filter.data(retainedBegin, gameplay::ColumnState::BelowBottomRole)
-        .toBool());
-    CHECK(
-      column
-        ->data(column->index(0), gameplay::ColumnState::BelowBottomRole)
-        .toBool());
+    CHECK(filter.data(retainedBegin, gameplay::ColumnState::NotePositionRole)
+            .toDouble() == 1.0);
+    CHECK(filter.data(retainedBegin, gameplay::ColumnState::BelowBottomRole)
+            .toBool());
+    CHECK(column->data(column->index(0), gameplay::ColumnState::BelowBottomRole)
+            .toBool());
 
     filter.setVisibleRange(0.5, 3.0);
 
@@ -208,8 +194,7 @@ TEST_CASE("belowBottom follows the viewport through the proxy model")
       filter.data(filter.index(0), gameplay::ColumnState::BelowBottomRole)
         .toBool());
     CHECK_FALSE(
-      column
-        ->data(column->index(0), gameplay::ColumnState::BelowBottomRole)
+      column->data(column->index(0), gameplay::ColumnState::BelowBottomRole)
         .toBool());
 }
 

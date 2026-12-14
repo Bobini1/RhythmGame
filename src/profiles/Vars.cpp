@@ -23,8 +23,7 @@
 #include <qcolor.h>
 #include <qdir.h>
 #include <utility>
-profiles::GeneralVars::GeneralVars(QList<QString> assetsPaths,
-                                            QObject* parent)
+profiles::GeneralVars::GeneralVars(QList<QString> assetsPaths, QObject* parent)
   : QObject(parent)
   , assetsPaths(std::move(assetsPaths))
 {
@@ -325,8 +324,7 @@ profiles::GeneralVars::resetArenaOverlayHintVersion()
 }
 
 auto
-profiles::GeneralVars::getNoteOrderAlgorithm() const
-  -> NoteOrderAlgorithm
+profiles::GeneralVars::getNoteOrderAlgorithm() const -> NoteOrderAlgorithm
 {
     return noteOrderAlgorithm;
 }
@@ -346,14 +344,12 @@ profiles::GeneralVars::resetNoteOrderAlgorithm()
 }
 
 auto
-profiles::GeneralVars::getNoteOrderAlgorithmP2() const
-  -> NoteOrderAlgorithm
+profiles::GeneralVars::getNoteOrderAlgorithmP2() const -> NoteOrderAlgorithm
 {
     return noteOrderAlgorithmP2;
 }
 void
-profiles::GeneralVars::setNoteOrderAlgorithmP2(
-  NoteOrderAlgorithm value)
+profiles::GeneralVars::setNoteOrderAlgorithmP2(NoteOrderAlgorithm value)
 {
     if (noteOrderAlgorithmP2 == value) {
         return;
@@ -674,15 +670,13 @@ profiles::GeneralVars::resetSelectSortMode()
 }
 
 auto
-profiles::GeneralVars::getSelectKeymodeFilter() const
-  -> SelectKeymodeFilter
+profiles::GeneralVars::getSelectKeymodeFilter() const -> SelectKeymodeFilter
 {
     return selectKeymodeFilter;
 }
 
 void
-profiles::GeneralVars::setSelectKeymodeFilter(
-  SelectKeymodeFilter value)
+profiles::GeneralVars::setSelectKeymodeFilter(SelectKeymodeFilter value)
 {
     if (selectKeymodeFilter == value) {
         return;
@@ -751,8 +745,7 @@ profiles::GeneralVars::setRankingProvider(
 void
 profiles::GeneralVars::resetRankingProvider()
 {
-    setRankingProvider(
-      online::OnlineRankingModel::Provider::RhythmGame);
+    setRankingProvider(online::OnlineRankingModel::Provider::RhythmGame);
 }
 
 auto
@@ -1095,9 +1088,8 @@ createFileProperty(QHash<QString, QVariant>& screenVars,
           jsonValueToString(object)));
     }
     const auto filters = fileFilters(object);
-    const auto files =
-      platform::FileQuery().getSelectableFilesForDirectory(
-        support::pathToQString(themePath / stdPath), filters);
+    const auto files = platform::FileQuery().getSelectableFilesForDirectory(
+      support::pathToQString(themePath / stdPath), filters);
     if (object["default"].isString()) {
         const auto defaultPath =
           support::qStringToPath(object["default"].toString());
@@ -1910,9 +1902,8 @@ equalWithinUlps(T x, T y, std::size_t n)
 } // namespace
 
 void
-profiles::validateThemeSettings(
-  const std::filesystem::path& themePath,
-  const std::filesystem::path& settingsPath)
+profiles::validateThemeSettings(const std::filesystem::path& themePath,
+                                const std::filesystem::path& settingsPath)
 {
     populateScreenVars(themePath, settingsPath);
 }
@@ -2044,11 +2035,10 @@ profiles::Vars::~Vars()
     flushWrites();
 }
 
-profiles::Vars::Vars(
-  const Profile* profile,
-  QMap<QString, themes::ThemeFamily> availableThemeFamilies,
-  QList<QString> assetsPaths,
-  QObject* parent)
+profiles::Vars::Vars(const Profile* profile,
+                     QMap<QString, themes::ThemeFamily> availableThemeFamilies,
+                     QList<QString> assetsPaths,
+                     QObject* parent)
   : QObject(parent)
   , generalVars(std::move(assetsPaths))
   , profile(profile)

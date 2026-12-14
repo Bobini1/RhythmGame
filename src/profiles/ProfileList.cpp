@@ -75,14 +75,14 @@ profiles::ProfileList::ProfileList(
          std::filesystem::directory_iterator(this->profilesFolder)) {
         if (entry.is_directory()) {
             try {
-                auto* profile = new profiles::Profile(
-                  this->mainDbPath,
-                  entry.path() / "profile.sqlite",
-                  themeFamilies,
-                  this->assetsPaths,
-                  networkAccessManager,
-                  songAssetStore,
-                  this);
+                auto* profile =
+                  new profiles::Profile(this->mainDbPath,
+                                        entry.path() / "profile.sqlite",
+                                        themeFamilies,
+                                        this->assetsPaths,
+                                        networkAccessManager,
+                                        songAssetStore,
+                                        this);
                 QQmlEngine::setObjectOwnership(profile,
                                                QQmlEngine::CppOwnership);
                 profiles.append(profile);
@@ -245,8 +245,7 @@ profiles::ProfileList::setMainProfile(profiles::Profile* profile)
     emit mainProfileChanged();
 }
 auto
-profiles::ProfileList::getMainProfile() const
-  -> profiles::Profile*
+profiles::ProfileList::getMainProfile() const -> profiles::Profile*
 {
     return mainProfile;
 }
@@ -298,8 +297,7 @@ profiles::ProfileList::setBattleAllowed(bool allowed)
 }
 
 void
-profiles::BattleProfiles::setPlayer1Profile(
-  profiles::Profile* profile)
+profiles::BattleProfiles::setPlayer1Profile(profiles::Profile* profile)
 {
     if (profile == player1Profile || profile == player2Profile && profile) {
         return;
@@ -308,14 +306,12 @@ profiles::BattleProfiles::setPlayer1Profile(
     emit player1ProfileChanged();
 }
 auto
-profiles::BattleProfiles::getPlayer1Profile() const
-  -> profiles::Profile*
+profiles::BattleProfiles::getPlayer1Profile() const -> profiles::Profile*
 {
     return player1Profile;
 }
 void
-profiles::BattleProfiles::setPlayer2Profile(
-  profiles::Profile* profile)
+profiles::BattleProfiles::setPlayer2Profile(profiles::Profile* profile)
 {
     if (profile == player2Profile || profile == player1Profile && profile) {
         return;
@@ -325,22 +321,19 @@ profiles::BattleProfiles::setPlayer2Profile(
 }
 
 auto
-profiles::BattleProfiles::getPlayer2Profile() const
-  -> profiles::Profile*
+profiles::BattleProfiles::getPlayer2Profile() const -> profiles::Profile*
 {
     return player2Profile;
 }
 
 auto
-profiles::ProfileList::getProfiles()
-  -> const QList<profiles::Profile*>&
+profiles::ProfileList::getProfiles() -> const QList<profiles::Profile*>&
 {
     return profiles;
 }
 
 auto
-profiles::ProfileList::at(const int index) const
-  -> profiles::Profile*
+profiles::ProfileList::at(const int index) const -> profiles::Profile*
 {
     return profiles.value(index);
 }

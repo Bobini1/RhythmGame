@@ -423,8 +423,7 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
     bool beatorajaSkin = false;
     std::vector<QStringList> header;
     if (lr2SkinPath.extension() == ".json") {
-        header =
-          themes::lr2::popnSkinCommands(file.readAll(), true);
+        header = themes::lr2::popnSkinCommands(file.readAll(), true);
     } else {
         for (auto line : decodeSkinText(file.readAll()).split('\n')) {
             line = line.trimmed();
@@ -448,8 +447,7 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
             if (parts.size() >= 4) {
                 maker = parts[3].trimmed();
             }
-        } else if (themes::lr2::isBeatorajaHeaderCommand(
-                     command)) {
+        } else if (themes::lr2::isBeatorajaHeaderCommand(command)) {
             beatorajaSkin = true;
         } else if (command == "#CUSTOMOPTION") {
             if (parts.size() < 4) {
@@ -533,9 +531,8 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
                 defaultFile = customFileDefault(absoluteDir, wildcard, {});
             }
             if (typeId == 4 && wildcard == "*") {
-                const auto packs =
-                  themes::lr2::PomyuCharacter::choices(
-                    support::pathToQString(absoluteDir));
+                const auto packs = themes::lr2::PomyuCharacter::choices(
+                  support::pathToQString(absoluteDir));
                 if (!packs.empty()) {
                     // A POMYU selection is a pack name or Random. Preserve the
                     // custom-file id so old per-skin settings still work.
@@ -599,7 +596,7 @@ makeLr2Screen(const QUrl& wrapperUrl,
               bool aliased = false) -> themes::Screen
 {
     return themes::Screen{ wrapperUrl, QUrl(""), settingsData,
-                                   QUrl(""),   aliased,  csvPath };
+                           QUrl(""),   aliased,  csvPath };
 }
 
 } // namespace

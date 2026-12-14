@@ -93,10 +93,11 @@ ColumnState::data(const QModelIndex& index, int role) const -> QVariant
             return note.longNoteEndPosition;
         case VisibleNoteRole:
             return note.note.type == charts::Note::Type::LongNoteBegin ||
-                   note.note.type == charts::Note::Type::LongNoteEnd || !note.hit;
+                   note.note.type == charts::Note::Type::LongNoteEnd ||
+                   !note.hit;
         case HeldLongNoteRole:
-            return note.note.type == charts::Note::Type::LongNoteBegin && note.hit &&
-                   !note.otherEndHit;
+            return note.note.type == charts::Note::Type::LongNoteBegin &&
+                   note.hit && !note.otherEndHit;
         case StaticLongNoteCandidateRole:
             return note.note.type == charts::Note::Type::LongNoteBegin &&
                    ((note.hit && !note.otherEndHit) || note.belowBottom);

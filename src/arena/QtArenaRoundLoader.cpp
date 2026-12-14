@@ -78,8 +78,7 @@ normalizedSha256(QByteArrayView value) -> std::optional<QByteArray>
 }
 
 auto
-toArenaNoteOrder(profiles::NoteOrderAlgorithm value)
-  -> std::optional<NoteOrder>
+toArenaNoteOrder(profiles::NoteOrderAlgorithm value) -> std::optional<NoteOrder>
 {
     using profiles::NoteOrderAlgorithm;
     switch (value) {
@@ -109,8 +108,7 @@ toArenaNoteOrder(profiles::NoteOrderAlgorithm value)
 }
 
 auto
-toPlayNoteOrder(NoteOrder value,
-                profiles::NoteOrderAlgorithm localValue)
+toPlayNoteOrder(NoteOrder value, profiles::NoteOrderAlgorithm localValue)
   -> std::optional<profiles::NoteOrderAlgorithm>
 {
     using Target = profiles::NoteOrderAlgorithm;
@@ -185,8 +183,7 @@ randomLaneSeed() -> quint64
 auto
 validPlayConfig(const ArenaRoundPlayConfig& config) -> bool
 {
-    return config.randomizationVersion ==
-             gameplay::chartRandomizationVersion &&
+    return config.randomizationVersion == gameplay::chartRandomizationVersion &&
            config.randomSequence.size() <= MaxRandomSequenceEntries &&
            std::ranges::none_of(config.randomSequence,
                                 [](qint64 value) {
@@ -218,12 +215,11 @@ QtArenaRoundLoader::QtArenaRoundLoader(PlayConfigProvider playConfigProvider,
 {
 }
 
-QtArenaRoundLoader::QtArenaRoundLoader(
-  profiles::ProfileList* profileList,
-  db::SqliteCppDb* songDb,
-  gameplay::ChartLoader* chartLoader,
-  library::SongAssetStore* songAssets,
-  QObject* parent)
+QtArenaRoundLoader::QtArenaRoundLoader(profiles::ProfileList* profileList,
+                                       db::SqliteCppDb* songDb,
+                                       gameplay::ChartLoader* chartLoader,
+                                       library::SongAssetStore* songAssets,
+                                       QObject* parent)
   : QtArenaRoundLoader(
       [profileList]() -> std::optional<gameplay::ChartPlayConfig> {
           if (profileList == nullptr ||
@@ -261,10 +257,9 @@ QtArenaRoundLoader::QtArenaRoundLoader(
                    ? std::nullopt
                    : std::optional{ QString::fromStdString(paths.front()) };
       },
-      [profileList,
-       chartLoader](const QString& path,
-                    const gameplay::ChartPlayConfig& config)
-        -> gameplay::ChartRunner* {
+      [profileList, chartLoader](
+        const QString& path,
+        const gameplay::ChartPlayConfig& config) -> gameplay::ChartRunner* {
           if (profileList == nullptr || chartLoader == nullptr) {
               return nullptr;
           }
@@ -708,8 +703,7 @@ QtArenaRoundLoader::observeRunner(quint64 requestId, quint64 serial)
     if (found->runner->getStatus() == gameplay::ChartRunner::Ready) {
         found->completionReported = true;
         emit loadFinished(requestId, found->runner);
-    } else if (found->runner->getStatus() ==
-               gameplay::ChartRunner::Finished) {
+    } else if (found->runner->getStatus() == gameplay::ChartRunner::Finished) {
         failLoad(requestId, serial, ArenaLoadFailure::ResourceFailed);
     }
 }

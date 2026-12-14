@@ -204,7 +204,7 @@ audio::NormalSoundBuffer::NormalSoundBuffer(
 }
 
 audio::NormalSoundBuffer::NormalSoundBuffer(AudioEngine* engine,
-                                             const QByteArrayView encoded)
+                                            const QByteArrayView encoded)
 {
     auto file = MemorySoundFile{ encoded };
     auto io = memoryIo();

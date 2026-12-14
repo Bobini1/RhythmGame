@@ -393,14 +393,13 @@ Profile::setTachiData(std::optional<TachiData> tachiData)
     this->tachiData = tachiData;
     emit tachiDataChanged();
 }
-Profile::Profile(
-  const std::filesystem::path& mainDbPath,
-  const std::filesystem::path& dbPath,
-  const QMap<QString, themes::ThemeFamily>& themeFamilies,
-  QList<QString> assetsPaths,
-  QNetworkAccessManager* networkManager,
-  library::SongAssetStore* songAssetStore,
-  QObject* parent)
+Profile::Profile(const std::filesystem::path& mainDbPath,
+                 const std::filesystem::path& dbPath,
+                 const QMap<QString, themes::ThemeFamily>& themeFamilies,
+                 QList<QString> assetsPaths,
+                 QNetworkAccessManager* networkManager,
+                 library::SongAssetStore* songAssetStore,
+                 QObject* parent)
   : QObject(parent)
   , db(createDb(dbPath))
   , readDb(db::SqliteCppDb::openReadOnly(dbPath))
@@ -867,8 +866,7 @@ Profile::getTachiData() const -> QVariant
 }
 auto
 Profile::submitScore(const scores::BmsScore& score,
-                     const charts::ChartData& chartData) const
-  -> QNetworkReply*
+                     const charts::ChartData& chartData) const -> QNetworkReply*
 {
     if (score.getResult()->getGuid().isEmpty() || score.isImported() ||
         score.getReplayData() == nullptr ||
@@ -1025,8 +1023,8 @@ Profile::importBokutachiScores() -> online::ScoreSyncOperation*
                   }
                   try {
                       const auto imported =
-                        scores::importers::importBokutachiPersonalBests(db,
-                                                                     response);
+                        scores::importers::importBokutachiPersonalBests(
+                          db, response);
                       spdlog::info(
                         "Imported {} {} personal bests from Bokutachi",
                         imported,
@@ -1134,8 +1132,7 @@ Profile::buildUploadPayload(const QString& guid) -> std::optional<Payload>
 }
 
 void
-Profile::dispatchUpload(online::ScoreSyncOperation* op,
-                        const QString& guid)
+Profile::dispatchUpload(online::ScoreSyncOperation* op, const QString& guid)
 {
     threadPool.start([this, op, guid] {
         if (op->isCancelled()) {
@@ -1189,8 +1186,7 @@ Profile::dispatchUpload(online::ScoreSyncOperation* op,
 
 // Called on the main thread. Fires one GET and saves the result.
 void
-Profile::dispatchDownload(online::ScoreSyncOperation* op,
-                          const QString& guid)
+Profile::dispatchDownload(online::ScoreSyncOperation* op, const QString& guid)
 {
     auto request = networkRequestFactory.createRequest(
       QStringLiteral("scores/%1").arg(guid));
@@ -1219,8 +1215,7 @@ Profile::dispatchDownload(online::ScoreSyncOperation* op,
                   return;
               }
               try {
-                  auto score =
-                    scores::BmsScore::fromRemoteJson(data, guid);
+                  auto score = scores::BmsScore::fromRemoteJson(data, guid);
                   score->save(db);
 
                   QMetaObject::invokeMethod(
@@ -1356,7 +1351,8 @@ Profile::importScores(const QString& databasePath)
 auto
 Profile::beginScoreImportOp() -> scores::importers::ReplayImportOperation*
 {
-    currentScoreImportOp = new scores::importers::ReplayImportOperation(0, this);
+    currentScoreImportOp =
+      new scores::importers::ReplayImportOperation(0, this);
     emit scoreImportOperationChanged();
     return currentScoreImportOp;
 }

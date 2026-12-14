@@ -98,8 +98,7 @@ judgementsFrom(const QList<int>& counts)
   -> std::expected<ArenaJudgements, ArenaGameplayCaptureFailure>
 {
     const auto count =
-      [&counts](
-        const gameplay::Judgement judgement) -> std::optional<qint64> {
+      [&counts](const gameplay::Judgement judgement) -> std::optional<qint64> {
         const auto index = static_cast<qsizetype>(judgement);
         if (index < 0 || index >= counts.size()) {
             return std::nullopt;

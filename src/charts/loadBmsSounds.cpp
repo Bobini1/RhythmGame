@@ -156,8 +156,7 @@ auto
 loadEncodedBuffers(audio::AudioEngine* engine,
                    const EncodedSounds& encodedSounds,
                    const std::atomic_bool* cancellation)
-  -> std::unordered_map<EncodedSound,
-                        std::shared_ptr<const audio::SoundBuffer>>
+  -> std::unordered_map<EncodedSound, std::shared_ptr<const audio::SoundBuffer>>
 {
     auto uniqueSounds = std::unordered_set<EncodedSound>{};
     uniqueSounds.reserve(encodedSounds.size());
@@ -204,8 +203,7 @@ loadEncodedBuffers(audio::AudioEngine* engine,
 auto
 createBmsonSounds(
   audio::AudioEngine* engine,
-  const std::unordered_map<uint64_t,
-                           std::shared_ptr<const audio::SoundBuffer>>&
+  const std::unordered_map<uint64_t, std::shared_ptr<const audio::SoundBuffer>>&
     channelBuffers,
   const std::vector<BmsNotesData::BmsonSliceInfo>& slices,
   const std::unordered_map<uint64_t, std::vector<uint64_t>>& fusions,
@@ -216,8 +214,7 @@ createBmsonSounds(
         return {};
     }
     const auto sampleRate = static_cast<double>(engine->getSampleRate());
-    auto result =
-      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
+    auto result = std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
 
     for (const auto& slice : slices) {
         if (isCancelled(cancellation)) {
@@ -315,17 +312,16 @@ loadBmsSounds(audio::AudioEngine* engine,
                          std::shared_ptr<const audio::SoundBuffer>>>(
       uniqueSoundPaths,
       [engine, cancellation](const auto& path)
-        -> std::optional<
-          std::pair<std::filesystem::path,
-                    std::shared_ptr<const audio::SoundBuffer>>> {
+        -> std::optional<std::pair<std::filesystem::path,
+                                   std::shared_ptr<const audio::SoundBuffer>>> {
           if (isCancelled(cancellation)) {
               return std::nullopt;
           }
           try {
-              auto decoded =
-                std::pair{ path,
-                           std::make_shared<const audio::NormalSoundBuffer>(
-                             engine, path) };
+              auto decoded = std::pair{
+                  path,
+                  std::make_shared<const audio::NormalSoundBuffer>(engine, path)
+              };
               if (isCancelled(cancellation)) {
                   return std::nullopt;
               }
@@ -344,8 +340,7 @@ loadBmsSounds(audio::AudioEngine* engine,
       },
       std::move(buffers));
 
-    auto sounds =
-      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>();
+    auto sounds = std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>();
     sounds.reserve(wavsActualPaths.size());
     for (const auto& [key, actualPath] : wavsActualPaths) {
         if (isCancelled(cancellation)) {
@@ -375,8 +370,7 @@ loadBmsSounds(audio::AudioEngine* engine,
 {
     const auto start = std::chrono::high_resolution_clock::now();
     const auto buffers = loadEncodedBuffers(engine, wavs, cancellation);
-    auto result =
-      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
+    auto result = std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
     result.reserve(wavs.size());
     for (const auto& [id, encoded] : wavs) {
         if (isCancelled(cancellation)) {
@@ -442,17 +436,16 @@ loadBmsonSounds(
                          std::shared_ptr<const audio::SoundBuffer>>>(
       uniquePaths,
       [engine, cancellation](const auto& path)
-        -> std::optional<
-          std::pair<std::filesystem::path,
-                    std::shared_ptr<const audio::SoundBuffer>>> {
+        -> std::optional<std::pair<std::filesystem::path,
+                                   std::shared_ptr<const audio::SoundBuffer>>> {
           if (isCancelled(cancellation)) {
               return std::nullopt;
           }
           try {
-              auto decoded =
-                std::pair{ path,
-                           std::make_shared<const audio::NormalSoundBuffer>(
-                             engine, path) };
+              auto decoded = std::pair{
+                  path,
+                  std::make_shared<const audio::NormalSoundBuffer>(engine, path)
+              };
               if (isCancelled(cancellation)) {
                   return std::nullopt;
               }
@@ -472,8 +465,7 @@ loadBmsonSounds(
 
     // Map channel index -> full buffer
     auto channelBuffers =
-      std::unordered_map<uint64_t,
-                         std::shared_ptr<const audio::SoundBuffer>>{};
+      std::unordered_map<uint64_t, std::shared_ptr<const audio::SoundBuffer>>{};
     for (const auto& [idx, actualPath] : channelActualPaths) {
         if (isCancelled(cancellation)) {
             return {};
@@ -507,8 +499,7 @@ loadBmsonSounds(
     const auto start = std::chrono::high_resolution_clock::now();
     const auto buffers = loadEncodedBuffers(engine, channels, cancellation);
     auto channelBuffers =
-      std::unordered_map<uint64_t,
-                         std::shared_ptr<const audio::SoundBuffer>>{};
+      std::unordered_map<uint64_t, std::shared_ptr<const audio::SoundBuffer>>{};
     channelBuffers.reserve(channels.size());
     for (const auto& [id, encoded] : channels) {
         if (isCancelled(cancellation)) {

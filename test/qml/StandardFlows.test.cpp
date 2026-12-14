@@ -57,12 +57,12 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
     audio::AudioEngine audio;
     library::SongAssetStore assets;
     profiles::ProfileList profiles(root / "songs.sqlite",
-                                         &database,
-                                         {},
-                                         root / "profiles",
-                                         {},
-                                         &network,
-                                         &assets);
+                                   &database,
+                                   {},
+                                   root / "profiles",
+                                   {},
+                                   &network,
+                                   &assets);
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile);
     arena::test::FakeArenaTransport transport;
@@ -85,9 +85,7 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
         .hitRules =
           gameplay::rules::HitRules{
             gameplay::rules::lr2_timing_windows::judgeNormal(),
-            [](std::chrono::nanoseconds, gameplay::Judgement) {
-                return 2.0;
-            } },
+            [](std::chrono::nanoseconds, gameplay::Judgement) { return 2.0; } },
         .replayedScore = nullptr,
         .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
         .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
@@ -112,8 +110,8 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
     REQUIRE(gameplay);
     REQUIRE(gameplay->status() == gameplay::ChartRunner::Loading);
     qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
-           nullptr, nullptr, nullptr, &profiles, &arena,  nullptr,
-           nullptr, nullptr, &audio,  nullptr,   &assets };
+                nullptr, nullptr, nullptr, &profiles, &arena,  nullptr,
+                nullptr, nullptr, &audio,  nullptr,   &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     auto* previousAudio = audio::AudioPlayer::engine;
@@ -218,8 +216,7 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
         CHECK(nextColumn->getTopPosition() - nextColumn->getBottomPosition() ==
               2);
         REQUIRE(QTest::qWaitFor([&] {
-            return nextPlayer->getStatus() ==
-                   gameplay::ChartRunner::Ready;
+            return nextPlayer->getStatus() == gameplay::ChartRunner::Ready;
         }));
         nextPlayer->update(1s, false);
         CHECK(nextPlayer->getSpeedMultiplier() == 0.5);

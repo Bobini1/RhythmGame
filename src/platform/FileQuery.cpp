@@ -300,8 +300,7 @@ localPathFromUserPath(const QString& path) -> QString
 } // namespace
 
 namespace platform {
-FileQuery::FileQuery(library::SongAssetStore* assetStore,
-                     QObject* parent)
+FileQuery::FileQuery(library::SongAssetStore* assetStore, QObject* parent)
   : QObject(parent)
   , assetStore(assetStore)
 {
@@ -334,8 +333,7 @@ FileQuery::readTextFile(const QString& path, const QString& encoding) const
             auto virtualPath = support::qStringToPath(path);
             if (library::SongAssetStore::isAudioUrl(path) ||
                 path.startsWith(QStringLiteral("image://song-assets/"))) {
-                virtualPath =
-                  library::SongAssetStore::pathFromUrl(path);
+                virtualPath = library::SongAssetStore::pathFromUrl(path);
             }
             if (assetStore->isVirtual(virtualPath)) {
                 return decodeTextFile(assetStore->read(virtualPath), encoding);

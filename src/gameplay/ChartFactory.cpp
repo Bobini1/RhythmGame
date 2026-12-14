@@ -228,8 +228,7 @@ finishBga(BgaResources resources, std::stop_token stop)
                 images.emplace_back(time.timestamp, nullptr);
             }
         }
-        layers.append(
-          new gameplay::Bga(std::move(movies), std::move(images)));
+        layers.append(new gameplay::Bga(std::move(movies), std::move(images)));
     }
     auto videoPointers = std::vector<QMediaPlayer*>{};
     for (const auto& video : videos) {
@@ -267,8 +266,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   columnIndex,
                   noteIndex,
                   note.time.timestamp,
-                  gameplay::BmsPoints{
-                    0.0, gameplay::Judgement::Perfect, 0 },
+                  gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Press,
                   /*noteRemoved=*/true);
 
@@ -282,8 +280,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                           (nextNote->time.timestamp - note.time.timestamp) / 2;
                         releaseTime = note.time.timestamp + heldTime;
                     }
-                    if (nextNote->type ==
-                        charts::Note::Type::Landmine) {
+                    if (nextNote->type == charts::Note::Type::Landmine) {
                         releaseTime = note.time.timestamp;
                     }
                 }
@@ -298,8 +295,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   columnIndex,
                   noteIndex,
                   note.time.timestamp,
-                  gameplay::BmsPoints{
-                    0.0, gameplay::Judgement::Perfect, 0 },
+                  gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Press,
                   /*noteRemoved=*/false);
             } else if (note.type == charts::Note::Type::LongNoteEnd) {
@@ -307,8 +303,7 @@ createAutoplayFromNotes(const charts::BmsNotes& notes)
                   columnIndex,
                   noteIndex,
                   note.time.timestamp,
-                  gameplay::BmsPoints{
-                    0.0, gameplay::Judgement::Perfect, 0 },
+                  gameplay::BmsPoints{ 0.0, gameplay::Judgement::Perfect, 0 },
                   gameplay::HitEvent::Action::Release,
                   /*noteRemoved=*/true);
             }
@@ -397,10 +392,11 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
                        const bool usePre130) -> RandomizedData
 {
     auto visibleNotes = notesData.notes;
-    const auto isDpFlip =
-      dpOptions == profiles::DpOptions::Flip || dpOptions == profiles::DpOptions::Lr2Flip;
+    const auto isDpFlip = dpOptions == profiles::DpOptions::Flip ||
+                          dpOptions == profiles::DpOptions::Lr2Flip;
     if (chartData.getKeymode() == charts::ChartData::Keymode::K9 ||
-        (dpOptions == profiles::DpOptions::Battle && isDp(chartData.getKeymode())) ||
+        (dpOptions == profiles::DpOptions::Battle &&
+         isDp(chartData.getKeymode())) ||
         (isDpFlip && !isDp(chartData.getKeymode()))) {
         dpOptions = profiles::DpOptions::Off;
     }
@@ -447,9 +443,9 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
           lr2RandomGenerator ? &*lr2RandomGenerator : nullptr;
         if (keymode == charts::ChartData::Keymode::K9) {
             auto result = gameplay::shufflePopn(visibleNotes,
-                                               player.noteOrderAlgorithm,
-                                               player.randomSeed,
-                                               lr2RandomGeneratorPtr);
+                                                player.noteOrderAlgorithm,
+                                                player.randomSeed,
+                                                lr2RandomGeneratorPtr);
             return { result, gameplay::ShuffleResult{} };
         }
         if (isDp(keymode)) {
@@ -481,7 +477,8 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
                             lr2RandomGeneratorPtr),
                  gameplay::ShuffleResult{} };
     }();
-    auto notes = charts::ChartDataFactory::makeNotes(visibleNotes, notesData.barLines);
+    auto notes =
+      charts::ChartDataFactory::makeNotes(visibleNotes, notesData.barLines);
     auto guid = [&] {
         if (player.replayedScore) {
             return player.replayedScore->getResult()->getGuid();
@@ -508,7 +505,8 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
       player.gauges,
       chartData.getRandomSequence(),
       player.noteOrderAlgorithm,
-      isDp(keymode) ? player.noteOrderAlgorithmP2 : profiles::NoteOrderAlgorithm::Normal,
+      isDp(keymode) ? player.noteOrderAlgorithmP2
+                    : profiles::NoteOrderAlgorithm::Normal,
       dpOptions,
       results[0].columns + results[1].columns,
       results[0].seed,
@@ -538,8 +536,7 @@ getComponentsForPlayer(const ChartFactory::PlayerSpecificData& player,
          std::ranges::views::enumerate(notes->getBarLines())) {
         barLineStates.append({ barLine, i });
     }
-    auto* barLinesState =
-      new gameplay::BarLinesState(std::move(barLineStates));
+    auto* barLinesState = new gameplay::BarLinesState(std::move(barLineStates));
     auto state = std::make_unique<gameplay::GameplayState>(
       std::move(notesStates), barLinesState);
     return { std::move(notes),
@@ -565,11 +562,11 @@ getLength(const charts::BmsNotes& notes) -> std::chrono::nanoseconds
 } // namespace
 
 auto
-ChartFactory::createChart(charts::ChartDataFactory::ChartComponents chartComponents,
-                          PlayerSpecificData player1,
-                          std::optional<PlayerSpecificData> player2,
-                          const double maxHitValue)
-  -> std::unique_ptr<gameplay::ChartRunner>
+ChartFactory::createChart(
+  charts::ChartDataFactory::ChartComponents chartComponents,
+  PlayerSpecificData player1,
+  std::optional<PlayerSpecificData> player2,
+  const double maxHitValue) -> std::unique_ptr<gameplay::ChartRunner>
 {
     auto& [chartData, notesData, wavs, bmps] = chartComponents;
     auto path = support::qStringToPath(chartData->getChartDirectory());
@@ -737,12 +734,12 @@ ChartFactory::createChart(charts::ChartDataFactory::ChartComponents chartCompone
         task->moveToThread(QThread::currentThread());
         task->run();
     });
-    auto chart = std::make_unique<gameplay::ChartRunner>(
-      chartData.release(),
-      std::move(bga),
-      keymode,
-      player1Object,
-      player2Object.value_or(nullptr));
+    auto chart =
+      std::make_unique<gameplay::ChartRunner>(chartData.release(),
+                                              std::move(bga),
+                                              keymode,
+                                              player1Object,
+                                              player2Object.value_or(nullptr));
     QObject::connect(chart.get(), &QObject::destroyed, [cancellation] {
         cancellation->request_stop();
     });
@@ -796,8 +793,7 @@ SoundTask::run()
 {
     auto cancelled = std::atomic_bool{ stop.stop_requested() };
     std::stop_callback onStop(stop, [&] { cancelled.store(true); });
-    auto sounds =
-      std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
+    auto sounds = std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{};
     try {
         if (!cancelled.load()) {
             if (assetStore->isVirtual(path)) {

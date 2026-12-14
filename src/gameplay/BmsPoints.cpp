@@ -5,8 +5,8 @@
 #include <magic_enum/magic_enum.hpp>
 #include "BmsPoints.h"
 gameplay::BmsPoints::BmsPoints(double value,
-                                     gameplay::Judgement judgement,
-                                     int64_t deviation)
+                               gameplay::Judgement judgement,
+                               int64_t deviation)
   : value(value)
   , judgement(judgement)
   , deviation(deviation)
@@ -34,8 +34,7 @@ gameplay::BmsPoints::operator==(const BmsPoints& other) const -> bool
            deviation == other.deviation;
 }
 auto
-gameplay::operator<<(QDataStream& stream,
-                           const gameplay::BmsPoints& points)
+gameplay::operator<<(QDataStream& stream, const gameplay::BmsPoints& points)
   -> QDataStream&
 {
     stream << points.value << points.judgement
@@ -43,8 +42,7 @@ gameplay::operator<<(QDataStream& stream,
     return stream;
 }
 auto
-gameplay::operator>>(QDataStream& stream, BmsPoints& points)
-  -> QDataStream&
+gameplay::operator>>(QDataStream& stream, BmsPoints& points) -> QDataStream&
 {
     qint64 deviation;
     stream >> points.value >> points.judgement >> deviation;

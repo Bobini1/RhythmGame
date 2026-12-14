@@ -391,11 +391,10 @@ TEST_CASE("ArenaInventorySource root removal commits after database cleanup",
     library::RootSongFolders folders(&db, &queue);
     arena::SqliteArenaInventorySource source(path);
     bool cleanedBeforeGenerationSignal = false;
-    QObject::connect(
-      &folders,
-      &library::RootSongFolders::chartSetMutationCommitted,
-      &source,
-      &arena::SqliteArenaInventorySource::commitLibraryMutation);
+    QObject::connect(&folders,
+                     &library::RootSongFolders::chartSetMutationCommitted,
+                     &source,
+                     &arena::SqliteArenaInventorySource::commitLibraryMutation);
     QObject::connect(
       &source, &arena::ArenaInventorySource::generationChanged, [&] {
           auto count = db.createStatement("SELECT count(*) FROM charts")
@@ -437,15 +436,13 @@ TEST_CASE("ArenaInventorySource active root removal defers until queue drain",
 
     library::RootSongFolders folders(&db, &queue);
     int rootCommits = 0;
-    QObject::connect(
-      &folders,
-      &library::RootSongFolders::chartSetMutationCommitted,
-      &source,
-      &arena::SqliteArenaInventorySource::commitLibraryMutation);
-    QObject::connect(
-      &folders,
-      &library::RootSongFolders::chartSetMutationCommitted,
-      [&] { ++rootCommits; });
+    QObject::connect(&folders,
+                     &library::RootSongFolders::chartSetMutationCommitted,
+                     &source,
+                     &arena::SqliteArenaInventorySource::commitLibraryMutation);
+    QObject::connect(&folders,
+                     &library::RootSongFolders::chartSetMutationCommitted,
+                     [&] { ++rootCommits; });
     REQUIRE(queue.rowCount() == 1);
 
     folders.remove(0);

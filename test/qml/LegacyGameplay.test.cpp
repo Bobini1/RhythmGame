@@ -318,8 +318,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
     library::SongFolderFactory folders(&database);
     library::Tables tables(
       &network, QDir(directory.filePath("tables")), &database);
-    app::ProgramSettings settings(directory.path(),
-                                             directory.path());
+    app::ProgramSettings settings(directory.path(), directory.path());
     const auto external =
       popn ? qEnvironmentVariable("RHYTHMGAME_TEST_POPN_SKIN") : QString{};
     const auto character = popn && !external.isEmpty()
@@ -403,8 +402,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
             const auto usesImage = [&](int group, const QString& file) {
                 for (const auto& element : selected.elements) {
                     const auto src =
-                      element.src
-                        .value<themes::lr2::Lr2SrcImage>();
+                      element.src.value<themes::lr2::Lr2SrcImage>();
                     if (src.gr == group && src.source.endsWith(file))
                         return true;
                 }
@@ -419,20 +417,20 @@ checkLegacyGameplay(bool autoplay, bool popn)
     const QMap<QString, themes::ThemeFamily> families{
         { "Default",
           themes::ThemeFamily(directory.path(),
-                                      { { "k5", legacyScreen },
-                                        { "k7", legacyScreen },
-                                        { "k9", legacyScreen } },
-                                      {}) }
+                              { { "k5", legacyScreen },
+                                { "k7", legacyScreen },
+                                { "k9", legacyScreen } },
+                              {}) }
     };
     themes::Themes themes(families);
     platform::FileQuery fileQuery;
     profiles::ProfileList profiles(root / "songs.sqlite",
-                                         &database,
-                                         families,
-                                         root / "profiles",
-                                         {},
-                                         &network,
-                                         &assets);
+                                   &database,
+                                   families,
+                                   root / "profiles",
+                                   {},
+                                   &network,
+                                   &assets);
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile);
     if (!character.isEmpty()) {
@@ -484,11 +482,10 @@ checkLegacyGameplay(bool autoplay, bool popn)
     gameplay::ChartFactory::PlayerSpecificData player{
         .profile = profile,
         .gauges =
-          popn
-            ? gameplay::rules::selectGauges(
-                profile, gameplay::rules::Lr2Gauge::getPopnGauges(260, 3))
-            : gameplay::rules::GaugeFactory{}.getStandardGauges(
-                profile, 200, 5),
+          popn ? gameplay::rules::selectGauges(
+                   profile, gameplay::rules::Lr2Gauge::getPopnGauges(260, 3))
+               : gameplay::rules::GaugeFactory{}.getStandardGauges(
+                   profile, 200, 5),
         .hitRules =
           gameplay::rules::HitRules{
             gameplay::rules::timingWindowsFromHash(
@@ -514,8 +511,8 @@ checkLegacyGameplay(bool autoplay, bool popn)
     QQmlEngine engine;
     app::Languages languages({}, &engine);
     qml::Rg rg{ &settings,  &input,     nullptr, nullptr,   &folders, nullptr,
-           &fileQuery, &themes,    nullptr, &profiles, &arena,   nullptr,
-           &tables,    &languages, &audio,  nullptr,   &assets };
+                &fileQuery, &themes,    nullptr, &profiles, &arena,   nullptr,
+                &tables,    &languages, &audio,  nullptr,   &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     auto* previousAudio = audio::AudioPlayer::engine;
@@ -665,9 +662,7 @@ Item {
     settings.attachFrameRateLimiter(&window);
     settings.setContinuousRendering(true);
     const auto started = QTest::qWaitFor(
-      [&] {
-          return chart->getStatus() == gameplay::ChartRunner::Running;
-      },
+      [&] { return chart->getStatus() == gameplay::ChartRunner::Running; },
       15000);
     INFO(warnings.join('\n').toStdString());
     REQUIRE(started);
@@ -912,8 +907,8 @@ Item {
     CHECK(chart->getPlayer1()->getElapsed() > 0);
     CHECK(score->getPoints() > 0);
     CHECK(score->getMaxCombo() > 0);
-    CHECK(score->judgementCount(static_cast<int>(
-            gameplay::Judgement::Poor)) == (autoplay ? 0 : 1));
+    CHECK(score->judgementCount(static_cast<int>(gameplay::Judgement::Poor)) ==
+          (autoplay ? 0 : 1));
     auto* currentScreen = host->property("currentScreen").value<QObject*>();
     REQUIRE(currentScreen);
     const auto laneCoverOptions = [currentScreen] {
@@ -1044,14 +1039,13 @@ Item {
         const auto earlyPress = inputTime(std::chrono::milliseconds(3300));
         input.buttonPressed(input::BmsKey::Col11, earlyPress);
         REQUIRE(QTest::qWaitFor([&] {
-            return score->judgementCount(static_cast<int>(
-                     gameplay::Judgement::EmptyPoor)) == 1;
+            return score->judgementCount(
+                     static_cast<int>(gameplay::Judgement::EmptyPoor)) == 1;
         }));
         REQUIRE(QTest::qWaitFor(timersCommitted));
         CHECK_FALSE(column->isHoldingLongNote());
         CHECK_FALSE(
-          column
-            ->data(column->index(1), gameplay::ColumnState::NoteHitRole)
+          column->data(column->index(1), gameplay::ColumnState::NoteHitRole)
             .toBool());
         CHECK(hitBomb->property("dstTimerFire").toInt() == previousHitTimer);
         CHECK(longNoteBomb->property("dstTimerFire").toInt() < 0);
@@ -1108,8 +1102,7 @@ Item {
     REQUIRE(QTest::qWaitFor(
       [&] { return longNoteBomb->property("dstTimerFire").toInt() < 0; }));
     CHECK_FALSE(
-      column
-        ->data(column->index(1), gameplay::ColumnState::HeldLongNoteRole)
+      column->data(column->index(1), gameplay::ColumnState::HeldLongNoteRole)
         .toBool());
     if (!autoplay) {
         REQUIRE(QTest::qWaitFor([&] {

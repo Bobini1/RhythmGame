@@ -299,21 +299,18 @@ TEST_CASE("Collection browsing and reload retain the owning provider",
     external.managedExternally = true;
     tables.setExternalTables({ external });
     REQUIRE(native.getIdentifier() != external.getIdentifier());
-    REQUIRE(
-      tables.resolveTable(native).value<library::Table>().name ==
-      "Native");
-    REQUIRE(
-      tables.resolveTable(external).value<library::Table>().name ==
-      "External");
+    REQUIRE(tables.resolveTable(native).value<library::Table>().name ==
+            "Native");
+    REQUIRE(tables.resolveTable(external).value<library::Table>().name ==
+            "External");
 
     const auto retainedLevel = external.levels[0];
     auto updated = external;
     updated.name = "Updated";
     updated.levels[0].entries[0].title = "New chart";
     tables.setExternalTables({ updated });
-    REQUIRE(
-      tables.resolveTable(external).value<library::Table>().name ==
-      "Updated");
+    REQUIRE(tables.resolveTable(external).value<library::Table>().name ==
+            "Updated");
     REQUIRE(tables.resolveLevel(external, retainedLevel)
               .value<library::Level>()
               .entries[0]
@@ -324,9 +321,9 @@ TEST_CASE("Collection browsing and reload retain the owning provider",
               .title == "Original chart");
 
     int externalRequests = 0;
-    QObject::connect(&tables,
-                     &library::Tables::externalReloadRequested,
-                     [&] { ++externalRequests; });
+    QObject::connect(&tables, &library::Tables::externalReloadRequested, [&] {
+        ++externalRequests;
+    });
     REQUIRE(tables.reloadTable(external));
     REQUIRE(externalRequests == 1);
     REQUIRE(network.requests == 0);
@@ -449,8 +446,7 @@ TEST_CASE("Published collections retain the application database connection",
     REQUIRE(charts.size() == 1);
     REQUIRE(courseCharts.size() == 1);
     const auto* chart = charts.front().value<charts::ChartData*>();
-    const auto* courseChart =
-      courseCharts.front().value<charts::ChartData*>();
+    const auto* courseChart = courseCharts.front().value<charts::ChartData*>();
     REQUIRE(chart != nullptr);
     REQUIRE(courseChart != nullptr);
     CHECK(chart->getMd5() == courseChart->getMd5());
@@ -781,8 +777,8 @@ TEST_CASE("Backbeat assets use memory or existing files and round-trip through "
     REQUIRE(assets.read(path) == chartBytes);
     REQUIRE(assets.read(sound) == "file sound");
     REQUIRE(assets.materialize(sound) == support::qStringToPath(local));
-    REQUIRE(library::SongAssetStore::pathFromUrl(
-              assets.imageUrl(image)) == image);
+    REQUIRE(library::SongAssetStore::pathFromUrl(assets.imageUrl(image)) ==
+            image);
     const auto sibling = path.parent_path() / "../common/banner.png";
     source->assets.insert(support::pathToQString(sibling),
                           QByteArray("shared image"));

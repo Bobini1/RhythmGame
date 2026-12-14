@@ -180,10 +180,9 @@ closestLanguageForTag(const QString& language, const QStringList& languages)
 } // namespace
 
 namespace app {
-Languages::Languages(
-  const QMap<QString, themes::ThemeFamily>& availableThemes,
-  QQmlEngine* qmlEngine,
-  QObject* parent)
+Languages::Languages(const QMap<QString, themes::ThemeFamily>& availableThemes,
+                     QQmlEngine* qmlEngine,
+                     QObject* parent)
   : QObject(parent)
   , availableThemes(availableThemes)
   , engine(qmlEngine)

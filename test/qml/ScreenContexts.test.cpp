@@ -155,8 +155,7 @@ struct ContextFixture
         context->setParent(&contexts);
         return context;
     }
-    auto profile(const QString& name)
-      -> std::unique_ptr<profiles::Profile>
+    auto profile(const QString& name) -> std::unique_ptr<profiles::Profile>
     {
         return std::make_unique<profiles::Profile>(
           songPath,
@@ -174,26 +173,25 @@ struct ContextFixture
         promise->start();
         auto future = promise->future();
         referees.push_back(std::move(promise));
-        auto* score =
-          new BmsLiveScore(1,
-                           0,
-                           0,
-                           0,
-                           0,
-                           1,
-                           2,
-                           std::move(gauges),
-                           {},
-                           profiles::NoteOrderAlgorithm::Normal,
-                           profiles::NoteOrderAlgorithm::Normal,
-                           profiles::DpOptions::Off,
-                           {},
-                           0,
-                           1000,
-                           {},
-                           {},
-                           keys,
-                           0);
+        auto* score = new BmsLiveScore(1,
+                                       0,
+                                       0,
+                                       0,
+                                       0,
+                                       1,
+                                       2,
+                                       std::move(gauges),
+                                       {},
+                                       profiles::NoteOrderAlgorithm::Normal,
+                                       profiles::NoteOrderAlgorithm::Normal,
+                                       profiles::DpOptions::Off,
+                                       {},
+                                       0,
+                                       1000,
+                                       {},
+                                       {},
+                                       keys,
+                                       0);
         return new Player(new BmsNotes,
                           score,
                           new GameplayState({}, new BarLinesState({})),
@@ -208,8 +206,8 @@ struct ContextFixture
                std::optional<ChartData::Keymode> sourceKeys = std::nullopt)
       -> std::unique_ptr<ChartRunner>
     {
-        auto promise = std::make_unique<
-          QPromise<std::unique_ptr<gameplay::BgaContainer>>>();
+        auto promise =
+          std::make_unique<QPromise<std::unique_ptr<gameplay::BgaContainer>>>();
         promise->start();
         auto future = promise->future();
         bgas.push_back(std::move(promise));
@@ -370,8 +368,7 @@ TEST_CASE("Course contexts publish coherent stages and results retain "
     CHECK(result->chartData()->getTitle() == "First");
     CHECK(result->stageIndex() == 0);
     CHECK(result->stageCount() == 2);
-    CHECK(result->course().value<library::Course>().name ==
-          "Two stages");
+    CHECK(result->course().value<library::Course>().name == "Two stages");
     runner->proceed();
     CHECK(context->stageIndex() == 1);
     CHECK(context->chartData()->getTitle() == "Second");
@@ -673,9 +670,9 @@ TEST_CASE("Course summary contexts pair aggregate scores with participants",
               BmsScoreCourse::fromScores(std::move(statistics), stages));
             scores.append(ownedScores.back().get());
         }
-        const QList<profiles::Profile*> profiles{
-            fixture.first.get(), battle ? fixture.second.get() : nullptr
-        };
+        const QList<profiles::Profile*> profiles{ fixture.first.get(),
+                                                  battle ? fixture.second.get()
+                                                         : nullptr };
         std::unique_ptr<CourseResultContext> result(
           fixture.contexts.createCourseResult(
             scores, profiles, runner->getChartDatas(), runner->getCourse()));
@@ -885,8 +882,8 @@ TEST_CASE("Course gauge ranges use the configured lower bound",
     vars->setGaugeMode(profiles::GaugeMode::SelectToUnder);
     vars->setGaugeType("EXHARD");
     vars->setBottomShiftableGauge("NORMAL");
-    const auto gauges = gameplay::rules::GaugeFactory{}.getCourseGauges(
-      fixture.first.get(), {});
+    const auto gauges =
+      gameplay::rules::GaugeFactory{}.getCourseGauges(fixture.first.get(), {});
     QStringList names;
     for (auto* gauge : gauges) {
         names.append(gauge->getName());

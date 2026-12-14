@@ -57,7 +57,8 @@ auto
 makeEntry(const QString& id,
           const QString& description,
           const QString& bundleId,
-          const QHash<QString, BackbeatSource::IndexedBundle>& indexed) -> library::Entry
+          const QHash<QString, BackbeatSource::IndexedBundle>& indexed)
+  -> library::Entry
 {
     library::Entry entry;
     entry.title = description;

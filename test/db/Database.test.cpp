@@ -218,9 +218,7 @@ TEST_CASE("Clearing a root preserves another scan's unpublished directories",
     catalog.save("C:/songs_100%/remove.bms", 1);
     catalog.save("C:/songsX100more/keep.bms", 2);
     library::SongAssetStore assets;
-    library::ScanningQueue queue{
-        &db, library::SongDbScanner{ &db, &assets }
-    };
+    library::ScanningQueue queue{ &db, library::SongDbScanner{ &db, &assets } };
     queue.clear("C:/songs_100%");
 
     CHECK(
@@ -281,8 +279,8 @@ TEST_CASE("Song scanning leaves UI reads and the global pool independent",
     const auto path = catalog.directory.filePath("songs.sqlite");
     db::SqliteCppDb writer(support::qStringToPath(path));
     library::SongAssetStore assets;
-    library::ScanningQueue queue(
-      &writer, library::SongDbScanner(&writer, &assets));
+    library::ScanningQueue queue(&writer,
+                                 library::SongDbScanner(&writer, &assets));
     const auto rootPath = catalog.directory.path() + '/';
     catalog.save(rootPath + "removed.bms", -1);
     auto folder = QSharedPointer<library::RootSongFolder>::create(

@@ -58,10 +58,8 @@ playerData(scores::BmsScore* replay = nullptr)
                      return 2.0;
                  } },
              .replayedScore = replay,
-             .noteOrderAlgorithm =
-               profiles::NoteOrderAlgorithm::Normal,
-             .noteOrderAlgorithmP2 =
-               profiles::NoteOrderAlgorithm::Normal,
+             .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
+             .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
              .randomSeed = 0 };
 }
 
@@ -437,10 +435,8 @@ TEST_CASE("Chart loading reaches ready with image BGA and both players",
                           2.0);
     waitUntilReady(*runner);
     REQUIRE(runner->getBga());
-    CHECK(runner->getPlayer1()->getStatus() ==
-          gameplay::ChartRunner::Ready);
-    CHECK(runner->getPlayer2()->getStatus() ==
-          gameplay::ChartRunner::Ready);
+    CHECK(runner->getPlayer1()->getStatus() == gameplay::ChartRunner::Ready);
+    CHECK(runner->getPlayer2()->getStatus() == gameplay::ChartRunner::Ready);
 }
 
 TEST_CASE("Keys held across chart start release without scoring",
@@ -553,22 +549,20 @@ TEST_CASE("Replay remains valid after its source score is destroyed",
     auto replay = std::make_unique<scores::BmsReplayData>(
       QList<gameplay::HitEvent>{
         gameplay::HitEvent{ 0,
-                                  input::BmsKey::Col11,
-                                  0,
-                                  2'000'000'000,
-                                  std::nullopt,
-                                  gameplay::HitEvent::Action::Press,
-                                  true } },
+                            input::BmsKey::Col11,
+                            0,
+                            2'000'000'000,
+                            std::nullopt,
+                            gameplay::HitEvent::Action::Press,
+                            true } },
       result->getGuid());
     auto source = std::make_unique<scores::BmsScore>(
       std::move(result), std::move(replay), live->getGaugeHistory());
-    source->setSubmissionState(
-      scores::BmsScore::SubmissionState::Submitted);
+    source->setSubmissionState(scores::BmsScore::SubmissionState::Submitted);
     const auto expected = source->getReplayData()->toJsonArray();
     const auto runner = factory.createChart(
       components, playerData(source.get()), std::nullopt, 2.0);
-    auto* player =
-      qobject_cast<gameplay::RePlayer*>(runner->getPlayer1());
+    auto* player = qobject_cast<gameplay::RePlayer*>(runner->getPlayer1());
     REQUIRE(player);
     REQUIRE(player->getReplayedScore() != source.get());
     source.reset();
@@ -597,11 +591,11 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
     db::defineDb(database);
     QNetworkAccessManager network;
     profiles::Profile profile(root / "songs.sqlite",
-                                       root / "profile.sqlite",
-                                       {},
-                                       {},
-                                       &network,
-                                       &assets);
+                              root / "profile.sqlite",
+                              {},
+                              {},
+                              &network,
+                              &assets);
     QFile file(directory.filePath("course.bms"));
     REQUIRE(file.open(QIODevice::WriteOnly));
     REQUIRE(file.write("#TITLE Course replay\n#BPM 120\n#00111:01\n") > 0);
@@ -617,14 +611,12 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
         stages.append(new scores::BmsScore(
           live->getResult(), live->getReplayData(), live->getGaugeHistory()));
     }
-    library::Course course{
-        .db = &database,
-        .name = "Replay course",
-        .md5s = { components.chartData->getMd5(),
-                  components.chartData->getMd5() },
-        .paths = { directory.filePath("course.bms"),
-                   directory.filePath("course.bms") }
-    };
+    library::Course course{ .db = &database,
+                            .name = "Replay course",
+                            .md5s = { components.chartData->getMd5(),
+                                      components.chartData->getMd5() },
+                            .paths = { directory.filePath("course.bms"),
+                                       directory.filePath("course.bms") } };
     auto source = scores::BmsScoreCourse::fromScores(
       std::make_unique<scores::BmsResultCourse>(
         "course-guid", course.getIdentifier(), stages, "DAN", 0, QStringList{}),
@@ -635,12 +627,8 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
       &dataFactory,
       &assets,
       [](std::chrono::nanoseconds, gameplay::Judgement) { return 2.0; },
-      [](auto*, double, int) {
-          return QList<gameplay::rules::BmsGauge*>{};
-      },
-      [](auto*, const auto&) {
-          return QList<gameplay::rules::BmsGauge*>{};
-      },
+      [](auto*, double, int) { return QList<gameplay::rules::BmsGauge*>{}; },
+      [](auto*, const auto&) { return QList<gameplay::rules::BmsGauge*>{}; },
       {},
       &factory,
       &database);
@@ -650,13 +638,12 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
             source->getScores().front()->clone().release()
         };
         auto partial = scores::BmsScoreCourse::fromScores(
-          std::make_unique<scores::BmsResultCourse>(
-            "partial",
-            course.getIdentifier(),
-            partialStages,
-            "FAILED",
-            0,
-            QStringList{}),
+          std::make_unique<scores::BmsResultCourse>("partial",
+                                                    course.getIdentifier(),
+                                                    partialStages,
+                                                    "FAILED",
+                                                    0,
+                                                    QStringList{}),
           partialStages);
         for (const bool replay : { false, true }) {
             CHECK_FALSE(loader.loadCourse(course,
@@ -696,16 +683,16 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
         return;
     }
     SECTION("A complete course retains the later stages") {}
-    auto runner = std::unique_ptr<gameplay::CourseRunner>(
-      loader.loadCourse(course,
-                        &profile,
-                        false,
-                        true,
-                        source.get(),
-                        nullptr,
-                        false,
-                        false,
-                        nullptr));
+    auto runner =
+      std::unique_ptr<gameplay::CourseRunner>(loader.loadCourse(course,
+                                                                &profile,
+                                                                false,
+                                                                true,
+                                                                source.get(),
+                                                                nullptr,
+                                                                false,
+                                                                false,
+                                                                nullptr));
     REQUIRE(runner);
     source.reset();
     waitUntilReady(*runner);
@@ -713,8 +700,7 @@ TEST_CASE("Course replay owns the scores for stages loaded later",
     runner->proceed();
     CHECK(runner->getCurrentChartIndex() == 1);
     waitUntilReady(*runner);
-    auto* second =
-      qobject_cast<gameplay::RePlayer*>(runner->getPlayer1());
+    auto* second = qobject_cast<gameplay::RePlayer*>(runner->getPlayer1());
     REQUIRE(second);
     CHECK(second->getReplayedScore()->getResult()->getMd5() == course.md5s[1]);
     runner.reset();
@@ -731,8 +717,7 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
     {
         QVideoFrame image(
           QVideoFrameFormat(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888));
-        gameplay::Bga bga({},
-                                { { std::chrono::nanoseconds(0), &image } });
+        gameplay::Bga bga({}, { { std::chrono::nanoseconds(0), &image } });
         bga.setVideoSink(&first);
         bga.update(std::chrono::nanoseconds(1));
         CHECK(first.videoFrame().isValid());
@@ -747,8 +732,8 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
         QVideoFrame b(
           QVideoFrameFormat(QSize(16, 16), QVideoFrameFormat::Format_RGBA8888));
         gameplay::Bga bga({},
-                                { { std::chrono::nanoseconds(0), &a },
-                                  { std::chrono::nanoseconds(10), &b } });
+                          { { std::chrono::nanoseconds(0), &a },
+                            { std::chrono::nanoseconds(10), &b } });
         bga.addVideoSink(&first);
         bga.update(std::chrono::nanoseconds(1));
         bga.addVideoSink(&second);
@@ -769,8 +754,7 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
     SECTION("Movie playback keeps one decoder output while panels change")
     {
         QMediaPlayer movie;
-        gameplay::Bga bga({ { std::chrono::nanoseconds(0), &movie } },
-                                {});
+        gameplay::Bga bga({ { std::chrono::nanoseconds(0), &movie } }, {});
         bga.addVideoSink(&first);
         bga.update(std::chrono::nanoseconds(1));
         auto* source = movie.videoSink();
@@ -789,8 +773,7 @@ TEST_CASE("BGA restores its frame or movie when its video sink is replaced",
     SECTION("Current movie")
     {
         QMediaPlayer movie;
-        gameplay::Bga bga({ { std::chrono::nanoseconds(0), &movie } },
-                                {});
+        gameplay::Bga bga({ { std::chrono::nanoseconds(0), &movie } }, {});
         bga.setVideoSink(&first);
         bga.update(std::chrono::nanoseconds(1));
         CHECK(movie.videoSink() == &first);
@@ -828,11 +811,10 @@ TEST_CASE("Chart metadata lookup accepts MD5 and SHA256 identifiers together",
             delete result.value<charts::ChartData*>();
     });
     REQUIRE(results.size() == 2);
-    CHECK(results.value(md5).value<charts::ChartData*>()->getSha256() ==
-          sha);
-    CHECK(results.value("sha256/" + sha)
-            .value<charts::ChartData*>()
-            ->getMd5() == md5);
+    CHECK(results.value(md5).value<charts::ChartData*>()->getSha256() == sha);
+    CHECK(
+      results.value("sha256/" + sha).value<charts::ChartData*>()->getMd5() ==
+      md5);
     const std::unique_ptr<charts::ChartData> byFile(
       loader.loadChartData(QUrl::fromLocalFile(path).toString()));
     REQUIRE(byFile);
@@ -1096,9 +1078,9 @@ TEST_CASE("BMS mines resolve once and deduct raw points without breaking combo",
       nullptr,
       &score,
       {},
-      rules::HitRules(
-        gameplay::rules::timingWindowsFromHash(chart.chartData->getTimingWindowsHash()),
-        rules::lr2_hit_values::getLr2HitValue));
+      rules::HitRules(gameplay::rules::timingWindowsFromHash(
+                        chart.chartData->getTimingWindowsHash()),
+                      rules::lr2_hit_values::getLr2HitValue));
     constexpr auto key = input::BmsKey::Col11;
     referee.passPressed(1s, key);
     referee.passReleased(1010ms, key);
@@ -1169,10 +1151,10 @@ TEST_CASE("PMS mines sample the lane at passage and deduct raw damage", "[pms]")
       nullptr,
       &score,
       {},
-      rules::HitRules(
-        gameplay::rules::timingWindowsFromHash(chart.chartData->getTimingWindowsHash()),
-        rules::lr2_hit_values::getLr2HitValue,
-        chart.chartData->getRank()));
+      rules::HitRules(gameplay::rules::timingWindowsFromHash(
+                        chart.chartData->getTimingWindowsHash()),
+                      rules::lr2_hit_values::getLr2HitValue,
+                      chart.chartData->getRank()));
     constexpr auto key = input::BmsKey::Col11;
     referee.passPressed(1990ms, key);
     referee.passReleased(2010ms, key);

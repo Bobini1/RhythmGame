@@ -9,29 +9,28 @@
 #include <QDateTime>
 
 namespace gameplay {
-BmsLiveScore::BmsLiveScore(
-  int normalNoteCount,
-  int scratchCount,
-  int lnCount,
-  int bssCount,
-  int mineCount,
-  int maxHits,
-  double maxHitValue,
-  QList<rules::BmsGauge*> gauges,
-  QList<qint64> randomSequence,
-  profiles::NoteOrderAlgorithm noteOrderAlgorithm,
-  profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
-  profiles::DpOptions dpOptions,
-  QList<int> permutation,
-  uint64_t seed,
-  int64_t length,
-  QString sha256,
-  QString md5,
-  charts::ChartData::Keymode keymode,
-  int64_t savedTimestamp,
-  QString guid,
-  scores::BmsScore::SubmissionState submissionState,
-  QObject* parent)
+BmsLiveScore::BmsLiveScore(int normalNoteCount,
+                           int scratchCount,
+                           int lnCount,
+                           int bssCount,
+                           int mineCount,
+                           int maxHits,
+                           double maxHitValue,
+                           QList<rules::BmsGauge*> gauges,
+                           QList<qint64> randomSequence,
+                           profiles::NoteOrderAlgorithm noteOrderAlgorithm,
+                           profiles::NoteOrderAlgorithm noteOrderAlgorithmP2,
+                           profiles::DpOptions dpOptions,
+                           QList<int> permutation,
+                           uint64_t seed,
+                           int64_t length,
+                           QString sha256,
+                           QString md5,
+                           charts::ChartData::Keymode keymode,
+                           int64_t savedTimestamp,
+                           QString guid,
+                           scores::BmsScore::SubmissionState submissionState,
+                           QObject* parent)
   : QObject(parent)
   , maxHitValue(maxHitValue)
   , maxPoints(maxHitValue * maxHits)
@@ -128,14 +127,12 @@ BmsLiveScore::getRandomSequence() const -> const QList<qint64>&
     return randomSequence;
 }
 auto
-BmsLiveScore::getNoteOrderAlgorithm() const
-  -> profiles::NoteOrderAlgorithm
+BmsLiveScore::getNoteOrderAlgorithm() const -> profiles::NoteOrderAlgorithm
 {
     return noteOrderAlgorithm;
 }
 auto
-BmsLiveScore::getNoteOrderAlgorithmP2() const
-  -> profiles::NoteOrderAlgorithm
+BmsLiveScore::getNoteOrderAlgorithmP2() const -> profiles::NoteOrderAlgorithm
 {
     return noteOrderAlgorithmP2;
 }
@@ -308,7 +305,8 @@ BmsLiveScore::getResult() const -> std::unique_ptr<scores::BmsResult>
       allCourses ? QStringLiteral("NOPLAY") : QStringLiteral("FAILED");
     for (auto* gauge : gauges) {
         if (gauge->getGauge() > gauge->getThreshold() ||
-            (keymode == charts::ChartData::Keymode::K9 && gauge->getGauge() > 0 &&
+            (keymode == charts::ChartData::Keymode::K9 &&
+             gauge->getGauge() > 0 &&
              gauge->getGauge() == gauge->getThreshold())) {
             if (!gauge->isCourseGauge()) {
                 clearType = gauge->getName();
@@ -370,7 +368,8 @@ BmsLiveScore::getReplayData() const -> std::unique_ptr<scores::BmsReplayData>
     return std::make_unique<scores::BmsReplayData>(hitsCopy, guid);
 }
 auto
-BmsLiveScore::getGaugeHistory() const -> std::unique_ptr<scores::BmsGaugeHistory>
+BmsLiveScore::getGaugeHistory() const
+  -> std::unique_ptr<scores::BmsGaugeHistory>
 {
     auto gaugeHistory = QHash<QString, QList<rules::GaugeHistoryEntry>>{};
     auto gaugeInfo = QList<scores::BmsGaugeInfo>{};
@@ -382,7 +381,8 @@ BmsLiveScore::getGaugeHistory() const -> std::unique_ptr<scores::BmsGaugeHistory
                                gauge->isCourseGauge(),
                                gauge->getGaugeHistory());
     }
-    return std::make_unique<scores::BmsGaugeHistory>(std::move(gaugeInfo), guid);
+    return std::make_unique<scores::BmsGaugeHistory>(std::move(gaugeInfo),
+                                                     guid);
 }
 void
 BmsLiveScore::sendVisualOnlyRelease(const HitEvent& release)

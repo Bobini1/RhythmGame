@@ -41,8 +41,7 @@ scanFolder(const std::filesystem::path& themesFolder,
         const auto& path = entry.path();
         auto configPath = path / "theme.json";
         if (!exists(configPath)) {
-            const auto skins =
-              themes::lr2::scanThemeDirectory(path);
+            const auto skins = themes::lr2::scanThemeDirectory(path);
             for (const auto& [key, skin] : skins.asKeyValueRange()) {
                 // A user skin at the same relative location overrides the
                 // bundled copy.
@@ -102,10 +101,10 @@ scanFolder(const std::filesystem::path& themesFolder,
                 };
                 themeMap[key] = screen;
                 auto aliasedScreen = themes::Screen{ screen.getScript(),
-                                                             settingsUrl,
-                                                             QString{},
-                                                             settingsScriptUrl,
-                                                             true };
+                                                     settingsUrl,
+                                                     QString{},
+                                                     settingsScriptUrl,
+                                                     true };
                 if (key == "k7" && !scriptObj.contains("k5")) {
                     themeMap["k5"] = aliasedScreen;
                 }
@@ -129,8 +128,7 @@ scanFolder(const std::filesystem::path& themesFolder,
                       path / support::qStringToPath(fileName);
                     if (fileName.isEmpty() || exists(translationPath)) {
                         const auto canonicalLanguage =
-                          app::Languages::canonicalLanguageTag(
-                            language);
+                          app::Languages::canonicalLanguageTag(language);
                         if (canonicalLanguage.isEmpty()) {
                             spdlog::warn(
                               "Ignoring invalid translation locale {} in "
@@ -192,8 +190,7 @@ directoryLabel(const Families& copies, const QString& path) -> QString
 
 auto
 themes::scanThemes(const std::filesystem::path& themesFolder,
-                              const std::filesystem::path& userThemesFolder)
-  -> Families
+                   const std::filesystem::path& userThemesFolder) -> Families
 {
     Families families;
     Imports imports;
@@ -240,9 +237,8 @@ themes::scanThemes(const std::filesystem::path& themesFolder,
 }
 
 void
-themes::fillWithDefaults(
-  QQmlPropertyMap& object,
-  const QMap<QString, themes::ThemeFamily>& themes)
+themes::fillWithDefaults(QQmlPropertyMap& object,
+                         const QMap<QString, themes::ThemeFamily>& themes)
 {
     for (const auto& [name, themeFamily] : themes.asKeyValueRange()) {
         for (const auto& [screen, path] :

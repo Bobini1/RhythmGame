@@ -65,11 +65,10 @@ gameplay::BmsGameReferee::getSpeedMultiplier(
 }
 
 void
-gameplay::BmsGameReferee::addNote(
-  decltype(notes)::value_type& column,
-  decltype(mines)::value_type& minesColumn,
-  const charts::BmsNotesData::Note& note,
-  int index)
+gameplay::BmsGameReferee::addNote(decltype(notes)::value_type& column,
+                                  decltype(mines)::value_type& minesColumn,
+                                  const charts::BmsNotesData::Note& note,
+                                  int index)
 {
     if (note.noteType == charts::BmsNotesData::NoteType::Normal) {
         auto soundId = note.sound;
@@ -125,7 +124,7 @@ gameplay::BmsGameReferee::addNote(
 
 void
 gameplay::BmsGameReferee::update(std::chrono::nanoseconds offsetFromStart,
-                                       bool lastUpdate)
+                                 bool lastUpdate)
 {
     if (lastUpdate) {
         hitRules.disableSound();
@@ -170,8 +169,8 @@ gameplay::BmsGameReferee::update(std::chrono::nanoseconds offsetFromStart,
     currentBgms = currentBgms.subspan(played);
 }
 auto
-gameplay::BmsGameReferee::getBpm(std::chrono::nanoseconds offsetFromStart)
-  const -> charts::BmsNotesData::BpmChangeValues
+gameplay::BmsGameReferee::getBpm(std::chrono::nanoseconds offsetFromStart) const
+  -> charts::BmsNotesData::BpmChangeValues
 {
     auto bpmChange = std::upper_bound(
       bpmChanges.begin(),
@@ -187,9 +186,8 @@ gameplay::BmsGameReferee::getBpm(std::chrono::nanoseconds offsetFromStart)
     return *bpmChange;
 }
 auto
-gameplay::BmsGameReferee::passPressed(
-  std::chrono::nanoseconds offsetFromStart,
-  input::BmsKey key) -> void
+gameplay::BmsGameReferee::passPressed(std::chrono::nanoseconds offsetFromStart,
+                                      input::BmsKey key) -> void
 {
     const auto keyIndex = static_cast<int>(key);
     if (keyIndex < 0 || keyIndex >= inputKeyCount) {
@@ -237,9 +235,8 @@ gameplay::BmsGameReferee::getPosition(
 }
 
 auto
-gameplay::BmsGameReferee::passReleased(
-  std::chrono::nanoseconds offsetFromStart,
-  input::BmsKey key) -> void
+gameplay::BmsGameReferee::passReleased(std::chrono::nanoseconds offsetFromStart,
+                                       input::BmsKey key) -> void
 {
     const auto keyIndex = static_cast<int>(key);
     if (keyIndex < 0 || keyIndex >= inputKeyCount) {

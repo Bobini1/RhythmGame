@@ -69,8 +69,7 @@ SongFolderFactory::openChartDirectory(const QString& path)
     getChartsInChartDirectory.reset();
     getChartsInChartDirectory.bind(1, directory.toStdString());
     const auto chartResult =
-      getChartsInChartDirectory
-        .executeAndGetAll<charts::ChartData::DTO>();
+      getChartsInChartDirectory.executeAndGetAll<charts::ChartData::DTO>();
     for (const auto& row : chartResult) {
         auto loadedChart = charts::ChartData::load(row);
         QQmlEngine::setObjectOwnership(loadedChart.get(),

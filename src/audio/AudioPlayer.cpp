@@ -132,9 +132,8 @@ AudioPlayer::setSource(const QString& value)
                     watcher->deleteLater();
                 });
         watcher->setFuture(QtConcurrent::run([store, value, cancellation] {
-            return store->read(
-              library::SongAssetStore::pathFromUrl(value),
-              cancellation.get());
+            return store->read(library::SongAssetStore::pathFromUrl(value),
+                               cancellation.get());
         }));
         return;
     }

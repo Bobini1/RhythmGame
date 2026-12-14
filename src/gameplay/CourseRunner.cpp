@@ -158,7 +158,8 @@ CourseRunner::getCourse() const -> const library::Course&
 auto
 CourseRunner::getKeymode() const -> charts::ChartData::Keymode
 {
-    return currentChart ? currentChart->getKeymode() : charts::ChartData::Keymode::K7;
+    return currentChart ? currentChart->getKeymode()
+                        : charts::ChartData::Keymode::K7;
 }
 auto
 CourseRunner::getInputMapping() const -> QList<int>
@@ -302,12 +303,13 @@ CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
 
     auto result1 =
       std::make_unique<scores::BmsResultCourse>(coursePlayer1->getGuid(),
-                                        course.getIdentifier(),
-                                        scores1,
-                                        clear1,
-                                        coursePlayer1->getMaxCombo(),
-                                        course.constraints);
-    auto score1 = scores::BmsScoreCourse::fromScores(std::move(result1), scores1, this);
+                                                course.getIdentifier(),
+                                                scores1,
+                                                clear1,
+                                                coursePlayer1->getMaxCombo(),
+                                                course.constraints);
+    auto score1 =
+      scores::BmsScoreCourse::fromScores(std::move(result1), scores1, this);
     try {
         if (auto* profile = getPlayer1()->getProfile()) {
             score1->save(profile->getDb());
@@ -327,13 +329,13 @@ CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
         } else if (std::ranges::all_of(scores2, satisfiesFc)) {
             clear2 = QStringLiteral("FC");
         }
-        auto result2 =
-          std::make_unique<scores::BmsResultCourse>(coursePlayer2->getGuid(),
-                                            course.getIdentifier(),
-                                            scores2,
-                                            clear2,
-                                            coursePlayer2->getMaxCombo(),
-                                            course.constraints);
+        auto result2 = std::make_unique<scores::BmsResultCourse>(
+          coursePlayer2->getGuid(),
+          course.getIdentifier(),
+          scores2,
+          clear2,
+          coursePlayer2->getMaxCombo(),
+          course.constraints);
         auto score2 =
           scores::BmsScoreCourse::fromScores(std::move(result2), scores2, this);
         try {

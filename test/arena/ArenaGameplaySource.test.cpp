@@ -168,15 +168,12 @@ makeRunner(QList<gameplay::rules::BmsGauge*> gauges,
         std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{},
         gameplay::rules::HitRules{
           {},
-          [](std::chrono::nanoseconds, gameplay::Judgement) {
-              return 0.0;
-          } },
+          [](std::chrono::nanoseconds, gameplay::Judgement) { return 0.0; } },
     };
     auto* player = new gameplay::Player{
         new charts::BmsNotes{},
         score,
-        new gameplay::GameplayState{
-          {}, new gameplay::BarLinesState{ {} } },
+        new gameplay::GameplayState{ {}, new gameplay::BarLinesState{ {} } },
         nullptr,
         readyFuture(std::move(referee)),
         length,
@@ -207,13 +204,13 @@ addJudgement(gameplay::BmsLiveScore* score,
              gameplay::Judgement judgement,
              double points)
 {
-    score->addHit(gameplay::HitEvent{
-      0,
-      std::optional<int>{ 0 },
-      0,
-      gameplay::BmsPoints{ points, judgement, 0 },
-      gameplay::HitEvent::Action::Press,
-      true });
+    score->addHit(
+      gameplay::HitEvent{ 0,
+                          std::optional<int>{ 0 },
+                          0,
+                          gameplay::BmsPoints{ points, judgement, 0 },
+                          gameplay::HitEvent::Action::Press,
+                          true });
 }
 
 void
@@ -251,36 +248,35 @@ makeFinalScore(QString guid = QStringLiteral("arena-score-guid"),
                  gaugeInfo(QStringLiteral("NORMAL"), 100.0, 80.0, 81.0),
                }) -> std::unique_ptr<scores::BmsScore>
 {
-    auto result = std::make_unique<scores::BmsResult>(
-      200.0,
-      100,
-      100,
-      0,
-      0,
-      0,
-      0,
-      std::move(clearType),
-      std::move(judgements),
-      0,
-      points,
-      maxCombo,
-      0,
-      1'000'000'000,
-      QList<qint64>{},
-      0,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::NoteOrderAlgorithm::Normal,
-      profiles::DpOptions::Off,
-      charts::ChartData::Keymode::K7,
-      guid,
-      QString(64, QChar(u'a')),
-      QString(32, QChar(u'b')));
+    auto result =
+      std::make_unique<scores::BmsResult>(200.0,
+                                          100,
+                                          100,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          std::move(clearType),
+                                          std::move(judgements),
+                                          0,
+                                          points,
+                                          maxCombo,
+                                          0,
+                                          1'000'000'000,
+                                          QList<qint64>{},
+                                          0,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::NoteOrderAlgorithm::Normal,
+                                          profiles::DpOptions::Off,
+                                          charts::ChartData::Keymode::K7,
+                                          guid,
+                                          QString(64, QChar(u'a')),
+                                          QString(32, QChar(u'b')));
     return std::make_unique<scores::BmsScore>(
       std::move(result),
-      std::make_unique<scores::BmsReplayData>(
-        QList<gameplay::HitEvent>{}, guid),
-      std::make_unique<scores::BmsGaugeHistory>(std::move(gauges),
-                                                        guid));
+      std::make_unique<scores::BmsReplayData>(QList<gameplay::HitEvent>{},
+                                              guid),
+      std::make_unique<scores::BmsGaugeHistory>(std::move(gauges), guid));
 }
 
 auto

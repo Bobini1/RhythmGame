@@ -341,8 +341,8 @@ library::Table::getCourses() const -> QVariantList
 }
 void
 library::Tables::request(const QUrl& tableUrl,
-                                   const QUrl& requestUrl,
-                                   std::function<void(QNetworkReply*)> finished)
+                         const QUrl& requestUrl,
+                         std::function<void(QNetworkReply*)> finished)
 {
     auto* reply = networkManager->get(QNetworkRequest(requestUrl));
     requests.insert(tableUrl, reply);
@@ -383,8 +383,7 @@ library::Tables::~Tables()
 }
 
 void
-library::Tables::handleInitialReply(QNetworkReply* reply,
-                                              const QUrl& url)
+library::Tables::handleInitialReply(QNetworkReply* reply, const QUrl& url)
 {
     const auto type = reply->header(QNetworkRequest::ContentTypeHeader);
     if (reply->url().toString().endsWith(".json") ||
@@ -560,8 +559,8 @@ library::Tables::readData(Table& table, const QJsonArray& data) const
 }
 void
 library::Tables::handleHeaderReply(const QUrl& url,
-                                             const QUrl& headerUrl,
-                                             const QByteArray& reply)
+                                   const QUrl& headerUrl,
+                                   const QByteArray& reply)
 {
     auto json = QJsonDocument::fromJson(reply);
     if (!json.isObject()) {
@@ -612,8 +611,7 @@ library::Tables::handleHeaderReply(const QUrl& url,
             });
 }
 void
-library::Tables::readHeader(Table& table,
-                                      const QJsonObject& header) const
+library::Tables::readHeader(Table& table, const QJsonObject& header) const
 {
     table.name = header["name"].toString();
     table.tag = header["tag"].toString();
@@ -657,9 +655,9 @@ library::Tables::readHeader(Table& table,
     }
 }
 library::Tables::Tables(QNetworkAccessManager* networkManager,
-                                  const QDir& tableLocation,
-                                  db::SqliteCppDb* db,
-                                  QObject* parent)
+                        const QDir& tableLocation,
+                        db::SqliteCppDb* db,
+                        QObject* parent)
   : QAbstractListModel(parent)
   , networkManager(networkManager)
   , tableLocation(tableLocation)
@@ -833,8 +831,8 @@ library::Tables::resolveTable(const Table& table) const -> QVariant
 }
 
 auto
-library::Tables::resolveLevel(const Table& table,
-                                        const Level& level) const -> QVariant
+library::Tables::resolveLevel(const Table& table, const Level& level) const
+  -> QVariant
 {
     if (const auto* current = findTable(table)) {
         for (const auto& candidate : current->levels) {

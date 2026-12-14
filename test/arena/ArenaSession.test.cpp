@@ -153,15 +153,12 @@ makeReadyChartRunner() -> std::unique_ptr<gameplay::ChartRunner>
         std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{},
         gameplay::rules::HitRules{
           {},
-          [](std::chrono::nanoseconds, gameplay::Judgement) {
-              return 0.0;
-          } },
+          [](std::chrono::nanoseconds, gameplay::Judgement) { return 0.0; } },
     };
     auto* player = new gameplay::Player{
         new charts::BmsNotes{},
         score,
-        new gameplay::GameplayState{
-          {}, new gameplay::BarLinesState{ {} } },
+        new gameplay::GameplayState{ {}, new gameplay::BarLinesState{ {} } },
         nullptr,
         readyFuture(std::move(referee)),
         1s,
@@ -1580,15 +1577,14 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
                              fixture.scheduler.advanceBy(750);
                          }
                      });
-    QObject::connect(
-      &fixture.session,
-      &arena::ArenaSession::roundRunnerStarted,
-      &observerContext,
-      [&](const QString& roundId, gameplay::ChartRunner* value) {
-          CHECK(roundId == QStringLiteral("round-1"));
-          CHECK(value == runner.get());
-          ++runnerStarted;
-      });
+    QObject::connect(&fixture.session,
+                     &arena::ArenaSession::roundRunnerStarted,
+                     &observerContext,
+                     [&](const QString& roundId, gameplay::ChartRunner* value) {
+                         CHECK(roundId == QStringLiteral("round-1"));
+                         CHECK(value == runner.get());
+                         ++runnerStarted;
+                     });
     QObject::connect(&fixture.session,
                      &arena::ArenaSession::roundLaunchCancelled,
                      &observerContext,

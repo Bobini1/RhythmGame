@@ -612,8 +612,8 @@ auto
 Player::getColumns() const -> QList<int>
 {
     const auto keymode = score->getKeymode();
-    const auto fiveKeys =
-      keymode == charts::ChartData::Keymode::K5 || keymode == charts::ChartData::Keymode::K10;
+    const auto fiveKeys = keymode == charts::ChartData::Keymode::K5 ||
+                          keymode == charts::ChartData::Keymode::K10;
     if (keymode == charts::ChartData::Keymode::K9)
         return { 0, 1, 2, 3, 4, 5, 6, 8, 9 };
     auto columns = fiveKeys ? QList<int>{ 7, 0, 1, 2, 3, 4 }
@@ -751,7 +751,8 @@ Player::finish(const charts::ChartData& chartData) -> scores::BmsScore*
             !score->getResult()->getGuid().isEmpty() &&
             score->getSubmissionState() !=
               scores::BmsScore::SubmissionState::Submitted) {
-            score->setSubmissionState(scores::BmsScore::SubmissionState::Submitting);
+            score->setSubmissionState(
+              scores::BmsScore::SubmissionState::Submitting);
             auto* submission = profilePtr->submitScore(*score, chartData);
             connect(
               submission,
@@ -796,7 +797,8 @@ Player::finish(const charts::ChartData& chartData) -> scores::BmsScore*
         } else if (profilePtr->getLoginState() !=
                      profiles::Profile::LoginState::LoggedIn ||
                    score->getResult()->getGuid().isEmpty()) {
-            score->setSubmissionState(scores::BmsScore::SubmissionState::NotSubmitting);
+            score->setSubmissionState(
+              scores::BmsScore::SubmissionState::NotSubmitting);
         }
     } else {
         spdlog::warn("Profile was deleted before saving score");

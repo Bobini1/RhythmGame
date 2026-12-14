@@ -810,7 +810,8 @@ candidatePaths(const QString& requested) -> QStringList
 auto
 resolveBackbeatAsset(const library::backbeat::BackbeatSource& source,
                      const std::filesystem::path& path,
-                     const std::atomic_bool* stop) -> library::backbeat::BackbeatSource::Asset
+                     const std::atomic_bool* stop)
+  -> library::backbeat::BackbeatSource::Asset
 {
     for (const auto& candidate : candidatePaths(normalizedVirtualPath(path))) {
         throwIfCancelled(stop);
@@ -1128,7 +1129,8 @@ SongAssetStore::~SongAssetStore() = default;
 
 #ifdef RHYTHMGAME_USE_BACKBEAT
 void
-SongAssetStore::setBackbeatSource(std::shared_ptr<library::backbeat::BackbeatSource> source)
+SongAssetStore::setBackbeatSource(
+  std::shared_ptr<library::backbeat::BackbeatSource> source)
 {
     backbeat = std::move(source);
 }

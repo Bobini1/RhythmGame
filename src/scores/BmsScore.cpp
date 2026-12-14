@@ -11,7 +11,7 @@
 
 auto
 scores::BmsScore::fromRemoteJson(const QByteArray& data,
-                                         const QString& expectedGuid)
+                                 const QString& expectedGuid)
   -> std::unique_ptr<BmsScore>
 {
     QJsonParseError error;
@@ -74,11 +74,10 @@ scores::BmsScore::fromRemoteJson(const QByteArray& data,
       std::move(result), std::move(replay), std::move(gauges));
 }
 
-scores::BmsScore::BmsScore(
-  std::unique_ptr<BmsResult> result,
-  std::unique_ptr<BmsReplayData> replayData,
-  std::unique_ptr<BmsGaugeHistory> gaugeHistory,
-  QObject* parent)
+scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> result,
+                           std::unique_ptr<BmsReplayData> replayData,
+                           std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+                           QObject* parent)
   : BmsScore(std::move(result),
              std::move(replayData),
              std::move(gaugeHistory),
@@ -87,13 +86,12 @@ scores::BmsScore::BmsScore(
              LongNoteMode::Ln)
 {
 }
-scores::BmsScore::BmsScore(
-  std::unique_ptr<BmsResult> result,
-  std::unique_ptr<BmsReplayData> replayData,
-  std::unique_ptr<BmsGaugeHistory> gaugeHistory,
-  QObject* parent,
-  Source source,
-  LongNoteMode longNoteMode)
+scores::BmsScore::BmsScore(std::unique_ptr<BmsResult> result,
+                           std::unique_ptr<BmsReplayData> replayData,
+                           std::unique_ptr<BmsGaugeHistory> gaugeHistory,
+                           QObject* parent,
+                           Source source,
+                           LongNoteMode longNoteMode)
   : QObject(parent)
   , result(result.release())
   , replayData(replayData.release())
@@ -115,9 +113,9 @@ scores::BmsScore::BmsScore(
 }
 auto
 scores::BmsScore::fromImportedResult(std::unique_ptr<BmsResult> result,
-                                             Source source,
-                                             LongNoteMode longNoteMode,
-                                             QObject* parent)
+                                     Source source,
+                                     LongNoteMode longNoteMode,
+                                     QObject* parent)
   -> std::unique_ptr<BmsScore>
 {
     Q_ASSERT(source != Source::RhythmGame);
@@ -131,8 +129,7 @@ scores::BmsScore::getResult() const -> BmsResult*
 }
 
 auto
-scores::BmsScore::clone(QObject* parent) const
-  -> std::unique_ptr<BmsScore>
+scores::BmsScore::clone(QObject* parent) const -> std::unique_ptr<BmsScore>
 {
     auto copy = std::make_unique<BmsScore>(
       result->clone(),
@@ -222,8 +219,7 @@ scores::BmsScore::save(db::SqliteCppDb& db) const
 }
 
 void
-scores::BmsScore::save(db::SqliteCppDb& db,
-                               const PreparedData& prepared) const
+scores::BmsScore::save(db::SqliteCppDb& db, const PreparedData& prepared) const
 {
     if (result->getGuid().isEmpty()) {
         return;
