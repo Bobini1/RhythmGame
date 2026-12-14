@@ -9,11 +9,12 @@
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2BarInterpolatedState : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2BarBaseStateResolver* baseStateResolver READ baseStateResolver WRITE setBaseStateResolver NOTIFY baseStateResolverChanged)
-    Q_PROPERTY(Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarBaseStateResolver* baseStateResolver READ baseStateResolver WRITE setBaseStateResolver NOTIFY baseStateResolverChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
     Q_PROPERTY(int row READ row WRITE setRow NOTIFY rowChanged)
     Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool valid READ isValid NOTIFY stateChanged)
@@ -95,3 +96,4 @@ private:
     int m_row = -1;
     bool m_enabled = true;
 };
+} // namespace qml::lr2

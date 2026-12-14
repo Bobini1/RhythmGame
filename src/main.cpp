@@ -1,8 +1,8 @@
-#include "resource_managers/FindDataFolder.h"
-#include "resource_managers/IniImageProvider.h"
-#include "gameplay_logic/rules/Lr2TimingWindows.h"
-#include "qml_components/ProgramSettings.h"
-#include "qml_components/ChartLoader.h"
+#include "platform/FindDataFolder.h"
+#include "../RhythmGameQml/providers/IniImageProvider.h"
+#include "gameplay/rules/Lr2TimingWindows.h"
+#include "app/ProgramSettings.h"
+#include "gameplay/ChartLoader.h"
 #if defined(_WIN32) && defined(RHYTHMGAME_USE_MIMALLOC)
 #include <mimalloc-new-delete.h>
 #endif
@@ -16,56 +16,56 @@
 #include <SDL_messagebox.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/basic_file_sink.h>
-#include "qml_components/Logger.h"
-#include "gameplay_logic/rules/Lr2HitValues.h"
-#include "resource_managers/SongDbScanner.h"
-#include "resource_managers/SongAssetImageProvider.h"
-#include "resource_managers/SongAssetStore.h"
+#include "app/Logger.h"
+#include "gameplay/rules/Lr2HitValues.h"
+#include "library/SongDbScanner.h"
+#include "../RhythmGameQml/providers/SongAssetImageProvider.h"
+#include "library/SongAssetStore.h"
 #ifdef RHYTHMGAME_USE_BACKBEAT
-#include "resource_managers/BackbeatCatalog.h"
+#include "library/backbeat/BackbeatCatalog.h"
 #endif
-#include "resource_managers/DefineDb.h"
+#include "db/DefineDb.h"
 #include "input/GamepadManager.h"
 #include "input/InputTranslator.h"
 #include "input/MidiManager.h"
-#include "qml_components/RootSongFoldersConfig.h"
-#include "qml_components/SongFolderFactory.h"
+#include "library/RootSongFoldersConfig.h"
+#include "library/SongFolderFactory.h"
 #include "support/PathToQString.h"
-#include "qml_components/ProfileList.h"
-#include "qml_components/SongDirectoryFilePathFetcher.h"
-#include "qml_components/FileQuery.h"
-#include "qml_components/Lr2NativeCursor.h"
-#include "qml_components/InputAttached.h"
+#include "profiles/ProfileList.h"
+#include "library/SongDirectoryFilePathFetcher.h"
+#include "platform/FileQuery.h"
+#include "../RhythmGameQml/Lr2/Lr2NativeCursor.h"
+#include "../RhythmGameQml/InputAttached.h"
 #include "../RhythmGameQml/DiscordIpcClient.h"
 #include "../RhythmGameQml/QmlForeignTypes.h"
 #include "../RhythmGameQml/Rg.h"
-#include "gameplay_logic/BmsScoreCourse.h"
+#include "scores/BmsScoreCourse.h"
 #include "input/CustomNotifyApp.h"
-#include "qml_components/QmlUtils.h"
-#include "qml_components/Themes.h"
-#include "resource_managers/GaugeFactory.h"
-#include "resource_managers/Languages.h"
-#include "resource_managers/ScanThemes.h"
-#include "resource_managers/Tables.h"
+#include "../RhythmGameQml/QmlUtils.h"
+#include "themes/Themes.h"
+#include "gameplay/rules/GaugeFactory.h"
+#include "app/Languages.h"
+#include "themes/ScanThemes.h"
+#include "library/Tables.h"
 #include "support/PathToUtfString.h"
 #include "support/UtfStringToPath.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/CourseRunner.h"
-#include "qml_components/OnlineProfileInfo.h"
-#include "qml_components/OnlineRankingModel.h"
-#include "qml_components/ScoreReplayer.h"
-#include "gameplay_logic/BmsPoints.h"
-#include "sounds/AudioEngine.h"
-#include "sounds/AudioPlayer.h"
-#include "sounds/ChartAudioPlayer.h"
-#include "sounds/SoundBuffer.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/CourseRunner.h"
+#include "online/OnlineProfileInfo.h"
+#include "online/OnlineRankingModel.h"
+#include "scores/ScoreReplayer.h"
+#include "gameplay/BmsPoints.h"
+#include "audio/AudioEngine.h"
+#include "audio/AudioPlayer.h"
+#include "audio/ChartAudioPlayer.h"
+#include "audio/SoundBuffer.h"
 #include "support/QtSink.h"
-#include "resource_managers/AvatarImageProvider.h"
-#include "resource_managers/DxaImageProvider.h"
-#include "resource_managers/Lr2FontImageProvider.h"
+#include "../RhythmGameQml/providers/AvatarImageProvider.h"
+#include "../RhythmGameQml/providers/DxaImageProvider.h"
+#include "../RhythmGameQml/providers/Lr2FontImageProvider.h"
 #include "support/QStringToPath.h"
-#include "qml_components/OnlineScores.h"
-#include "gameplay_logic/lr2_skin/Lr2SkinModel.h"
+#include "online/OnlineScores.h"
+#include "themes/lr2/Lr2SkinModel.h"
 #include "arena/ArenaSession.h"
 #include "arena/ProfileArenaIdentityProvider.h"
 #include "arena/QtArenaGameplaySource.h"
@@ -263,8 +263,8 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         ~UnregisterHandler() { qInstallMessageHandler(nullptr); }
     } unregisterHandler;
 
-    auto log = qml_components::Logger{ nullptr };
-    rhythm_game_qml::LoggerForeign::instance = &log;
+    auto log = app::Logger{ nullptr };
+    qml::LoggerForeign::instance = &log;
 
     auto logger = support::qtLoggerMt("log", &log, "addLog");
 
@@ -306,13 +306,13 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
 
     auto dataFolder = [&] {
         if (isPortable) {
-            return resource_managers::findDataFolder();
+            return platform::findDataFolder();
         }
         return support::qStringToPath(
           QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
     }();
     auto logFile = dataFolder / "log.txt";
-    auto installationDataFolder = resource_managers::findDataFolder();
+    auto installationDataFolder = platform::findDataFolder();
     logger->sinks().push_back(
       std::make_shared<spdlog::sinks::basic_file_sink_mt>(logFile, true));
 
@@ -332,7 +332,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
                                              .arg(RHYTHMGAME_VERSION_PATCH));
 
     try {
-        rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+        qml::DiscordIpcClient::registerLaunchCommand();
         if (!isPortable) {
             createStandardDirectories();
         }
@@ -350,18 +350,18 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         auto db = db::SqliteCppDb{ dataFolder / "song_db.sqlite",
                                    std::chrono::seconds(5) };
 
-        resource_managers::defineDb(db);
+        db::defineDb(db);
         auto catalogWriteDb = db::SqliteCppDb{ dataFolder / "song_db.sqlite",
                                                std::chrono::seconds(5) };
 
         removeLegacySongAssetCache(dataFolder);
-        auto songAssets = resource_managers::SongAssetStore{};
+        auto songAssets = library::SongAssetStore{};
 #ifdef RHYTHMGAME_USE_BACKBEAT
-        auto backbeat = std::make_shared<resource_managers::BackbeatSource>();
+        auto backbeat = std::make_shared<library::backbeat::BackbeatSource>();
         songAssets.setBackbeatSource(backbeat);
 #endif
         auto songDbScanner =
-          resource_managers::SongDbScanner{ &catalogWriteDb, &songAssets };
+          library::SongDbScanner{ &catalogWriteDb, &songAssets };
         auto avatarPath = support::pathToQString(dataFolder / "avatars/");
         if (!avatarPath.startsWith("/")) {
             avatarPath = "/" + avatarPath;
@@ -372,14 +372,14 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
           support::pathToQString(dataFolder / "screenshots");
 
         auto programSettings =
-          qml_components::ProgramSettings{ avatarPath, screenshotsPath };
+          app::ProgramSettings{ avatarPath, screenshotsPath };
 
         qRegisterMetaType<input::Gamepad>("input::Gamepad");
         qRegisterMetaType<input::MidiDevice>("input::MidiDevice");
-        qRegisterMetaType<gameplay_logic::BmsPoints>(
-          "gameplay_logic::BmsPoints");
+        qRegisterMetaType<gameplay::BmsPoints>(
+          "gameplay::BmsPoints");
 
-        auto availableThemes = resource_managers::scanThemes(
+        auto availableThemes = themes::scanThemes(
           installationDataFolder / "themes",
           isPortable ? std::filesystem::path{} : dataFolder / "themes");
         if (availableThemes.empty()) {
@@ -388,7 +388,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         auto gamepadManager = input::GamepadManager{};
         auto midiManager = input::MidiManager{};
 
-        auto themes = qml_components::Themes{ availableThemes };
+        auto themes = themes::Themes{ availableThemes };
 
         auto inputTranslator = input::InputTranslator{ &db };
         auto assetsFolders = QStringList{};
@@ -401,7 +401,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         auto networkManager = QNetworkAccessManager{};
         networkManager.setCookieJar(nullptr);
         auto profileList =
-          qml_components::ProfileList{ dataFolder / "song_db.sqlite",
+          profiles::ProfileList{ dataFolder / "song_db.sqlite",
                                        &db,
                                        availableThemes,
                                        dataFolder / "profiles",
@@ -444,22 +444,22 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
                          &inputTranslator,
                          &input::InputTranslator::handleMidiDeviceRemoved);
 
-        auto audioEngine = sounds::AudioEngine{};
+        auto audioEngine = audio::AudioEngine{};
         auto chartAudioThreadPool = QThreadPool{};
         chartAudioThreadPool.setMaxThreadCount(1);
-        auto chartFactory = resource_managers::ChartFactory{ &audioEngine,
+        auto chartFactory = gameplay::ChartFactory{ &audioEngine,
                                                              &inputTranslator,
                                                              &songAssets };
-        auto chartDataFactory = resource_managers::ChartDataFactory{};
-        auto gaugeFactoryGeneral = resource_managers::GaugeFactory{};
+        auto chartDataFactory = charts::ChartDataFactory{};
+        auto gaugeFactoryGeneral = gameplay::rules::GaugeFactory{};
         auto gaugeFactory =
           [gaugeFactoryGeneral](
-            resource_managers::Profile* profile, double total, int noteCount) {
+            profiles::Profile* profile, double total, int noteCount) {
               return gaugeFactoryGeneral.getStandardGauges(
                 profile, total, noteCount);
           };
         auto gaugeFactoryCourse =
-          [gaugeFactoryGeneral](resource_managers::Profile* profile,
+          [gaugeFactoryGeneral](profiles::Profile* profile,
                                 const QHash<QString, double>& initialValues) {
               return gaugeFactoryGeneral.getCourseGauges(profile,
                                                          initialValues);
@@ -479,12 +479,12 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
             return path ? std::optional{ support::utfStringToPath(*path) }
                         : std::optional<std::filesystem::path>{};
         };
-        auto chartLoader = qml_components::ChartLoader{
+        auto chartLoader = gameplay::ChartLoader{
             &profileList,
             &inputTranslator,
             &chartDataFactory,
             &songAssets,
-            &gameplay_logic::rules::lr2_hit_values::getLr2HitValue,
+            &gameplay::rules::lr2_hit_values::getLr2HitValue,
             gaugeFactory,
             gaugeFactoryCourse,
             findChartPath,
@@ -537,93 +537,93 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
         applyArenaDirectoryPolicy();
 
         auto scanningQueue =
-          qml_components::ScanningQueue{ &catalogWriteDb, songDbScanner };
+          library::ScanningQueue{ &catalogWriteDb, songDbScanner };
 
-        auto folders = qml_components::RootSongFolders{ &db, &scanningQueue };
+        auto folders = library::RootSongFolders{ &db, &scanningQueue };
 
         auto rootSongFoldersConfig =
-          qml_components::RootSongFoldersConfig{ &folders, &scanningQueue };
+          library::RootSongFoldersConfig{ &folders, &scanningQueue };
         QObject::connect(
           &scanningQueue,
-          &qml_components::ScanningQueue::queueDrained,
+          &library::ScanningQueue::queueDrained,
           &arenaInventorySource,
           &arena::SqliteArenaInventorySource::commitLibraryMutation);
         QObject::connect(
           &folders,
-          &qml_components::RootSongFolders::chartSetMutationCommitted,
+          &library::RootSongFolders::chartSetMutationCommitted,
           &arenaInventorySource,
           &arena::SqliteArenaInventorySource::commitLibraryMutation);
 
-        auto songFolderFactory = qml_components::SongFolderFactory{ &db };
+        auto songFolderFactory = library::SongFolderFactory{ &db };
         auto songDirectoryFilePathFetcher =
-          qml_components::SongDirectoryFilePathFetcher{ &db, &songAssets };
+          library::SongDirectoryFilePathFetcher{ &db, &songAssets };
 
-        auto fileQuery = qml_components::FileQuery{ &songAssets };
+        auto fileQuery = platform::FileQuery{ &songAssets };
 
-        auto tables = resource_managers::Tables{ &networkManager,
+        auto tables = library::Tables{ &networkManager,
                                                  dataFolder / "tables",
                                                  &db };
 
         QObject::connect(&scanningQueue,
-                         &qml_components::ScanningQueue::queueDrained,
+                         &library::ScanningQueue::queueDrained,
                          &songFolderFactory,
-                         &qml_components::SongFolderFactory::contentsChanged);
+                         &library::SongFolderFactory::contentsChanged);
         QObject::connect(
           &folders,
-          &qml_components::RootSongFolders::chartSetMutationCommitted,
+          &library::RootSongFolders::chartSetMutationCommitted,
           &songFolderFactory,
-          &qml_components::SongFolderFactory::contentsChanged);
+          &library::SongFolderFactory::contentsChanged);
 #ifdef RHYTHMGAME_USE_BACKBEAT
-        auto backbeatCatalog = resource_managers::BackbeatCatalog{
+        auto backbeatCatalog = library::backbeat::BackbeatCatalog{
             backbeat, dataFolder / "song_db.sqlite", &db, &catalogWriteDb
         };
         QObject::connect(&scanningQueue,
-                         &qml_components::ScanningQueue::queueDrained,
+                         &library::ScanningQueue::queueDrained,
                          &backbeatCatalog,
                          [&] { backbeatCatalog.refresh(true); });
         QObject::connect(
           &folders,
-          &qml_components::RootSongFolders::chartSetMutationCommitted,
+          &library::RootSongFolders::chartSetMutationCommitted,
           &backbeatCatalog,
           [&] { backbeatCatalog.refresh(true); });
         QObject::connect(&songFolderFactory,
-                         &qml_components::SongFolderFactory::refreshRequested,
+                         &library::SongFolderFactory::refreshRequested,
                          &backbeatCatalog,
-                         &resource_managers::BackbeatCatalog::refresh);
+                         &library::backbeat::BackbeatCatalog::refresh);
         QObject::connect(&tables,
-                         &resource_managers::Tables::externalReloadRequested,
+                         &library::Tables::externalReloadRequested,
                          &backbeatCatalog,
                          [&] { backbeatCatalog.refresh(true); });
         QObject::connect(&backbeatCatalog,
-                         &resource_managers::BackbeatCatalog::busyChanged,
+                         &library::backbeat::BackbeatCatalog::busyChanged,
                          &songFolderFactory,
-                         &qml_components::SongFolderFactory::setRefreshing);
+                         &library::SongFolderFactory::setRefreshing);
         QObject::connect(&backbeatCatalog,
-                         &resource_managers::BackbeatCatalog::errorChanged,
+                         &library::backbeat::BackbeatCatalog::errorChanged,
                          &songFolderFactory,
-                         &qml_components::SongFolderFactory::setRefreshError);
+                         &library::SongFolderFactory::setRefreshError);
         QObject::connect(
           &backbeatCatalog,
-          &resource_managers::BackbeatCatalog::chartSetChanged,
+          &library::backbeat::BackbeatCatalog::chartSetChanged,
           &arenaInventorySource,
           &arena::SqliteArenaInventorySource::commitLibraryMutation);
         QObject::connect(
           &backbeatCatalog,
-          &resource_managers::BackbeatCatalog::updated,
+          &library::backbeat::BackbeatCatalog::updated,
           &songFolderFactory,
-          [&](const QList<resource_managers::Table>& collections) {
+          [&](const QList<library::Table>& collections) {
               tables.setExternalTables(collections);
               emit songFolderFactory.contentsChanged();
           });
         backbeatCatalog.refresh();
 #endif
 
-        auto onlineScores = qml_components::OnlineScores{ &networkManager };
+        auto onlineScores = online::OnlineScores{ &networkManager };
 
         auto engine = QQmlApplicationEngine{};
 
         auto languages =
-          resource_managers::Languages{ availableThemes, &engine };
+          app::Languages{ availableThemes, &engine };
         auto setLang = [&profileList,
                         &languages,
                         connection = QMetaObject::Connection{}]() mutable {
@@ -634,7 +634,7 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
             QObject::disconnect(connection);
             connection = QObject::connect(
               profileList.getMainProfile()->getVars()->getGeneralVars(),
-              &resource_managers::GeneralVars::languageChanged,
+              &profiles::GeneralVars::languageChanged,
               &languages,
               [mainProfileVars =
                  profileList.getMainProfile()->getVars()->getGeneralVars(),
@@ -643,12 +643,12 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
               });
         };
         QObject::connect(&profileList,
-                         &qml_components::ProfileList::mainProfileChanged,
+                         &profiles::ProfileList::mainProfileChanged,
                          &languages,
                          setLang);
         setLang();
 
-        auto rg = Rg{ &programSettings,
+        auto rg = qml::Rg{ &programSettings,
                       &inputTranslator,
                       &chartLoader,
                       &rootSongFoldersConfig,
@@ -666,52 +666,52 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
                       &onlineScores,
                       &songAssets };
 
-        Rg::instance = &rg;
+        qml::Rg::instance = &rg;
 
         // add all other common types
-        sounds::AudioPlayer::engine = &audioEngine;
-        sounds::AudioPlayer::assetStore = &songAssets;
-        sounds::ChartAudioPlayer::engine = &audioEngine;
-        sounds::ChartAudioPlayer::assetStore = &songAssets;
-        sounds::ChartAudioPlayer::threadPool = &chartAudioThreadPool;
-        qmlRegisterType<qml_components::Lr2NativeCursor>(
+        audio::AudioPlayer::engine = &audioEngine;
+        audio::AudioPlayer::assetStore = &songAssets;
+        audio::ChartAudioPlayer::engine = &audioEngine;
+        audio::ChartAudioPlayer::assetStore = &songAssets;
+        audio::ChartAudioPlayer::threadPool = &chartAudioThreadPool;
+        qmlRegisterType<qml::lr2::Lr2NativeCursor>(
           "RhythmGameQml", 1, 0, "Lr2NativeCursor");
-        qml_components::OnlineRankingModel::networkManager = &networkManager;
-        qml_components::OnlineRankingModel::profileList = &profileList;
-        qml_components::OnlineRankingModel::onlineScores = &onlineScores;
+        online::OnlineRankingModel::networkManager = &networkManager;
+        online::OnlineRankingModel::profileList = &profileList;
+        online::OnlineRankingModel::onlineScores = &onlineScores;
 
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2Dst>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2Dst>(
           "RhythmGameQml", 1, 0, "lr2Dst", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcImage>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcImage>(
           "RhythmGameQml", 1, 0, "lr2SrcImage", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcText>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcText>(
           "RhythmGameQml", 1, 0, "lr2SrcText", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcNumber>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcNumber>(
           "RhythmGameQml", 1, 0, "lr2SrcNumber", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcBarImage>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcBarImage>(
           "RhythmGameQml", 1, 0, "lr2SrcBarImage", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcBarText>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcBarText>(
           "RhythmGameQml", 1, 0, "lr2SrcBarText", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcBarNumber>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcBarNumber>(
           "RhythmGameQml", 1, 0, "lr2SrcBarNumber", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcBarGraph>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcBarGraph>(
           "RhythmGameQml", 1, 0, "lr2SrcBarGraph", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcNoteChart>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcNoteChart>(
           "RhythmGameQml", 1, 0, "lr2SrcNoteChart", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcBpmChart>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcBpmChart>(
           "RhythmGameQml", 1, 0, "lr2SrcBpmChart", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2SrcTimingChart>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2SrcTimingChart>(
           "RhythmGameQml", 1, 0, "lr2SrcTimingChart", "Q_GADGET");
         qmlRegisterUncreatableType<
-          gameplay_logic::lr2_skin::Lr2SrcTimingVisualizer>(
+          themes::lr2::Lr2SrcTimingVisualizer>(
           "RhythmGameQml", 1, 0, "lr2SrcTimingVisualizer", "Q_GADGET");
-        qmlRegisterUncreatableType<gameplay_logic::lr2_skin::Lr2Element>(
+        qmlRegisterUncreatableType<themes::lr2::Lr2Element>(
           "RhythmGameQml", 1, 0, "lr2Element", "Q_GADGET");
-        qmlRegisterType<gameplay_logic::lr2_skin::Lr2SkinModel>(
+        qmlRegisterType<themes::lr2::Lr2SkinModel>(
           "RhythmGameQml", 1, 0, "Lr2SkinModel");
 
-        qml_components::InputAttached::inputSignalProvider = &inputTranslator;
-        qml_components::QmlUtilsAttached::getThemeNameForRootFile =
+        qml::InputAttached::inputSignalProvider = &inputTranslator;
+        qml::QmlUtilsAttached::getThemeNameForRootFile =
           [&availableThemes](const QUrl& rootFile) {
               for (const auto& [themeName, family] :
                    availableThemes.asKeyValueRange()) {
@@ -725,21 +725,21 @@ main(int argc, [[maybe_unused]] char* argv[]) -> int
           };
 
         engine.addImageProvider("ini",
-                                new resource_managers::IniImageProvider{});
+                                new qml::providers::IniImageProvider{});
         engine.addImageProvider("dxa",
-                                new resource_managers::DxaImageProvider{});
+                                new qml::providers::DxaImageProvider{});
         engine.addImageProvider("lr2font",
-                                new resource_managers::Lr2FontImageProvider{});
+                                new qml::providers::Lr2FontImageProvider{});
         engine.addImageProvider(
           "song-assets",
-          new resource_managers::SongAssetImageProvider{ &songAssets });
+          new qml::providers::SongAssetImageProvider{ &songAssets });
         auto assetsPaths = std::vector{ installationDataFolder };
         if (!isPortable) {
             assetsPaths.push_back(dataFolder);
         }
         engine.addImageProvider(
           "avatar",
-          new resource_managers::AvatarImageProvider{ std::move(assetsPaths) });
+          new qml::providers::AvatarImageProvider{ std::move(assetsPaths) });
 
         engine.load(QUrl("qrc:///qt/qml/RhythmGameQml/ContentFrame.qml"));
         if (engine.rootObjects().isEmpty()) {

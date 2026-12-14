@@ -1,9 +1,9 @@
 #include "Lr2SelectDetailState.h"
 
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/BmsScoreCourse.h"
-#include "gameplay_logic/ChartData.h"
-#include "gameplay_logic/Judgement.h"
+#include "scores/BmsScore.h"
+#include "scores/BmsScoreCourse.h"
+#include "charts/ChartData.h"
+#include "gameplay/Judgement.h"
 
 #include <QList>
 #include <QObject>
@@ -13,6 +13,7 @@
 #include <optional>
 #include <utility>
 
+namespace qml::lr2 {
 namespace {
 
 constexpr int selectedRevisionLimit = 4096;
@@ -100,32 +101,32 @@ QString clearKindString(ClearKind kind) {
 	}
 }
 
-gameplay_logic::BmsScore* scoreFromVariant(const QVariant& value) {
-	if (auto* score = value.value<gameplay_logic::BmsScore*>()) {
+scores::BmsScore* scoreFromVariant(const QVariant& value) {
+	if (auto* score = value.value<scores::BmsScore*>()) {
 		return score;
 	}
 	if (auto* object = value.value<QObject*>()) {
-		return qobject_cast<gameplay_logic::BmsScore*>(object);
+		return qobject_cast<scores::BmsScore*>(object);
 	}
 	return nullptr;
 }
 
-gameplay_logic::BmsScoreCourse* courseScoreFromVariant(const QVariant& value) {
-	if (auto* score = value.value<gameplay_logic::BmsScoreCourse*>()) {
+scores::BmsScoreCourse* courseScoreFromVariant(const QVariant& value) {
+	if (auto* score = value.value<scores::BmsScoreCourse*>()) {
 		return score;
 	}
 	if (auto* object = value.value<QObject*>()) {
-		return qobject_cast<gameplay_logic::BmsScoreCourse*>(object);
+		return qobject_cast<scores::BmsScoreCourse*>(object);
 	}
 	return nullptr;
 }
 
-gameplay_logic::ChartData* chartDataFromVariant(const QVariant& value) {
-	if (auto* chart = value.value<gameplay_logic::ChartData*>()) {
+charts::ChartData* chartDataFromVariant(const QVariant& value) {
+	if (auto* chart = value.value<charts::ChartData*>()) {
 		return chart;
 	}
 	if (auto* object = value.value<QObject*>()) {
-		return qobject_cast<gameplay_logic::ChartData*>(object);
+		return qobject_cast<charts::ChartData*>(object);
 	}
 	return nullptr;
 }
@@ -208,7 +209,7 @@ double normalized(double value, double total) {
 	return total > 0.0 ? value / total : 0.0;
 }
 
-int chartPlayableNoteCount(gameplay_logic::ChartData* chart) {
+int chartPlayableNoteCount(charts::ChartData* chart) {
 	return chart
 		? chart->getNormalNoteCount()
 			+ chart->getScratchCount()
@@ -217,18 +218,18 @@ int chartPlayableNoteCount(gameplay_logic::ChartData* chart) {
 		: 0;
 }
 
-int chartLengthSeconds(gameplay_logic::ChartData* chart) {
+int chartLengthSeconds(charts::ChartData* chart) {
 	if (!chart) {
 		return -1;
 	}
 	return static_cast<int>(std::max<qint64>(0, chart->getLength()) / 1000000000);
 }
 
-int chartKeymode(gameplay_logic::ChartData* chart) {
+int chartKeymode(charts::ChartData* chart) {
 	return chart ? static_cast<int>(chart->getKeymode()) : 0;
 }
 
-int levelBarFlashThreshold(gameplay_logic::ChartData* chart) {
+int levelBarFlashThreshold(charts::ChartData* chart) {
 	const int keymode = chartKeymode(chart);
 	if (keymode == 5 || keymode == 10) {
 		return 9;
@@ -236,7 +237,7 @@ int levelBarFlashThreshold(gameplay_logic::ChartData* chart) {
 	return 12;
 }
 
-int chartDensityValue(gameplay_logic::ChartData* chart, double density, bool afterDot) {
+int chartDensityValue(charts::ChartData* chart, double density, bool afterDot) {
 	if (!chart) {
 		return -1;
 	}
@@ -246,7 +247,7 @@ int chartDensityValue(gameplay_logic::ChartData* chart, double density, bool aft
 		: static_cast<int>(std::floor(density));
 }
 
-int scorePrintValue(const Lr2SelectScoreStatsData* stats, gameplay_logic::ChartData* chart) {
+int scorePrintValue(const Lr2SelectScoreStatsData* stats, charts::ChartData* chart) {
 	if (!stats || !stats->valid) {
 		return 0;
 	}
@@ -274,7 +275,7 @@ int scorePrintValue(const Lr2SelectScoreStatsData* stats, gameplay_logic::ChartD
 										+ 400000.0 * stats->gd) / totalNotes));
 }
 
-int nextRankDelta(const Lr2SelectScoreStatsData* stats, gameplay_logic::ChartData* chart) {
+int nextRankDelta(const Lr2SelectScoreStatsData* stats, charts::ChartData* chart) {
 	if (!stats || !stats->valid) {
 		return 0;
 	}
@@ -360,27 +361,27 @@ std::optional<Lr2SelectScoreStatsData> rankingScoreStatsFromVariant(const QVaria
 	return rankingScoreStatsFromMap(rankingEntryMap(value));
 }
 
-int judgementCount(const QList<int>& counts, gameplay_logic::Judgement judgement) {
+int judgementCount(const QList<int>& counts, gameplay::Judgement judgement) {
 	const int index = static_cast<int>(judgement);
 	return index >= 0 && index < counts.size() ? counts.at(index) : 0;
 }
 
 int badPoorForCounts(const QList<int>& counts) {
-	return judgementCount(counts, gameplay_logic::Judgement::Bad)
-		+ judgementCount(counts, gameplay_logic::Judgement::Poor)
-		+ judgementCount(counts, gameplay_logic::Judgement::EmptyPoor);
+	return judgementCount(counts, gameplay::Judgement::Bad)
+		+ judgementCount(counts, gameplay::Judgement::Poor)
+		+ judgementCount(counts, gameplay::Judgement::EmptyPoor);
 }
 
 Lr2SelectScoreStatsData statsForValues(const QList<int>& counts,
 									   int maxCombo,
 									   double points,
 									   double maxPoints) {
-	const int pg = judgementCount(counts, gameplay_logic::Judgement::Perfect);
-	const int gr = judgementCount(counts, gameplay_logic::Judgement::Great);
-	const int gd = judgementCount(counts, gameplay_logic::Judgement::Good);
-	const int bd = judgementCount(counts, gameplay_logic::Judgement::Bad);
-	const int poor = judgementCount(counts, gameplay_logic::Judgement::Poor);
-	const int miss = judgementCount(counts, gameplay_logic::Judgement::EmptyPoor);
+	const int pg = judgementCount(counts, gameplay::Judgement::Perfect);
+	const int gr = judgementCount(counts, gameplay::Judgement::Great);
+	const int gd = judgementCount(counts, gameplay::Judgement::Good);
+	const int bd = judgementCount(counts, gameplay::Judgement::Bad);
+	const int poor = judgementCount(counts, gameplay::Judgement::Poor);
+	const int miss = judgementCount(counts, gameplay::Judgement::EmptyPoor);
 	const int pr = poor + miss;
 	return {
 		.valid = true,
@@ -596,7 +597,7 @@ Lr2SelectScoreSummaryData buildScoreSummaryData(const QVariantList& scoreList,
 		[&](const auto& processScore) {
 	for (const QVariant& scoreValue : scoreList) {
 		if (auto* scoreObject = scoreFromVariant(scoreValue)) {
-			const gameplay_logic::BmsResult* result = scoreObject->getResult();
+			const scores::BmsResult* result = scoreObject->getResult();
 			if (!result) {
 				continue;
 			}
@@ -613,7 +614,7 @@ Lr2SelectScoreSummaryData buildScoreSummaryData(const QVariantList& scoreList,
 		}
 
 		if (auto* scoreCourse = courseScoreFromVariant(scoreValue)) {
-			const gameplay_logic::BmsResultCourse* result = scoreCourse->getResult();
+			const scores::BmsResultCourse* result = scoreCourse->getResult();
 			if (!result) {
 				continue;
 			}
@@ -1342,7 +1343,7 @@ QVariant Lr2SelectDetailState::resolvedSelectedNumberValue(int num) const {
 }
 
 int Lr2SelectDetailState::selectedNumberValue(int num) const {
-	gameplay_logic::ChartData* chart = chartDataFromVariant(m_chartData);
+	charts::ChartData* chart = chartDataFromVariant(m_chartData);
 	switch (num) {
 	case 42:
 	case 96:
@@ -1539,7 +1540,7 @@ double Lr2SelectDetailState::selectedBarGraphValue(int type) const {
 		return selectedBarGraphValue(type - 100);
 	}
 
-	gameplay_logic::ChartData* chart = chartDataFromVariant(m_chartData);
+	charts::ChartData* chart = chartDataFromVariant(m_chartData);
 	std::optional<Lr2SelectScoreStatsData> rankingStats;
 	if (m_selectedRankingMode) {
 		rankingStats = rankingScoreStatsFromVariant(m_item);
@@ -1732,3 +1733,4 @@ void Lr2SelectDetailState::clear() {
 	m_difficultyModel.setRows({}, {}, {});
 	advanceSelectedRevisions(true, true, true, true);
 }
+} // namespace qml::lr2

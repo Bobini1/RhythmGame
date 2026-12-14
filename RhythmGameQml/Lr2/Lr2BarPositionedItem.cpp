@@ -2,6 +2,7 @@
 
 #include <QtMath>
 
+namespace qml::lr2 {
 Lr2BarPositionedItem::Lr2BarPositionedItem(QQuickItem* parent) : QQuickItem(parent) {}
 
 Lr2BarPositionMap* Lr2BarPositionedItem::positionMap() const {
@@ -269,3 +270,4 @@ void Lr2BarPositionedItem::updatePosition() {
         setY(scaledY);
     }
 }
+} // namespace qml::lr2

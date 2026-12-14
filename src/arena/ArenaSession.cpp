@@ -2,9 +2,9 @@
 
 #include "ArenaBinaryProtocol.h"
 #include "ArenaProtocol.h"
-#include "gameplay_logic/BmsResult.h"
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/ChartRunner.h"
+#include "scores/BmsResult.h"
+#include "scores/BmsScore.h"
+#include "gameplay/ChartRunner.h"
 
 #include <QByteArray>
 #include <QCryptographicHash>
@@ -761,7 +761,7 @@ ArenaSession::opponentTarget() -> ArenaOpponentTarget*
     return &m_opponentTarget;
 }
 auto
-ArenaSession::arenaRunner() const -> gameplay_logic::ChartRunner*
+ArenaSession::arenaRunner() const -> gameplay::ChartRunner*
 {
     return m_arenaRunner.data();
 }
@@ -2145,13 +2145,13 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
     const auto launchAttemptId = m_round->launchAttemptId;
     const auto guardedRunner = m_preparedRunner;
     if (!m_preparedGameplayExposed ||
-        guardedRunner->getStatus() < gameplay_logic::ChartRunner::Running) {
+        guardedRunner->getStatus() < gameplay::ChartRunner::Running) {
         // A missed shared start cannot be recovered by starting at chart time
         // zero after reconnecting.
         abandonCurrentRound();
         return;
     }
-    if (guardedRunner->getStatus() == gameplay_logic::ChartRunner::Finished &&
+    if (guardedRunner->getStatus() == gameplay::ChartRunner::Finished &&
         !m_gameplaySourceAttached) {
         return;
     }
@@ -2167,7 +2167,7 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         return;
     }
     if (!m_roundRunnerStartedEmitted &&
-        guardedRunner->getStatus() == gameplay_logic::ChartRunner::Running) {
+        guardedRunner->getStatus() == gameplay::ChartRunner::Running) {
         startTelemetrySampling();
         m_roundRunnerStartedEmitted = true;
         emit roundRunnerStarted(roundId, guardedRunner);
@@ -2823,13 +2823,13 @@ ArenaSession::handleProbeFinished(quint64 requestId, ArenaProbeResult result)
 
 void
 ArenaSession::handleLoadFinished(quint64 requestId,
-                                 gameplay_logic::ChartRunner* runner)
+                                 gameplay::ChartRunner* runner)
 {
     if (requestId == 0 || requestId != m_roundLoaderRequestId ||
         m_roundLoaderOperation != RoundLoaderOperation::Load ||
         !m_loadRequestRound || m_preparedRunner != nullptr ||
         runner == nullptr ||
-        runner->getStatus() != gameplay_logic::ChartRunner::Ready) {
+        runner->getStatus() != gameplay::ChartRunner::Ready) {
         return;
     }
     constexpr qint64 NanosecondsPerMillisecond = 1'000'000;
@@ -2848,7 +2848,7 @@ ArenaSession::handleLoadFinished(quint64 requestId,
     m_preparedRunner = runner;
     m_preparedStartConnection =
       connect(runner,
-              &gameplay_logic::ChartRunner::startPendingChanged,
+              &gameplay::ChartRunner::startPendingChanged,
               this,
               &ArenaSession::reportPreparedRound);
     m_preparedGameplayExposed = true;
@@ -2866,7 +2866,7 @@ ArenaSession::reportPreparedRound()
         !m_preparedRunner || !m_preparedGameplayExposed ||
         m_localRoundAbandoned || !m_loadResultRequestId.isEmpty() ||
         !sameFrozenRound(*m_round, *m_loadRequestRound) ||
-        m_preparedRunner->getStatus() != gameplay_logic::ChartRunner::Ready ||
+        m_preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
         !m_preparedRunner->startPending()) {
         return;
     }
@@ -2971,7 +2971,7 @@ ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
         !m_loadRequestRound || m_preparedRunner == nullptr ||
         scheduled.roundId != m_round->roundId ||
         scheduled.launchAttemptId != m_round->launchAttemptId ||
-        m_preparedRunner->getStatus() != gameplay_logic::ChartRunner::Ready ||
+        m_preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
         !m_preparedGameplayExposed || !m_preparedRunner->startPending() ||
         m_localRoundAbandoned) {
         return;
@@ -3237,7 +3237,7 @@ ArenaSession::clearCompetitionState(bool clearLastResult)
 }
 
 auto
-ArenaSession::attachGameplaySource(gameplay_logic::ChartRunner* runner) -> bool
+ArenaSession::attachGameplaySource(gameplay::ChartRunner* runner) -> bool
 {
     if (runner == nullptr || m_gameplaySource == nullptr) {
         return false;
@@ -3260,10 +3260,10 @@ ArenaSession::attachGameplaySource(gameplay_logic::ChartRunner* runner) -> bool
     m_gameplaySourceAttached = true;
     m_arenaRunner = runner;
     m_arenaGameplayActive =
-      runner->getStatus() != gameplay_logic::ChartRunner::Finished;
+      runner->getStatus() != gameplay::ChartRunner::Finished;
     m_arenaRunnerStatusConnection =
       connect(runner,
-              &gameplay_logic::ChartRunner::statusChanged,
+              &gameplay::ChartRunner::statusChanged,
               this,
               &ArenaSession::handleArenaRunnerStatusChanged);
     emit competitionChanged();
@@ -3295,7 +3295,7 @@ void
 ArenaSession::handleArenaRunnerStatusChanged()
 {
     if (m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay_logic::ChartRunner::Finished) {
+        m_arenaRunner->getStatus() != gameplay::ChartRunner::Finished) {
         return;
     }
     stopTelemetrySampling();
@@ -3311,7 +3311,7 @@ ArenaSession::startTelemetrySampling()
 {
     if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
         m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay_logic::ChartRunner::Running ||
+        m_arenaRunner->getStatus() != gameplay::ChartRunner::Running ||
         m_pendingTerminal || m_localTerminalSubmitted ||
         m_localRoundAbandoned || !m_round) {
         return;
@@ -3357,7 +3357,7 @@ ArenaSession::sampleTelemetry()
     constexpr qint64 IntervalMs = 200;
     if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
         m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay_logic::ChartRunner::Running ||
+        m_arenaRunner->getStatus() != gameplay::ChartRunner::Running ||
         m_pendingTerminal || m_localTerminalSubmitted ||
         m_localRoundAbandoned || !m_round) {
         stopTelemetrySampling();
@@ -3771,7 +3771,7 @@ ArenaSession::sendChat(const QString& text)
 }
 
 void
-ArenaSession::selectChart(gameplay_logic::ChartData* chart)
+ArenaSession::selectChart(charts::ChartData* chart)
 {
     clearError();
     if (!getCanSelect() || m_roundLoader == nullptr || chart == nullptr) {
@@ -3862,7 +3862,7 @@ ArenaSession::setReady(bool ready)
 }
 
 auto
-ArenaSession::submitLocalResult(gameplay_logic::BmsScore* score) -> bool
+ArenaSession::submitLocalResult(scores::BmsScore* score) -> bool
 {
     if (!m_round || score == nullptr || score->getResult() == nullptr ||
         m_expectedScoreGuid.isEmpty() ||
@@ -3890,7 +3890,7 @@ ArenaSession::submitLocalResult(gameplay_logic::BmsScore* score) -> bool
     }
     if (m_gameplaySource == nullptr || !m_gameplaySourceAttached ||
         m_arenaRunner == nullptr ||
-        m_arenaRunner->getStatus() != gameplay_logic::ChartRunner::Finished) {
+        m_arenaRunner->getStatus() != gameplay::ChartRunner::Finished) {
         return false;
     }
     const auto lifecycle = m_lifecycleGeneration;
@@ -3947,7 +3947,7 @@ ArenaSession::submitLocalResult(gameplay_logic::BmsScore* score) -> bool
 }
 
 void
-ArenaSession::releasePreparedGameplay(gameplay_logic::ChartRunner* runner)
+ArenaSession::releasePreparedGameplay(gameplay::ChartRunner* runner)
 {
     if (runner == nullptr) {
         return;
@@ -3969,7 +3969,7 @@ ArenaSession::releasePreparedGameplay(gameplay_logic::ChartRunner* runner)
     // necessary. The loader uses deleteLater(), keeping the runner valid for
     // the remainder of QML component destruction.
     m_preparedGameplayExposed = false;
-    if (runner->getStatus() < gameplay_logic::ChartRunner::Running) {
+    if (runner->getStatus() < gameplay::ChartRunner::Running) {
         abandonCurrentRound();
         return;
     }
@@ -3989,7 +3989,7 @@ ArenaSession::abandonCurrentRound()
     setChatOpen(false);
     const auto preparing =
       m_preparedRunner &&
-      m_preparedRunner->getStatus() < gameplay_logic::ChartRunner::Running;
+      m_preparedRunner->getStatus() < gameplay::ChartRunner::Running;
     sendAbandon(DnfReason::Aborted);
     cancelPreparedRound(preparing, true);
 }

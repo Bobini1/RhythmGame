@@ -4,7 +4,7 @@
 #include "Lr2SkinElementNumberState.h"
 #include "Lr2SkinElementTimerState.h"
 #include "Lr2SkinTimerState.h"
-#include "gameplay_logic/lr2_skin/Lr2SkinParser.h"
+#include "themes/lr2/Lr2SkinParser.h"
 
 #include <QVariantMap>
 
@@ -12,7 +12,8 @@
 #include <limits>
 #include <utility>
 
-namespace rt = lr2skin::runtime;
+namespace qml::lr2 {
+namespace rt = qml::lr2::runtime;
 
 namespace {
 
@@ -29,8 +30,8 @@ bool sourceHasBarDistributionGraphAnimation(const rt::Source& source) {
 }
 
 bool chartSourceHasRevealDelay(int type, const QVariant& sourceValue) {
-    using gameplay_logic::lr2_skin::Lr2SrcBpmChart;
-    using gameplay_logic::lr2_skin::Lr2SrcNoteChart;
+    using themes::lr2::Lr2SrcBpmChart;
+    using themes::lr2::Lr2SrcNoteChart;
 
     if (type == 11 && sourceValue.canConvert<Lr2SrcNoteChart>()) {
         return sourceValue.value<Lr2SrcNoteChart>().delay > 0;
@@ -1111,3 +1112,4 @@ void Lr2SkinRuntime::notifyElementDataChanged() {
     emit elementDescriptorsChanged();
     emit elementTimerStatesChanged();
 }
+} // namespace qml::lr2

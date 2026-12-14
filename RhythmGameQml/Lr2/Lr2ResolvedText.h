@@ -8,10 +8,11 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2ResolvedText : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2ResolvedTextRegistry* registry READ registry WRITE setRegistry NOTIFY registryChanged)
+    Q_PROPERTY(qml::lr2::Lr2ResolvedTextRegistry* registry READ registry WRITE setRegistry NOTIFY registryChanged)
     Q_PROPERTY(int sourceTextId READ sourceTextId WRITE setSourceTextId NOTIFY sourceTextIdChanged)
     Q_PROPERTY(bool searchText READ isSearchText WRITE setSearchText NOTIFY searchTextChanged)
     Q_PROPERTY(QString editingText READ editingText WRITE setEditingText NOTIFY editingTextChanged)
@@ -61,3 +62,4 @@ private:
     QString m_fallbackText;
     QString m_text;
 };
+} // namespace qml::lr2

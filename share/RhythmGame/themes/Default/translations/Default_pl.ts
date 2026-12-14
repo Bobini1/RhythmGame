@@ -2627,22 +2627,22 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="64"/>
+        <location filename="../../../../../src/library/backbeat/BackbeatSource.cpp" line="64"/>
         <source>Managed by Backbeat</source>
         <translation>Zarządzane przez Backbeat</translation>
     </message>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="328"/>
+        <location filename="../../../../../src/library/backbeat/BackbeatSource.cpp" line="328"/>
         <source>Backbeat courses</source>
         <translation>Serie z Backbeat</translation>
     </message>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="347"/>
+        <location filename="../../../../../src/library/backbeat/BackbeatSource.cpp" line="347"/>
         <source>This course uses rules RhythmGame does not support.</source>
         <translation>RhythmGame nie obsługuje zasad tej serii.</translation>
     </message>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatSource.cpp" line="362"/>
+        <location filename="../../../../../src/library/backbeat/BackbeatSource.cpp" line="362"/>
         <source>This course uses an unsupported chart identifier.</source>
         <translation>Ta seria używa nieobsługiwanego identyfikatora chartu.</translation>
     </message>
@@ -3567,9 +3567,9 @@
     </message>
 </context>
 <context>
-    <name>resource_managers::BackbeatCatalog</name>
+    <name>library::backbeat::BackbeatCatalog</name>
     <message>
-        <location filename="../../../../../src/resource_managers/BackbeatCatalog.cpp" line="275"/>
+        <location filename="../../../../../src/library/backbeat/BackbeatCatalog.cpp" line="275"/>
         <source>Backbeat: %1 chart(s) could not be indexed. %2</source>
         <translation>Backbeat: błędy indeksowania chartów (%1). %2</translation>
     </message>

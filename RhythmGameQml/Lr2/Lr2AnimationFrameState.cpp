@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <cmath>
 
-namespace rt = lr2skin::runtime;
+namespace qml::lr2 {
+namespace rt = qml::lr2::runtime;
 
 Lr2AnimationFrameState::Lr2AnimationFrameState(QObject* parent) : QObject(parent) {}
 
@@ -462,3 +463,4 @@ QRectF Lr2AnimationFrameState::sourceClipRectFor(const Source& source, int frame
 
     return QRectF(source.x + col * cellW, source.y + row * cellH, cellW, cellH);
 }
+} // namespace qml::lr2

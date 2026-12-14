@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 Lr2SelectVisualState::Lr2SelectVisualState(QObject* parent) : QObject(parent) {}
 
 qreal Lr2SelectVisualState::visualIndex() const {
@@ -192,3 +193,4 @@ void Lr2SelectVisualState::recompute() {
         emit offsetChanged();
     }
 }
+} // namespace qml::lr2

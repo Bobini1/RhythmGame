@@ -2,7 +2,7 @@
 #define RHYTHMGAME_QTARENAROUNDLOADER_H
 
 #include "ArenaRoundLoader.h"
-#include "resource_managers/ChartPlayConfig.h"
+#include "gameplay/ChartPlayConfig.h"
 
 #include <QHash>
 #include <QPointer>
@@ -16,14 +16,16 @@ namespace db {
 class SqliteCppDb;
 }
 
-namespace resource_managers {
+namespace library {
 class SongAssetStore;
-}
+} // namespace library
 
-namespace qml_components {
+namespace gameplay {
 class ChartLoader;
+} // namespace gameplay
+namespace profiles {
 class ProfileList;
-} // namespace qml_components
+} // namespace profiles
 
 template<typename T>
 class QFutureWatcher;
@@ -36,12 +38,12 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
 
   public:
     using PlayConfigProvider =
-      std::function<std::optional<resource_managers::ChartPlayConfig>()>;
+      std::function<std::optional<gameplay::ChartPlayConfig>()>;
     using PathResolver =
       std::function<std::optional<QString>(QByteArrayView sha256)>;
-    using RunnerLoader = std::function<gameplay_logic::ChartRunner*(
+    using RunnerLoader = std::function<gameplay::ChartRunner*(
       const QString& path,
-      const resource_managers::ChartPlayConfig& config)>;
+      const gameplay::ChartPlayConfig& config)>;
     using SeedGenerator = std::function<quint64()>;
 
     QtArenaRoundLoader(PlayConfigProvider playConfigProvider,
@@ -49,14 +51,14 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
                        RunnerLoader runnerLoader,
                        SeedGenerator seedGenerator = {},
                        QObject* parent = nullptr);
-    QtArenaRoundLoader(qml_components::ProfileList* profileList,
+    QtArenaRoundLoader(profiles::ProfileList* profileList,
                        db::SqliteCppDb* songDb,
-                       qml_components::ChartLoader* chartLoader,
-                       resource_managers::SongAssetStore* songAssets,
+                       gameplay::ChartLoader* chartLoader,
+                       library::SongAssetStore* songAssets,
                        QObject* parent = nullptr);
     ~QtArenaRoundLoader() override;
 
-    auto buildSelection(gameplay_logic::ChartData* chart)
+    auto buildSelection(charts::ChartData* chart)
       -> ArenaSelectionBuildResult override;
     void probe(quint64 requestId, const QByteArray& sha256) override;
     void load(quint64 requestId, const ArenaRoundLoadRequest& request) override;
@@ -90,9 +92,9 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
         quint64 serial{};
         std::shared_ptr<std::atomic_bool> cancelled;
         QPointer<QFutureWatcher<FileCheckResult>> watcher;
-        QPointer<gameplay_logic::ChartRunner> runner;
+        QPointer<gameplay::ChartRunner> runner;
         QString path;
-        std::optional<resource_managers::ChartPlayConfig> playConfig;
+        std::optional<gameplay::ChartPlayConfig> playConfig;
         bool completionReported{};
     };
 
@@ -100,7 +102,7 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
     PathResolver m_pathResolver;
     RunnerLoader m_runnerLoader;
     SeedGenerator m_seedGenerator;
-    resource_managers::SongAssetStore* m_songAssets = nullptr;
+    library::SongAssetStore* m_songAssets = nullptr;
     QHash<quint64, Operation> m_operations;
     quint64 m_nextSerial{ 1 };
 
@@ -110,7 +112,7 @@ class QtArenaRoundLoader final : public ArenaRoundLoader
       OperationKind kind,
       const QByteArray& expectedSha256,
       QString path,
-      std::optional<resource_managers::ChartPlayConfig> playConfig);
+      std::optional<gameplay::ChartPlayConfig> playConfig);
     void finishFileCheck(quint64 requestId, quint64 serial);
     void prepareRunner(quint64 requestId, quint64 serial);
     void observeRunner(quint64 requestId, quint64 serial);

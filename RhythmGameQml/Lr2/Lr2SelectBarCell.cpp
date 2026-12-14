@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+namespace qml::lr2 {
 namespace {
 
 qreal toReal(const QVariant& value, qreal fallback = 0.0) {
@@ -334,3 +335,4 @@ void Lr2SelectBarCell::setCore(int row,
     if (graphRanksDidChange) emit graphRanksChanged();
     emit coreChanged();
 }
+} // namespace qml::lr2

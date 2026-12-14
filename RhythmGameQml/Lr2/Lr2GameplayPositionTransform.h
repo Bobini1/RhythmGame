@@ -5,14 +5,16 @@
 #include <QQuickItem>
 #include <QtQml/qqmlregistration.h>
 
-class Lr2GameplayFrameState;
 class QQuickWindow;
+
+namespace qml::lr2 {
+class Lr2GameplayFrameState;
 
 class Lr2GameplayPositionTransform : public QQuickTransform
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2GameplayFrameState* frameState READ frameState WRITE
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* frameState READ frameState WRITE
                  setFrameState NOTIFY frameStateChanged)
     Q_PROPERTY(QObject* player READ player WRITE setPlayer NOTIFY playerChanged)
     Q_PROPERTY(QQuickItem* targetItem READ targetItem WRITE setTargetItem NOTIFY
@@ -63,3 +65,4 @@ class Lr2GameplayPositionTransform : public QQuickTransform
     int m_side = 1;
     qreal m_multiplier = 0.0;
 };
+} // namespace qml::lr2

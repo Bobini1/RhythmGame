@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 
+namespace qml::lr2 {
 Lr2SkinOptionRules::Lr2SkinOptionRules(QObject* parent)
     : QObject(parent) {}
 
@@ -104,3 +105,4 @@ bool Lr2SkinOptionRules::isRuntimeOwnedOptionValue(int option) {
         return false;
     }
 }
+} // namespace qml::lr2

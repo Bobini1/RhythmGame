@@ -7,7 +7,7 @@
 #include "GamepadManager.h"
 #include "db/SqliteCppDb.h"
 #include "support/Compress.h"
-#include "support/GeneratePermutation.h"
+#include "gameplay/GeneratePermutation.h"
 
 #include <QKeyEvent>
 #include <QVariant>

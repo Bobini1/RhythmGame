@@ -6,14 +6,14 @@
 #include "FakeArenaTransport.h"
 #include "arena/ArenaBinaryProtocol.h"
 #include "arena/ArenaSession.h"
-#include "gameplay_logic/BmsGameReferee.h"
-#include "gameplay_logic/BmsLiveScore.h"
-#include "gameplay_logic/BmsNotes.h"
-#include "gameplay_logic/ChartData.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/NoteState.h"
-#include "gameplay_logic/rules/HitRules.h"
-#include "qml_components/Bga.h"
+#include "gameplay/BmsGameReferee.h"
+#include "gameplay/BmsLiveScore.h"
+#include "charts/BmsNotes.h"
+#include "charts/ChartData.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/NoteState.h"
+#include "gameplay/rules/HitRules.h"
+#include "gameplay/Bga.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -70,9 +70,9 @@ readyFuture(T value) -> QFuture<T>
 }
 
 auto
-makeRunnerChart() -> std::unique_ptr<gameplay_logic::ChartData>
+makeRunnerChart() -> std::unique_ptr<charts::ChartData>
 {
-    return std::make_unique<gameplay_logic::ChartData>(
+    return std::make_unique<charts::ChartData>(
       QStringLiteral("Arena runner"),
       QStringLiteral("Composer"),
       QString{},
@@ -105,17 +105,17 @@ makeRunnerChart() -> std::unique_ptr<gameplay_logic::ChartData>
       0,
       QString(64, QChar(u'a')),
       QString(32, QChar(u'b')),
-      gameplay_logic::ChartData::Keymode::K7,
+      charts::ChartData::Keymode::K7,
       QList<QList<qint64>>{},
-      QList<gameplay_logic::BpmChange>{},
+      QList<charts::BpmChange>{},
       0);
 }
 
 auto
-makeReadyChartRunner() -> std::unique_ptr<gameplay_logic::ChartRunner>
+makeReadyChartRunner() -> std::unique_ptr<gameplay::ChartRunner>
 {
     using namespace std::chrono_literals;
-    auto* score = new gameplay_logic::BmsLiveScore{
+    auto* score = new gameplay::BmsLiveScore{
         0,
         0,
         0,
@@ -125,21 +125,21 @@ makeReadyChartRunner() -> std::unique_ptr<gameplay_logic::ChartRunner>
         0.0,
         {},
         {},
-        resource_managers::NoteOrderAlgorithm::Normal,
-        resource_managers::NoteOrderAlgorithm::Normal,
-        resource_managers::DpOptions::Off,
+        profiles::NoteOrderAlgorithm::Normal,
+        profiles::NoteOrderAlgorithm::Normal,
+        profiles::DpOptions::Off,
         {},
         0,
         1'000,
         QString(64, QChar(u'a')),
         QString(32, QChar(u'b')),
-        gameplay_logic::ChartData::Keymode::K7,
+        charts::ChartData::Keymode::K7,
         0,
     };
     std::array<std::vector<charts::BmsNotesData::Note>,
                charts::BmsNotesData::columnNumber>
       rawNotes{};
-    auto referee = gameplay_logic::BmsGameReferee{
+    auto referee = gameplay::BmsGameReferee{
         std::move(rawNotes),
         {},
         { charts::BmsNotesData::BpmChangeValues{
@@ -150,40 +150,40 @@ makeReadyChartRunner() -> std::unique_ptr<gameplay_logic::ChartRunner>
         {},
         {},
         score,
-        std::unordered_map<uint64_t, std::shared_ptr<sounds::Sound>>{},
-        gameplay_logic::rules::HitRules{
+        std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{},
+        gameplay::rules::HitRules{
           {},
-          [](std::chrono::nanoseconds, gameplay_logic::Judgement) {
+          [](std::chrono::nanoseconds, gameplay::Judgement) {
               return 0.0;
           } },
     };
-    auto* player = new gameplay_logic::Player{
-        new gameplay_logic::BmsNotes{},
+    auto* player = new gameplay::Player{
+        new charts::BmsNotes{},
         score,
-        new gameplay_logic::GameplayState{
-          {}, new gameplay_logic::BarLinesState{ {} } },
+        new gameplay::GameplayState{
+          {}, new gameplay::BarLinesState{ {} } },
         nullptr,
         readyFuture(std::move(referee)),
         1s,
         120.0,
     };
-    auto runner = std::make_unique<gameplay_logic::ChartRunner>(
+    auto runner = std::make_unique<gameplay::ChartRunner>(
       makeRunnerChart().release(),
-      readyFuture(std::make_unique<qml_components::BgaContainer>(
-        QList<qml_components::Bga*>{},
+      readyFuture(std::make_unique<gameplay::BgaContainer>(
+        QList<gameplay::Bga*>{},
         std::vector<QMediaPlayer*>{},
         std::vector<std::unique_ptr<QVideoFrame>>{})),
-      gameplay_logic::ChartData::Keymode::K7,
+      charts::ChartData::Keymode::K7,
       player,
       nullptr);
     QElapsedTimer timeout;
     timeout.start();
-    while (runner->getStatus() != gameplay_logic::ChartRunner::Ready &&
+    while (runner->getStatus() != gameplay::ChartRunner::Ready &&
            timeout.elapsed() < 2'000) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
         QThread::msleep(1);
     }
-    REQUIRE(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+    REQUIRE(runner->getStatus() == gameplay::ChartRunner::Ready);
     return runner;
 }
 
@@ -1333,7 +1333,7 @@ TEST_CASE("ArenaSession selects only a locally common immutable snapshot",
         .randomizationVersion = 1,
     };
     fixture.session.selectChart(
-      reinterpret_cast<gameplay_logic::ChartData*>(quintptr{ 1 }));
+      reinterpret_cast<charts::ChartData*>(quintptr{ 1 }));
     const auto selection =
       messageObject(fixture.transport.textCalls.back().message);
     REQUIRE(selection.value(QStringLiteral("type")).toString() ==
@@ -1565,14 +1565,14 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
     const auto loadId = fixture.roundLoader.loads.front().first;
     runner->holdStart();
 
-    QVector<gameplay_logic::ChartRunner*> prepared;
+    QVector<gameplay::ChartRunner*> prepared;
     int runnerStarted = 0;
     int launchCancelled = 0;
     QObject observerContext;
     QObject::connect(&fixture.session,
                      &arena::ArenaSession::preparedGameplayChanged,
                      &observerContext,
-                     [&](gameplay_logic::ChartRunner* value) {
+                     [&](gameplay::ChartRunner* value) {
                          prepared.push_back(value);
                          if (value != nullptr) {
                              // Prepare the expensive screen before reporting
@@ -1584,7 +1584,7 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
       &fixture.session,
       &arena::ArenaSession::roundRunnerStarted,
       &observerContext,
-      [&](const QString& roundId, gameplay_logic::ChartRunner* value) {
+      [&](const QString& roundId, gameplay::ChartRunner* value) {
           CHECK(roundId == QStringLiteral("round-1"));
           CHECK(value == runner.get());
           ++runnerStarted;
@@ -1621,21 +1621,21 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
     };
     const auto sentBeforeLoad = fixture.transport.textCalls.size();
     emit fixture.roundLoader.loadFinished(loadId, runner.get());
-    REQUIRE(prepared == QVector<gameplay_logic::ChartRunner*>{ runner.get() });
+    REQUIRE(prepared == QVector<gameplay::ChartRunner*>{ runner.get() });
     CHECK(fixture.transport.textCalls.size() == sentBeforeLoad);
     runner->start();
     REQUIRE(messageObject(fixture.transport.textCalls.back().message)
               .value(QStringLiteral("type"))
               .toString() == QStringLiteral("round_load_result"));
     schedule(2, 1'000);
-    CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+    CHECK(runner->getStatus() == gameplay::ChartRunner::Ready);
 
     SECTION("screen preparation does not consume the scheduled lead")
     {
         fixture.scheduler.advanceBy(999);
-        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+        CHECK(runner->getStatus() == gameplay::ChartRunner::Ready);
         fixture.scheduler.advanceBy(1);
-        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Running);
+        CHECK(runner->getStatus() == gameplay::ChartRunner::Running);
         CHECK(runnerStarted == 1);
     }
 
@@ -1680,9 +1680,9 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
         schedule(3, 500);
         CHECK(prepared.size() == 1);
         fixture.scheduler.advanceBy(499);
-        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+        CHECK(runner->getStatus() == gameplay::ChartRunner::Ready);
         fixture.scheduler.advanceBy(1);
-        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Running);
+        CHECK(runner->getStatus() == gameplay::ChartRunner::Running);
         CHECK(runnerStarted == 1);
         CHECK(fixture.roundLoader.cancellations.size() == cancellations);
     }
@@ -1712,7 +1712,7 @@ TEST_CASE("ArenaSession anchors and preserves a held synchronized runner",
         CHECK(launchCancelled == 1);
         CHECK(fixture.roundLoader.cancellations == QVector<quint64>{ loadId });
         fixture.scheduler.advanceBy(1'000);
-        CHECK(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+        CHECK(runner->getStatus() == gameplay::ChartRunner::Ready);
         CHECK(runnerStarted == 0);
     }
 }

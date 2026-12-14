@@ -4,6 +4,7 @@
 #include <QList>
 #include <algorithm>
 
+namespace qml::lr2 {
 namespace {
 
 struct ChartSnapshotData {
@@ -98,7 +99,7 @@ QHash<QObject*, NormalDensityData>& normalDensityCache() {
     return cache;
 }
 
-const NormalDensityData& cachedNormalDensityData(gameplay_logic::ChartData* chartData) {
+const NormalDensityData& cachedNormalDensityData(charts::ChartData* chartData) {
     static const NormalDensityData empty;
     if (!chartData) {
         return empty;
@@ -126,11 +127,11 @@ bool histogramHasData(const QVariantList& histogram) {
     return false;
 }
 
-gameplay_logic::ChartData* chartDataObject(QObject* object) {
-    return qobject_cast<gameplay_logic::ChartData*>(object);
+charts::ChartData* chartDataObject(QObject* object) {
+    return qobject_cast<charts::ChartData*>(object);
 }
 
-ChartSnapshotData chartSnapshotData(gameplay_logic::ChartData* chartData) {
+ChartSnapshotData chartSnapshotData(charts::ChartData* chartData) {
     if (!chartData) {
         return {};
     }
@@ -225,3 +226,4 @@ void Lr2ChartDataSnapshot::refresh() {
     m_normalDensityMax = nextNormalDensityMax;
     emit dataChanged();
 }
+} // namespace qml::lr2

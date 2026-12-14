@@ -5,6 +5,7 @@
 #include <QtGlobal>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2TimelineStateValue {
     Q_GADGET
     QML_VALUE_TYPE(lr2TimelineStateValue)
@@ -49,5 +50,6 @@ public:
 
     operator QVariant() const { return QVariant::fromValue(*this); }
 };
+} // namespace qml::lr2
 
-Q_DECLARE_METATYPE(Lr2TimelineStateValue)
+Q_DECLARE_METATYPE(qml::lr2::Lr2TimelineStateValue)

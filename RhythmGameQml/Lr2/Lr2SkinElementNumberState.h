@@ -2,6 +2,7 @@
 
 #include <QObject>
 
+namespace qml::lr2 {
 class Lr2SkinElementNumberState : public QObject
 {
     Q_OBJECT
@@ -26,3 +27,4 @@ class Lr2SkinElementNumberState : public QObject
     int m_dependencyMask = 0;
     int m_revision = 0;
 };
+} // namespace qml::lr2

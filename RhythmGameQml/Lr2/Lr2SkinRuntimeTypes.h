@@ -9,7 +9,7 @@
 #include <QVariantList>
 #include <QVector>
 
-namespace lr2skin::runtime {
+namespace qml::lr2::runtime {
 
 enum ClockMode {
     ManualClock = 0,
@@ -108,7 +108,7 @@ struct Source {
     QString path;
 };
 
-using State = ::Lr2TimelineStateValue;
+using State = qml::lr2::Lr2TimelineStateValue;
 
 struct DstAnalysis {
     bool canUseStaticState = false;
@@ -169,4 +169,4 @@ qreal sliderPositionFromPointer(const Source& source,
                                 qreal pointerY);
 bool rectContains(const QVariant& state, qreal skinX, qreal skinY);
 
-} // namespace lr2skin::runtime
+} // namespace qml::lr2::runtime

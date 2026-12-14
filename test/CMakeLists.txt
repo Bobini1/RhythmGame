@@ -11,61 +11,61 @@ find_package(Qt6 REQUIRED COMPONENTS Test)
 # ---- Tests ----
 
 qt_add_executable(RhythmGame_test
-        arena/ArenaBinaryProtocol.test.cpp
+        findTestAssetsFolder.h
+        app/Languages.test.cpp
         arena/ArenaAvailabilityIndex.test.cpp
+        arena/ArenaBinaryProtocol.test.cpp
+        arena/ArenaCompetitionModels.test.cpp
+        arena/ArenaGameplaySource.test.cpp
         arena/ArenaInventorySource.test.cpp
+        arena/ArenaModels.test.cpp
         arena/ArenaProtocol.test.cpp
         arena/ArenaRoundLoader.test.cpp
-        arena/ArenaGameplaySource.test.cpp
-        arena/ArenaCompetitionModels.test.cpp
-        arena/ArenaModels.test.cpp
         arena/ArenaSession.test.cpp
         arena/ArenaSessionCompetition.test.cpp
         arena/ArenaSessionMatrix.test.cpp
-        arena/ProfileListArenaPolicy.test.cpp
-        arena/FakeArenaTransport.h
-        arena/FakeArenaIdentityProvider.h
-        arena/FakeArenaScheduler.h
-        arena/FakeArenaInventorySource.h
         arena/FakeArenaGameplaySource.h
-        gameplay_logic/ChartStartGate.test.cpp
-        gameplay_logic/BmsScore.test.cpp
-        qml_components/ImportedScoreImporter.test.cpp
-        qml_components/ScoreDb.test.cpp
-        gameplay_logic/NoteState.test.cpp
-        charts/BmsChartReader.test.cpp
-        db/SqliteCppDb.test.cpp
-        sounds/OpenAlSound.test.cpp
-        sounds/ChartAudioPlayer.test.cpp
-        image_handlers/ImageHandlerClip.test.cpp
-        findTestAssetsFolder.h
+        arena/FakeArenaIdentityProvider.h
+        arena/FakeArenaInventorySource.h
+        arena/FakeArenaScheduler.h
+        arena/FakeArenaTransport.h
+        arena/ProfileListArenaPolicy.test.cpp
+        audio/ChartAudioPlayer.test.cpp
+        audio/OpenAlSound.test.cpp
         charts/BmsChart.test.cpp
-        resource_managers/loadBmsSounds.test.cpp
-        resource_managers/ChartPlayConfig.test.cpp
-        resource_managers/ChartLoading.test.cpp
-        resource_managers/Lr2FontCache.test.cpp
-        resource_managers/Languages.test.cpp
-        resource_managers/ScanThemes.test.cpp
-        resource_managers/SongAssetStore.test.cpp
-        resource_managers/Backbeat.test.cpp
-        resource_managers/Database.test.cpp
-        resource_managers/OnlineOperations.test.cpp
-        resource_managers/Tables.test.cpp
+        charts/BmsChartReader.test.cpp
+        charts/loadBmsSounds.test.cpp
+        db/Database.test.cpp
+        db/SqliteCppDb.test.cpp
+        gameplay/ChartLoading.test.cpp
+        gameplay/ChartPlayConfig.test.cpp
+        gameplay/ChartStartGate.test.cpp
+        gameplay/GeneratePermutation.test.cpp
+        gameplay/NoteState.test.cpp
+        image_handlers/ImageHandlerClip.test.cpp
         input/InputTranslator.test.cpp
-        support/GeneratePermutation.test.cpp
-        support/Dxa.test.cpp
-        support/FrameRateLimiter.test.cpp
-        support/PendingReply.test.cpp
+        library/SongAssetStore.test.cpp
+        library/Tables.test.cpp
+        library/backbeat/Backbeat.test.cpp
+        online/OnlineOperations.test.cpp
+        platform/FrameRateLimiter.test.cpp
         qml/DiscordPresence.test.cpp
         qml/GameplaySession.test.cpp
-        qml/SelectOptions.test.cpp
         qml/ScreenContexts.test.cpp
-        lr2_skin/Lr2BarBaseStateResolver.test.cpp
-        lr2_skin/Lr2ResolvedTextRegistry.test.cpp
-        lr2_skin/Lr2SelectBarModel.test.cpp
-        lr2_skin/Lr2SelectDetailState.test.cpp
-        lr2_skin/Lr2SkinParser.test.cpp
-        lr2_skin/Lr2SkinRuntimeTypes.test.cpp
+        qml/SelectOptions.test.cpp
+        qml/lr2/Lr2BarBaseStateResolver.test.cpp
+        qml/lr2/Lr2ResolvedTextRegistry.test.cpp
+        qml/lr2/Lr2SelectBarModel.test.cpp
+        qml/lr2/Lr2SelectDetailState.test.cpp
+        qml/lr2/Lr2SkinRuntimeTypes.test.cpp
+        scores/BmsScore.test.cpp
+        scores/ScoreDb.test.cpp
+        scores/importers/ImportedScoreImporter.test.cpp
+        support/Dxa.test.cpp
+        support/PendingReply.test.cpp
+        themes/ScanThemes.test.cpp
+        themes/lr2/Lr2FontCache.test.cpp
+        themes/lr2/Lr2SkinParser.test.cpp
 )
 target_link_libraries(
         RhythmGame_test PRIVATE

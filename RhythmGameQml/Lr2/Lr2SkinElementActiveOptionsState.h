@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinElementActiveOptionsState : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -27,4 +28,4 @@ private:
     QSet<int> m_activeOptionSet;
     bool m_active = true;
 };
-
+} // namespace qml::lr2

@@ -1,16 +1,16 @@
 #ifndef RHYTHMGAME_SCREENCONTEXTS_H
 #define RHYTHMGAME_SCREENCONTEXTS_H
 
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/CourseRunner.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/CourseRunner.h"
 #include "arena/ArenaSession.h"
-#include "qml_components/ChartLoader.h"
+#include "gameplay/ChartLoader.h"
 
 #include <QPointer>
 #include <QQmlListProperty>
 #include <QtQml/qqmlregistration.h>
 
-namespace rhythm_game_qml {
+namespace qml {
 class ResultContext;
 class CourseResultContext;
 
@@ -22,44 +22,44 @@ class GameplayContext final : public QObject
     QML_ELEMENT
     QML_UNCREATABLE("GameplayContext is supplied by the screen host")
     Q_PROPERTY(
-      gameplay_logic::ChartData* chartData READ chartData NOTIFY stageChanged)
-    Q_PROPERTY(QQmlListProperty<gameplay_logic::Player> players READ qmlPlayers
+      charts::ChartData* chartData READ chartData NOTIFY stageChanged)
+    Q_PROPERTY(QQmlListProperty<gameplay::Player> players READ qmlPlayers
                  NOTIFY stageChanged)
-    Q_PROPERTY(qml_components::BgaContainer* bga READ bga NOTIFY bgaChanged)
-    Q_PROPERTY(gameplay_logic::ChartRunner::Status status READ status NOTIFY
+    Q_PROPERTY(gameplay::BgaContainer* bga READ bga NOTIFY bgaChanged)
+    Q_PROPERTY(gameplay::ChartRunner::Status status READ status NOTIFY
                  statusChanged)
-    Q_PROPERTY(gameplay_logic::ChartData::Keymode keymode READ keymode NOTIFY
+    Q_PROPERTY(charts::ChartData::Keymode keymode READ keymode NOTIFY
                  stageChanged)
     Q_PROPERTY(bool isArena READ isArena CONSTANT)
     Q_PROPERTY(bool arenaActive READ arenaActive NOTIFY arenaActiveChanged)
     Q_PROPERTY(QVariant course READ course CONSTANT)
-    Q_PROPERTY(QQmlListProperty<gameplay_logic::CoursePlayer> coursePlayers READ
+    Q_PROPERTY(QQmlListProperty<gameplay::CoursePlayer> coursePlayers READ
                  qmlCoursePlayers NOTIFY stageChanged)
     Q_PROPERTY(int stageIndex READ stageIndex NOTIFY stageChanged)
     Q_PROPERTY(int stageCount READ stageCount CONSTANT)
-    Q_PROPERTY(QQmlListProperty<gameplay_logic::ChartData> charts READ qmlCharts
+    Q_PROPERTY(QQmlListProperty<charts::ChartData> charts READ qmlCharts
                  CONSTANT)
     Q_PROPERTY(QList<int> inputMapping READ inputMapping WRITE setInputMapping
                  NOTIFY inputMappingChanged)
 
   public:
     GameplayContext(QObject* runner, arena::ArenaSession* arenaSession);
-    auto chartData() const -> gameplay_logic::ChartData*;
-    auto players() const -> QList<gameplay_logic::Player*>;
-    auto bga() const -> qml_components::BgaContainer*;
-    auto status() const -> gameplay_logic::ChartRunner::Status;
-    auto keymode() const -> gameplay_logic::ChartData::Keymode;
+    auto chartData() const -> charts::ChartData*;
+    auto players() const -> QList<gameplay::Player*>;
+    auto bga() const -> gameplay::BgaContainer*;
+    auto status() const -> gameplay::ChartRunner::Status;
+    auto keymode() const -> charts::ChartData::Keymode;
     auto isArena() const -> bool;
     auto arenaActive() const -> bool;
     auto arenaSession() const -> arena::ArenaSession* { return session; }
     auto course() const -> QVariant;
-    auto coursePlayers() const -> QList<gameplay_logic::CoursePlayer*>;
+    auto coursePlayers() const -> QList<gameplay::CoursePlayer*>;
     auto stageIndex() const -> int;
     auto stageCount() const -> int;
-    auto charts() const -> QList<gameplay_logic::ChartData*>;
-    auto qmlPlayers() -> QQmlListProperty<gameplay_logic::Player>;
-    auto qmlCoursePlayers() -> QQmlListProperty<gameplay_logic::CoursePlayer>;
-    auto qmlCharts() -> QQmlListProperty<gameplay_logic::ChartData>;
+    auto charts() const -> QList<charts::ChartData*>;
+    auto qmlPlayers() -> QQmlListProperty<gameplay::Player>;
+    auto qmlCoursePlayers() -> QQmlListProperty<gameplay::CoursePlayer>;
+    auto qmlCharts() -> QQmlListProperty<charts::ChartData>;
     auto inputMapping() const -> QList<int>;
     void setInputMapping(const QList<int>& mapping);
     auto runner() const -> QObject*;
@@ -68,12 +68,12 @@ class GameplayContext final : public QObject
      */
     Q_INVOKABLE bool start();
     /** Saves this stage once. Returns null while it is still loading. */
-    Q_INVOKABLE rhythm_game_qml::ResultContext* finishStage();
+    Q_INVOKABLE qml::ResultContext* finishStage();
     /** Advances a completed course stage. False if final or unavailable. */
     Q_INVOKABLE bool nextStage();
     /** Saves the course summary after its final stage. Repeated calls reuse it.
      */
-    Q_INVOKABLE rhythm_game_qml::CourseResultContext* finishCourse();
+    Q_INVOKABLE qml::CourseResultContext* finishCourse();
 
   signals:
     void stageChanged();
@@ -84,18 +84,18 @@ class GameplayContext final : public QObject
 
   private:
     void refreshStage();
-    QPointer<gameplay_logic::ChartRunner> chartRunner;
-    QPointer<gameplay_logic::CourseRunner> courseRunner;
+    QPointer<gameplay::ChartRunner> chartRunner;
+    QPointer<gameplay::CourseRunner> courseRunner;
     QPointer<ResultContext> stageResult;
     QPointer<CourseResultContext> courseResult;
-    QPointer<gameplay_logic::ChartData> currentChartData;
-    QList<gameplay_logic::Player*> currentPlayers;
-    QList<gameplay_logic::CoursePlayer*> courseParticipants;
-    QList<gameplay_logic::ChartData*> chartMetadata;
+    QPointer<charts::ChartData> currentChartData;
+    QList<gameplay::Player*> currentPlayers;
+    QList<gameplay::CoursePlayer*> courseParticipants;
+    QList<charts::ChartData*> chartMetadata;
     QVariant courseDefinition;
     int currentStageIndex{};
-    gameplay_logic::ChartData::Keymode effectiveKeymode{
-        gameplay_logic::ChartData::Keymode::K7
+    charts::ChartData::Keymode effectiveKeymode{
+        charts::ChartData::Keymode::K7
     };
     bool lifecycleBusy{};
     bool arenaManaged{};
@@ -109,21 +109,21 @@ class ResultPlayer final : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("ResultPlayer is supplied by ResultContext")
-    Q_PROPERTY(resource_managers::Profile* profile READ profile CONSTANT)
-    Q_PROPERTY(gameplay_logic::BmsScore* score READ score CONSTANT)
+    Q_PROPERTY(profiles::Profile* profile READ profile CONSTANT)
+    Q_PROPERTY(scores::BmsScore* score READ score CONSTANT)
   public:
-    ResultPlayer(resource_managers::Profile* profile,
-                 gameplay_logic::BmsScore* score,
+    ResultPlayer(profiles::Profile* profile,
+                 scores::BmsScore* score,
                  QObject* parent);
-    auto profile() const -> resource_managers::Profile*
+    auto profile() const -> profiles::Profile*
     {
         return playerProfile;
     }
-    auto score() const -> gameplay_logic::BmsScore* { return playerScore; }
+    auto score() const -> scores::BmsScore* { return playerScore; }
 
   private:
-    QPointer<resource_managers::Profile> playerProfile;
-    QPointer<gameplay_logic::BmsScore> playerScore;
+    QPointer<profiles::Profile> playerProfile;
+    QPointer<scores::BmsScore> playerScore;
 };
 
 /** One participant in the overall course result. */
@@ -132,24 +132,24 @@ class CourseResultPlayer final : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("CourseResultPlayer is supplied by CourseResultContext")
-    Q_PROPERTY(resource_managers::Profile* profile READ profile CONSTANT)
-    Q_PROPERTY(gameplay_logic::BmsScoreCourse* score READ score CONSTANT)
+    Q_PROPERTY(profiles::Profile* profile READ profile CONSTANT)
+    Q_PROPERTY(scores::BmsScoreCourse* score READ score CONSTANT)
   public:
-    CourseResultPlayer(resource_managers::Profile* profile,
-                       gameplay_logic::BmsScoreCourse* score,
+    CourseResultPlayer(profiles::Profile* profile,
+                       scores::BmsScoreCourse* score,
                        QObject* parent);
-    auto profile() const -> resource_managers::Profile*
+    auto profile() const -> profiles::Profile*
     {
         return playerProfile;
     }
-    auto score() const -> gameplay_logic::BmsScoreCourse*
+    auto score() const -> scores::BmsScoreCourse*
     {
         return playerScore;
     }
 
   private:
-    QPointer<resource_managers::Profile> playerProfile;
-    QPointer<gameplay_logic::BmsScoreCourse> playerScore;
+    QPointer<profiles::Profile> playerProfile;
+    QPointer<scores::BmsScoreCourse> playerScore;
 };
 
 /** Fixed metadata and scores for one completed chart. */
@@ -158,23 +158,23 @@ class ResultContext final : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("ResultContext is supplied by the screen host")
-    Q_PROPERTY(gameplay_logic::ChartData* chartData READ chartData CONSTANT)
-    Q_PROPERTY(QQmlListProperty<rhythm_game_qml::ResultPlayer> players READ
+    Q_PROPERTY(charts::ChartData* chartData READ chartData CONSTANT)
+    Q_PROPERTY(QQmlListProperty<qml::ResultPlayer> players READ
                  qmlPlayers CONSTANT)
     Q_PROPERTY(
-      rhythm_game_qml::GameplayContext* gameplay READ gameplay CONSTANT)
+      qml::GameplayContext* gameplay READ gameplay CONSTANT)
     Q_PROPERTY(QString arenaRoundId READ arenaRoundId CONSTANT)
     Q_PROPERTY(bool arenaActive READ arenaActive NOTIFY arenaActiveChanged)
     Q_PROPERTY(QVariant course READ course CONSTANT)
     Q_PROPERTY(int stageIndex READ stageIndex CONSTANT)
     Q_PROPERTY(int stageCount READ stageCount CONSTANT)
   public:
-    ResultContext(const QList<gameplay_logic::BmsScore*>& scores,
-                  const QList<resource_managers::Profile*>& profiles,
-                  gameplay_logic::ChartData* chartData,
+    ResultContext(const QList<scores::BmsScore*>& scores,
+                  const QList<profiles::Profile*>& profiles,
+                  charts::ChartData* chartData,
                   GameplayContext* gameplay,
                   QString arenaRoundId = {});
-    auto chartData() const -> gameplay_logic::ChartData*
+    auto chartData() const -> charts::ChartData*
     {
         return completedChart;
     }
@@ -191,7 +191,7 @@ class ResultContext final : public QObject
     void arenaActiveChanged();
 
   private:
-    QPointer<gameplay_logic::ChartData> completedChart;
+    QPointer<charts::ChartData> completedChart;
     QList<ResultPlayer*> participants;
     QPointer<GameplayContext> originatingPlay;
     QPointer<arena::ArenaSession> session;
@@ -207,28 +207,28 @@ class CourseResultContext final : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("CourseResultContext is supplied by the screen host")
-    Q_PROPERTY(resource_managers::Course course READ course CONSTANT)
-    Q_PROPERTY(QQmlListProperty<gameplay_logic::ChartData> charts READ qmlCharts
+    Q_PROPERTY(library::Course course READ course CONSTANT)
+    Q_PROPERTY(QQmlListProperty<charts::ChartData> charts READ qmlCharts
                  CONSTANT)
-    Q_PROPERTY(QQmlListProperty<rhythm_game_qml::CourseResultPlayer> players
+    Q_PROPERTY(QQmlListProperty<qml::CourseResultPlayer> players
                  READ qmlPlayers CONSTANT)
   public:
-    CourseResultContext(const QList<gameplay_logic::BmsScoreCourse*>& scores,
-                        const QList<resource_managers::Profile*>& profiles,
-                        QList<gameplay_logic::ChartData*> charts,
-                        resource_managers::Course course);
-    auto course() const -> resource_managers::Course { return completedCourse; }
-    auto charts() const -> QList<gameplay_logic::ChartData*>
+    CourseResultContext(const QList<scores::BmsScoreCourse*>& scores,
+                        const QList<profiles::Profile*>& profiles,
+                        QList<charts::ChartData*> charts,
+                        library::Course course);
+    auto course() const -> library::Course { return completedCourse; }
+    auto charts() const -> QList<charts::ChartData*>
     {
         return completedCharts;
     }
     auto players() const -> QList<CourseResultPlayer*> { return participants; }
     auto qmlPlayers() -> QQmlListProperty<CourseResultPlayer>;
-    auto qmlCharts() -> QQmlListProperty<gameplay_logic::ChartData>;
+    auto qmlCharts() -> QQmlListProperty<charts::ChartData>;
 
   private:
-    resource_managers::Course completedCourse;
-    QList<gameplay_logic::ChartData*> completedCharts;
+    library::Course completedCourse;
+    QList<charts::ChartData*> completedCharts;
     QList<CourseResultPlayer*> participants;
 };
 
@@ -243,32 +243,32 @@ class ScreenContexts : public QObject
       : QObject(parent)
     {
     }
-    Q_INVOKABLE rhythm_game_qml::GameplayContext* createGameplay(
+    Q_INVOKABLE qml::GameplayContext* createGameplay(
       QObject* runner,
       arena::ArenaSession* arenaSession = nullptr) const;
-    Q_INVOKABLE bool canRetry(rhythm_game_qml::GameplayContext* gameplay,
-                              qml_components::ChartLoader* loader) const;
-    Q_INVOKABLE rhythm_game_qml::GameplayContext* retryGameplay(
-      rhythm_game_qml::GameplayContext* gameplay,
-      qml_components::ChartLoader* loader,
+    Q_INVOKABLE bool canRetry(qml::GameplayContext* gameplay,
+                              gameplay::ChartLoader* loader) const;
+    Q_INVOKABLE qml::GameplayContext* retryGameplay(
+      qml::GameplayContext* gameplay,
+      gameplay::ChartLoader* loader,
       bool samePattern) const;
     // Only the legacy implementation consumes native runner types.
     Q_INVOKABLE QObject* legacyRunner(
-      rhythm_game_qml::GameplayContext* gameplay) const
+      qml::GameplayContext* gameplay) const
     {
         return gameplay ? gameplay->runner() : nullptr;
     }
-    Q_INVOKABLE rhythm_game_qml::ResultContext* createResult(
-      const QList<gameplay_logic::BmsScore*>& scores,
-      const QList<resource_managers::Profile*>& profiles,
-      gameplay_logic::ChartData* chartData,
-      rhythm_game_qml::GameplayContext* gameplay,
+    Q_INVOKABLE qml::ResultContext* createResult(
+      const QList<scores::BmsScore*>& scores,
+      const QList<profiles::Profile*>& profiles,
+      charts::ChartData* chartData,
+      qml::GameplayContext* gameplay,
       const QString& arenaRoundId = {}) const;
-    Q_INVOKABLE rhythm_game_qml::CourseResultContext* createCourseResult(
-      const QList<gameplay_logic::BmsScoreCourse*>& scores,
-      const QList<resource_managers::Profile*>& profiles,
-      const QList<gameplay_logic::ChartData*>& charts,
-      const resource_managers::Course& course) const;
+    Q_INVOKABLE qml::CourseResultContext* createCourseResult(
+      const QList<scores::BmsScoreCourse*>& scores,
+      const QList<profiles::Profile*>& profiles,
+      const QList<charts::ChartData*>& charts,
+      const library::Course& course) const;
 };
 }
 #endif

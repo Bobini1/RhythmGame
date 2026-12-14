@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectVisualState : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -77,3 +78,4 @@ private:
     qreal m_animationStartMs = 0.0;
     qreal m_animationEndMs = 0.0;
 };
+} // namespace qml::lr2

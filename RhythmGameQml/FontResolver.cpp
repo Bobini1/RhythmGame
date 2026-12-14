@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+namespace qml {
 namespace {
 auto
 isCjkScript(char32_t character) -> bool
@@ -134,3 +135,4 @@ FontResolver::setLocaleFallbackFont(const QString& localeScript,
         localeFallbackFonts.insert(script, trimmedFamily);
     }
 }
+} // namespace qml

@@ -1,7 +1,7 @@
 #include "ProfileArenaIdentityProvider.h"
 
-#include "qml_components/ProfileList.h"
-#include "resource_managers/Profile.h"
+#include "profiles/ProfileList.h"
+#include "profiles/Profile.h"
 
 #include <utility>
 
@@ -9,10 +9,10 @@ namespace arena {
 namespace {
 
 auto
-mapTicketFailure(resource_managers::ArenaTicketOperation::Error error)
+mapTicketFailure(profiles::ArenaTicketOperation::Error error)
   -> ArenaIdentityProvider::TicketFailure
 {
-    using Source = resource_managers::ArenaTicketOperation::Error;
+    using Source = profiles::ArenaTicketOperation::Error;
     switch (error) {
         case Source::NotLoggedIn:
             return ArenaIdentityProvider::TicketFailure::NotLoggedIn;
@@ -29,7 +29,7 @@ mapTicketFailure(resource_managers::ArenaTicketOperation::Error error)
 } // namespace
 
 ProfileArenaIdentityProvider::ProfileArenaIdentityProvider(
-  qml_components::ProfileList* profileList,
+  profiles::ProfileList* profileList,
   QObject* parent)
   : ArenaIdentityProvider(parent)
   , m_profileList(profileList)
@@ -37,7 +37,7 @@ ProfileArenaIdentityProvider::ProfileArenaIdentityProvider(
     Q_ASSERT(profileList != nullptr);
     m_ticketOperations.reserve(1);
     connect(profileList,
-            &qml_components::ProfileList::mainProfileChanged,
+            &profiles::ProfileList::mainProfileChanged,
             this,
             [this] {
                 for (const auto& connection :
@@ -74,15 +74,15 @@ ProfileArenaIdentityProvider::bindActiveProfile()
         return;
     }
     m_profileConnections.push_back(connect(
-      m_profile, &resource_managers::Profile::loginStateChanged, this, [this] {
+      m_profile, &profiles::Profile::loginStateChanged, this, [this] {
           emit loginStateChanged();
       }));
     m_profileConnections.push_back(
       connect(m_profile,
-              &resource_managers::Profile::onlineUserDataChanged,
+              &profiles::Profile::onlineUserDataChanged,
               this,
               [this] { emit identityChanged(); }));
-    const QPointer<resource_managers::Profile> boundProfile(m_profile);
+    const QPointer<profiles::Profile> boundProfile(m_profile);
     m_profileConnections.push_back(
       connect(m_profile, &QObject::destroyed, this, [this, boundProfile] {
           if (m_profile == boundProfile) {
@@ -98,7 +98,7 @@ auto
 ProfileArenaIdentityProvider::loggedIn() const -> bool
 {
     return m_profile && m_profile->getLoginState() ==
-                          resource_managers::Profile::LoginState::LoggedIn;
+                          profiles::Profile::LoginState::LoggedIn;
 }
 
 auto
@@ -135,12 +135,12 @@ ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
     if (!m_ticketOperations.isEmpty()) {
         cancelTicketOperations();
     }
-    const QPointer<resource_managers::Profile> profileAtRequest(m_profile);
+    const QPointer<profiles::Profile> profileAtRequest(m_profile);
     auto* operation = m_profile->requestArenaTicket();
     m_ticketOperations.push_back(operation);
     connect(
       operation,
-      &resource_managers::ArenaTicketOperation::succeeded,
+      &profiles::ArenaTicketOperation::succeeded,
       this,
       [this, operation, profileAtRequest, requestId](const QString& ticket) {
           removeTicketOperation(operation);
@@ -150,10 +150,10 @@ ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
           emit ticketReady(requestId, ticket);
       });
     connect(operation,
-            &resource_managers::ArenaTicketOperation::failed,
+            &profiles::ArenaTicketOperation::failed,
             this,
             [this, operation, profileAtRequest, requestId](
-              resource_managers::ArenaTicketOperation::Error error) {
+              profiles::ArenaTicketOperation::Error error) {
                 removeTicketOperation(operation);
                 if (!m_profile || m_profile != profileAtRequest) {
                     return;
@@ -164,7 +164,7 @@ ProfileArenaIdentityProvider::requestTicket(quint64 requestId)
 
 void
 ProfileArenaIdentityProvider::removeTicketOperation(
-  resource_managers::ArenaTicketOperation* operation)
+  profiles::ArenaTicketOperation* operation)
 {
     for (auto it = m_ticketOperations.begin();
          it != m_ticketOperations.end();) {
@@ -181,7 +181,7 @@ ProfileArenaIdentityProvider::cancelTicketOperations()
 {
     const auto operations = std::exchange(
       m_ticketOperations,
-      QVector<QPointer<resource_managers::ArenaTicketOperation>>{});
+      QVector<QPointer<profiles::ArenaTicketOperation>>{});
     for (const auto& operation : operations) {
         if (operation) {
             operation->cancel();

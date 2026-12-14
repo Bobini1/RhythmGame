@@ -3,6 +3,7 @@
 #include "Lr2SelectNavigationController.h"
 #include "Lr2SkinClock.h"
 
+namespace qml::lr2 {
 Lr2SelectInfoTimerBridge::Lr2SelectInfoTimerBridge(QObject* parent) : QObject(parent) {}
 
 Lr2SelectNavigationController* Lr2SelectInfoTimerBridge::navigationController() const {
@@ -60,3 +61,4 @@ void Lr2SelectInfoTimerBridge::restartFromFocusChange() {
         m_clock->restartSelectInfoTimer();
     }
 }
+} // namespace qml::lr2

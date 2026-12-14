@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gameplay_logic/ChartData.h"
+#include "charts/ChartData.h"
 
 #include <QObject>
 #include <QPointer>
@@ -8,6 +8,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2ChartDataSnapshot : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -63,3 +64,4 @@ private:
     QVariantList m_normalDensityData;
     int m_normalDensityMax = 20;
 };
+} // namespace qml::lr2

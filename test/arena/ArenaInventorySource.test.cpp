@@ -1,10 +1,10 @@
 #include "arena/SqliteArenaInventorySource.h"
 #include "arena/ArenaBinaryProtocol.h"
 #include "db/SqliteCppDb.h"
-#include "qml_components/RootSongFoldersConfig.h"
-#include "resource_managers/DefineDb.h"
-#include "resource_managers/SongAssetStore.h"
-#include "resource_managers/SongDbScanner.h"
+#include "library/RootSongFoldersConfig.h"
+#include "db/DefineDb.h"
+#include "library/SongAssetStore.h"
+#include "library/SongDbScanner.h"
 #include "support/QStringToPath.h"
 #include "FakeArenaInventorySource.h"
 
@@ -297,25 +297,25 @@ TEST_CASE("ArenaInventorySource commits one generation after scan queue drain",
     REQUIRE(directory.isValid());
     const auto path = databasePath(directory);
     db::SqliteCppDb db(path);
-    resource_managers::defineDb(db);
-    auto assetStore = resource_managers::SongAssetStore{};
-    resource_managers::SongDbScanner scanner(&db, &assetStore);
-    qml_components::ScanningQueue queue(&db, scanner);
+    db::defineDb(db);
+    auto assetStore = library::SongAssetStore{};
+    library::SongDbScanner scanner(&db, &assetStore);
+    library::ScanningQueue queue(&db, scanner);
     arena::SqliteArenaInventorySource source(path);
     QObject::connect(&queue,
-                     &qml_components::ScanningQueue::queueDrained,
+                     &library::ScanningQueue::queueDrained,
                      &source,
                      &arena::SqliteArenaInventorySource::commitLibraryMutation);
     int drains = 0;
     QObject::connect(
-      &queue, &qml_components::ScanningQueue::queueDrained, [&] { ++drains; });
+      &queue, &library::ScanningQueue::queueDrained, [&] { ++drains; });
 
-    auto first = QSharedPointer<qml_components::RootSongFolder>::create(
+    auto first = QSharedPointer<library::RootSongFolder>::create(
       rootPath(directory, QStringLiteral("first")),
-      qml_components::RootSongFolder::NotScanned);
-    auto second = QSharedPointer<qml_components::RootSongFolder>::create(
+      library::RootSongFolder::NotScanned);
+    auto second = QSharedPointer<library::RootSongFolder>::create(
       rootPath(directory, QStringLiteral("second")),
-      qml_components::RootSongFolder::NotScanned);
+      library::RootSongFolder::NotScanned);
     REQUIRE(queue.scan(first.get()));
     REQUIRE(queue.scan(second.get()));
 
@@ -332,22 +332,22 @@ TEST_CASE("ArenaInventorySource scan stop reaches idle and commits once",
     REQUIRE(directory.isValid());
     const auto path = databasePath(directory);
     db::SqliteCppDb db(path);
-    resource_managers::defineDb(db);
-    auto assetStore = resource_managers::SongAssetStore{};
-    resource_managers::SongDbScanner scanner(&db, &assetStore);
-    qml_components::ScanningQueue queue(&db, scanner);
+    db::defineDb(db);
+    auto assetStore = library::SongAssetStore{};
+    library::SongDbScanner scanner(&db, &assetStore);
+    library::ScanningQueue queue(&db, scanner);
     arena::SqliteArenaInventorySource source(path);
     int drains = 0;
     QObject::connect(&queue,
-                     &qml_components::ScanningQueue::queueDrained,
+                     &library::ScanningQueue::queueDrained,
                      &source,
                      &arena::SqliteArenaInventorySource::commitLibraryMutation);
     QObject::connect(
-      &queue, &qml_components::ScanningQueue::queueDrained, [&] { ++drains; });
+      &queue, &library::ScanningQueue::queueDrained, [&] { ++drains; });
 
-    auto root = QSharedPointer<qml_components::RootSongFolder>::create(
+    auto root = QSharedPointer<library::RootSongFolder>::create(
       rootPath(directory, QStringLiteral("cancelled")),
-      qml_components::RootSongFolder::NotScanned);
+      library::RootSongFolder::NotScanned);
     REQUIRE(queue.scan(root.get()));
     queue.remove(0);
 
@@ -385,15 +385,15 @@ TEST_CASE("ArenaInventorySource root removal commits after database cleanup",
     insertChart.bind(1, (root + QStringLiteral("chart.bms")).toStdString());
     insertChart.execute();
 
-    auto assetStore = resource_managers::SongAssetStore{};
-    resource_managers::SongDbScanner scanner(&db, &assetStore);
-    qml_components::ScanningQueue queue(&db, scanner);
-    qml_components::RootSongFolders folders(&db, &queue);
+    auto assetStore = library::SongAssetStore{};
+    library::SongDbScanner scanner(&db, &assetStore);
+    library::ScanningQueue queue(&db, scanner);
+    library::RootSongFolders folders(&db, &queue);
     arena::SqliteArenaInventorySource source(path);
     bool cleanedBeforeGenerationSignal = false;
     QObject::connect(
       &folders,
-      &qml_components::RootSongFolders::chartSetMutationCommitted,
+      &library::RootSongFolders::chartSetMutationCommitted,
       &source,
       &arena::SqliteArenaInventorySource::commitLibraryMutation);
     QObject::connect(
@@ -417,34 +417,34 @@ TEST_CASE("ArenaInventorySource active root removal defers until queue drain",
     const auto path = databasePath(directory);
     const auto root = rootPath(directory, QStringLiteral("active-removed"));
     db::SqliteCppDb db(path);
-    resource_managers::defineDb(db);
+    db::defineDb(db);
     auto insertRoot =
       db.createStatement("INSERT INTO root_dir(path, status) VALUES (?, 0)");
     insertRoot.bind(1, root.toStdString());
     insertRoot.execute();
 
-    auto assetStore = resource_managers::SongAssetStore{};
-    resource_managers::SongDbScanner scanner(&db, &assetStore);
-    qml_components::ScanningQueue queue(&db, scanner);
+    auto assetStore = library::SongAssetStore{};
+    library::SongDbScanner scanner(&db, &assetStore);
+    library::ScanningQueue queue(&db, scanner);
     arena::SqliteArenaInventorySource source(path);
     QObject::connect(&queue,
-                     &qml_components::ScanningQueue::queueDrained,
+                     &library::ScanningQueue::queueDrained,
                      &source,
                      &arena::SqliteArenaInventorySource::commitLibraryMutation);
     int drains = 0;
     QObject::connect(
-      &queue, &qml_components::ScanningQueue::queueDrained, [&] { ++drains; });
+      &queue, &library::ScanningQueue::queueDrained, [&] { ++drains; });
 
-    qml_components::RootSongFolders folders(&db, &queue);
+    library::RootSongFolders folders(&db, &queue);
     int rootCommits = 0;
     QObject::connect(
       &folders,
-      &qml_components::RootSongFolders::chartSetMutationCommitted,
+      &library::RootSongFolders::chartSetMutationCommitted,
       &source,
       &arena::SqliteArenaInventorySource::commitLibraryMutation);
     QObject::connect(
       &folders,
-      &qml_components::RootSongFolders::chartSetMutationCommitted,
+      &library::RootSongFolders::chartSetMutationCommitted,
       [&] { ++rootCommits; });
     REQUIRE(queue.rowCount() == 1);
 

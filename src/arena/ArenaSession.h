@@ -15,7 +15,7 @@
 #include "ArenaStandingsModel.h"
 #include "ArenaTransport.h"
 #include "ArenaTypes.h"
-#include "gameplay_logic/ChartRunner.h"
+#include "gameplay/ChartRunner.h"
 
 #include <QHash>
 #include <QObject>
@@ -100,7 +100,7 @@ class ArenaSession final : public QObject
                  CONSTANT FINAL)
     Q_PROPERTY(arena::ArenaOpponentTarget* opponentTarget READ opponentTarget
                  CONSTANT FINAL)
-    Q_PROPERTY(gameplay_logic::ChartRunner* arenaRunner READ arenaRunner NOTIFY
+    Q_PROPERTY(gameplay::ChartRunner* arenaRunner READ arenaRunner NOTIFY
                  competitionChanged FINAL)
     Q_PROPERTY(bool arenaGameplayActive READ arenaGameplayActive NOTIFY
                  competitionChanged FINAL)
@@ -180,7 +180,7 @@ class ArenaSession final : public QObject
     [[nodiscard]] auto lastResult() -> ArenaResultModel*;
     [[nodiscard]] auto presentedResult() -> ArenaResultModel*;
     [[nodiscard]] auto opponentTarget() -> ArenaOpponentTarget*;
-    [[nodiscard]] auto arenaRunner() const -> gameplay_logic::ChartRunner*;
+    [[nodiscard]] auto arenaRunner() const -> gameplay::ChartRunner*;
     [[nodiscard]] auto arenaGameplayActive() const -> bool;
     [[nodiscard]] auto resultPresentationActive() const -> bool;
     [[nodiscard]] auto chatOpen() const -> bool;
@@ -199,11 +199,11 @@ class ArenaSession final : public QObject
     Q_INVOKABLE void kickMember(const QString& memberId);
     Q_INVOKABLE void sendChat(const QString& text);
     Q_INVOKABLE void retry();
-    Q_INVOKABLE void selectChart(gameplay_logic::ChartData* chart);
+    Q_INVOKABLE void selectChart(charts::ChartData* chart);
     Q_INVOKABLE void setReady(bool ready);
-    Q_INVOKABLE bool submitLocalResult(gameplay_logic::BmsScore* score);
+    Q_INVOKABLE bool submitLocalResult(scores::BmsScore* score);
     Q_INVOKABLE void releasePreparedGameplay(
-      gameplay_logic::ChartRunner* runner);
+      gameplay::ChartRunner* runner);
     Q_INVOKABLE void abandonCurrentRound();
     Q_INVOKABLE void setChatOpen(bool open);
     Q_INVOKABLE void toggleChat();
@@ -227,9 +227,9 @@ class ArenaSession final : public QObject
     void selectedByDisplayNameChanged();
     void readyChanged();
     void roundChanged();
-    void preparedGameplayChanged(gameplay_logic::ChartRunner* runner);
+    void preparedGameplayChanged(gameplay::ChartRunner* runner);
     void roundRunnerStarted(const QString& roundId,
-                            gameplay_logic::ChartRunner* runner);
+                            gameplay::ChartRunner* runner);
     void roundLaunchCancelled();
     void competitionChanged();
     void chatOpenChanged();
@@ -408,9 +408,9 @@ class ArenaSession final : public QObject
     RoundLoaderOperation m_roundLoaderOperation{ RoundLoaderOperation::None };
     std::optional<RoundProbeRequested> m_probeRequest;
     std::optional<FrozenRound> m_loadRequestRound;
-    QPointer<gameplay_logic::ChartRunner> m_preparedRunner;
+    QPointer<gameplay::ChartRunner> m_preparedRunner;
     QMetaObject::Connection m_preparedStartConnection;
-    QPointer<gameplay_logic::ChartRunner> m_retainedGameplayRunner;
+    QPointer<gameplay::ChartRunner> m_retainedGameplayRunner;
     quint64 m_retainedGameplayLoadRequestId{};
     bool m_preparedGameplayExposed{};
     bool m_roundRunnerStartedEmitted{};
@@ -426,7 +426,7 @@ class ArenaSession final : public QObject
     };
 
     QHash<QString, PublicIdentity> m_competitionIdentities;
-    QPointer<gameplay_logic::ChartRunner> m_arenaRunner;
+    QPointer<gameplay::ChartRunner> m_arenaRunner;
     QMetaObject::Connection m_arenaRunnerStatusConnection;
     bool m_gameplaySourceAttached{};
     bool m_arenaGameplayActive{};
@@ -538,7 +538,7 @@ class ArenaSession final : public QObject
     void handleLoadRequested(const RoundLoadRequested& requested);
     void handleProbeFinished(quint64 requestId, ArenaProbeResult result);
     void handleLoadFinished(quint64 requestId,
-                            gameplay_logic::ChartRunner* runner);
+                            gameplay::ChartRunner* runner);
     void reportPreparedRound();
     void handleLoadFailed(quint64 requestId, ArenaLoadFailure failure);
     void handleRoundStartScheduled(const RoundStartScheduled& scheduled);
@@ -549,7 +549,7 @@ class ArenaSession final : public QObject
     void clearCompetitionState(bool clearLastResult = true);
     void clearChatActivity();
     void clearActiveCompetitionRound(bool preservePresentedResult = false);
-    [[nodiscard]] auto attachGameplaySource(gameplay_logic::ChartRunner* runner)
+    [[nodiscard]] auto attachGameplaySource(gameplay::ChartRunner* runner)
       -> bool;
     void detachGameplaySource(bool preserveScoreGuid = false);
     void handleArenaRunnerStatusChanged();

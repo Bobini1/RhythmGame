@@ -1,16 +1,16 @@
 #include "arena/QtArenaGameplaySource.h"
-#include "gameplay_logic/BmsGameReferee.h"
-#include "gameplay_logic/BmsGaugeHistory.h"
-#include "gameplay_logic/BmsLiveScore.h"
-#include "gameplay_logic/BmsNotes.h"
-#include "gameplay_logic/BmsReplayData.h"
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/ChartData.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/NoteState.h"
-#include "gameplay_logic/rules/BmsGauge.h"
-#include "gameplay_logic/rules/HitRules.h"
-#include "qml_components/Bga.h"
+#include "gameplay/BmsGameReferee.h"
+#include "scores/BmsGaugeHistory.h"
+#include "gameplay/BmsLiveScore.h"
+#include "charts/BmsNotes.h"
+#include "scores/BmsReplayData.h"
+#include "scores/BmsScore.h"
+#include "charts/ChartData.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/NoteState.h"
+#include "gameplay/rules/BmsGauge.h"
+#include "gameplay/rules/HitRules.h"
+#include "gameplay/Bga.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -57,7 +57,7 @@ readyFuture(T value) -> QFuture<T>
     return future;
 }
 
-class FixedGauge final : public gameplay_logic::rules::BmsGauge
+class FixedGauge final : public gameplay::rules::BmsGauge
 {
   public:
     FixedGauge(QString name, double maximum, double value, double threshold)
@@ -67,7 +67,7 @@ class FixedGauge final : public gameplay_logic::rules::BmsGauge
 
     void addHit(std::chrono::nanoseconds,
                 std::chrono::nanoseconds,
-                gameplay_logic::Judgement) override
+                gameplay::Judgement) override
     {
     }
 
@@ -75,9 +75,9 @@ class FixedGauge final : public gameplay_logic::rules::BmsGauge
 };
 
 auto
-makeChart() -> std::unique_ptr<gameplay_logic::ChartData>
+makeChart() -> std::unique_ptr<charts::ChartData>
 {
-    return std::make_unique<gameplay_logic::ChartData>(
+    return std::make_unique<charts::ChartData>(
       QStringLiteral("Arena source"),
       QStringLiteral("Composer"),
       QString{},
@@ -110,26 +110,26 @@ makeChart() -> std::unique_ptr<gameplay_logic::ChartData>
       0,
       QString(64, QChar(u'a')),
       QString(32, QChar(u'b')),
-      gameplay_logic::ChartData::Keymode::K7,
+      charts::ChartData::Keymode::K7,
       QList<QList<qint64>>{},
-      QList<gameplay_logic::BpmChange>{},
+      QList<charts::BpmChange>{},
       0);
 }
 
 struct RunnerFixture
 {
-    std::unique_ptr<gameplay_logic::ChartRunner> runner;
-    gameplay_logic::Player* player{};
-    gameplay_logic::BmsLiveScore* score{};
+    std::unique_ptr<gameplay::ChartRunner> runner;
+    gameplay::Player* player{};
+    gameplay::BmsLiveScore* score{};
 };
 
 auto
-makeRunner(QList<gameplay_logic::rules::BmsGauge*> gauges,
+makeRunner(QList<gameplay::rules::BmsGauge*> gauges,
            std::chrono::nanoseconds length = 1s,
            QString guid = QStringLiteral("arena-score-guid")) -> RunnerFixture
 {
     ensureCoreApplication();
-    auto* score = new gameplay_logic::BmsLiveScore{
+    auto* score = new gameplay::BmsLiveScore{
         0,
         0,
         0,
@@ -139,22 +139,22 @@ makeRunner(QList<gameplay_logic::rules::BmsGauge*> gauges,
         2.0,
         std::move(gauges),
         {},
-        resource_managers::NoteOrderAlgorithm::Normal,
-        resource_managers::NoteOrderAlgorithm::Normal,
-        resource_managers::DpOptions::Off,
+        profiles::NoteOrderAlgorithm::Normal,
+        profiles::NoteOrderAlgorithm::Normal,
+        profiles::DpOptions::Off,
         {},
         0,
         length.count(),
         QString(64, QChar(u'a')),
         QString(32, QChar(u'b')),
-        gameplay_logic::ChartData::Keymode::K7,
+        charts::ChartData::Keymode::K7,
         0,
         std::move(guid),
     };
     std::array<std::vector<charts::BmsNotesData::Note>,
                charts::BmsNotesData::columnNumber>
       rawNotes{};
-    auto referee = gameplay_logic::BmsGameReferee{
+    auto referee = gameplay::BmsGameReferee{
         std::move(rawNotes),
         {},
         { charts::BmsNotesData::BpmChangeValues{
@@ -165,79 +165,79 @@ makeRunner(QList<gameplay_logic::rules::BmsGauge*> gauges,
         {},
         {},
         score,
-        std::unordered_map<uint64_t, std::shared_ptr<sounds::Sound>>{},
-        gameplay_logic::rules::HitRules{
+        std::unordered_map<uint64_t, std::shared_ptr<audio::Sound>>{},
+        gameplay::rules::HitRules{
           {},
-          [](std::chrono::nanoseconds, gameplay_logic::Judgement) {
+          [](std::chrono::nanoseconds, gameplay::Judgement) {
               return 0.0;
           } },
     };
-    auto* player = new gameplay_logic::Player{
-        new gameplay_logic::BmsNotes{},
+    auto* player = new gameplay::Player{
+        new charts::BmsNotes{},
         score,
-        new gameplay_logic::GameplayState{
-          {}, new gameplay_logic::BarLinesState{ {} } },
+        new gameplay::GameplayState{
+          {}, new gameplay::BarLinesState{ {} } },
         nullptr,
         readyFuture(std::move(referee)),
         length,
         120.0,
     };
-    auto runner = std::make_unique<gameplay_logic::ChartRunner>(
+    auto runner = std::make_unique<gameplay::ChartRunner>(
       makeChart().release(),
-      readyFuture(std::make_unique<qml_components::BgaContainer>(
-        QList<qml_components::Bga*>{},
+      readyFuture(std::make_unique<gameplay::BgaContainer>(
+        QList<gameplay::Bga*>{},
         std::vector<QMediaPlayer*>{},
         std::vector<std::unique_ptr<QVideoFrame>>{})),
-      gameplay_logic::ChartData::Keymode::K7,
+      charts::ChartData::Keymode::K7,
       player,
       nullptr);
     QElapsedTimer timeout;
     timeout.start();
-    while (runner->getStatus() != gameplay_logic::ChartRunner::Ready &&
+    while (runner->getStatus() != gameplay::ChartRunner::Ready &&
            timeout.elapsed() < 2'000) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
         QThread::msleep(1);
     }
-    REQUIRE(runner->getStatus() == gameplay_logic::ChartRunner::Ready);
+    REQUIRE(runner->getStatus() == gameplay::ChartRunner::Ready);
     return { std::move(runner), player, score };
 }
 
 void
-addJudgement(gameplay_logic::BmsLiveScore* score,
-             gameplay_logic::Judgement judgement,
+addJudgement(gameplay::BmsLiveScore* score,
+             gameplay::Judgement judgement,
              double points)
 {
-    score->addHit(gameplay_logic::HitEvent{
+    score->addHit(gameplay::HitEvent{
       0,
       std::optional<int>{ 0 },
       0,
-      gameplay_logic::BmsPoints{ points, judgement, 0 },
-      gameplay_logic::HitEvent::Action::Press,
+      gameplay::BmsPoints{ points, judgement, 0 },
+      gameplay::HitEvent::Action::Press,
       true });
 }
 
 void
-addRepresentativeJudgements(gameplay_logic::BmsLiveScore* score)
+addRepresentativeJudgements(gameplay::BmsLiveScore* score)
 {
-    addJudgement(score, gameplay_logic::Judgement::Perfect, 2.0);
-    addJudgement(score, gameplay_logic::Judgement::Perfect, 2.0);
-    addJudgement(score, gameplay_logic::Judgement::Great, 1.0);
-    addJudgement(score, gameplay_logic::Judgement::Good, 0.0);
-    addJudgement(score, gameplay_logic::Judgement::Bad, 0.0);
-    addJudgement(score, gameplay_logic::Judgement::Poor, 0.0);
-    addJudgement(score, gameplay_logic::Judgement::EmptyPoor, 0.0);
+    addJudgement(score, gameplay::Judgement::Perfect, 2.0);
+    addJudgement(score, gameplay::Judgement::Perfect, 2.0);
+    addJudgement(score, gameplay::Judgement::Great, 1.0);
+    addJudgement(score, gameplay::Judgement::Good, 0.0);
+    addJudgement(score, gameplay::Judgement::Bad, 0.0);
+    addJudgement(score, gameplay::Judgement::Poor, 0.0);
+    addJudgement(score, gameplay::Judgement::EmptyPoor, 0.0);
 }
 
 auto
 gaugeInfo(QString name, double maximum, double threshold, double finalValue)
-  -> gameplay_logic::BmsGaugeInfo
+  -> scores::BmsGaugeInfo
 {
     return { .maxGauge = maximum,
              .threshold = threshold,
              .name = std::move(name),
              .courseGauge = false,
              .gaugeHistory = {
-               gameplay_logic::rules::GaugeHistoryEntry{ 0, finalValue } } };
+               gameplay::rules::GaugeHistoryEntry{ 0, finalValue } } };
 }
 
 auto
@@ -246,12 +246,12 @@ makeFinalScore(QString guid = QStringLiteral("arena-score-guid"),
                double points = 5.0,
                QList<int> judgements = { 1, 1, 1, 1, 1, 2 },
                int maxCombo = 4,
-               QList<gameplay_logic::BmsGaugeInfo> gauges = {
+               QList<scores::BmsGaugeInfo> gauges = {
                  gaugeInfo(QStringLiteral("FC"), 100.0, 100.0, 99.0),
                  gaugeInfo(QStringLiteral("NORMAL"), 100.0, 80.0, 81.0),
-               }) -> std::unique_ptr<gameplay_logic::BmsScore>
+               }) -> std::unique_ptr<scores::BmsScore>
 {
-    auto result = std::make_unique<gameplay_logic::BmsResult>(
+    auto result = std::make_unique<scores::BmsResult>(
       200.0,
       100,
       100,
@@ -268,18 +268,18 @@ makeFinalScore(QString guid = QStringLiteral("arena-score-guid"),
       1'000'000'000,
       QList<qint64>{},
       0,
-      resource_managers::NoteOrderAlgorithm::Normal,
-      resource_managers::NoteOrderAlgorithm::Normal,
-      resource_managers::DpOptions::Off,
-      gameplay_logic::ChartData::Keymode::K7,
+      profiles::NoteOrderAlgorithm::Normal,
+      profiles::NoteOrderAlgorithm::Normal,
+      profiles::DpOptions::Off,
+      charts::ChartData::Keymode::K7,
       guid,
       QString(64, QChar(u'a')),
       QString(32, QChar(u'b')));
-    return std::make_unique<gameplay_logic::BmsScore>(
+    return std::make_unique<scores::BmsScore>(
       std::move(result),
-      std::make_unique<gameplay_logic::BmsReplayData>(
-        QList<gameplay_logic::HitEvent>{}, guid),
-      std::make_unique<gameplay_logic::BmsGaugeHistory>(std::move(gauges),
+      std::make_unique<scores::BmsReplayData>(
+        QList<gameplay::HitEvent>{}, guid),
+      std::make_unique<scores::BmsGaugeHistory>(std::move(gauges),
                                                         guid));
 }
 
@@ -425,7 +425,7 @@ TEST_CASE("ArenaGameplaySource rejects invalid live values",
          { std::numeric_limits<double>::quiet_NaN(), 1.5, 100'000'001.0 }) {
         auto fixture = makeRunner(
           { new FixedGauge(QStringLiteral("NORMAL"), 100.0, 100.0, 0.0) });
-        addJudgement(fixture.score, gameplay_logic::Judgement::Perfect, points);
+        addJudgement(fixture.score, gameplay::Judgement::Perfect, points);
         arena::QtArenaGameplaySource source;
         REQUIRE(source.attach(fixture.runner.get()).has_value());
         CHECK(failure(source.sample(1)) ==
@@ -443,11 +443,11 @@ TEST_CASE("ArenaGameplaySource captures finals independently of IR state",
 
     std::optional<arena::FinalResult> baseline;
     const std::array states{
-        gameplay_logic::BmsScore::SubmissionState::Submitting,
-        gameplay_logic::BmsScore::SubmissionState::Submitted,
-        gameplay_logic::BmsScore::SubmissionState::Failed,
-        gameplay_logic::BmsScore::SubmissionState::Duplicate,
-        gameplay_logic::BmsScore::SubmissionState::NotSubmitting,
+        scores::BmsScore::SubmissionState::Submitting,
+        scores::BmsScore::SubmissionState::Submitted,
+        scores::BmsScore::SubmissionState::Failed,
+        scores::BmsScore::SubmissionState::Duplicate,
+        scores::BmsScore::SubmissionState::NotSubmitting,
     };
     for (const auto state : states) {
         auto score = makeFinalScore();

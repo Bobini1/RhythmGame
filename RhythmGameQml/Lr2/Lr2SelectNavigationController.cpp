@@ -6,6 +6,7 @@
 #include <cmath>
 #include <limits>
 
+namespace qml::lr2 {
 Lr2SelectNavigationController::Lr2SelectNavigationController(QObject* parent) : QObject(parent) {}
 
 Lr2SelectVisualState* Lr2SelectNavigationController::visualState() const {
@@ -422,3 +423,4 @@ void Lr2SelectNavigationController::connectVisualStateSignals() {
             publishCursorBaseIndex(false);
         });
 }
+} // namespace qml::lr2

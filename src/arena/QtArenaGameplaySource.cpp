@@ -1,12 +1,12 @@
 #include "QtArenaGameplaySource.h"
 
-#include "gameplay_logic/BmsGaugeHistory.h"
-#include "gameplay_logic/BmsLiveScore.h"
-#include "gameplay_logic/BmsResult.h"
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/Judgement.h"
-#include "gameplay_logic/rules/BmsGauge.h"
+#include "scores/BmsGaugeHistory.h"
+#include "gameplay/BmsLiveScore.h"
+#include "scores/BmsResult.h"
+#include "scores/BmsScore.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/Judgement.h"
+#include "gameplay/rules/BmsGauge.h"
 
 #include <QThread>
 
@@ -99,7 +99,7 @@ judgementsFrom(const QList<int>& counts)
 {
     const auto count =
       [&counts](
-        const gameplay_logic::Judgement judgement) -> std::optional<qint64> {
+        const gameplay::Judgement judgement) -> std::optional<qint64> {
         const auto index = static_cast<qsizetype>(judgement);
         if (index < 0 || index >= counts.size()) {
             return std::nullopt;
@@ -107,12 +107,12 @@ judgementsFrom(const QList<int>& counts)
         const auto value = static_cast<qint64>(counts[index]);
         return boundedCounter(value) ? std::optional{ value } : std::nullopt;
     };
-    const auto perfect = count(gameplay_logic::Judgement::Perfect);
-    const auto great = count(gameplay_logic::Judgement::Great);
-    const auto good = count(gameplay_logic::Judgement::Good);
-    const auto bad = count(gameplay_logic::Judgement::Bad);
-    const auto poor = count(gameplay_logic::Judgement::Poor);
-    const auto emptyPoor = count(gameplay_logic::Judgement::EmptyPoor);
+    const auto perfect = count(gameplay::Judgement::Perfect);
+    const auto great = count(gameplay::Judgement::Great);
+    const auto good = count(gameplay::Judgement::Good);
+    const auto bad = count(gameplay::Judgement::Bad);
+    const auto poor = count(gameplay::Judgement::Poor);
+    const auto emptyPoor = count(gameplay::Judgement::EmptyPoor);
     if (!perfect || !great || !good || !bad || !poor || !emptyPoor) {
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidNumber);
     }
@@ -166,13 +166,13 @@ normalizedGauge(const QStringView name,
 }
 
 auto
-liveGauge(const QList<gameplay_logic::rules::BmsGauge*>& gauges)
+liveGauge(const QList<gameplay::rules::BmsGauge*>& gauges)
   -> std::expected<GaugeSnapshot, ArenaGameplayCaptureFailure>
 {
     if (gauges.isEmpty()) {
         return std::unexpected(ArenaGameplayCaptureFailure::UnsupportedGauge);
     }
-    gameplay_logic::rules::BmsGauge* selected = nullptr;
+    gameplay::rules::BmsGauge* selected = nullptr;
     for (auto* gauge : gauges) {
         if (gauge == nullptr || !std::isfinite(gauge->getGauge()) ||
             !std::isfinite(gauge->getThreshold())) {
@@ -190,13 +190,13 @@ liveGauge(const QList<gameplay_logic::rules::BmsGauge*>& gauges)
 }
 
 auto
-finalGauge(const QList<gameplay_logic::BmsGaugeInfo>& gauges)
+finalGauge(const QList<scores::BmsGaugeInfo>& gauges)
   -> std::expected<GaugeSnapshot, ArenaGameplayCaptureFailure>
 {
     if (gauges.isEmpty()) {
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidResult);
     }
-    const gameplay_logic::BmsGaugeInfo* selected = nullptr;
+    const scores::BmsGaugeInfo* selected = nullptr;
     double selectedValue{};
     for (const auto& gauge : gauges) {
         if (gauge.gaugeHistory.isEmpty()) {
@@ -225,7 +225,7 @@ onObjectThread(const QObject* object) -> bool
 } // namespace
 
 auto
-QtArenaGameplaySource::attach(gameplay_logic::ChartRunner* runner)
+QtArenaGameplaySource::attach(gameplay::ChartRunner* runner)
   -> std::expected<QString, ArenaGameplayCaptureFailure>
 {
     detach();
@@ -299,7 +299,7 @@ QtArenaGameplaySource::sample(const quint32 sequence) const
 }
 
 auto
-QtArenaGameplaySource::captureFinal(gameplay_logic::BmsScore* score) const
+QtArenaGameplaySource::captureFinal(scores::BmsScore* score) const
   -> std::expected<FinalResult, ArenaGameplayCaptureFailure>
 {
     if (!onObjectThread(this) || m_expectedScoreGuid.isEmpty()) {

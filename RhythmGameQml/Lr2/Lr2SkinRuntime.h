@@ -18,6 +18,7 @@
 
 #include <array>
 
+namespace qml::lr2 {
 class Lr2SkinElementTimerState;
 
 class Lr2SkinRuntime : public QObject {
@@ -25,7 +26,7 @@ class Lr2SkinRuntime : public QObject {
     QML_ELEMENT
     Q_PROPERTY(QObject* skinModel READ skinModel WRITE setSkinModel NOTIFY skinModelChanged)
     Q_PROPERTY(QList<int> runtimeActiveOptions READ runtimeActiveOptions WRITE setRuntimeActiveOptions NOTIFY runtimeActiveOptionsChanged)
-    Q_PROPERTY(Lr2SkinTimerState* timerState READ timerState WRITE setTimerState NOTIFY timerStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinTimerState* timerState READ timerState WRITE setTimerState NOTIFY timerStateChanged)
     Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY screenKeyChanged)
     Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
     Q_PROPERTY(qreal selectBarElementSortBase READ selectBarElementSortBase WRITE setSelectBarElementSortBase NOTIFY selectBarElementSortBaseChanged)
@@ -64,16 +65,16 @@ public:
     QVariantList noteDstTimerFires() const;
     QVariantList lineDstTimerFires() const;
 
-    Q_INVOKABLE Lr2SkinElementDescriptorValue descriptor(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementDescriptorValue descriptor(int index) const;
     Q_INVOKABLE QVariantList elementActiveOptionsForElement(int index) const;
-    Q_INVOKABLE Lr2SkinElementActiveOptionsState* elementActiveOptionsState(int index) const;
-    Q_INVOKABLE Lr2TimelineStateValue staticStateForElement(int index) const;
-    Q_INVOKABLE Lr2TimelineStateValue stateForElement(int index, int skinTime) const;
-    Q_INVOKABLE Lr2TimelineStateValue sliderTrackStateForElement(int index, int skinTime) const;
-    Q_INVOKABLE Lr2TimelineStateValue noteDstState(int index, int skinTime) const;
-    Q_INVOKABLE Lr2TimelineStateValue lineDstState(int index, int skinTime) const;
-    Q_INVOKABLE Lr2TimelineStateValue noteDstStateForTimerFire(int index, int skinTime, int timerFire) const;
-    Q_INVOKABLE Lr2TimelineStateValue lineDstStateForTimerFire(int index, int skinTime, int timerFire) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementActiveOptionsState* elementActiveOptionsState(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue staticStateForElement(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateForElement(int index, int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue sliderTrackStateForElement(int index, int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue noteDstState(int index, int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue lineDstState(int index, int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue noteDstStateForTimerFire(int index, int skinTime, int timerFire) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue lineDstStateForTimerFire(int index, int skinTime, int timerFire) const;
     Q_INVOKABLE bool noteDstStateUsesSkinTime(int index) const;
     Q_INVOKABLE bool lineDstStateUsesSkinTime(int index) const;
     Q_INVOKABLE int dstTimerFire(int index) const;
@@ -81,7 +82,7 @@ public:
     Q_INVOKABLE bool dstTimerCanFire(int index) const;
     Q_INVOKABLE bool srcTimerCanFire(int index) const;
     Q_INVOKABLE QObject* elementTimerState(int index) const;
-    Q_INVOKABLE Lr2SkinElementNumberState* elementNumberState(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementNumberState* elementNumberState(int index) const;
     Q_INVOKABLE void refreshGameplayNumbers(int dirtyMask);
     bool noteFieldUsesActiveOptions() const;
     bool usesGameplayHitEvents() const;
@@ -115,9 +116,9 @@ private:
     };
 
     struct ElementDescriptor : public Lr2SkinElementDescriptorValue {
-        lr2skin::runtime::Source source;
-        QVector<lr2skin::runtime::Dst> dsts;
-        lr2skin::runtime::DstAnalysis dstAnalysis;
+        qml::lr2::runtime::Source source;
+        QVector<qml::lr2::runtime::Dst> dsts;
+        qml::lr2::runtime::DstAnalysis dstAnalysis;
         bool elementActive = true;
         QVariantList elementActiveOptions;
         Lr2TimelineStateValue staticState;
@@ -125,8 +126,8 @@ private:
     };
 
     struct LaneDescriptor {
-        QVector<lr2skin::runtime::Dst> dsts;
-        lr2skin::runtime::DstAnalysis analysis;
+        QVector<qml::lr2::runtime::Dst> dsts;
+        qml::lr2::runtime::DstAnalysis analysis;
         Lr2TimelineStateValue staticState;
     };
 
@@ -199,3 +200,4 @@ private:
     QList<QMetaObject::Connection> m_skinModelConnections;
     QList<QMetaObject::Connection> m_timerStateConnections;
 };
+} // namespace qml::lr2

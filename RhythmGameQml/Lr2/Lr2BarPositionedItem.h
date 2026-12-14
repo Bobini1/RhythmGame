@@ -7,10 +7,11 @@
 #include <QMetaObject>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2BarPositionedItem : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
     Q_PROPERTY(int row READ row WRITE setRow NOTIFY rowChanged)
     Q_PROPERTY(bool useSlotRow READ useSlotRow WRITE setUseSlotRow NOTIFY useSlotRowChanged)
     Q_PROPERTY(int slot READ slot WRITE setSlot NOTIFY slotChanged)
@@ -112,3 +113,4 @@ private:
     qreal m_fallbackX = 0.0;
     qreal m_fallbackY = 0.0;
 };
+} // namespace qml::lr2

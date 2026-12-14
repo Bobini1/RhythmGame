@@ -6,14 +6,15 @@
 #include <cstdlib>
 #include <QStringList>
 
+namespace qml::lr2 {
 Lr2SelectUpdateController::Lr2SelectUpdateController(QObject* parent)
     : QObject(parent) {}
 
-gameplay_logic::lr2_skin::Lr2SkinModel* Lr2SelectUpdateController::skinModel() const {
+themes::lr2::Lr2SkinModel* Lr2SelectUpdateController::skinModel() const {
     return m_skinModel;
 }
 
-void Lr2SelectUpdateController::setSkinModel(gameplay_logic::lr2_skin::Lr2SkinModel* model) {
+void Lr2SelectUpdateController::setSkinModel(themes::lr2::Lr2SkinModel* model) {
     if (m_skinModel == model) {
         return;
     }
@@ -676,3 +677,4 @@ QList<int> Lr2SelectUpdateController::intList(const QVariantList& values) const 
     }
     return result;
 }
+} // namespace qml::lr2

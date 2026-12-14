@@ -2,8 +2,8 @@
 // Created by bobini on 16.06.23.
 //
 
-#include "resource_managers/loadBmsSounds.h"
-#include "sounds/SoundBuffer.h"
+#include "charts/loadBmsSounds.h"
+#include "audio/SoundBuffer.h"
 #include "charts/BmsNotesData.h"
 #include "charts/ParsedBmsChart.h"
 #include "charts/ReadBmsFile.h"

@@ -6,7 +6,7 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
-namespace rhythm_game_qml {
+namespace qml {
 
 class DiscordIpcClient : public QObject
 {
@@ -44,6 +44,6 @@ class DiscordIpcClient : public QObject
     qsizetype nextEndpoint = 0;
     bool ready = false;
 };
-} // namespace rhythm_game_qml
+} // namespace qml
 
 #endif

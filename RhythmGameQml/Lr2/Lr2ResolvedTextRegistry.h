@@ -9,6 +9,7 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2ResolvedText;
 
 class Lr2ResolvedTextRegistry : public QObject {
@@ -55,3 +56,4 @@ private:
     int m_activeTextIdRevision = 0;
     bool m_queuedTextRefreshAll = false;
 };
+} // namespace qml::lr2

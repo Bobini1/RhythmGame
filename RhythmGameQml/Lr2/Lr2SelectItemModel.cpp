@@ -2,11 +2,11 @@
 #include "support/FolderName.h"
 
 #include "Lr2SelectBarCell.h"
-#include "gameplay_logic/BmsResult.h"
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/BmsScoreCourse.h"
-#include "gameplay_logic/ChartData.h"
-#include "resource_managers/Tables.h"
+#include "scores/BmsResult.h"
+#include "scores/BmsScore.h"
+#include "scores/BmsScoreCourse.h"
+#include "charts/ChartData.h"
+#include "library/Tables.h"
 
 #include <QMetaProperty>
 #include <QMetaType>
@@ -16,14 +16,15 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 namespace {
 
-gameplay_logic::ChartData* chartDataObject(const QVariant& value) {
-	if (auto* chartData = value.value<gameplay_logic::ChartData*>()) {
+charts::ChartData* chartDataObject(const QVariant& value) {
+	if (auto* chartData = value.value<charts::ChartData*>()) {
 		return chartData;
 	}
 	if (auto* object = value.value<QObject*>()) {
-		return qobject_cast<gameplay_logic::ChartData*>(object);
+		return qobject_cast<charts::ChartData*>(object);
 	}
 	return nullptr;
 }
@@ -147,10 +148,10 @@ bool variantHasType(const QVariant& value) {
 }
 
 Lr2SelectItemModel::ItemKind resourceItemKind(const QVariant& value) {
-	if (variantHasType<resource_managers::Entry>(value)) return Lr2SelectItemModel::EntryKind;
-	if (variantHasType<resource_managers::Course>(value)) return Lr2SelectItemModel::CourseKind;
-	if (variantHasType<resource_managers::Table>(value)) return Lr2SelectItemModel::TableKind;
-	if (variantHasType<resource_managers::Level>(value)) return Lr2SelectItemModel::LevelKind;
+	if (variantHasType<library::Entry>(value)) return Lr2SelectItemModel::EntryKind;
+	if (variantHasType<library::Course>(value)) return Lr2SelectItemModel::CourseKind;
+	if (variantHasType<library::Table>(value)) return Lr2SelectItemModel::TableKind;
+	if (variantHasType<library::Level>(value)) return Lr2SelectItemModel::LevelKind;
 	return Lr2SelectItemModel::UnknownKind;
 }
 
@@ -189,12 +190,12 @@ bool variantListHasExtendedLamp(const QVariantList& values) {
 	return false;
 }
 
-gameplay_logic::BmsScore* scoreObject(const QVariant& value) {
-	if (auto* score = value.value<gameplay_logic::BmsScore*>()) {
+scores::BmsScore* scoreObject(const QVariant& value) {
+	if (auto* score = value.value<scores::BmsScore*>()) {
 		return score;
 	}
 	if (auto* object = value.value<QObject*>()) {
-		return qobject_cast<gameplay_logic::BmsScore*>(object);
+		return qobject_cast<scores::BmsScore*>(object);
 	}
 	return nullptr;
 }
@@ -503,11 +504,11 @@ void Lr2SelectItemModel::setBarLampVariants(const QVariantList& variants) {
 	refreshDerivedItems();
 }
 
-resource_managers::ChartFolderModel* Lr2SelectItemModel::chartFolderModel() const {
+library::ChartFolderModel* Lr2SelectItemModel::chartFolderModel() const {
 	return m_chartFolderModel;
 }
 
-void Lr2SelectItemModel::setChartFolderModel(resource_managers::ChartFolderModel* model) {
+void Lr2SelectItemModel::setChartFolderModel(library::ChartFolderModel* model) {
 	if (m_chartFolderModel == model) {
 		return;
 	}
@@ -632,7 +633,7 @@ void Lr2SelectItemModel::addToMinimumCount(QVariantList& items, int minimumCount
 	}
 }
 
-QVariantMap Lr2SelectItemModel::setFolderItems(resource_managers::ChartFolderModel* folderModel,
+QVariantMap Lr2SelectItemModel::setFolderItems(library::ChartFolderModel* folderModel,
 											   const QVariantList& folderContents,
 											   const QVariant& preferredItem,
 											   int minimumCount) {
@@ -981,7 +982,7 @@ void Lr2SelectItemModel::setScoreSummariesFromScores(const QVariantMap& scores) 
 		for (const QVariant& scoreValue : scoreList) {
 			const auto* score = scoreObject(scoreValue);
 			const QObject* result = score ? score->getResult() : scoreValue.value<QObject*>();
-			if (const auto* course = qobject_cast<const gameplay_logic::BmsScoreCourse*>(result)) {
+			if (const auto* course = qobject_cast<const scores::BmsScoreCourse*>(result)) {
 				result = course->getResult();
 			}
 			if (!result) {
@@ -1705,3 +1706,4 @@ int Lr2SelectItemModel::effectiveTitleType(const Item& item) const {
 	}
 	return item.titleType;
 }
+} // namespace qml::lr2

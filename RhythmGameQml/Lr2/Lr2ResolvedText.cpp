@@ -1,5 +1,6 @@
 #include "Lr2ResolvedText.h"
 
+namespace qml::lr2 {
 Lr2ResolvedText::Lr2ResolvedText(QObject* parent) : QObject(parent) {}
 
 Lr2ResolvedText::~Lr2ResolvedText() {
@@ -139,3 +140,4 @@ void Lr2ResolvedText::updateText() {
     m_text = nextText;
     emit textChanged();
 }
+} // namespace qml::lr2

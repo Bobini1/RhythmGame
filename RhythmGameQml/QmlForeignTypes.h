@@ -3,27 +3,27 @@
 
 #include "input/GamepadManager.h"
 #include "input/InputTranslator.h"
-#include "qml_components/ChartLoader.h"
-#include "qml_components/FileQuery.h"
-#include "qml_components/Logger.h"
-#include "qml_components/OnlineScores.h"
-#include "qml_components/OnlineProfileInfo.h"
-#include "qml_components/ProfileList.h"
-#include "qml_components/ProgramSettings.h"
-#include "qml_components/ReplayImportOperation.h"
-#include "qml_components/RootSongFoldersConfig.h"
-#include "qml_components/ScoreDb.h"
-#include "qml_components/ScoreSyncOperation.h"
-#include "qml_components/SongDirectoryFilePathFetcher.h"
-#include "qml_components/SongFolderFactory.h"
-#include "qml_components/Themes.h"
+#include "gameplay/ChartLoader.h"
+#include "platform/FileQuery.h"
+#include "app/Logger.h"
+#include "online/OnlineScores.h"
+#include "online/OnlineProfileInfo.h"
+#include "profiles/ProfileList.h"
+#include "app/ProgramSettings.h"
+#include "scores/importers/ReplayImportOperation.h"
+#include "library/RootSongFoldersConfig.h"
+#include "scores/ScoreDb.h"
+#include "online/ScoreSyncOperation.h"
+#include "library/SongDirectoryFilePathFetcher.h"
+#include "library/SongFolderFactory.h"
+#include "themes/Themes.h"
 #include "support/PendingReply.h"
-#include "resource_managers/Languages.h"
-#include "resource_managers/SongAssetStore.h"
-#include "resource_managers/Profile.h"
-#include "resource_managers/ChartFolderModel.h"
-#include "resource_managers/Tables.h"
-#include "sounds/AudioEngine.h"
+#include "app/Languages.h"
+#include "library/SongAssetStore.h"
+#include "profiles/Profile.h"
+#include "library/ChartFolderModel.h"
+#include "library/Tables.h"
+#include "audio/AudioEngine.h"
 #include "arena/ArenaChatModel.h"
 #include "arena/ArenaAvailabilityIndex.h"
 #include "arena/ArenaMemberListModel.h"
@@ -33,38 +33,38 @@
 #include "arena/ArenaSession.h"
 #include "arena/ArenaStandingsModel.h"
 
-#include "gameplay_logic/BmsNotes.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/CourseRunner.h"
-#include "gameplay_logic/BmsReplayData.h"
-#include "gameplay_logic/BmsGaugeHistory.h"
-#include "gameplay_logic/BmsPoints.h"
-#include "gameplay_logic/HitEvent.h"
-#include "qml_components/InputAttached.h"
-#include "qml_components/QmlUtils.h"
-#include "qml_components/ScoreReplayer.h"
-#include "qml_components/Bga.h"
-#include "sounds/AudioPlayer.h"
-#include "sounds/ChartAudioPlayer.h"
+#include "charts/BmsNotes.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/CourseRunner.h"
+#include "scores/BmsReplayData.h"
+#include "scores/BmsGaugeHistory.h"
+#include "gameplay/BmsPoints.h"
+#include "gameplay/HitEvent.h"
+#include "InputAttached.h"
+#include "QmlUtils.h"
+#include "scores/ScoreReplayer.h"
+#include "gameplay/Bga.h"
+#include "audio/AudioPlayer.h"
+#include "audio/ChartAudioPlayer.h"
 
 #include <QQmlEngine>
 #include <QStringListModel>
 #include <QtCore/qassert.h>
 #include <QtQml/qqmlregistration.h>
 
-namespace rhythm_game_qml {
+namespace qml {
 
 struct LoggerForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::Logger)
+    QML_FOREIGN(app::Logger)
     QML_NAMED_ELEMENT(Logger)
     QML_SINGLETON
 
   public:
-    inline static qml_components::Logger* instance = nullptr;
+    inline static app::Logger* instance = nullptr;
 
-    static auto create(QQmlEngine*, QJSEngine*) -> qml_components::Logger*
+    static auto create(QQmlEngine*, QJSEngine*) -> app::Logger*
     {
         Q_ASSERT(instance != nullptr);
         QQmlEngine::setObjectOwnership(instance, QQmlEngine::CppOwnership);
@@ -90,7 +90,7 @@ struct AnalogAxisConfigForeign
 struct ProfileForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Profile)
+    QML_FOREIGN(profiles::Profile)
     QML_NAMED_ELEMENT(Profile)
     QML_UNCREATABLE("Profile is managed by ProfileList")
 };
@@ -138,7 +138,7 @@ struct ArenaOpponentTargetForeign
 struct ChartFolderModelForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::ChartFolderModel)
+    QML_FOREIGN(library::ChartFolderModel)
     QML_NAMED_ELEMENT(ChartFolderModel)
 };
 
@@ -152,36 +152,36 @@ struct ChartFolderModelForeign
     }
 
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProgramSettingsForeign,
-                                 qml_components::ProgramSettings);
+                                 app::ProgramSettings);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ChartLoaderForeign,
-                                 qml_components::ChartLoader);
+                                 gameplay::ChartLoader);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFoldersConfigForeign,
-                                 qml_components::RootSongFoldersConfig);
+                                 library::RootSongFoldersConfig);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongFolderFactoryForeign,
-                                 qml_components::SongFolderFactory);
+                                 library::SongFolderFactory);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongDirectoryFilePathFetcherForeign,
-                                 qml_components::SongDirectoryFilePathFetcher);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(FileQueryForeign, qml_components::FileQuery);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemesForeign, qml_components::Themes);
+                                 library::SongDirectoryFilePathFetcher);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(FileQueryForeign, platform::FileQuery);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemesForeign, themes::Themes);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GamepadManagerForeign, input::GamepadManager);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProfileListForeign,
-                                 qml_components::ProfileList);
+                                 profiles::ProfileList);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BattleProfilesForeign,
-                                 qml_components::BattleProfiles);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(VarsForeign, resource_managers::Vars);
+                                 profiles::BattleProfiles);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(VarsForeign, profiles::Vars);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GeneralVarsForeign,
-                                 resource_managers::GeneralVars);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScoreDbForeign, qml_components::ScoreDb);
+                                 profiles::GeneralVars);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScoreDbForeign, scores::ScoreDb);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScoreSyncOperationForeign,
-                                 qml_components::ScoreSyncOperation);
+                                 online::ScoreSyncOperation);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ReplayImportOperationForeign,
-                                 qml_components::ReplayImportOperation);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TablesForeign, resource_managers::Tables);
+                                 scores::importers::ReplayImportOperation);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TablesForeign, library::Tables);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(LanguagesForeign,
-                                 resource_managers::Languages);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(AudioEngineForeign, sounds::AudioEngine);
+                                 app::Languages);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(AudioEngineForeign, audio::AudioEngine);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(OnlineScoresForeign,
-                                 qml_components::OnlineScores);
+                                 online::OnlineScores);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(PendingReplyForeign, support::PendingReply);
 struct ArenaRoomListModelForeign
 {
@@ -209,7 +209,7 @@ struct ArenaChatModelForeign
 struct SongAssetStoreForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::SongAssetStore)
+    QML_FOREIGN(library::SongAssetStore)
     QML_ANONYMOUS
     QML_UNCREATABLE("Song assets are provided by Rg.songAssets")
 };
@@ -217,49 +217,49 @@ struct SongAssetStoreForeign
 struct LevelForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Level)
+    QML_FOREIGN(library::Level)
     QML_VALUE_TYPE(level)
 };
 
 struct CourseForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Course)
+    QML_FOREIGN(library::Course)
     QML_VALUE_TYPE(course)
 };
 
 struct TrophyForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Trophy)
+    QML_FOREIGN(library::Trophy)
     QML_VALUE_TYPE(trophy)
 };
 
 struct TableForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Table)
+    QML_FOREIGN(library::Table)
     QML_VALUE_TYPE(table)
 };
 
 struct EntryForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::Entry)
+    QML_FOREIGN(library::Entry)
     QML_VALUE_TYPE(entry)
 };
 
 struct TableInfoForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::TableInfo)
+    QML_FOREIGN(library::TableInfo)
     QML_VALUE_TYPE(tableInfo)
 };
 
 struct ChartRunnerForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::ChartRunner)
+    QML_FOREIGN(gameplay::ChartRunner)
     QML_NAMED_ELEMENT(ChartRunner)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -267,7 +267,7 @@ struct ChartRunnerForeign
 struct CourseRunnerForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::CourseRunner)
+    QML_FOREIGN(gameplay::CourseRunner)
     QML_NAMED_ELEMENT(CourseRunner)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -275,7 +275,7 @@ struct CourseRunnerForeign
 struct ChartDataForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::ChartData)
+    QML_FOREIGN(charts::ChartData)
     QML_NAMED_ELEMENT(ChartData)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -283,7 +283,7 @@ struct ChartDataForeign
 struct PlayerForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::Player)
+    QML_FOREIGN(gameplay::Player)
     QML_NAMED_ELEMENT(Player)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -291,7 +291,7 @@ struct PlayerForeign
 struct AutoPlayerForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::AutoPlayer)
+    QML_FOREIGN(gameplay::AutoPlayer)
     QML_NAMED_ELEMENT(AutoPlayer)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -299,7 +299,7 @@ struct AutoPlayerForeign
 struct BmsGaugeForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::rules::BmsGauge)
+    QML_FOREIGN(gameplay::rules::BmsGauge)
     QML_NAMED_ELEMENT(BmsGauge)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -307,7 +307,7 @@ struct BmsGaugeForeign
 struct BmsLiveScoreForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsLiveScore)
+    QML_FOREIGN(gameplay::BmsLiveScore)
     QML_NAMED_ELEMENT(BmsLiveScore)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -315,7 +315,7 @@ struct BmsLiveScoreForeign
 struct BmsNotesForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsNotes)
+    QML_FOREIGN(charts::BmsNotes)
     QML_NAMED_ELEMENT(BmsNotes)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -323,7 +323,7 @@ struct BmsNotesForeign
 struct BmsScoreForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsScore)
+    QML_FOREIGN(scores::BmsScore)
     QML_NAMED_ELEMENT(BmsScore)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -331,7 +331,7 @@ struct BmsScoreForeign
 struct BmsScoreCourseForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsScoreCourse)
+    QML_FOREIGN(scores::BmsScoreCourse)
     QML_NAMED_ELEMENT(BmsScoreCourse)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -339,7 +339,7 @@ struct BmsScoreCourseForeign
 struct BmsResultCourseForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsResultCourse)
+    QML_FOREIGN(scores::BmsResultCourse)
     QML_NAMED_ELEMENT(BmsResultCourse)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -347,14 +347,14 @@ struct BmsResultCourseForeign
 struct BmsPointsForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsPoints)
+    QML_FOREIGN(gameplay::BmsPoints)
     QML_VALUE_TYPE(bmsPoints)
 };
 
 struct BmsResultForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsResult)
+    QML_FOREIGN(scores::BmsResult)
     QML_NAMED_ELEMENT(BmsResult)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -362,7 +362,7 @@ struct BmsResultForeign
 struct BmsReplayDataForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsReplayData)
+    QML_FOREIGN(scores::BmsReplayData)
     QML_NAMED_ELEMENT(BmsReplayData)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -370,7 +370,7 @@ struct BmsReplayDataForeign
 struct BmsGaugeHistoryForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::BmsGaugeHistory)
+    QML_FOREIGN(scores::BmsGaugeHistory)
     QML_NAMED_ELEMENT(BmsGaugeHistory)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -378,14 +378,14 @@ struct BmsGaugeHistoryForeign
 struct HitEventForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::HitEvent)
+    QML_FOREIGN(gameplay::HitEvent)
     QML_VALUE_TYPE(hitEvent)
 };
 
 struct BgaForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::Bga)
+    QML_FOREIGN(gameplay::Bga)
     QML_NAMED_ELEMENT(Bga)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -393,7 +393,7 @@ struct BgaForeign
 struct BgaContainerForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::BgaContainer)
+    QML_FOREIGN(gameplay::BgaContainer)
     QML_NAMED_ELEMENT(BgaContainer)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -422,22 +422,22 @@ struct MidiDeviceForeign
 struct OnlineProfileInfoForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::OnlineProfileInfo)
+    QML_FOREIGN(online::OnlineProfileInfo)
     QML_VALUE_TYPE(onlineProfileInfo)
 };
 
 struct NoteForeign
 {
     Q_GADGET
-    QML_FOREIGN(gameplay_logic::Note)
+    QML_FOREIGN(charts::Note)
     QML_VALUE_TYPE(note)
 };
 
 struct InputForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::InputAttached)
-    QML_ATTACHED(qml_components::InputAttached)
+    QML_FOREIGN(qml::InputAttached)
+    QML_ATTACHED(qml::InputAttached)
     QML_NAMED_ELEMENT(Input)
     QML_UNCREATABLE("Supplied by the game")
 };
@@ -445,64 +445,64 @@ struct InputForeign
 struct AudioPlayerForeign
 {
     Q_GADGET
-    QML_FOREIGN(sounds::AudioPlayer)
+    QML_FOREIGN(audio::AudioPlayer)
     QML_NAMED_ELEMENT(AudioPlayer)
 };
 
 struct ChartAudioPlayerForeign
 {
     Q_GADGET
-    QML_FOREIGN(sounds::ChartAudioPlayer)
+    QML_FOREIGN(audio::ChartAudioPlayer)
     QML_NAMED_ELEMENT(ChartAudioPlayer)
 };
 
 struct ScoreReplayerForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::ScoreReplayer)
+    QML_FOREIGN(scores::ScoreReplayer)
     QML_NAMED_ELEMENT(ScoreReplayer)
 };
 
 struct OnlineRankingModelForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::OnlineRankingModel)
+    QML_FOREIGN(online::OnlineRankingModel)
     QML_NAMED_ELEMENT(OnlineRankingModel)
 };
 
 struct RankingEntryForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::RankingEntry)
+    QML_FOREIGN(online::RankingEntry)
     QML_VALUE_TYPE(rankingEntry)
 };
 
 struct OnlineUserDataForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::OnlineUserData)
+    QML_FOREIGN(profiles::OnlineUserData)
     QML_VALUE_TYPE(onlineUserData)
 };
 
 struct TachiDataForeign
 {
     Q_GADGET
-    QML_FOREIGN(resource_managers::TachiData)
+    QML_FOREIGN(profiles::TachiData)
     QML_VALUE_TYPE(tachiData)
 };
 
 struct QmlUtilsForeign
 {
     Q_GADGET
-    QML_FOREIGN(qml_components::QmlUtilsAttached)
-    QML_ATTACHED(qml_components::QmlUtilsAttached)
+    QML_FOREIGN(qml::QmlUtilsAttached)
+    QML_ATTACHED(qml::QmlUtilsAttached)
     QML_NAMED_ELEMENT(QmlUtils)
     QML_UNCREATABLE("Supplied by the game")
 };
 
 namespace JudgementForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(gameplay_logic::judgement)
+QML_FOREIGN_NAMESPACE(gameplay::judgement)
 QML_NAMED_ELEMENT(Judgement)
 }
 
@@ -514,69 +514,69 @@ QML_NAMED_ELEMENT(BmsKey)
 
 namespace DpOptionsForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::dp_options)
+QML_FOREIGN_NAMESPACE(profiles::dp_options)
 QML_NAMED_ELEMENT(DpOptions)
 }
 
 namespace HiSpeedFixForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::hi_speed_fix)
+QML_FOREIGN_NAMESPACE(profiles::hi_speed_fix)
 QML_NAMED_ELEMENT(HiSpeedFix)
 }
 
 namespace GaugeModeForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::gauge_mode)
+QML_FOREIGN_NAMESPACE(profiles::gauge_mode)
 QML_NAMED_ELEMENT(GaugeMode)
 }
 
 namespace ScoreTargetForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::score_target)
+QML_FOREIGN_NAMESPACE(profiles::score_target)
 QML_NAMED_ELEMENT(ScoreTarget)
 }
 
 namespace SelectSortModeForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::select_sort_mode)
+QML_FOREIGN_NAMESPACE(profiles::select_sort_mode)
 QML_NAMED_ELEMENT(SelectSortMode)
 }
 
 namespace SelectKeymodeFilterForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::select_keymode_filter)
+QML_FOREIGN_NAMESPACE(profiles::select_keymode_filter)
 QML_NAMED_ELEMENT(SelectKeymodeFilter)
 }
 
 namespace NoteOrderAlgorithmForeign {
 Q_NAMESPACE
-QML_FOREIGN_NAMESPACE(resource_managers::note_order_algorithm)
+QML_FOREIGN_NAMESPACE(profiles::note_order_algorithm)
 QML_NAMED_ELEMENT(NoteOrderAlgorithm)
 }
 
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TimeForeign, gameplay_logic::Time);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(TimeForeign, charts::Time);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(StringListModelForeign, QStringListModel);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BpmChangeForeign, gameplay_logic::BpmChange);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SnapForeign, gameplay_logic::Snap);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BpmChangeForeign, charts::BpmChange);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SnapForeign, charts::Snap);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(CoursePlayerForeign,
-                                 gameplay_logic::CoursePlayer);
+                                 gameplay::CoursePlayer);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(JudgementCountsForeign,
-                                 gameplay_logic::JudgementCounts);
+                                 gameplay::JudgementCounts);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(BmsGaugeInfoForeign,
-                                 gameplay_logic::BmsGaugeInfo);
+                                 scores::BmsGaugeInfo);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(MappingForeign, input::Mapping);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFolderForeign,
-                                 qml_components::RootSongFolder);
+                                 library::RootSongFolder);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(RootSongFoldersForeign,
-                                 qml_components::RootSongFolders);
+                                 library::RootSongFolders);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScanningQueueForeign,
-                                 qml_components::ScanningQueue);
+                                 library::ScanningQueue);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemeFamilyForeign,
-                                 qml_components::ThemeFamily);
-RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScreenForeign, qml_components::Screen);
+                                 themes::ThemeFamily);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ScreenForeign, themes::Screen);
 
 #undef RHYTHMGAME_QML_ANONYMOUS_FOREIGN
 
-} // namespace rhythm_game_qml
+} // namespace qml
 
 #endif // QMLFOREIGNTYPES_H

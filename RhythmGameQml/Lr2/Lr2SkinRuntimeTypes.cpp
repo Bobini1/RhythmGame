@@ -1,6 +1,6 @@
 #include "Lr2SkinRuntimeTypes.h"
 
-#include "gameplay_logic/lr2_skin/Lr2SkinParser.h"
+#include "themes/lr2/Lr2SkinParser.h"
 
 #include <QJSValue>
 #include <QObject>
@@ -9,16 +9,17 @@
 #include <algorithm>
 #include <cmath>
 
-using gameplay_logic::lr2_skin::Lr2Dst;
-using gameplay_logic::lr2_skin::Lr2SrcBarGraph;
-using gameplay_logic::lr2_skin::Lr2SrcBarImage;
-using gameplay_logic::lr2_skin::Lr2SrcBarNumber;
-using gameplay_logic::lr2_skin::Lr2SrcBarText;
-using gameplay_logic::lr2_skin::Lr2SrcBga;
-using gameplay_logic::lr2_skin::Lr2SrcImage;
-using gameplay_logic::lr2_skin::Lr2SrcNumber;
-using gameplay_logic::lr2_skin::Lr2SrcText;
+using themes::lr2::Lr2Dst;
+using themes::lr2::Lr2SrcBarGraph;
+using themes::lr2::Lr2SrcBarImage;
+using themes::lr2::Lr2SrcBarNumber;
+using themes::lr2::Lr2SrcBarText;
+using themes::lr2::Lr2SrcBga;
+using themes::lr2::Lr2SrcImage;
+using themes::lr2::Lr2SrcNumber;
+using themes::lr2::Lr2SrcText;
 
+namespace qml::lr2 {
 namespace {
 
 constexpr int GameplayNumberScore1Dependency = 1 << 0;
@@ -104,7 +105,7 @@ int objectInt(QObject* object, const char* name, int fallback) {
     return !field.isValid() || field.isNull() ? fallback : field.toInt();
 }
 
-bool readStateMap(const QVariantMap& map, lr2skin::runtime::State& state) {
+bool readStateMap(const QVariantMap& map, qml::lr2::runtime::State& state) {
     if (mapHas(map, QStringLiteral("valid"))
             && !mapBool(map, QStringLiteral("valid"), true)) {
         return false;
@@ -137,7 +138,7 @@ bool readStateMap(const QVariantMap& map, lr2skin::runtime::State& state) {
     return true;
 }
 
-bool readStateJsValue(const QJSValue& value, lr2skin::runtime::State& state) {
+bool readStateJsValue(const QJSValue& value, qml::lr2::runtime::State& state) {
     if (!value.isObject()) {
         return false;
     }
@@ -173,7 +174,7 @@ bool readStateJsValue(const QJSValue& value, lr2skin::runtime::State& state) {
     return true;
 }
 
-bool readStateObject(QObject* object, lr2skin::runtime::State& state) {
+bool readStateObject(QObject* object, qml::lr2::runtime::State& state) {
     if (!object) {
         return false;
     }
@@ -256,7 +257,7 @@ bool activeOptionPresent(int option, const QVariant& activeOptions) {
     return false;
 }
 
-using SourcePredicate = bool (*)(const lr2skin::runtime::Source&);
+using SourcePredicate = bool (*)(const qml::lr2::runtime::Source&);
 
 bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth);
 
@@ -295,8 +296,8 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
         return false;
     }
 
-    lr2skin::runtime::Source source;
-    if (lr2skin::runtime::readSource(value, source) && predicate(source)) {
+    qml::lr2::runtime::Source source;
+    if (qml::lr2::runtime::readSource(value, source) && predicate(source)) {
         return true;
     }
 
@@ -309,7 +310,7 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
         return sourceTreeHas(value.value<Lr2SrcBarNumber>().source, predicate, depth + 1);
     }
 
-    const QVariantList values = lr2skin::runtime::readVariantList(value);
+    const QVariantList values = qml::lr2::runtime::readVariantList(value);
     if (!values.isEmpty() && sourceListTreeHas(values, predicate, depth)) {
         return true;
     }
@@ -324,7 +325,7 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
 
 } // namespace
 
-namespace lr2skin::runtime {
+namespace runtime {
 
 QVariantList readVariantList(const QVariant& value) {
     const QVariantList list = value.toList();
@@ -1426,4 +1427,6 @@ bool rectContains(const QVariant& state, qreal skinX, qreal skinY) {
     return skinX >= left && skinX <= right && skinY >= top && skinY <= bottom;
 }
 
-} // namespace lr2skin::runtime
+} // namespace qml::lr2::runtime
+
+} // namespace qml::lr2

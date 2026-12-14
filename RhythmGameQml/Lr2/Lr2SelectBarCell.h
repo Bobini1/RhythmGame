@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectBarCell : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -158,3 +159,4 @@ private:
     QVariantList m_graphLamps;
     QVariantList m_graphRanks;
 };
+} // namespace qml::lr2

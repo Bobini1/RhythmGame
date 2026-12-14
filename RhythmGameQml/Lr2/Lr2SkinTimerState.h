@@ -12,19 +12,20 @@
 
 #include <array>
 
+namespace qml::lr2 {
 class Lr2GameplayFrameState;
 
 class Lr2SkinTimerState : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
     Q_PROPERTY(bool selectVisualMoveActive READ selectVisualMoveActive WRITE setSelectVisualMoveActive NOTIFY selectVisualMoveActiveChanged)
     Q_PROPERTY(bool selectScrollFixedPointDragging READ selectScrollFixedPointDragging WRITE setSelectScrollFixedPointDragging NOTIFY selectScrollFixedPointDraggingChanged)
     Q_PROPERTY(int selectScrollDirection READ selectScrollDirection WRITE setSelectScrollDirection NOTIFY selectScrollDirectionChanged)
     Q_PROPERTY(int selectScrollUp READ selectScrollUp WRITE setSelectScrollUp NOTIFY selectScrollUpChanged)
     Q_PROPERTY(int selectScrollDown READ selectScrollDown WRITE setSelectScrollDown NOTIFY selectScrollDownChanged)
     Q_PROPERTY(int gameplayRhythmTimerSkinTime READ gameplayRhythmTimerSkinTime WRITE setGameplayRhythmTimerSkinTime NOTIFY gameplayRhythmTimerSkinTimeChanged)
-    Q_PROPERTY(Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
     Q_PROPERTY(QVariant selectHeldButtonTimerStarts READ selectHeldButtonTimerStarts WRITE setSelectHeldButtonTimerStarts NOTIFY selectHeldButtonTimerStartsChanged)
     Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY screenKeyChanged)
     Q_PROPERTY(bool gameplayScreen READ isGameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
@@ -284,3 +285,4 @@ private:
     mutable std::array<int, 10> m_cacheValues;
     mutable std::array<bool, 10> m_cacheValid;
 };
+} // namespace qml::lr2

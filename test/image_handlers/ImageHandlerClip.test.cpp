@@ -1,6 +1,6 @@
-#include "cimplugin/CimHandler.h"
-#include "ddsplugin/DdsHandler.h"
-#include "tgaplugin/TgaHandler.h"
+#include "plugins/cim/CimHandler.h"
+#include "plugins/dds/DdsHandler.h"
+#include "plugins/tga/TgaHandler.h"
 
 #include <catch2/catch_test_macros.hpp>
 

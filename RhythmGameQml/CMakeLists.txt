@@ -1,4 +1,6 @@
 set(LR2_SKIN_SOURCES
+        Lr2/Lr2NativeCursor.h
+        Lr2/Lr2NativeCursor.cpp
         Lr2/Lr2TimelineState.h
         Lr2/Lr2TimelineStateValue.h
         Lr2/Lr2TimelineState.cpp
@@ -140,17 +142,31 @@ set(LR2_SKIN_SHADERS
 )
 
 set(RHYTHM_GAME_QML_SOURCES
-        BgaBitmapOutput.h
-        BgaBitmapOutput.cpp
         DiscordIpcClient.h
         DiscordIpcClient.cpp
-        ScreenContexts.h
-        ScreenContexts.cpp
         FontResolver.h
         FontResolver.cpp
+        InputAttached.h
+        InputAttached.cpp
+        QmlForeignTypes.h
+        QmlUtils.h
+        QmlUtils.cpp
         Rg.h
         Rg.cpp
-        QmlForeignTypes.h
+        ScreenContexts.h
+        ScreenContexts.cpp
+        items/BgaBitmapOutput.h
+        items/BgaBitmapOutput.cpp
+        providers/AvatarImageProvider.h
+        providers/AvatarImageProvider.cpp
+        providers/DxaImageProvider.h
+        providers/DxaImageProvider.cpp
+        providers/IniImageProvider.h
+        providers/IniImageProvider.cpp
+        providers/Lr2FontImageProvider.h
+        providers/Lr2FontImageProvider.cpp
+        providers/SongAssetImageProvider.h
+        providers/SongAssetImageProvider.cpp
 )
 
 set(RHYTHM_GAME_QML_FILES
@@ -230,6 +246,7 @@ set(RHYTHM_GAME_QML_SHADERS
 qt_add_library(RhythmGame_qml STATIC)
 target_link_libraries(RhythmGame_qml PUBLIC RhythmGame_lib Qt6::Network)
 target_include_directories(RhythmGame_qml PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/items
         ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
@@ -262,7 +279,7 @@ foreach(lr2_qml_file IN LISTS LR2_SKIN_QML_FILES)
 endforeach()
 
 qt_add_library(RhythmGame_lr2_qml STATIC)
-target_link_libraries(RhythmGame_lr2_qml PUBLIC RhythmGame_lib)
+target_link_libraries(RhythmGame_lr2_qml PUBLIC RhythmGame_lib PRIVATE RhythmGame_qml)
 target_include_directories(RhythmGame_lr2_qml PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/Lr2

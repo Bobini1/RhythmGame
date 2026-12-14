@@ -5,12 +5,13 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
-namespace gameplay_logic {
+namespace gameplay {
 class ChartRunner;
 class CourseRunner;
 class Player;
-} // namespace gameplay_logic
+} // namespace gameplay
 
+namespace qml::lr2 {
 class Lr2GameplayFrameState : public QObject
 {
     Q_OBJECT
@@ -78,7 +79,7 @@ class Lr2GameplayFrameState : public QObject
     void reconnectGaugeSignals();
     void refreshGaugeStates();
     static GaugeSnapshot activeGaugeForPlayer(
-      const gameplay_logic::Player* player);
+      const gameplay::Player* player);
     void setProgressPosition(qreal value);
     void setPosition1(qreal value);
     void setPosition2(qreal value);
@@ -92,10 +93,10 @@ class Lr2GameplayFrameState : public QObject
     static bool sameReal(qreal lhs, qreal rhs);
 
     QPointer<QObject> m_chartObject;
-    QPointer<gameplay_logic::ChartRunner> m_chart;
-    QPointer<gameplay_logic::CourseRunner> m_course;
-    QPointer<gameplay_logic::Player> m_player1;
-    QPointer<gameplay_logic::Player> m_player2;
+    QPointer<gameplay::ChartRunner> m_chart;
+    QPointer<gameplay::CourseRunner> m_course;
+    QPointer<gameplay::Player> m_player1;
+    QPointer<gameplay::Player> m_player2;
     QList<QMetaObject::Connection> m_gaugeConnections;
     bool m_useDoublePlayLanes = false;
     int m_lastProgressFrameSkinTime = -1;
@@ -110,3 +111,4 @@ class Lr2GameplayFrameState : public QObject
     QString m_activeGaugeName2;
     int m_rhythmTimerSkinTime = -1;
 };
+} // namespace qml::lr2

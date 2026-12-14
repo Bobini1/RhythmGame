@@ -4,7 +4,7 @@
 #include <utility>
 #include <QScopedValueRollback>
 
-namespace rhythm_game_qml {
+namespace qml {
 namespace {
 template<typename T>
 auto
@@ -24,8 +24,8 @@ readOnlyList(QObject* owner, QList<T*>* values) -> QQmlListProperty<T>
 GameplayContext::GameplayContext(QObject* runner,
                                  arena::ArenaSession* arenaSession)
   : QObject(nullptr)
-  , chartRunner(qobject_cast<gameplay_logic::ChartRunner*>(runner))
-  , courseRunner(qobject_cast<gameplay_logic::CourseRunner*>(runner))
+  , chartRunner(qobject_cast<gameplay::ChartRunner*>(runner))
+  , courseRunner(qobject_cast<gameplay::CourseRunner*>(runner))
   , arenaManaged(arenaSession != nullptr)
   , session(arenaSession)
 {
@@ -44,15 +44,15 @@ GameplayContext::GameplayContext(QObject* runner,
     if (chartRunner) {
         chartMetadata = { chartRunner->getChartData()->clone(this).release() };
         connect(chartRunner,
-                &gameplay_logic::ChartRunner::bgaLoaded,
+                &gameplay::ChartRunner::bgaLoaded,
                 this,
                 &GameplayContext::bgaChanged);
         connect(chartRunner,
-                &gameplay_logic::ChartRunner::statusChanged,
+                &gameplay::ChartRunner::statusChanged,
                 this,
                 &GameplayContext::statusChanged);
         connect(chartRunner,
-                &gameplay_logic::ChartRunner::inputMappingChanged,
+                &gameplay::ChartRunner::inputMappingChanged,
                 this,
                 &GameplayContext::inputMappingChanged);
     } else if (courseRunner) {
@@ -65,22 +65,22 @@ GameplayContext::GameplayContext(QObject* runner,
         // currentChartIndexChanged precedes the runner/player replacement.
         // Publish a coherent stage only after CourseRunner has installed it.
         connect(courseRunner,
-                &gameplay_logic::CourseRunner::player1Changed,
+                &gameplay::CourseRunner::player1Changed,
                 this,
                 &GameplayContext::refreshStage);
         connect(courseRunner,
-                &gameplay_logic::CourseRunner::bgaChanged,
+                &gameplay::CourseRunner::bgaChanged,
                 this,
                 [this] {
                     refreshStage();
                     emit bgaChanged();
                 });
         connect(courseRunner,
-                &gameplay_logic::CourseRunner::statusChanged,
+                &gameplay::CourseRunner::statusChanged,
                 this,
                 &GameplayContext::statusChanged);
         connect(courseRunner,
-                &gameplay_logic::CourseRunner::inputMappingChanged,
+                &gameplay::CourseRunner::inputMappingChanged,
                 this,
                 &GameplayContext::inputMappingChanged);
     }
@@ -102,7 +102,7 @@ GameplayContext::refreshStage()
     effectiveKeymode = chartRunner    ? chartRunner->getKeymode()
                        : courseRunner ? courseRunner->getKeymode()
                                       : effectiveKeymode;
-    auto nextPlayers = QList<gameplay_logic::Player*>{};
+    auto nextPlayers = QList<gameplay::Player*>{};
     auto* first = chartRunner    ? chartRunner->getPlayer1()
                   : courseRunner ? courseRunner->getPlayer1()
                                  : nullptr;
@@ -126,31 +126,31 @@ GameplayContext::refreshStage()
     emit stageChanged();
 }
 auto
-GameplayContext::chartData() const -> gameplay_logic::ChartData*
+GameplayContext::chartData() const -> charts::ChartData*
 {
     return currentChartData;
 }
 auto
-GameplayContext::players() const -> QList<gameplay_logic::Player*>
+GameplayContext::players() const -> QList<gameplay::Player*>
 {
     return currentPlayers;
 }
 auto
-GameplayContext::bga() const -> qml_components::BgaContainer*
+GameplayContext::bga() const -> gameplay::BgaContainer*
 {
     return chartRunner    ? chartRunner->getBga()
            : courseRunner ? courseRunner->getBga()
                           : nullptr;
 }
 auto
-GameplayContext::status() const -> gameplay_logic::ChartRunner::Status
+GameplayContext::status() const -> gameplay::ChartRunner::Status
 {
     return chartRunner    ? chartRunner->getStatus()
            : courseRunner ? courseRunner->getStatus()
-                          : gameplay_logic::ChartRunner::Finished;
+                          : gameplay::ChartRunner::Finished;
 }
 auto
-GameplayContext::keymode() const -> gameplay_logic::ChartData::Keymode
+GameplayContext::keymode() const -> charts::ChartData::Keymode
 {
     return effectiveKeymode;
 }
@@ -171,7 +171,7 @@ GameplayContext::course() const -> QVariant
     return courseDefinition;
 }
 auto
-GameplayContext::coursePlayers() const -> QList<gameplay_logic::CoursePlayer*>
+GameplayContext::coursePlayers() const -> QList<gameplay::CoursePlayer*>
 {
     return courseParticipants;
 }
@@ -186,23 +186,23 @@ GameplayContext::stageCount() const -> int
     return static_cast<int>(charts().size());
 }
 auto
-GameplayContext::charts() const -> QList<gameplay_logic::ChartData*>
+GameplayContext::charts() const -> QList<charts::ChartData*>
 {
     return chartMetadata;
 }
 auto
-GameplayContext::qmlPlayers() -> QQmlListProperty<gameplay_logic::Player>
+GameplayContext::qmlPlayers() -> QQmlListProperty<gameplay::Player>
 {
     return readOnlyList(this, &currentPlayers);
 }
 auto
 GameplayContext::qmlCoursePlayers()
-  -> QQmlListProperty<gameplay_logic::CoursePlayer>
+  -> QQmlListProperty<gameplay::CoursePlayer>
 {
     return readOnlyList(this, &courseParticipants);
 }
 auto
-GameplayContext::qmlCharts() -> QQmlListProperty<gameplay_logic::ChartData>
+GameplayContext::qmlCharts() -> QQmlListProperty<charts::ChartData>
 {
     return readOnlyList(this, &chartMetadata);
 }
@@ -233,7 +233,7 @@ bool
 GameplayContext::start()
 {
     if (lifecycleBusy || stageResult ||
-        status() != gameplay_logic::ChartRunner::Ready)
+        status() != gameplay::ChartRunner::Ready)
         return false;
     QScopedValueRollback busy(lifecycleBusy, true);
     if (courseRunner)
@@ -251,10 +251,10 @@ GameplayContext::finishStage() -> ResultContext*
     if (stageResult)
         return stageResult;
     if (!runner() || !chartData() ||
-        status() == gameplay_logic::ChartRunner::Loading)
+        status() == gameplay::ChartRunner::Loading)
         return nullptr;
     QScopedValueRollback busy(lifecycleBusy, true);
-    QList<resource_managers::Profile*> profiles;
+    QList<profiles::Profile*> profiles;
     for (auto* player : players())
         profiles.append(player->getProfile());
     const auto scores =
@@ -298,7 +298,7 @@ GameplayContext::finishCourse() -> CourseResultContext*
     if (!courseRunner || !stageResult || stageIndex() + 1 != stageCount())
         return nullptr;
     QScopedValueRollback busy(lifecycleBusy, true);
-    QList<resource_managers::Profile*> profiles;
+    QList<profiles::Profile*> profiles;
     for (auto* player : players())
         profiles.append(player->getProfile());
     const auto scores = courseRunner->finish();
@@ -310,25 +310,25 @@ GameplayContext::finishCourse() -> CourseResultContext*
     return courseResult;
 }
 
-ResultPlayer::ResultPlayer(resource_managers::Profile* profile,
-                           gameplay_logic::BmsScore* score,
+ResultPlayer::ResultPlayer(profiles::Profile* profile,
+                           scores::BmsScore* score,
                            QObject* parent)
   : QObject(parent)
   , playerProfile(profile)
   , playerScore(score)
 {
 }
-CourseResultPlayer::CourseResultPlayer(resource_managers::Profile* profile,
-                                       gameplay_logic::BmsScoreCourse* score,
+CourseResultPlayer::CourseResultPlayer(profiles::Profile* profile,
+                                       scores::BmsScoreCourse* score,
                                        QObject* parent)
   : QObject(parent)
   , playerProfile(profile)
   , playerScore(score)
 {
 }
-ResultContext::ResultContext(const QList<gameplay_logic::BmsScore*>& scores,
-                             const QList<resource_managers::Profile*>& profiles,
-                             gameplay_logic::ChartData* chartData,
+ResultContext::ResultContext(const QList<scores::BmsScore*>& scores,
+                             const QList<profiles::Profile*>& profiles,
+                             charts::ChartData* chartData,
                              GameplayContext* gameplay,
                              QString arenaRoundId)
   : completedChart(chartData ? chartData->clone(this).release() : nullptr)
@@ -375,10 +375,10 @@ ResultContext::qmlPlayers() -> QQmlListProperty<ResultPlayer>
     return readOnlyList(this, &participants);
 }
 CourseResultContext::CourseResultContext(
-  const QList<gameplay_logic::BmsScoreCourse*>& scores,
-  const QList<resource_managers::Profile*>& profiles,
-  QList<gameplay_logic::ChartData*> charts,
-  resource_managers::Course course)
+  const QList<scores::BmsScoreCourse*>& scores,
+  const QList<profiles::Profile*>& profiles,
+  QList<charts::ChartData*> charts,
+  library::Course course)
   : completedCourse(std::move(course))
 {
     for (const auto* chart : charts)
@@ -394,7 +394,7 @@ CourseResultContext::qmlPlayers() -> QQmlListProperty<CourseResultPlayer>
     return readOnlyList(this, &participants);
 }
 auto
-CourseResultContext::qmlCharts() -> QQmlListProperty<gameplay_logic::ChartData>
+CourseResultContext::qmlCharts() -> QQmlListProperty<charts::ChartData>
 {
     return readOnlyList(this, &completedCharts);
 }
@@ -404,38 +404,38 @@ ScreenContexts::createGameplay(QObject* runner,
                                arena::ArenaSession* arenaSession) const
   -> GameplayContext*
 {
-    if (!qobject_cast<gameplay_logic::ChartRunner*>(runner) &&
-        !qobject_cast<gameplay_logic::CourseRunner*>(runner))
+    if (!qobject_cast<gameplay::ChartRunner*>(runner) &&
+        !qobject_cast<gameplay::CourseRunner*>(runner))
         return nullptr;
     return new GameplayContext(runner, arenaSession);
 }
 
 bool
 ScreenContexts::canRetry(GameplayContext* gameplay,
-                         qml_components::ChartLoader* loader) const
+                         gameplay::ChartLoader* loader) const
 {
     return gameplay && loader && !gameplay->isArena() &&
            !gameplay->course().isValid() &&
            loader->canRetry(
-             qobject_cast<gameplay_logic::ChartRunner*>(gameplay->runner()));
+             qobject_cast<gameplay::ChartRunner*>(gameplay->runner()));
 }
 
 auto
 ScreenContexts::retryGameplay(GameplayContext* gameplay,
-                              qml_components::ChartLoader* loader,
+                              gameplay::ChartLoader* loader,
                               bool samePattern) const -> GameplayContext*
 {
     if (!canRetry(gameplay, loader))
         return nullptr;
     return createGameplay(loader->retryChart(
-      qobject_cast<gameplay_logic::ChartRunner*>(gameplay->runner()),
+      qobject_cast<gameplay::ChartRunner*>(gameplay->runner()),
       samePattern));
 }
 namespace {
 template<typename Score>
 bool
 validParticipants(const QList<Score*>& scores,
-                  const QList<resource_managers::Profile*>& profiles)
+                  const QList<profiles::Profile*>& profiles)
 {
     if (scores.isEmpty() || scores.size() > 2 ||
         profiles.size() < scores.size())
@@ -447,9 +447,9 @@ validParticipants(const QList<Score*>& scores,
 }
 }
 auto
-ScreenContexts::createResult(const QList<gameplay_logic::BmsScore*>& scores,
-                             const QList<resource_managers::Profile*>& profiles,
-                             gameplay_logic::ChartData* chartData,
+ScreenContexts::createResult(const QList<scores::BmsScore*>& scores,
+                             const QList<profiles::Profile*>& profiles,
+                             charts::ChartData* chartData,
                              GameplayContext* gameplay,
                              const QString& arenaRoundId) const
   -> ResultContext*
@@ -461,10 +461,10 @@ ScreenContexts::createResult(const QList<gameplay_logic::BmsScore*>& scores,
 }
 auto
 ScreenContexts::createCourseResult(
-  const QList<gameplay_logic::BmsScoreCourse*>& scores,
-  const QList<resource_managers::Profile*>& profiles,
-  const QList<gameplay_logic::ChartData*>& charts,
-  const resource_managers::Course& course) const -> CourseResultContext*
+  const QList<scores::BmsScoreCourse*>& scores,
+  const QList<profiles::Profile*>& profiles,
+  const QList<charts::ChartData*>& charts,
+  const library::Course& course) const -> CourseResultContext*
 {
     if (charts.isEmpty() || !validParticipants(scores, profiles))
         return nullptr;

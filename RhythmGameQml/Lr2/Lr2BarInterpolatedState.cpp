@@ -2,6 +2,7 @@
 
 #include <QtMath>
 
+namespace qml::lr2 {
 Lr2BarInterpolatedState::Lr2BarInterpolatedState(QObject* parent)
     : QObject(parent),
       m_state(hiddenState()) {}
@@ -246,3 +247,4 @@ bool Lr2BarInterpolatedState::assignState(const State& state) {
     }
     return changed;
 }
+} // namespace qml::lr2

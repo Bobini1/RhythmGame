@@ -6,7 +6,8 @@
 #include <algorithm>
 #include <cmath>
 
-namespace rt = lr2skin::runtime;
+namespace qml::lr2 {
+namespace rt = qml::lr2::runtime;
 
 Lr2TimelineState::Lr2TimelineState(QObject* parent) : QObject(parent) {}
 
@@ -754,3 +755,4 @@ void Lr2TimelineState::assignState(const State& state) {
         emit hasStateChanged();
     }
 }
+} // namespace qml::lr2

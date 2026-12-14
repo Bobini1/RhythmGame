@@ -7,6 +7,7 @@
 #include <QStringList>
 #include <qqmlintegration.h>
 
+namespace qml {
 class FontResolver : public QObject
 {
     Q_OBJECT
@@ -28,5 +29,6 @@ class FontResolver : public QObject
     QString configuredLocaleScript;
     QString configuredLocaleFamily;
 };
+} // namespace qml
 
 #endif // FONTRESOLVER_H

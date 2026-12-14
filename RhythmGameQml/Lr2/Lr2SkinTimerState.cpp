@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 namespace {
 int toInt(const QVariant& value, int fallback = 0) {
     if (!value.isValid() || value.isNull()) {
@@ -741,3 +742,4 @@ bool Lr2SkinTimerState::setInt(int& field, int value) {
     field = value;
     return true;
 }
+} // namespace qml::lr2

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 Lr2SkinFrameDriver::Lr2SkinFrameDriver(QObject* parent) : QObject(parent) {}
 
 Lr2SkinClock* Lr2SkinFrameDriver::clock() const {
@@ -183,3 +184,4 @@ void Lr2SkinFrameDriver::tickFrameAnimation() {
     }
     tick();
 }
+} // namespace qml::lr2

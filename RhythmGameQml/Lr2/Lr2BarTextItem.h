@@ -12,6 +12,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectBarCell;
 
 class Lr2BarTextItem : public QQuickItem {
@@ -20,7 +21,7 @@ class Lr2BarTextItem : public QQuickItem {
     Q_PROPERTY(QVariantList dsts READ dsts WRITE setDsts NOTIFY dstsChanged)
     Q_PROPERTY(QVariant srcData READ srcData WRITE setSrcData NOTIFY srcDataChanged)
     Q_PROPERTY(QVariantList barCells READ barCells WRITE setBarCells NOTIFY barCellsChanged)
-    Q_PROPERTY(Lr2BarPositionMap* barPositionMap READ barPositionMap WRITE setBarPositionMap NOTIFY barPositionMapChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* barPositionMap READ barPositionMap WRITE setBarPositionMap NOTIFY barPositionMapChanged)
     Q_PROPERTY(qreal scaleOverride READ scaleOverride WRITE setScaleOverride NOTIFY scaleOverrideChanged)
     Q_PROPERTY(bool supported READ isSupported NOTIFY supportedChanged)
 
@@ -104,3 +105,4 @@ private:
     QHash<QString, TextImage> m_textImageCache;
     QHash<QString, QImage> m_scaledTextImageCache;
 };
+} // namespace qml::lr2

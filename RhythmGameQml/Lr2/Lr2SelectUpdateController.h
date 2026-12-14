@@ -11,13 +11,14 @@
 #include <initializer_list>
 
 #include "Lr2SkinRuntime.h"
-#include "gameplay_logic/lr2_skin/Lr2SkinModel.h"
+#include "themes/lr2/Lr2SkinModel.h"
 
+namespace qml::lr2 {
 class Lr2SelectUpdateController : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(gameplay_logic::lr2_skin::Lr2SkinModel* skinModel READ skinModel WRITE setSkinModel NOTIFY skinModelChanged)
-    Q_PROPERTY(Lr2SkinRuntime* skinRuntime READ skinRuntime WRITE setSkinRuntime NOTIFY skinRuntimeChanged)
+    Q_PROPERTY(themes::lr2::Lr2SkinModel* skinModel READ skinModel WRITE setSkinModel NOTIFY skinModelChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinRuntime* skinRuntime READ skinRuntime WRITE setSkinRuntime NOTIFY skinRuntimeChanged)
     Q_PROPERTY(bool screenUpdatesActive READ screenUpdatesActive WRITE setScreenUpdatesActive NOTIFY screenUpdatesActiveChanged)
     Q_PROPERTY(QString effectiveScreenKey READ effectiveScreenKey WRITE setEffectiveScreenKey NOTIFY effectiveScreenKeyChanged)
     Q_PROPERTY(bool componentReady READ componentReady WRITE setComponentReady NOTIFY componentReadyChanged)
@@ -51,8 +52,8 @@ class Lr2SelectUpdateController : public QObject {
 public:
     explicit Lr2SelectUpdateController(QObject* parent = nullptr);
 
-    gameplay_logic::lr2_skin::Lr2SkinModel* skinModel() const;
-    void setSkinModel(gameplay_logic::lr2_skin::Lr2SkinModel* model);
+    themes::lr2::Lr2SkinModel* skinModel() const;
+    void setSkinModel(themes::lr2::Lr2SkinModel* model);
 
     Lr2SkinRuntime* skinRuntime() const;
     void setSkinRuntime(Lr2SkinRuntime* runtime);
@@ -180,7 +181,7 @@ private:
     void appendDefaultOptionIfMissing(QList<int>& options, const QList<int>& choices, int fallback) const;
     QList<int> intList(const QVariantList& values) const;
 
-    QPointer<gameplay_logic::lr2_skin::Lr2SkinModel> m_skinModel;
+    QPointer<themes::lr2::Lr2SkinModel> m_skinModel;
     QPointer<Lr2SkinRuntime> m_skinRuntime;
     bool m_screenUpdatesActive = false;
     QString m_effectiveScreenKey;
@@ -220,3 +221,4 @@ private:
     QList<int> m_screenRuntimeActiveOptions;
     bool m_gameplayScreen = false;
 };
+} // namespace qml::lr2

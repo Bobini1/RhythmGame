@@ -2,6 +2,7 @@
 
 #include <QObject>
 
+namespace qml::lr2 {
 class Lr2SkinElementTimerState : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool dstTimerCanFire READ dstTimerCanFire NOTIFY dstTimerCanFireChanged)
@@ -31,3 +32,4 @@ private:
     int m_dstTimerFire = -1;
     int m_srcTimerFire = -1;
 };
+} // namespace qml::lr2

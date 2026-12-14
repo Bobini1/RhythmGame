@@ -1,6 +1,6 @@
 #include "Rg.h"
-#include "qml_components/InputAttached.h"
-#include "resource_managers/DefineDb.h"
+#include "InputAttached.h"
+#include "db/DefineDb.h"
 #include "support/QStringToPath.h"
 #include "../arena/FakeArenaIdentityProvider.h"
 #include "../arena/FakeArenaScheduler.h"
@@ -25,17 +25,17 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
     QTemporaryDir directory;
     const auto path = support::qStringToPath(directory.path());
     db::SqliteCppDb database(path / "songs.sqlite");
-    resource_managers::defineDb(database);
+    db::defineDb(database);
     database.execute("INSERT INTO parent_dir(id,parent_dir,dir) VALUES "
                      "(1,NULL,'A/'),(2,NULL,'B/'),(3,'B/','B/C/')");
     input::InputTranslator input(&database);
     QNetworkAccessManager network;
-    sounds::AudioEngine audio;
-    resource_managers::SongAssetStore assets;
-    qml_components::SongFolderFactory folders(&database);
-    resource_managers::Tables tables(
+    audio::AudioEngine audio;
+    library::SongAssetStore assets;
+    library::SongFolderFactory folders(&database);
+    library::Tables tables(
       &network, QDir(directory.filePath("tables")), &database);
-    qml_components::ProfileList profiles(path / "songs.sqlite",
+    profiles::ProfileList profiles(path / "songs.sqlite",
                                          &database,
                                          {},
                                          path / "profiles",
@@ -55,16 +55,16 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
                               &scheduler,
                               QUrl("wss://arena.example.test"),
                               "test");
-    Rg rg{ nullptr, &input,  nullptr, nullptr,   &folders, nullptr,
+    qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   &folders, nullptr,
            nullptr, nullptr, nullptr, &profiles, &arena,   nullptr,
            &tables, nullptr, &audio,  nullptr,   &assets };
-    auto* previousRg = Rg::instance;
-    auto* previousInput = qml_components::InputAttached::inputSignalProvider;
-    Rg::instance = &rg;
-    qml_components::InputAttached::inputSignalProvider = &input;
+    auto* previousRg = qml::Rg::instance;
+    auto* previousInput = qml::InputAttached::inputSignalProvider;
+    qml::Rg::instance = &rg;
+    qml::InputAttached::inputSignalProvider = &input;
     const auto restore = qScopeGuard([&] {
-        Rg::instance = previousRg;
-        qml_components::InputAttached::inputSignalProvider = previousInput;
+        qml::Rg::instance = previousRg;
+        qml::InputAttached::inputSignalProvider = previousInput;
     });
     QStringList warnings;
     QQmlEngine engine;
@@ -311,10 +311,10 @@ Item {
             "screen.selection.setSortMode(screen.levelSort); "
             "screen.selection.setReplayType(2)");
         CHECK(first->getVars()->getGeneralVars()->getSelectKeymodeFilter() ==
-              resource_managers::SelectKeymodeFilter::K7);
+              profiles::SelectKeymodeFilter::K7);
         CHECK(first->getVars()->getGeneralVars()->getReplayType() == 2);
         CHECK(first->getVars()->getGeneralVars()->getSelectSortMode() ==
-              resource_managers::SelectSortMode::Level);
+              profiles::SelectSortMode::Level);
         profiles.setMainProfile(second);
         settle();
         check("screen.selection.keymodeFilter === 0 && "
@@ -323,7 +323,7 @@ Item {
         check("screen.selection.setKeymodeFilter(screen.k5) && "
               "screen.selection.setReplayType(3)");
         CHECK(second->getVars()->getGeneralVars()->getSelectKeymodeFilter() ==
-              resource_managers::SelectKeymodeFilter::K5);
+              profiles::SelectKeymodeFilter::K5);
         CHECK(second->getVars()->getGeneralVars()->getReplayType() == 3);
         profiles.setMainProfile(first);
         settle();
@@ -331,9 +331,9 @@ Item {
               "screen.selection.replayType === 2 && "
               "screen.selection.sortMode === screen.levelSort");
         first->getVars()->getGeneralVars()->setSelectKeymodeFilter(
-          resource_managers::SelectKeymodeFilter::K5);
+          profiles::SelectKeymodeFilter::K5);
         first->getVars()->getGeneralVars()->setSelectSortMode(
-          resource_managers::SelectSortMode::Title);
+          profiles::SelectSortMode::Title);
         first->getVars()->getGeneralVars()->setReplayType(1);
         settle();
         check("screen.selection.keymodeFilter === screen.k5 && "
@@ -390,7 +390,7 @@ Item {
               "screen.selection.sortMode === screen.levelSort && "
               "screen.selection.replayType === 2");
         CHECK(first->getVars()->getGeneralVars()->getSelectKeymodeFilter() ==
-              resource_managers::SelectKeymodeFilter::K7);
+              profiles::SelectKeymodeFilter::K7);
         run("screen.selection.enabled = false");
         check("screen.selection.setKeymodeFilter(screen.allKeys) === false");
         check("screen.selection.setSortMode(screen.titleSort) === false");
@@ -399,7 +399,7 @@ Item {
         check("screen.selection.cycleReplayType() === false");
         CHECK(first->getVars()->getGeneralVars()->getReplayType() == 2);
         CHECK(first->getVars()->getGeneralVars()->getSelectSortMode() ==
-              resource_managers::SelectSortMode::Level);
+              profiles::SelectSortMode::Level);
     }
 
     SECTION("cycling wraps choices and its order does not restrict setters")

@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinOptionRules : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -15,3 +16,4 @@ public:
 
     static bool isRuntimeOwnedOptionValue(int option);
 };
+} // namespace qml::lr2

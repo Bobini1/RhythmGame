@@ -2,6 +2,7 @@
 
 #include <limits>
 
+namespace qml::lr2 {
 Lr2SkinElementNumberState::Lr2SkinElementNumberState(QObject* parent)
   : QObject(parent)
 {
@@ -36,3 +37,4 @@ Lr2SkinElementNumberState::refresh()
       m_revision == std::numeric_limits<int>::max() ? 0 : m_revision + 1;
     emit revisionChanged();
 }
+} // namespace qml::lr2

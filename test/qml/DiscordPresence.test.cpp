@@ -163,7 +163,7 @@ TEST_CASE(
     QLocalServer server;
     const auto name = QUuid::createUuid().toString(QUuid::WithoutBraces);
     REQUIRE(server.listen(name));
-    auto client = std::make_unique<rhythm_game_qml::DiscordIpcClient>(
+    auto client = std::make_unique<qml::DiscordIpcClient>(
       QStringList{ name + "-absent", name }, nullptr);
     client->setActivity({ { "details", "Browsing songs" } });
     REQUIRE(QTest::qWaitFor([&] { return server.hasPendingConnections(); }));
@@ -190,7 +190,7 @@ TEST_CASE(
     CHECK(first.value("activity").toObject().value("details") == "Playing");
     CHECK(readFrame(*peer, 4) == "ping");
     QSignalSpy joins(client.get(),
-                     &rhythm_game_qml::DiscordIpcClient::joinRequested);
+                     &qml::DiscordIpcClient::joinRequested);
     peer->write(frame(
       1,
       R"({"cmd":"SUBSCRIBE","evt":"ACTIVITY_JOIN","data":{"secret":"ignored"}})"));
@@ -239,7 +239,7 @@ TEST_CASE(
     REQUIRE(RegOverridePredefKey(HKEY_CURRENT_USER, isolated) == ERROR_SUCCESS);
     const auto restore =
       qScopeGuard([] { RegOverridePredefKey(HKEY_CURRENT_USER, nullptr); });
-    rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+    qml::DiscordIpcClient::registerLaunchCommand();
     QSettings key(
       QStringLiteral(
         "HKEY_CURRENT_USER\\Software\\Classes\\discord-1576694108112691300"),
@@ -268,7 +268,7 @@ TEST_CASE("Discord retries Linux registration with an existing desktop entry",
     });
     qputenv("XDG_DATA_HOME", directory.path().toUtf8());
     qputenv("PATH", directory.path().toUtf8());
-    rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+    qml::DiscordIpcClient::registerLaunchCommand();
     const auto entry = QStringLiteral("discord-1576694108112691300.desktop");
     REQUIRE(QFile::exists(directory.filePath("applications/" + entry)));
 
@@ -278,7 +278,7 @@ TEST_CASE("Discord retries Linux registration with an existing desktop entry",
       "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$XDG_DATA_HOME/registered\"\n");
     helper.close();
     REQUIRE(helper.setPermissions(QFile::ReadOwner | QFile::ExeOwner));
-    rhythm_game_qml::DiscordIpcClient::registerLaunchCommand();
+    qml::DiscordIpcClient::registerLaunchCommand();
     const auto expected = "default\n" + entry.toUtf8() +
                           "\nx-scheme-handler/discord-1576694108112691300\n";
     REQUIRE(QTest::qWaitFor([&] {

@@ -8,6 +8,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 struct Lr2SelectScoreCountsData {
 	int play = 0;
 	int clear = 0;
@@ -80,7 +81,6 @@ private:
 	int m_minBadPoor = 0;
 };
 
-Q_DECLARE_METATYPE(Lr2SelectScoreCounts*)
 
 struct Lr2SelectScoreStatsData {
 	bool valid = false;
@@ -161,7 +161,6 @@ private:
 	Lr2SelectScoreStatsData m_values;
 };
 
-Q_DECLARE_METATYPE(Lr2SelectScoreStats*)
 
 struct Lr2SelectScoreSummaryData {
 	QVariant bestScore;
@@ -185,8 +184,8 @@ struct Lr2SelectScoreSummaryCacheKey {
 };
 
 inline size_t qHash(const Lr2SelectScoreSummaryCacheKey& key, size_t seed = 0) {
-	seed = qHash(key.identifier, seed);
-	return qHash(key.scoreGeneration, seed);
+	seed = ::qHash(key.identifier, seed);
+	return ::qHash(key.scoreGeneration, seed);
 }
 
 class Lr2SelectScoreSummary : public QObject {
@@ -233,7 +232,6 @@ private:
 	QVariantList m_optionIds;
 };
 
-Q_DECLARE_METATYPE(Lr2SelectScoreSummary*)
 
 class Lr2SelectDifficultyModel : public QAbstractListModel {
 	Q_OBJECT
@@ -296,7 +294,7 @@ class Lr2SelectDetailState : public QObject {
 	Q_PROPERTY(QObject* bestStats READ bestStatsObject NOTIFY bestStatsChanged)
 	Q_PROPERTY(QObject* scoreCounts READ scoreCountsObject CONSTANT)
 	Q_PROPERTY(QVariant scoreOptionIds READ scoreOptionIds WRITE setScoreOptionIds NOTIFY scoreOptionIdsChanged)
-	Q_PROPERTY(Lr2SelectDifficultyModel* difficultyModel READ difficultyModel CONSTANT)
+	Q_PROPERTY(qml::lr2::Lr2SelectDifficultyModel* difficultyModel READ difficultyModel CONSTANT)
 	Q_PROPERTY(int selectedItemRevision READ selectedItemRevision NOTIFY selectedItemRevisionChanged)
 	Q_PROPERTY(int selectedChartRevision READ selectedChartRevision NOTIFY selectedChartRevisionChanged)
 	Q_PROPERTY(int selectedScoreRevision READ selectedScoreRevision NOTIFY selectedScoreRevisionChanged)
@@ -455,3 +453,8 @@ private:
 	bool m_scoreSummaryCacheUseBeatorajaSemantics = false;
 	bool m_scoreSummaryCacheBuildScoreOptionIds = true;
 };
+} // namespace qml::lr2
+
+Q_DECLARE_METATYPE(qml::lr2::Lr2SelectScoreCounts*)
+Q_DECLARE_METATYPE(qml::lr2::Lr2SelectScoreStats*)
+Q_DECLARE_METATYPE(qml::lr2::Lr2SelectScoreSummary*)

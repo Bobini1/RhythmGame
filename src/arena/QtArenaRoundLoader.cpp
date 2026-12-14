@@ -1,12 +1,12 @@
 #include "QtArenaRoundLoader.h"
 
 #include "db/SqliteCppDb.h"
-#include "gameplay_logic/ChartData.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "qml_components/ChartLoader.h"
-#include "qml_components/ProfileList.h"
-#include "resource_managers/Profile.h"
-#include "resource_managers/SongAssetStore.h"
+#include "charts/ChartData.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/ChartLoader.h"
+#include "profiles/ProfileList.h"
+#include "profiles/Profile.h"
+#include "library/SongAssetStore.h"
 #include "support/QStringToPath.h"
 
 #include <QCryptographicHash>
@@ -78,10 +78,10 @@ normalizedSha256(QByteArrayView value) -> std::optional<QByteArray>
 }
 
 auto
-toArenaNoteOrder(resource_managers::NoteOrderAlgorithm value)
+toArenaNoteOrder(profiles::NoteOrderAlgorithm value)
   -> std::optional<NoteOrder>
 {
-    using resource_managers::NoteOrderAlgorithm;
+    using profiles::NoteOrderAlgorithm;
     switch (value) {
         case NoteOrderAlgorithm::Normal:
         case NoteOrderAlgorithm::Mirror:
@@ -110,10 +110,10 @@ toArenaNoteOrder(resource_managers::NoteOrderAlgorithm value)
 
 auto
 toPlayNoteOrder(NoteOrder value,
-                resource_managers::NoteOrderAlgorithm localValue)
-  -> std::optional<resource_managers::NoteOrderAlgorithm>
+                profiles::NoteOrderAlgorithm localValue)
+  -> std::optional<profiles::NoteOrderAlgorithm>
 {
-    using Target = resource_managers::NoteOrderAlgorithm;
+    using Target = profiles::NoteOrderAlgorithm;
     switch (value) {
         case NoteOrder::NormalOrMirror:
             return localValue == Target::Mirror ? Target::Mirror
@@ -141,9 +141,9 @@ toPlayNoteOrder(NoteOrder value,
 }
 
 auto
-toArenaDpMode(resource_managers::DpOptions value) -> std::optional<DpMode>
+toArenaDpMode(profiles::DpOptions value) -> std::optional<DpMode>
 {
-    using resource_managers::DpOptions;
+    using profiles::DpOptions;
     switch (value) {
         case DpOptions::Off:
             return DpMode::Off;
@@ -158,9 +158,9 @@ toArenaDpMode(resource_managers::DpOptions value) -> std::optional<DpMode>
 }
 
 auto
-toPlayDpMode(DpMode value) -> std::optional<resource_managers::DpOptions>
+toPlayDpMode(DpMode value) -> std::optional<profiles::DpOptions>
 {
-    using Target = resource_managers::DpOptions;
+    using Target = profiles::DpOptions;
     switch (value) {
         case DpMode::Off:
             return Target::Off;
@@ -186,7 +186,7 @@ auto
 validPlayConfig(const ArenaRoundPlayConfig& config) -> bool
 {
     return config.randomizationVersion ==
-             resource_managers::chartRandomizationVersion &&
+             gameplay::chartRandomizationVersion &&
            config.randomSequence.size() <= MaxRandomSequenceEntries &&
            std::ranges::none_of(config.randomSequence,
                                 [](qint64 value) {
@@ -194,10 +194,10 @@ validPlayConfig(const ArenaRoundPlayConfig& config) -> bool
                                            value > MaxJsonSafeInteger;
                                 }) &&
            toPlayNoteOrder(config.noteOrderP1,
-                           resource_managers::NoteOrderAlgorithm::Normal)
+                           profiles::NoteOrderAlgorithm::Normal)
              .has_value() &&
            toPlayNoteOrder(config.noteOrderP2,
-                           resource_managers::NoteOrderAlgorithm::Normal)
+                           profiles::NoteOrderAlgorithm::Normal)
              .has_value() &&
            toPlayDpMode(config.dpMode).has_value();
 }
@@ -219,13 +219,13 @@ QtArenaRoundLoader::QtArenaRoundLoader(PlayConfigProvider playConfigProvider,
 }
 
 QtArenaRoundLoader::QtArenaRoundLoader(
-  qml_components::ProfileList* profileList,
+  profiles::ProfileList* profileList,
   db::SqliteCppDb* songDb,
-  qml_components::ChartLoader* chartLoader,
-  resource_managers::SongAssetStore* songAssets,
+  gameplay::ChartLoader* chartLoader,
+  library::SongAssetStore* songAssets,
   QObject* parent)
   : QtArenaRoundLoader(
-      [profileList]() -> std::optional<resource_managers::ChartPlayConfig> {
+      [profileList]() -> std::optional<gameplay::ChartPlayConfig> {
           if (profileList == nullptr ||
               profileList->getMainProfile() == nullptr) {
               return std::nullopt;
@@ -235,7 +235,7 @@ QtArenaRoundLoader::QtArenaRoundLoader(
           if (general == nullptr) {
               return std::nullopt;
           }
-          return resource_managers::ChartPlayConfig{
+          return gameplay::ChartPlayConfig{
               .noteOrderP1 = general->getNoteOrderAlgorithm(),
               .noteOrderP2 = general->getNoteOrderAlgorithmP2(),
               .dpMode = general->getDpOptions(),
@@ -263,8 +263,8 @@ QtArenaRoundLoader::QtArenaRoundLoader(
       },
       [profileList,
        chartLoader](const QString& path,
-                    const resource_managers::ChartPlayConfig& config)
-        -> gameplay_logic::ChartRunner* {
+                    const gameplay::ChartPlayConfig& config)
+        -> gameplay::ChartRunner* {
           if (profileList == nullptr || chartLoader == nullptr) {
               return nullptr;
           }
@@ -279,7 +279,7 @@ QtArenaRoundLoader::QtArenaRoundLoader(
 
 QtArenaRoundLoader::~QtArenaRoundLoader()
 {
-    QList<QPointer<gameplay_logic::ChartRunner>> runners;
+    QList<QPointer<gameplay::ChartRunner>> runners;
     for (auto& operation : m_operations) {
         operation.cancelled->store(true, std::memory_order_relaxed);
         if (operation.runner) {
@@ -299,7 +299,7 @@ QtArenaRoundLoader::~QtArenaRoundLoader()
 }
 
 auto
-QtArenaRoundLoader::buildSelection(gameplay_logic::ChartData* chart)
+QtArenaRoundLoader::buildSelection(charts::ChartData* chart)
   -> ArenaSelectionBuildResult
 {
     if (chart == nullptr) {
@@ -329,7 +329,7 @@ QtArenaRoundLoader::buildSelection(gameplay_logic::ChartData* chart)
     if (!m_playConfigProvider) {
         return std::unexpected(ArenaSelectionBuildFailure::UnsupportedConfig);
     }
-    std::optional<resource_managers::ChartPlayConfig> config;
+    std::optional<gameplay::ChartPlayConfig> config;
     try {
         config = m_playConfigProvider();
     } catch (...) {
@@ -363,7 +363,7 @@ QtArenaRoundLoader::buildSelection(gameplay_logic::ChartData* chart)
         .dpMode = *dp,
         .laneSeed = QString::number(laneSeed, 16)
                       .rightJustified(LaneSeedCharacters, QChar(u'0')),
-        .randomizationVersion = resource_managers::chartRandomizationVersion,
+        .randomizationVersion = gameplay::chartRandomizationVersion,
     };
     const auto md5 = chart->getMd5();
     if (!md5.isEmpty()) {
@@ -414,7 +414,7 @@ QtArenaRoundLoader::load(quint64 requestId,
         emit loadFailed(requestId, ArenaLoadFailure::UnsupportedConfig);
         return;
     }
-    std::optional<resource_managers::ChartPlayConfig> localConfig;
+    std::optional<gameplay::ChartPlayConfig> localConfig;
     try {
         localConfig =
           m_playConfigProvider ? m_playConfigProvider() : std::nullopt;
@@ -434,7 +434,7 @@ QtArenaRoundLoader::load(quint64 requestId,
         emit loadFailed(requestId, ArenaLoadFailure::UnsupportedConfig);
         return;
     }
-    const auto resolvedConfig = resource_managers::ChartPlayConfig{
+    const auto resolvedConfig = gameplay::ChartPlayConfig{
         .randomSequence = request.playConfig.randomSequence,
         .noteOrderP1 = *noteOrderP1,
         .noteOrderP2 = *noteOrderP2,
@@ -508,7 +508,7 @@ QtArenaRoundLoader::startFileCheck(
   OperationKind kind,
   const QByteArray& expectedSha256,
   QString path,
-  std::optional<resource_managers::ChartPlayConfig> playConfig)
+  std::optional<gameplay::ChartPlayConfig> playConfig)
 {
     const auto serial = m_nextSerial++;
     auto cancelled = std::make_shared<std::atomic_bool>(false);
@@ -659,7 +659,7 @@ QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
     }
     const auto path = found->path;
     const auto playConfig = *found->playConfig;
-    gameplay_logic::ChartRunner* runner = nullptr;
+    gameplay::ChartRunner* runner = nullptr;
     try {
         if (m_runnerLoader) {
             runner = m_runnerLoader(path, playConfig);
@@ -691,7 +691,7 @@ QtArenaRoundLoader::prepareRunner(quint64 requestId, quint64 serial)
         }
     });
     connect(runner,
-            &gameplay_logic::ChartRunner::statusChanged,
+            &gameplay::ChartRunner::statusChanged,
             this,
             [this, requestId, serial] { observeRunner(requestId, serial); });
     observeRunner(requestId, serial);
@@ -705,11 +705,11 @@ QtArenaRoundLoader::observeRunner(quint64 requestId, quint64 serial)
         found->runner == nullptr || found->completionReported) {
         return;
     }
-    if (found->runner->getStatus() == gameplay_logic::ChartRunner::Ready) {
+    if (found->runner->getStatus() == gameplay::ChartRunner::Ready) {
         found->completionReported = true;
         emit loadFinished(requestId, found->runner);
     } else if (found->runner->getStatus() ==
-               gameplay_logic::ChartRunner::Finished) {
+               gameplay::ChartRunner::Finished) {
         failLoad(requestId, serial, ArenaLoadFailure::ResourceFailed);
     }
 }

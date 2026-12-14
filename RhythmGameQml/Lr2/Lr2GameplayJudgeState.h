@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 
+namespace qml::lr2 {
 class Lr2GameplayJudgeState : public QObject
 {
     Q_OBJECT
@@ -74,3 +75,4 @@ class Lr2GameplayJudgeState : public QObject
     std::array<SideState, 2> m_sides;
     std::array<int, 3> m_lastJudgeTimingByDisplaySide{};
 };
+} // namespace qml::lr2

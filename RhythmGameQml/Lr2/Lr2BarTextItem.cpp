@@ -2,8 +2,8 @@
 
 #include "Lr2SelectBarCell.h"
 #include "Lr2SkinRuntimeTypes.h"
-#include "gameplay_logic/lr2_skin/Lr2SkinParser.h"
-#include "resource_managers/Lr2FontImageProvider.h"
+#include "themes/lr2/Lr2SkinParser.h"
+#include "providers/Lr2FontImageProvider.h"
 
 #include <QFont>
 #include <QFontMetricsF>
@@ -17,10 +17,11 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 namespace {
 
-using gameplay_logic::lr2_skin::Lr2Dst;
-namespace rt = lr2skin::runtime;
+using themes::lr2::Lr2Dst;
+namespace rt = qml::lr2::runtime;
 
 constexpr qreal maxLayerSize = 16384.0;
 
@@ -423,7 +424,7 @@ Lr2BarTextItem::TextImage Lr2BarTextItem::textImageFor(const QString& text,
     TextImage result;
     if (m_source.isLr2Font) {
         const auto rendered =
-          resource_managers::Lr2FontImageProvider::renderedText(m_source.fontPath, text);
+          qml::providers::Lr2FontImageProvider::renderedText(m_source.fontPath, text);
         result.image = tintedImage(rendered.image, color);
         result.naturalSize = rendered.naturalSize;
     } else {
@@ -493,7 +494,7 @@ QImage Lr2BarTextItem::scaledLr2TextImageFor(const QString& text,
     }
 
     QImage image =
-        resource_managers::Lr2FontImageProvider::scaledTextImage(
+        qml::providers::Lr2FontImageProvider::scaledTextImage(
           m_source.fontPath,
           text,
           targetSize,
@@ -622,3 +623,4 @@ QSGNode* Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
 
     return root;
 }
+} // namespace qml::lr2

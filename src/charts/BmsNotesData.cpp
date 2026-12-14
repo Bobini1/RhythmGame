@@ -10,7 +10,7 @@
 #include "BmsNotesData.h"
 
 #include "Base62.h"
-#include "sounds/SoundBuffer.h"
+#include "audio/SoundBuffer.h"
 
 #include <ranges>
 #include <spdlog/spdlog.h>
@@ -890,7 +890,7 @@ BmsNotesData::fromBmson(const QJsonObject& bmson)
                Time{ std::chrono::nanoseconds(deltaNs), deltaPos, deltaPos };
     };
 
-    auto pulseToSnap = [resolution](int64_t pulse) -> Snap {
+    auto pulseToSnap = [resolution](int64_t pulse) -> ParsedSnap {
         // Express the pulse position within a 4-beat measure
         auto pulsesPerMeasure = resolution * defaultBeatsPerMeasure;
         auto posInMeasure = pulse % pulsesPerMeasure;

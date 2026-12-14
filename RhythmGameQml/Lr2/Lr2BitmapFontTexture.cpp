@@ -1,6 +1,6 @@
 #include "Lr2BitmapFontTexture.h"
 
-#include "resource_managers/Lr2FontImageProvider.h"
+#include "providers/Lr2FontImageProvider.h"
 
 #include <QQuickWindow>
 #include <QPointF>
@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 namespace {
 
 QSize sceneTextureSizeForItemSize(const QQuickItem& item, const QSizeF& itemSize)
@@ -175,7 +176,7 @@ QSGNode* Lr2BitmapFontTexture::updatePaintNode(QSGNode* oldNode, UpdatePaintNode
         node = new QSGSimpleTextureNode;
         const QSize targetSize = sceneTextureSizeForItemSize(*this, targetRect.size());
         QImage textureImage =
-          resource_managers::Lr2FontImageProvider::scaledTextImage(
+          qml::providers::Lr2FontImageProvider::scaledTextImage(
               m_fontPath,
               m_renderedText,
               targetSize,
@@ -261,7 +262,7 @@ void Lr2BitmapFontTexture::rebuildImage() {
         m_naturalSize = {};
     } else {
         const auto rendered =
-          resource_managers::Lr2FontImageProvider::renderedText(m_fontPath, m_renderedText);
+          qml::providers::Lr2FontImageProvider::renderedText(m_fontPath, m_renderedText);
         m_baseImage = rendered.image;
         m_naturalSize = rendered.naturalSize;
         m_image = colorNeedsTint(m_textColor) ? tintedImage(m_baseImage, m_textColor) : m_baseImage;
@@ -309,3 +310,4 @@ QImage Lr2BitmapFontTexture::tintedImage(const QImage& image, const QColor& colo
 
     return tinted;
 }
+} // namespace qml::lr2

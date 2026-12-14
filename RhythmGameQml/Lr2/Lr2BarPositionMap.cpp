@@ -5,6 +5,7 @@
 
 #include <limits>
 
+namespace qml::lr2 {
 namespace {
 int boundedIntSize(qsizetype size) {
     return size > std::numeric_limits<int>::max()
@@ -236,3 +237,4 @@ void Lr2BarPositionMap::rebuildBaseCoordinatesFromResolver() {
         m_baseYs[row] = m_baseStateResolver->stateYAt(row);
     }
 }
+} // namespace qml::lr2

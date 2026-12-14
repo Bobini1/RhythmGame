@@ -1,4 +1,4 @@
-#include "resource_managers/Vars.h"
+#include "profiles/Vars.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -21,7 +21,7 @@ prepareOptionsApplication()
         [[maybe_unused]] static auto* app = new QCoreApplication(argc, argv);
     }
     static const auto registration = qmlRegisterUncreatableMetaObject(
-      resource_managers::select_sort_mode::staticMetaObject,
+      profiles::select_sort_mode::staticMetaObject,
       "RhythmGameQml",
       1,
       0,

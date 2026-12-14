@@ -1,10 +1,10 @@
 #include "Rg.h"
 #include "ScreenContexts.h"
-#include "qml_components/InputAttached.h"
-#include "resource_managers/ChartFactory.h"
-#include "resource_managers/DefineDb.h"
-#include "gameplay_logic/rules/Lr2TimingWindows.h"
-#include "sounds/AudioPlayer.h"
+#include "InputAttached.h"
+#include "gameplay/ChartFactory.h"
+#include "db/DefineDb.h"
+#include "gameplay/rules/Lr2TimingWindows.h"
+#include "audio/AudioPlayer.h"
 #include "support/QStringToPath.h"
 #include "../arena/FakeArenaIdentityProvider.h"
 #include "../arena/FakeArenaScheduler.h"
@@ -51,12 +51,12 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
     QTemporaryDir directory;
     const auto root = support::qStringToPath(directory.path());
     db::SqliteCppDb database(root / "songs.sqlite");
-    resource_managers::defineDb(database);
+    db::defineDb(database);
     input::InputTranslator input(&database);
     QNetworkAccessManager network;
-    sounds::AudioEngine audio;
-    resource_managers::SongAssetStore assets;
-    qml_components::ProfileList profiles(root / "songs.sqlite",
+    audio::AudioEngine audio;
+    library::SongAssetStore assets;
+    profiles::ProfileList profiles(root / "songs.sqlite",
                                          &database,
                                          {},
                                          root / "profiles",
@@ -73,27 +73,27 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
                               &scheduler,
                               QUrl("wss://arena.example.test"),
                               "test");
-    resource_managers::ChartFactory factory(&audio, &input, &assets);
-    auto components = resource_managers::ChartDataFactory{}.loadChartData(
+    gameplay::ChartFactory factory(&audio, &input, &assets);
+    auto components = charts::ChartDataFactory{}.loadChartData(
       doublePlay ? "#TITLE Startup\n#BPM 120\n#01011:01\n#01021:01\n"
                  : "#TITLE Startup\n#BPM 120\n#01011:01\n",
       root / "chart.bms",
       [](auto) { return 1; });
-    resource_managers::ChartFactory::PlayerSpecificData player{
+    gameplay::ChartFactory::PlayerSpecificData player{
         .profile = profile,
         .gauges = {},
         .hitRules =
-          gameplay_logic::rules::HitRules{
-            gameplay_logic::rules::lr2_timing_windows::judgeNormal(),
-            [](std::chrono::nanoseconds, gameplay_logic::Judgement) {
+          gameplay::rules::HitRules{
+            gameplay::rules::lr2_timing_windows::judgeNormal(),
+            [](std::chrono::nanoseconds, gameplay::Judgement) {
                 return 2.0;
             } },
         .replayedScore = nullptr,
-        .noteOrderAlgorithm = resource_managers::NoteOrderAlgorithm::Normal,
-        .noteOrderAlgorithmP2 = resource_managers::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
         .randomSeed = 0
     };
-    std::optional<resource_managers::ChartFactory::PlayerSpecificData> player2;
+    std::optional<gameplay::ChartFactory::PlayerSpecificData> player2;
     if (battle) {
         REQUIRE(profiles.createProfile());
         player2 = player;
@@ -105,28 +105,28 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
     if (arenaManaged) {
         chartRunner->holdStart();
     }
-    rhythm_game_qml::ScreenContexts contexts;
-    std::unique_ptr<rhythm_game_qml::GameplayContext> gameplay(
+    qml::ScreenContexts contexts;
+    std::unique_ptr<qml::GameplayContext> gameplay(
       contexts.createGameplay(arenaManaged ? runner.get() : runner.release(),
                               arenaManaged ? &arena : nullptr));
     REQUIRE(gameplay);
-    REQUIRE(gameplay->status() == gameplay_logic::ChartRunner::Loading);
-    Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
+    REQUIRE(gameplay->status() == gameplay::ChartRunner::Loading);
+    qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
            nullptr, nullptr, nullptr, &profiles, &arena,  nullptr,
            nullptr, nullptr, &audio,  nullptr,   &assets };
-    auto* previousRg = Rg::instance;
-    auto* previousInput = qml_components::InputAttached::inputSignalProvider;
-    auto* previousAudio = sounds::AudioPlayer::engine;
-    auto* previousAssets = sounds::AudioPlayer::assetStore;
-    Rg::instance = &rg;
-    qml_components::InputAttached::inputSignalProvider = &input;
-    sounds::AudioPlayer::engine = &audio;
-    sounds::AudioPlayer::assetStore = &assets;
+    auto* previousRg = qml::Rg::instance;
+    auto* previousInput = qml::InputAttached::inputSignalProvider;
+    auto* previousAudio = audio::AudioPlayer::engine;
+    auto* previousAssets = audio::AudioPlayer::assetStore;
+    qml::Rg::instance = &rg;
+    qml::InputAttached::inputSignalProvider = &input;
+    audio::AudioPlayer::engine = &audio;
+    audio::AudioPlayer::assetStore = &assets;
     const auto restore = qScopeGuard([&] {
-        Rg::instance = previousRg;
-        qml_components::InputAttached::inputSignalProvider = previousInput;
-        sounds::AudioPlayer::engine = previousAudio;
-        sounds::AudioPlayer::assetStore = previousAssets;
+        qml::Rg::instance = previousRg;
+        qml::InputAttached::inputSignalProvider = previousInput;
+        audio::AudioPlayer::engine = previousAudio;
+        audio::AudioPlayer::assetStore = previousAssets;
     });
     QQmlEngine engine;
     QStringList warnings;
@@ -137,7 +137,7 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
       });
     {
         // Exercise the real profile, chart metadata and native filtered models.
-        auto speedChart = resource_managers::ChartDataFactory{}.loadChartData(
+        auto speedChart = charts::ChartDataFactory{}.loadChartData(
           "#TITLE Speed\n#BPM 180\n#BPM01 60\n#BPM02 300\n"
           "#00108:01\n#00208:02\n#01011:01\n",
           root / "speed.bms",
@@ -163,7 +163,7 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
               { "chartData", QVariant::fromValue(chart) },
               { "noteHeight", 600 } }));
         REQUIRE(viewport);
-        using resource_managers::HiSpeedFix;
+        using profiles::HiSpeedFix;
         for (const auto& [mode, bpm] :
              { std::pair{ HiSpeedFix::Off, 120.0 },
                std::pair{ HiSpeedFix::Main, chart->getMainBpm() },
@@ -219,7 +219,7 @@ checkGameplayFlow(bool arenaManaged, const char* playMode = "solo")
               2);
         REQUIRE(QTest::qWaitFor([&] {
             return nextPlayer->getStatus() ==
-                   gameplay_logic::ChartRunner::Ready;
+                   gameplay::ChartRunner::Ready;
         }));
         nextPlayer->update(1s, false);
         CHECK(nextPlayer->getSpeedMultiplier() == 0.5);
@@ -315,14 +315,14 @@ Item {
     CHECK_FALSE(flowItem->isEnabled());
     QElapsedTimer timeout;
     timeout.start();
-    while (gameplay->status() == gameplay_logic::ChartRunner::Loading &&
+    while (gameplay->status() == gameplay::ChartRunner::Loading &&
            timeout.elapsed() < 5000) {
         QCoreApplication::processEvents();
         QThread::msleep(1);
     }
-    REQUIRE(gameplay->status() == gameplay_logic::ChartRunner::Ready);
+    REQUIRE(gameplay->status() == gameplay::ChartRunner::Ready);
     QTest::qWait(100);
-    CHECK(gameplay->status() == gameplay_logic::ChartRunner::Ready);
+    CHECK(gameplay->status() == gameplay::ChartRunner::Ready);
     CHECK_FALSE(chartRunner->startPending());
     CHECK(activated.count() == 0);
     QVariant exited;
@@ -337,7 +337,7 @@ Item {
         QTest::qWait(100);
         CHECK_FALSE(chartRunner->startPending());
         QSignalSpy pending(chartRunner,
-                           &gameplay_logic::ChartRunner::startPendingChanged);
+                           &gameplay::ChartRunner::startPendingChanged);
         flow->setProperty("startReady", true);
         // Run the queued startup callback without racing its 50 ms delay.
         QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
@@ -354,7 +354,7 @@ Item {
             QThread::msleep(1);
         }
         REQUIRE(chartRunner->startPending());
-        CHECK(gameplay->status() == gameplay_logic::ChartRunner::Ready);
+        CHECK(gameplay->status() == gameplay::ChartRunner::Ready);
         CHECK(pending.count() == 1);
         CHECK(activated.count() == 1);
         screenItem->setEnabled(false);
@@ -363,18 +363,18 @@ Item {
         CHECK(pending.count() == 1);
         CHECK(activated.count() == 1);
         chartRunner->releaseStart();
-        CHECK(gameplay->status() == gameplay_logic::ChartRunner::Running);
+        CHECK(gameplay->status() == gameplay::ChartRunner::Running);
         CHECK_FALSE(chartRunner->startPending());
         INFO(warnings.join('\n').toStdString());
         CHECK(warnings.isEmpty());
         return;
     }
-    while (gameplay->status() != gameplay_logic::ChartRunner::Running &&
+    while (gameplay->status() != gameplay::ChartRunner::Running &&
            timeout.elapsed() < 5000) {
         QCoreApplication::processEvents();
         QThread::msleep(1);
     }
-    CHECK(gameplay->status() == gameplay_logic::ChartRunner::Running);
+    CHECK(gameplay->status() == gameplay::ChartRunner::Running);
     CHECK(activated.count() == 1);
     // The complete flow supplies speed controls without theme-specific wiring.
     {

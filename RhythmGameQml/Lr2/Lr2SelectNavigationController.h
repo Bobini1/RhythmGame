@@ -9,10 +9,11 @@
 
 #include <limits>
 
+namespace qml::lr2 {
 class Lr2SelectNavigationController : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(int targetIndex READ targetIndex WRITE setTargetIndex NOTIFY targetIndexChanged)
     Q_PROPERTY(int selectedOffset READ selectedOffset WRITE setSelectedOffset NOTIFY selectedOffsetChanged)
@@ -170,3 +171,4 @@ private:
     int m_lr2ScrollDown = 2;
     bool m_focusedStateRefreshResult = false;
 };
+} // namespace qml::lr2

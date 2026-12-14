@@ -8,6 +8,7 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2BitmapFontTexture : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
@@ -84,3 +85,4 @@ private:
     bool m_active = true;
     bool m_textureDirty = true;
 };
+} // namespace qml::lr2

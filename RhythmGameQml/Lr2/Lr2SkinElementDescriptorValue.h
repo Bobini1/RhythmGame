@@ -4,6 +4,7 @@
 #include <QtGlobal>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinElementDescriptorValue {
     Q_GADGET
     QML_VALUE_TYPE(lr2SkinElementDescriptor)
@@ -96,5 +97,6 @@ public:
     int buttonId = 0;
     bool numberUsesFocusedSelectState = false;
 };
+} // namespace qml::lr2
 
-Q_DECLARE_METATYPE(Lr2SkinElementDescriptorValue)
+Q_DECLARE_METATYPE(qml::lr2::Lr2SkinElementDescriptorValue)

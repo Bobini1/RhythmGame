@@ -1,21 +1,21 @@
 #include "Rg.h"
 #include "ScreenContexts.h"
-#include "qml_components/InputAttached.h"
-#include "qml_components/Lr2NativeCursor.h"
-#include "gameplay_logic/lr2_skin/Lr2SkinModel.h"
-#include "resource_managers/ChartFactory.h"
-#include "resource_managers/DefineDb.h"
-#include "resource_managers/Languages.h"
-#include "gameplay_logic/rules/Lr2TimingWindows.h"
-#include "gameplay_logic/rules/Lr2HitValues.h"
-#include "resource_managers/GaugeFactory.h"
-#include "gameplay_logic/rules/Lr2Gauge.h"
+#include "InputAttached.h"
+#include "Lr2/Lr2NativeCursor.h"
+#include "themes/lr2/Lr2SkinModel.h"
+#include "gameplay/ChartFactory.h"
+#include "db/DefineDb.h"
+#include "app/Languages.h"
+#include "gameplay/rules/Lr2TimingWindows.h"
+#include "gameplay/rules/Lr2HitValues.h"
+#include "gameplay/rules/GaugeFactory.h"
+#include "gameplay/rules/Lr2Gauge.h"
 #include <QQmlExpression>
 #include <QVideoSink>
 #include <QQmlPropertyMap>
-#include "resource_managers/lr2_skin/Lr2ThemeScanner.h"
-#include "support/TimingWindowsFromHash.h"
-#include "sounds/AudioPlayer.h"
+#include "themes/lr2/Lr2ThemeScanner.h"
+#include "gameplay/rules/TimingWindowsFromHash.h"
+#include "audio/AudioPlayer.h"
 #include "support/QStringToPath.h"
 #include "../arena/FakeArenaIdentityProvider.h"
 #include "../arena/FakeArenaScheduler.h"
@@ -49,9 +49,9 @@ void
 registerLegacySkinTypes()
 {
     static const auto registered = [] {
-        qmlRegisterType<gameplay_logic::lr2_skin::Lr2SkinModel>(
+        qmlRegisterType<themes::lr2::Lr2SkinModel>(
           "RhythmGameQml", 1, 0, "Lr2SkinModel");
-        qmlRegisterType<qml_components::Lr2NativeCursor>(
+        qmlRegisterType<qml::lr2::Lr2NativeCursor>(
           "RhythmGameQml", 1, 0, "Lr2NativeCursor");
         return true;
     }();
@@ -310,15 +310,15 @@ checkLegacyGameplay(bool autoplay, bool popn)
     QTemporaryDir directory;
     const auto root = support::qStringToPath(directory.path());
     db::SqliteCppDb database(root / "songs.sqlite");
-    resource_managers::defineDb(database);
+    db::defineDb(database);
     input::InputTranslator input(&database);
     QNetworkAccessManager network;
-    sounds::AudioEngine audio;
-    resource_managers::SongAssetStore assets;
-    qml_components::SongFolderFactory folders(&database);
-    resource_managers::Tables tables(
+    audio::AudioEngine audio;
+    library::SongAssetStore assets;
+    library::SongFolderFactory folders(&database);
+    library::Tables tables(
       &network, QDir(directory.filePath("tables")), &database);
-    qml_components::ProgramSettings settings(directory.path(),
+    app::ProgramSettings settings(directory.path(),
                                              directory.path());
     const auto external =
       popn ? qEnvironmentVariable("RHYTHMGAME_TEST_POPN_SKIN") : QString{};
@@ -327,7 +327,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
                              : QString{};
     const auto skinPath =
       external.isEmpty() ? directory.filePath("play.lr2skin") : external;
-    qml_components::Screen legacyScreen(
+    themes::Screen legacyScreen(
       QUrl("qrc:/qt/qml/RhythmGameQml/Lr2/Lr2GameplayScreen.qml"),
       {},
       R"({"items":[]})",
@@ -335,7 +335,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
       false,
       skinPath);
     if (!external.isEmpty()) {
-        const auto found = resource_managers::lr2_skin::scanThemeDirectory(
+        const auto found = themes::lr2::scanThemeDirectory(
           support::qStringToPath(external).parent_path());
         bool matched = false;
         for (const auto& family : found) {
@@ -349,7 +349,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
         }
         REQUIRE(matched);
         if (!autoplay && external.endsWith("/P-Play/play_9.lr2skin")) {
-            using gameplay_logic::lr2_skin::Lr2SkinParser;
+            using themes::lr2::Lr2SkinParser;
             const auto items =
               QJsonDocument::fromJson(legacyScreen.getSettingsData().toUtf8())
                 .object()["items"]
@@ -404,7 +404,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
                 for (const auto& element : selected.elements) {
                     const auto src =
                       element.src
-                        .value<gameplay_logic::lr2_skin::Lr2SrcImage>();
+                        .value<themes::lr2::Lr2SrcImage>();
                     if (src.gr == group && src.source.endsWith(file))
                         return true;
                 }
@@ -416,17 +416,17 @@ checkLegacyGameplay(bool autoplay, bool popn)
             CHECK(usesImage(14, "Aoi-S-2P.png"));
         }
     }
-    const QMap<QString, qml_components::ThemeFamily> families{
+    const QMap<QString, themes::ThemeFamily> families{
         { "Default",
-          qml_components::ThemeFamily(directory.path(),
+          themes::ThemeFamily(directory.path(),
                                       { { "k5", legacyScreen },
                                         { "k7", legacyScreen },
                                         { "k9", legacyScreen } },
                                       {}) }
     };
-    qml_components::Themes themes(families);
-    qml_components::FileQuery fileQuery;
-    qml_components::ProfileList profiles(root / "songs.sqlite",
+    themes::Themes themes(families);
+    platform::FileQuery fileQuery;
+    profiles::ProfileList profiles(root / "songs.sqlite",
                                          &database,
                                          families,
                                          root / "profiles",
@@ -452,7 +452,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
     }
     if (popn) {
         profile->getVars()->getGeneralVars()->setGaugeMode(
-          resource_managers::GaugeMode::Exclusive);
+          profiles::GaugeMode::Exclusive);
         profile->getVars()->getGeneralVars()->setGaugeType("NORMAL");
     }
     arena::test::FakeArenaTransport transport;
@@ -472,8 +472,8 @@ checkLegacyGameplay(bool autoplay, bool popn)
         if (lightPop)
             profile->getVars()->getGeneralVars()->setScoreGraphEnabled(false);
     }
-    resource_managers::ChartFactory factory(&audio, &input, &assets);
-    auto components = resource_managers::ChartDataFactory{}.loadChartData(
+    gameplay::ChartFactory factory(&audio, &input, &assets);
+    auto components = charts::ChartDataFactory{}.loadChartData(
       popn ? "#TITLE PMS\n#BPM 120\n#BMP01 "
              "panel.png\n#00004:01\n#00024:0001\n#00025:0001\n#00111:01\n"
            : "#TITLE Legacy scoring\n#BPM 120\n#00011:0001\n#00118:01\n"
@@ -481,23 +481,23 @@ checkLegacyGameplay(bool autoplay, bool popn)
              "#00252:01\n#00352:01\n#00253:01\n#00353:01\n",
       root / (popn ? "chart.pms" : "chart.bms"),
       [](auto) { return 1; });
-    resource_managers::ChartFactory::PlayerSpecificData player{
+    gameplay::ChartFactory::PlayerSpecificData player{
         .profile = profile,
         .gauges =
           popn
-            ? resource_managers::selectGauges(
-                profile, gameplay_logic::rules::Lr2Gauge::getPopnGauges(260, 3))
-            : resource_managers::GaugeFactory{}.getStandardGauges(
+            ? gameplay::rules::selectGauges(
+                profile, gameplay::rules::Lr2Gauge::getPopnGauges(260, 3))
+            : gameplay::rules::GaugeFactory{}.getStandardGauges(
                 profile, 200, 5),
         .hitRules =
-          gameplay_logic::rules::HitRules{
-            support::timingWindowsFromHash(
+          gameplay::rules::HitRules{
+            gameplay::rules::timingWindowsFromHash(
               components.chartData->getTimingWindowsHash()),
-            gameplay_logic::rules::lr2_hit_values::getLr2HitValue,
+            gameplay::rules::lr2_hit_values::getLr2HitValue,
             popn ? std::optional<double>{ 70 } : std::nullopt },
         .replayedScore = nullptr,
-        .noteOrderAlgorithm = resource_managers::NoteOrderAlgorithm::Normal,
-        .noteOrderAlgorithmP2 = resource_managers::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
         .randomSeed = 0,
         .autoPlay = autoplay
     };
@@ -505,30 +505,30 @@ checkLegacyGameplay(bool autoplay, bool popn)
       factory.createChart(std::move(components), player, std::nullopt, 2.0);
     auto* chart = runner.get();
     auto* score = chart->getPlayer1()->getScore();
-    rhythm_game_qml::ScreenContexts contexts;
-    std::unique_ptr<rhythm_game_qml::GameplayContext> gameplay(
+    qml::ScreenContexts contexts;
+    std::unique_ptr<qml::GameplayContext> gameplay(
       contexts.createGameplay(runner.release()));
     REQUIRE(QTest::qWaitFor(
-      [&] { return chart->getStatus() == gameplay_logic::ChartRunner::Ready; },
+      [&] { return chart->getStatus() == gameplay::ChartRunner::Ready; },
       5000));
     QQmlEngine engine;
-    resource_managers::Languages languages({}, &engine);
-    Rg rg{ &settings,  &input,     nullptr, nullptr,   &folders, nullptr,
+    app::Languages languages({}, &engine);
+    qml::Rg rg{ &settings,  &input,     nullptr, nullptr,   &folders, nullptr,
            &fileQuery, &themes,    nullptr, &profiles, &arena,   nullptr,
            &tables,    &languages, &audio,  nullptr,   &assets };
-    auto* previousRg = Rg::instance;
-    auto* previousInput = qml_components::InputAttached::inputSignalProvider;
-    auto* previousAudio = sounds::AudioPlayer::engine;
-    auto* previousAssets = sounds::AudioPlayer::assetStore;
-    Rg::instance = &rg;
-    qml_components::InputAttached::inputSignalProvider = &input;
-    sounds::AudioPlayer::engine = &audio;
-    sounds::AudioPlayer::assetStore = &assets;
+    auto* previousRg = qml::Rg::instance;
+    auto* previousInput = qml::InputAttached::inputSignalProvider;
+    auto* previousAudio = audio::AudioPlayer::engine;
+    auto* previousAssets = audio::AudioPlayer::assetStore;
+    qml::Rg::instance = &rg;
+    qml::InputAttached::inputSignalProvider = &input;
+    audio::AudioPlayer::engine = &audio;
+    audio::AudioPlayer::assetStore = &assets;
     const auto restore = qScopeGuard([&] {
-        Rg::instance = previousRg;
-        qml_components::InputAttached::inputSignalProvider = previousInput;
-        sounds::AudioPlayer::engine = previousAudio;
-        sounds::AudioPlayer::assetStore = previousAssets;
+        qml::Rg::instance = previousRg;
+        qml::InputAttached::inputSignalProvider = previousInput;
+        audio::AudioPlayer::engine = previousAudio;
+        audio::AudioPlayer::assetStore = previousAssets;
     });
     QFile skin(directory.filePath("play.lr2skin"));
     REQUIRE(skin.open(QIODevice::WriteOnly));
@@ -666,7 +666,7 @@ Item {
     settings.setContinuousRendering(true);
     const auto started = QTest::qWaitFor(
       [&] {
-          return chart->getStatus() == gameplay_logic::ChartRunner::Running;
+          return chart->getStatus() == gameplay::ChartRunner::Running;
       },
       15000);
     INFO(warnings.join('\n').toStdString());
@@ -913,7 +913,7 @@ Item {
     CHECK(score->getPoints() > 0);
     CHECK(score->getMaxCombo() > 0);
     CHECK(score->judgementCount(static_cast<int>(
-            gameplay_logic::Judgement::Poor)) == (autoplay ? 0 : 1));
+            gameplay::Judgement::Poor)) == (autoplay ? 0 : 1));
     auto* currentScreen = host->property("currentScreen").value<QObject*>();
     REQUIRE(currentScreen);
     const auto laneCoverOptions = [currentScreen] {
@@ -1045,13 +1045,13 @@ Item {
         input.buttonPressed(input::BmsKey::Col11, earlyPress);
         REQUIRE(QTest::qWaitFor([&] {
             return score->judgementCount(static_cast<int>(
-                     gameplay_logic::Judgement::EmptyPoor)) == 1;
+                     gameplay::Judgement::EmptyPoor)) == 1;
         }));
         REQUIRE(QTest::qWaitFor(timersCommitted));
         CHECK_FALSE(column->isHoldingLongNote());
         CHECK_FALSE(
           column
-            ->data(column->index(1), gameplay_logic::ColumnState::NoteHitRole)
+            ->data(column->index(1), gameplay::ColumnState::NoteHitRole)
             .toBool());
         CHECK(hitBomb->property("dstTimerFire").toInt() == previousHitTimer);
         CHECK(longNoteBomb->property("dstTimerFire").toInt() < 0);
@@ -1067,13 +1067,13 @@ Item {
                             inputTime(std::chrono::milliseconds(3850)));
         REQUIRE(QTest::qWaitFor([&] {
             return score->judgementCount(
-                     static_cast<int>(gameplay_logic::Judgement::Bad)) == 1;
+                     static_cast<int>(gameplay::Judgement::Bad)) == 1;
         }));
         REQUIRE(QTest::qWaitFor(timersCommitted));
         CHECK_FALSE(earlyBadColumn->isHoldingLongNote());
         CHECK_FALSE(earlyBadColumn
                       ->data(earlyBadColumn->index(0),
-                             gameplay_logic::ColumnState::HeldLongNoteRole)
+                             gameplay::ColumnState::HeldLongNoteRole)
                       .toBool());
         CHECK(earlyBadBomb->property("dstTimerFire").toInt() < 0);
         input.buttonReleased(input::BmsKey::Col12,
@@ -1098,7 +1098,7 @@ Item {
         CHECK_FALSE(lateBadColumn->isHoldingLongNote());
         CHECK(lateBadBomb->property("dstTimerFire").toInt() < 0);
         CHECK(score->judgementCount(
-                static_cast<int>(gameplay_logic::Judgement::Bad)) == 1);
+                static_cast<int>(gameplay::Judgement::Bad)) == 1);
         input.buttonReleased(input::BmsKey::Col13,
                              inputTime(std::chrono::milliseconds(4151)));
         input.buttonReleased(input::BmsKey::Col11,
@@ -1109,15 +1109,15 @@ Item {
       [&] { return longNoteBomb->property("dstTimerFire").toInt() < 0; }));
     CHECK_FALSE(
       column
-        ->data(column->index(1), gameplay_logic::ColumnState::HeldLongNoteRole)
+        ->data(column->index(1), gameplay::ColumnState::HeldLongNoteRole)
         .toBool());
     if (!autoplay) {
         REQUIRE(QTest::qWaitFor([&] {
             return score->judgementCount(
-                     static_cast<int>(gameplay_logic::Judgement::Poor)) == 2;
+                     static_cast<int>(gameplay::Judgement::Poor)) == 2;
         }));
         CHECK(score->judgementCount(
-                static_cast<int>(gameplay_logic::Judgement::Bad)) == 2);
+                static_cast<int>(gameplay::Judgement::Bad)) == 2);
         CHECK_FALSE(lateBadColumn->isHoldingLongNote());
         CHECK(lateBadBomb->property("dstTimerFire").toInt() < 0);
     }

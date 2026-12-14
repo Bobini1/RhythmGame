@@ -8,9 +8,10 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-#include "resource_managers/ChartFolderModel.h"
+#include "library/ChartFolderModel.h"
 #include "arena/ArenaAvailabilityIndex.h"
 
+namespace qml::lr2 {
 class Lr2SelectBarCell;
 
 class Lr2SelectItemModel : public QAbstractListModel {
@@ -26,7 +27,7 @@ class Lr2SelectItemModel : public QAbstractListModel {
 	Q_PROPERTY(QVariantList barBodyTypes READ barBodyTypes WRITE setBarBodyTypes NOTIFY selectSkinOptionsChanged)
 	Q_PROPERTY(QVariantList barTitleTypes READ barTitleTypes WRITE setBarTitleTypes NOTIFY selectSkinOptionsChanged)
 	Q_PROPERTY(QVariantList barLampVariants READ barLampVariants WRITE setBarLampVariants NOTIFY selectSkinOptionsChanged)
-	Q_PROPERTY(resource_managers::ChartFolderModel* chartFolderModel READ chartFolderModel WRITE setChartFolderModel NOTIFY chartFolderModelChanged)
+	Q_PROPERTY(library::ChartFolderModel* chartFolderModel READ chartFolderModel WRITE setChartFolderModel NOTIFY chartFolderModelChanged)
 	Q_PROPERTY(QString levelFolderParentKey READ levelFolderParentKey WRITE setLevelFolderParentKey NOTIFY levelFolderParentChanged)
 	Q_PROPERTY(QString levelFolderParentSymbol READ levelFolderParentSymbol WRITE setLevelFolderParentSymbol NOTIFY levelFolderParentChanged)
 	Q_PROPERTY(arena::ArenaAvailabilityIndex* arenaAvailability READ arenaAvailability WRITE setArenaAvailability NOTIFY arenaAvailabilityChanged)
@@ -115,8 +116,8 @@ public:
 	void setBarTitleTypes(const QVariantList& types);
 	QVariantList barLampVariants() const;
 	void setBarLampVariants(const QVariantList& variants);
-	resource_managers::ChartFolderModel* chartFolderModel() const;
-	void setChartFolderModel(resource_managers::ChartFolderModel* model);
+	library::ChartFolderModel* chartFolderModel() const;
+	void setChartFolderModel(library::ChartFolderModel* model);
 	QString levelFolderParentKey() const;
 	void setLevelFolderParentKey(const QString& key);
 	QString levelFolderParentSymbol() const;
@@ -127,7 +128,7 @@ public:
 	void setUnavailableSongPrefix(const QString& prefix);
 
 	Q_INVOKABLE void moveRowTo(int from, int to);
-	Q_INVOKABLE QVariantMap setFolderItems(resource_managers::ChartFolderModel* folderModel,
+	Q_INVOKABLE QVariantMap setFolderItems(library::ChartFolderModel* folderModel,
 										   const QVariantList& folderContents,
 										   const QVariant& preferredItem,
 										   int minimumCount);
@@ -251,10 +252,11 @@ private:
 	QVariantList m_barBodyTypes;
 	QVariantList m_barTitleTypes;
 	QVariantList m_barLampVariants;
-	resource_managers::ChartFolderModel* m_chartFolderModel = nullptr;
+	library::ChartFolderModel* m_chartFolderModel = nullptr;
 	QPointer<arena::ArenaAvailabilityIndex> m_arenaAvailability;
 	QString m_unavailableSongPrefix{ QStringLiteral("\u00D7 ") };
 	QString m_levelFolderParentKey;
 	QString m_levelFolderParentSymbol;
 	int m_currentIndex = 0;
 };
+} // namespace qml::lr2

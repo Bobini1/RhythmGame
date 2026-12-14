@@ -10,10 +10,12 @@
 #include <cstdint>
 #include <expected>
 
-namespace gameplay_logic {
+namespace charts {
 class ChartData;
+} // namespace charts
+namespace gameplay {
 class ChartRunner;
-} // namespace gameplay_logic
+} // namespace gameplay
 
 namespace arena {
 
@@ -82,7 +84,7 @@ class ArenaRoundLoader : public QObject
     using QObject::QObject;
     ~ArenaRoundLoader() override = default;
 
-    virtual auto buildSelection(gameplay_logic::ChartData* chart)
+    virtual auto buildSelection(charts::ChartData* chart)
       -> ArenaSelectionBuildResult = 0;
     /** Accepts a raw 32-byte digest or 64-character ASCII hex. */
     virtual void probe(quint64 requestId, const QByteArray& sha256) = 0;
@@ -92,7 +94,7 @@ class ArenaRoundLoader : public QObject
 
   signals:
     void probeFinished(quint64 requestId, arena::ArenaProbeResult result);
-    void loadFinished(quint64 requestId, gameplay_logic::ChartRunner* runner);
+    void loadFinished(quint64 requestId, gameplay::ChartRunner* runner);
     void loadFailed(quint64 requestId, arena::ArenaLoadFailure failure);
 };
 

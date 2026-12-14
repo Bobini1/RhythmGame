@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+namespace qml::lr2 {
 Lr2SkinClock::Lr2SkinClock(QObject* parent) : QObject(parent) {}
 
 qreal Lr2SkinClock::nowMs() const {
@@ -238,3 +239,4 @@ void Lr2SkinClock::recompute() {
 bool Lr2SkinClock::sameReal(qreal lhs, qreal rhs) {
     return std::abs(lhs - rhs) <= 0.000001;
 }
+} // namespace qml::lr2

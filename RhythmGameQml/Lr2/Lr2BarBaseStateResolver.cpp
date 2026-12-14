@@ -5,7 +5,8 @@
 #include <cmath>
 #include <utility>
 
-namespace rt = lr2skin::runtime;
+namespace qml::lr2 {
+namespace rt = qml::lr2::runtime;
 
 namespace {
 bool sameStateNumber(qreal lhs, qreal rhs) {
@@ -398,3 +399,4 @@ bool Lr2BarBaseStateResolver::statesEqual(const QVector<State>& lhs, const QVect
     }
     return true;
 }
+} // namespace qml::lr2

@@ -6,7 +6,8 @@
 #include <algorithm>
 #include <cmath>
 
-namespace rt = lr2skin::runtime;
+namespace qml::lr2 {
+namespace rt = qml::lr2::runtime;
 
 namespace {
 constexpr int NoTimerFire = -2147483648;
@@ -811,3 +812,4 @@ int Lr2TimelineFrameState::normalizedBlendMode(int rawBlendMode) const {
     }
     return rawBlendMode;
 }
+} // namespace qml::lr2

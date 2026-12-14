@@ -1,14 +1,14 @@
 #include "ScreenContexts.h"
-#include "resource_managers/GaugeFactory.h"
-#include "gameplay_logic/rules/Lr2Gauge.h"
-#include "qml_components/ScoreReplayer.h"
+#include "gameplay/rules/GaugeFactory.h"
+#include "gameplay/rules/Lr2Gauge.h"
+#include "scores/ScoreReplayer.h"
 #include <catch2/generators/catch_generators.hpp>
 #include <limits>
 #include "../arena/FakeArenaIdentityProvider.h"
 #include "../arena/FakeArenaScheduler.h"
 #include "../arena/FakeArenaTransport.h"
-#include "resource_managers/DefineDb.h"
-#include "resource_managers/SongAssetStore.h"
+#include "db/DefineDb.h"
+#include "library/SongAssetStore.h"
 #include "support/QStringToPath.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -23,8 +23,10 @@
 #include <vector>
 
 namespace {
-using namespace gameplay_logic;
-using namespace rhythm_game_qml;
+using namespace gameplay;
+using namespace charts;
+using namespace scores;
+using namespace qml;
 
 void
 ensureContextApplication()
@@ -118,13 +120,13 @@ struct ContextFixture
     std::filesystem::path songPath =
       support::qStringToPath(directory.filePath("songs.sqlite"));
     db::SqliteCppDb songs{ songPath };
-    resource_managers::SongAssetStore assets;
+    library::SongAssetStore assets;
     QNetworkAccessManager network;
-    std::unique_ptr<resource_managers::Profile> first;
-    std::unique_ptr<resource_managers::Profile> second;
+    std::unique_ptr<profiles::Profile> first;
+    std::unique_ptr<profiles::Profile> second;
     std::vector<std::unique_ptr<QPromise<BmsGameReferee>>> referees;
     std::vector<
-      std::unique_ptr<QPromise<std::unique_ptr<qml_components::BgaContainer>>>>
+      std::unique_ptr<QPromise<std::unique_ptr<gameplay::BgaContainer>>>>
       bgas;
     ScreenContexts contexts;
     arena::test::FakeArenaTransport transport;
@@ -138,7 +140,7 @@ struct ContextFixture
 
     ContextFixture()
     {
-        resource_managers::defineDb(songs);
+        db::defineDb(songs);
         first = profile("first.sqlite");
         second = profile("second.sqlite");
     }
@@ -154,19 +156,19 @@ struct ContextFixture
         return context;
     }
     auto profile(const QString& name)
-      -> std::unique_ptr<resource_managers::Profile>
+      -> std::unique_ptr<profiles::Profile>
     {
-        return std::make_unique<resource_managers::Profile>(
+        return std::make_unique<profiles::Profile>(
           songPath,
           support::qStringToPath(directory.filePath(name)),
-          QMap<QString, qml_components::ThemeFamily>{},
+          QMap<QString, themes::ThemeFamily>{},
           QList<QString>{},
           &network,
           &assets);
     }
     auto player(ChartData::Keymode keys,
-                resource_managers::Profile* profile,
-                QList<gameplay_logic::rules::BmsGauge*> gauges = {}) -> Player*
+                profiles::Profile* profile,
+                QList<gameplay::rules::BmsGauge*> gauges = {}) -> Player*
     {
         auto promise = std::make_unique<QPromise<BmsGameReferee>>();
         promise->start();
@@ -182,9 +184,9 @@ struct ContextFixture
                            2,
                            std::move(gauges),
                            {},
-                           resource_managers::NoteOrderAlgorithm::Normal,
-                           resource_managers::NoteOrderAlgorithm::Normal,
-                           resource_managers::DpOptions::Off,
+                           profiles::NoteOrderAlgorithm::Normal,
+                           profiles::NoteOrderAlgorithm::Normal,
+                           profiles::DpOptions::Off,
                            {},
                            0,
                            1000,
@@ -207,7 +209,7 @@ struct ContextFixture
       -> std::unique_ptr<ChartRunner>
     {
         auto promise = std::make_unique<
-          QPromise<std::unique_ptr<qml_components::BgaContainer>>>();
+          QPromise<std::unique_ptr<gameplay::BgaContainer>>>();
         promise->start();
         auto future = promise->future();
         bgas.push_back(std::move(promise));
@@ -221,7 +223,7 @@ struct ContextFixture
     auto course(ChartData::Keymode keys, bool battle)
       -> std::unique_ptr<CourseRunner>
     {
-        resource_managers::Course definition{};
+        library::Course definition{};
         definition.name = "Two stages";
         definition.md5s = { "first", "second" };
         return std::make_unique<CourseRunner>(
@@ -241,8 +243,8 @@ struct ContextFixture
     template<typename Runner>
     void ready(Runner* runner)
     {
-        bgas.back()->addResult(std::unique_ptr<qml_components::BgaContainer>(
-          new qml_components::BgaContainer({}, {}, {})));
+        bgas.back()->addResult(std::unique_ptr<gameplay::BgaContainer>(
+          new gameplay::BgaContainer({}, {}, {})));
         bgas.back()->finish();
         runner->getPlayer1()->setStatus(ChartRunner::Ready);
         if (runner->getPlayer2())
@@ -368,7 +370,7 @@ TEST_CASE("Course contexts publish coherent stages and results retain "
     CHECK(result->chartData()->getTitle() == "First");
     CHECK(result->stageIndex() == 0);
     CHECK(result->stageCount() == 2);
-    CHECK(result->course().value<resource_managers::Course>().name ==
+    CHECK(result->course().value<library::Course>().name ==
           "Two stages");
     runner->proceed();
     CHECK(context->stageIndex() == 1);
@@ -671,7 +673,7 @@ TEST_CASE("Course summary contexts pair aggregate scores with participants",
               BmsScoreCourse::fromScores(std::move(statistics), stages));
             scores.append(ownedScores.back().get());
         }
-        const QList<resource_managers::Profile*> profiles{
+        const QList<profiles::Profile*> profiles{
             fixture.first.get(), battle ? fixture.second.get() : nullptr
         };
         std::unique_ptr<CourseResultContext> result(
@@ -862,7 +864,7 @@ TEST_CASE(
                                            BmsPoints(-1, Judgement::Poor, 0),
                                            HitEvent::Action::None,
                                            true) };
-    qml_components::ScoreReplayer target;
+    scores::ScoreReplayer target;
     target.setHitEvents(events);
     for (const auto& event : events) {
         player->getScore()->addHit(event);
@@ -880,10 +882,10 @@ TEST_CASE("Course gauge ranges use the configured lower bound",
     ensureContextApplication();
     ContextFixture fixture;
     auto* vars = fixture.first->getVars()->getGeneralVars();
-    vars->setGaugeMode(resource_managers::GaugeMode::SelectToUnder);
+    vars->setGaugeMode(profiles::GaugeMode::SelectToUnder);
     vars->setGaugeType("EXHARD");
     vars->setBottomShiftableGauge("NORMAL");
-    const auto gauges = resource_managers::GaugeFactory{}.getCourseGauges(
+    const auto gauges = gameplay::rules::GaugeFactory{}.getCourseGauges(
       fixture.first.get(), {});
     QStringList names;
     for (auto* gauge : gauges) {
@@ -895,7 +897,7 @@ TEST_CASE("Course gauge ranges use the configured lower bound",
 
 TEST_CASE("Note travel time rejects zero and non-finite values", "[Vars]")
 {
-    resource_managers::GeneralVars vars({});
+    profiles::GeneralVars vars({});
     vars.setNoteScreenTimeMillis(450);
     for (const auto value : { 0.0,
                               -1.0,

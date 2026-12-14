@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <utility>
 
+namespace qml::lr2 {
 Lr2ResolvedTextRegistry::Lr2ResolvedTextRegistry(QObject* parent) : QObject(parent) {}
 
 QList<int> Lr2ResolvedTextRegistry::activeTextIds() const {
@@ -195,3 +196,4 @@ void Lr2ResolvedTextRegistry::notifyTextListeners(int sourceTextId, const QStrin
         }
     }
 }
+} // namespace qml::lr2

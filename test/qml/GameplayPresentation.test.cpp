@@ -1,12 +1,12 @@
-#include "BgaBitmapOutput.h"
+#include "items/BgaBitmapOutput.h"
 #include "Rg.h"
 #include "ScreenContexts.h"
-#include "qml_components/Bga.h"
-#include "qml_components/InputAttached.h"
-#include "resource_managers/ChartFactory.h"
-#include "resource_managers/DefineDb.h"
-#include "resource_managers/GaugeFactory.h"
-#include "gameplay_logic/rules/Lr2TimingWindows.h"
+#include "gameplay/Bga.h"
+#include "InputAttached.h"
+#include "gameplay/ChartFactory.h"
+#include "db/DefineDb.h"
+#include "gameplay/rules/GaugeFactory.h"
+#include "gameplay/rules/Lr2TimingWindows.h"
 #include "support/QStringToPath.h"
 
 #include <catch2/catch_approx.hpp>
@@ -27,12 +27,12 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     QTemporaryDir directory;
     const auto root = support::qStringToPath(directory.path());
     db::SqliteCppDb database(root / "songs.sqlite");
-    resource_managers::defineDb(database);
+    db::defineDb(database);
     input::InputTranslator input(&database);
     QNetworkAccessManager network;
-    sounds::AudioEngine audio;
-    resource_managers::SongAssetStore assets;
-    qml_components::ProfileList profiles(root / "songs.sqlite",
+    audio::AudioEngine audio;
+    library::SongAssetStore assets;
+    profiles::ProfileList profiles(root / "songs.sqlite",
                                          &database,
                                          {},
                                          root / "profiles",
@@ -43,43 +43,43 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     auto* first = profiles.getMainProfile();
     auto* second = profiles.at(1);
     REQUIRE(first != second);
-    Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
+    qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   nullptr, nullptr,
            nullptr, nullptr, nullptr, &profiles, nullptr, nullptr,
            nullptr, nullptr, &audio,  nullptr,   &assets };
-    auto* previousRg = Rg::instance;
-    auto* previousInput = qml_components::InputAttached::inputSignalProvider;
-    Rg::instance = &rg;
-    qml_components::InputAttached::inputSignalProvider = &input;
+    auto* previousRg = qml::Rg::instance;
+    auto* previousInput = qml::InputAttached::inputSignalProvider;
+    qml::Rg::instance = &rg;
+    qml::InputAttached::inputSignalProvider = &input;
     const auto restore = qScopeGuard([&] {
-        Rg::instance = previousRg;
-        qml_components::InputAttached::inputSignalProvider = previousInput;
+        qml::Rg::instance = previousRg;
+        qml::InputAttached::inputSignalProvider = previousInput;
     });
-    resource_managers::ChartFactory factory(&audio, &input, &assets);
-    rhythm_game_qml::ScreenContexts contexts;
-    const auto makePlayer = [](resource_managers::Profile* profile,
+    gameplay::ChartFactory factory(&audio, &input, &assets);
+    qml::ScreenContexts contexts;
+    const auto makePlayer = [](profiles::Profile* profile,
                                bool course) {
-        return resource_managers::ChartFactory::PlayerSpecificData{
+        return gameplay::ChartFactory::PlayerSpecificData{
             .profile = profile,
             .gauges =
               course
-                ? resource_managers::GaugeFactory{}.getCourseGauges(profile, {})
-                : resource_managers::GaugeFactory{}.getStandardGauges(
+                ? gameplay::rules::GaugeFactory{}.getCourseGauges(profile, {})
+                : gameplay::rules::GaugeFactory{}.getStandardGauges(
                     profile, 200, 2),
             .hitRules =
-              gameplay_logic::rules::HitRules{
-                gameplay_logic::rules::lr2_timing_windows::judgeNormal(),
-                [](std::chrono::nanoseconds, gameplay_logic::Judgement) {
+              gameplay::rules::HitRules{
+                gameplay::rules::lr2_timing_windows::judgeNormal(),
+                [](std::chrono::nanoseconds, gameplay::Judgement) {
                     return 2.0;
                 } },
             .replayedScore = nullptr,
-            .noteOrderAlgorithm = resource_managers::NoteOrderAlgorithm::Normal,
+            .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
             .noteOrderAlgorithmP2 =
-              resource_managers::NoteOrderAlgorithm::Normal,
+              profiles::NoteOrderAlgorithm::Normal,
             .randomSeed = 0
         };
     };
     const auto makeGameplay = [&](bool dp, bool battle, bool course) {
-        auto data = resource_managers::ChartDataFactory{}.loadChartData(
+        auto data = charts::ChartDataFactory{}.loadChartData(
           dp ? "#TITLE DP\n#BPM 120\n#01011:01\n#01021:01\n"
              : "#TITLE SP\n#BPM 120\n#01011:01\n#01018:01\n",
           root / "chart.bms",
@@ -89,7 +89,7 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
           makePlayer(first, course),
           battle ? std::optional{ makePlayer(second, course) } : std::nullopt,
           2.0);
-        return std::unique_ptr<rhythm_game_qml::GameplayContext>(
+        return std::unique_ptr<qml::GameplayContext>(
           contexts.createGameplay(runner.release(), nullptr));
     };
     auto solo = makeGameplay(false, false, false);
@@ -323,8 +323,8 @@ TEST_CASE("BGA output routes bitmap and mixed layers and clears their frames",
     QVideoFrame frame(pixels);
     QMediaPlayer movie;
     using namespace std::chrono_literals;
-    qml_components::Bga stills({}, { { 0ns, &frame } });
-    qml_components::Bga mixed({ { 1s, &movie } }, { { 0ns, &frame } });
+    gameplay::Bga stills({}, { { 0ns, &frame } });
+    gameplay::Bga mixed({ { 1s, &movie } }, { { 0ns, &frame } });
     std::unique_ptr<QObject> output(component.createWithInitialProperties(
       { { "bgaLayer", QVariant::fromValue(&stills) } }));
     REQUIRE(output);
@@ -333,7 +333,7 @@ TEST_CASE("BGA output routes bitmap and mixed layers and clears their frames",
     stills.setVideoSink(bitmapSink);
     stills.update(1ns);
     CHECK(output->property("sourceRect").toRectF().size() == QSizeF(19, 11));
-    auto* bitmap = output->findChild<BgaBitmapOutput*>();
+    auto* bitmap = output->findChild<qml::items::BgaBitmapOutput*>();
     REQUIRE(bitmap);
     auto* layer = qobject_cast<QQuickItem*>(output.get());
     REQUIRE(layer);

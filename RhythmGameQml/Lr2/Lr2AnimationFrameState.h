@@ -11,6 +11,7 @@
 #include <QVector4D>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinClock;
 
 class Lr2AnimationFrameState : public QObject {
@@ -126,7 +127,7 @@ signals:
     void sourceRegionExceedsTextureBoundsChanged();
 
 private:
-    using Source = lr2skin::runtime::Source;
+    using Source = qml::lr2::runtime::Source;
 
     void rebuildSource();
     void updateSourceRegionExceedsTextureBounds();
@@ -162,3 +163,4 @@ private:
     QRectF m_effectiveSourceClipRect = QRectF(0.0, 0.0, 0.0, 0.0);
     bool m_sourceRegionExceedsTextureBounds = false;
 };
+} // namespace qml::lr2

@@ -1,5 +1,5 @@
 #include "arena/QtArenaRoundLoader.h"
-#include "gameplay_logic/ChartData.h"
+#include "charts/ChartData.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -20,11 +20,11 @@ auto
 makeChart(QString sha256 = QString(64, QChar(u'a')),
           QString md5 = QString(32, QChar(u'b')),
           QList<qint64> randomSequence = { 2, 1, 7 },
-          gameplay_logic::ChartData::Keymode mode =
-            gameplay_logic::ChartData::Keymode::K7)
-  -> std::unique_ptr<gameplay_logic::ChartData>
+          charts::ChartData::Keymode mode =
+            charts::ChartData::Keymode::K7)
+  -> std::unique_ptr<charts::ChartData>
 {
-    return std::make_unique<gameplay_logic::ChartData>(
+    return std::make_unique<charts::ChartData>(
       QStringLiteral("Arena title"),
       QStringLiteral("Arena artist"),
       QStringLiteral("Arena subtitle"),
@@ -59,7 +59,7 @@ makeChart(QString sha256 = QString(64, QChar(u'a')),
       std::move(md5),
       mode,
       QList<QList<qint64>>{},
-      QList<gameplay_logic::BpmChange>{},
+      QList<charts::BpmChange>{},
       0);
 }
 
@@ -89,12 +89,12 @@ ensureCoreApplication()
 }
 
 auto
-defaultConfig() -> resource_managers::ChartPlayConfig
+defaultConfig() -> gameplay::ChartPlayConfig
 {
     return {
-        .noteOrderP1 = resource_managers::NoteOrderAlgorithm::Normal,
-        .noteOrderP2 = resource_managers::NoteOrderAlgorithm::Normal,
-        .dpMode = resource_managers::DpOptions::Off,
+        .noteOrderP1 = profiles::NoteOrderAlgorithm::Normal,
+        .noteOrderP2 = profiles::NoteOrderAlgorithm::Normal,
+        .dpMode = profiles::DpOptions::Off,
     };
 }
 
@@ -120,8 +120,8 @@ TEST_CASE("ArenaRoundLoader maps every deterministic selection option",
 {
     using arena::DpMode;
     using arena::NoteOrder;
-    using resource_managers::DpOptions;
-    using resource_managers::NoteOrderAlgorithm;
+    using profiles::DpOptions;
+    using profiles::NoteOrderAlgorithm;
 
     constexpr std::array noteOrders{
         std::pair{ NoteOrderAlgorithm::Normal, NoteOrder::NormalOrMirror },
@@ -198,7 +198,7 @@ TEST_CASE("ArenaRoundLoader preserves PMS key mode",
 {
     auto loader = testLoader([] { return defaultConfig(); });
     auto chart = makeChart(
-      QString(64, QChar(u'a')), {}, {}, gameplay_logic::ChartData::Keymode::K9);
+      QString(64, QChar(u'a')), {}, {}, charts::ChartData::Keymode::K9);
     const auto result = loader->buildSelection(chart.get());
     REQUIRE(result.has_value());
     CHECK(result->keyMode == 9);
@@ -231,7 +231,7 @@ TEST_CASE("ArenaRoundLoader rejects invalid selection inputs",
             .error() == ArenaSelectionBuildFailure::InvalidRandomSequence);
 
     auto unsupported =
-      testLoader([]() -> std::optional<resource_managers::ChartPlayConfig> {
+      testLoader([]() -> std::optional<gameplay::ChartPlayConfig> {
           return std::nullopt;
       });
     CHECK(unsupported->buildSelection(makeChart().get()).error() ==
@@ -292,8 +292,8 @@ TEST_CASE("ArenaRoundLoader reports sanitized probe and load failures",
     auto loader = testLoader(
       [] { return defaultConfig(); },
       [path](QByteArrayView) -> std::optional<QString> { return path; },
-      [](const QString&, const resource_managers::ChartPlayConfig&)
-        -> gameplay_logic::ChartRunner* { return nullptr; });
+      [](const QString&, const gameplay::ChartPlayConfig&)
+        -> gameplay::ChartRunner* { return nullptr; });
     std::optional<arena::ArenaProbeResult> probe;
     QList<arena::ArenaLoadFailure> loadFailures;
     QObject::connect(loader.get(),
@@ -352,10 +352,10 @@ TEST_CASE(
     auto expectedConfig = defaultConfig();
     expectedConfig.randomSequence = requestedConfig.randomSequence;
     expectedConfig.noteOrderP1 =
-      resource_managers::NoteOrderAlgorithm::SRandomPlus;
+      profiles::NoteOrderAlgorithm::SRandomPlus;
     expectedConfig.noteOrderP2 =
-      resource_managers::NoteOrderAlgorithm::Lr2RandomEx;
-    expectedConfig.dpMode = resource_managers::DpOptions::Lr2Flip;
+      profiles::NoteOrderAlgorithm::Lr2RandomEx;
+    expectedConfig.dpMode = profiles::DpOptions::Lr2Flip;
     expectedConfig.laneSeed = requestedConfig.laneSeed;
     int loadCalls = 0;
     auto loader = testLoader(
@@ -363,8 +363,8 @@ TEST_CASE(
       [path](QByteArrayView) -> std::optional<QString> { return path; },
       [&loadCalls,
        expectedConfig](const QString& resolvedPath,
-                       const resource_managers::ChartPlayConfig& config)
-        -> gameplay_logic::ChartRunner* {
+                       const gameplay::ChartPlayConfig& config)
+        -> gameplay::ChartRunner* {
           ++loadCalls;
           CHECK(resolvedPath.endsWith(QStringLiteral("chart.bms")));
           CHECK(config == expectedConfig);
@@ -404,20 +404,20 @@ TEST_CASE("ArenaRoundLoader resolves Normal/Mirror from local options",
       QCryptographicHash::hash(contents, QCryptographicHash::Sha256);
 
     auto localConfig = defaultConfig();
-    localConfig.noteOrderP1 = resource_managers::NoteOrderAlgorithm::Mirror;
-    localConfig.noteOrderP2 = resource_managers::NoteOrderAlgorithm::Random;
+    localConfig.noteOrderP1 = profiles::NoteOrderAlgorithm::Mirror;
+    localConfig.noteOrderP2 = profiles::NoteOrderAlgorithm::Random;
     int loadCalls = 0;
     auto loader = testLoader(
       [localConfig] { return localConfig; },
       [path](QByteArrayView) -> std::optional<QString> { return path; },
       [&loadCalls](const QString&,
-                   const resource_managers::ChartPlayConfig& config)
-        -> gameplay_logic::ChartRunner* {
+                   const gameplay::ChartPlayConfig& config)
+        -> gameplay::ChartRunner* {
           ++loadCalls;
           CHECK(config.noteOrderP1 ==
-                resource_managers::NoteOrderAlgorithm::Mirror);
+                profiles::NoteOrderAlgorithm::Mirror);
           CHECK(config.noteOrderP2 ==
-                resource_managers::NoteOrderAlgorithm::Normal);
+                profiles::NoteOrderAlgorithm::Normal);
           return nullptr;
       });
     std::optional<arena::ArenaLoadFailure> failure;

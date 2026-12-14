@@ -1,9 +1,9 @@
 #include "Lr2GameplayFrameState.h"
 
-#include "gameplay_logic/BmsLiveScore.h"
-#include "gameplay_logic/ChartRunner.h"
-#include "gameplay_logic/CourseRunner.h"
-#include "gameplay_logic/rules/BmsGauge.h"
+#include "gameplay/BmsLiveScore.h"
+#include "gameplay/ChartRunner.h"
+#include "gameplay/CourseRunner.h"
+#include "gameplay/rules/BmsGauge.h"
 
 #include <QSet>
 
@@ -11,9 +11,10 @@
 #include <cmath>
 #include <utility>
 
-using gameplay_logic::ChartRunner;
-using gameplay_logic::CourseRunner;
-using gameplay_logic::Player;
+namespace qml::lr2 {
+using gameplay::ChartRunner;
+using gameplay::CourseRunner;
+using gameplay::Player;
 
 Lr2GameplayFrameState::Lr2GameplayFrameState(QObject* parent)
   : QObject(parent)
@@ -240,7 +241,7 @@ Lr2GameplayFrameState::cacheChartObjects()
     if (m_chart) {
         m_player1 = m_chart->getPlayer1();
         m_player2 = m_chart->getPlayer2();
-        m_useDoublePlayLanes = gameplay_logic::isDp(m_chart->getKeymode());
+        m_useDoublePlayLanes = charts::isDp(m_chart->getKeymode());
         reconnectGaugeSignals();
         return;
     }
@@ -249,7 +250,7 @@ Lr2GameplayFrameState::cacheChartObjects()
     if (m_course) {
         m_player1 = m_course->getPlayer1();
         m_player2 = m_course->getPlayer2();
-        m_useDoublePlayLanes = gameplay_logic::isDp(m_course->getKeymode());
+        m_useDoublePlayLanes = charts::isDp(m_course->getKeymode());
         reconnectGaugeSignals();
         return;
     }
@@ -268,7 +269,7 @@ Lr2GameplayFrameState::reconnectGaugeSignals()
     }
     m_gaugeConnections.clear();
 
-    QSet<gameplay_logic::rules::BmsGauge*> gauges;
+    QSet<gameplay::rules::BmsGauge*> gauges;
     const Player* players[] = { m_player1.data(), m_player2.data() };
     for (const Player* player : players) {
         if (!player || !player->getScore()) {
@@ -283,7 +284,7 @@ Lr2GameplayFrameState::reconnectGaugeSignals()
     for (auto* gauge : std::as_const(gauges)) {
         m_gaugeConnections.append(
           QObject::connect(gauge,
-                           &gameplay_logic::rules::BmsGauge::gaugeChanged,
+                           &gameplay::rules::BmsGauge::gaugeChanged,
                            this,
                            &Lr2GameplayFrameState::refreshGaugeStates));
     }
@@ -312,7 +313,7 @@ Lr2GameplayFrameState::activeGaugeForPlayer(const Player* player)
         return {};
     }
 
-    const gameplay_logic::rules::BmsGauge* selected = nullptr;
+    const gameplay::rules::BmsGauge* selected = nullptr;
     for (const auto* gauge : gauges) {
         if (!gauge) {
             continue;
@@ -431,3 +432,4 @@ Lr2GameplayFrameState::sameReal(qreal lhs, qreal rhs)
 {
     return std::abs(lhs - rhs) < 0.000001;
 }
+} // namespace qml::lr2

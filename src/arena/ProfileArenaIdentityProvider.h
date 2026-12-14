@@ -6,13 +6,11 @@
 #include <QPointer>
 #include <QVector>
 
-namespace qml_components {
+namespace profiles {
 class ProfileList;
-}
-namespace resource_managers {
 class ArenaTicketOperation;
 class Profile;
-}
+} // namespace profiles
 
 namespace arena {
 
@@ -21,7 +19,7 @@ class ProfileArenaIdentityProvider final : public ArenaIdentityProvider
     Q_OBJECT
   public:
     explicit ProfileArenaIdentityProvider(
-      qml_components::ProfileList* profileList,
+      profiles::ProfileList* profileList,
       QObject* parent = nullptr);
     ~ProfileArenaIdentityProvider() override;
 
@@ -31,16 +29,16 @@ class ProfileArenaIdentityProvider final : public ArenaIdentityProvider
     void requestTicket(quint64 requestId) override;
 
   private:
-    QPointer<qml_components::ProfileList> m_profileList;
-    QPointer<resource_managers::Profile> m_profile;
+    QPointer<profiles::ProfileList> m_profileList;
+    QPointer<profiles::Profile> m_profile;
     QVector<QMetaObject::Connection> m_profileConnections{};
-    QVector<QPointer<resource_managers::ArenaTicketOperation>>
+    QVector<QPointer<profiles::ArenaTicketOperation>>
       m_ticketOperations{};
 
     void bindActiveProfile();
     void cancelTicketOperations();
     void removeTicketOperation(
-      resource_managers::ArenaTicketOperation* operation);
+      profiles::ArenaTicketOperation* operation);
 };
 
 } // namespace arena

@@ -9,13 +9,14 @@
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinFrameDriver : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
     Q_PROPERTY(QObject* frameAnimation READ frameAnimation WRITE setFrameAnimation NOTIFY frameAnimationChanged)
-    Q_PROPERTY(Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
-    Q_PROPERTY(Lr2SelectVisualState* selectVisualState READ selectVisualState WRITE setSelectVisualState NOTIFY selectVisualStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectVisualState* selectVisualState READ selectVisualState WRITE setSelectVisualState NOTIFY selectVisualStateChanged)
     Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
     Q_PROPERTY(bool gameplayStartupPending READ gameplayStartupPending WRITE setGameplayStartupPending NOTIFY gameplayStartupPendingChanged)
     Q_PROPERTY(int currentFps READ currentFps NOTIFY currentFpsChanged)
@@ -81,3 +82,4 @@ private:
     qint64 m_lastFpsSampleMs = 0;
     int m_framesSinceFpsSample = 0;
 };
+} // namespace qml::lr2

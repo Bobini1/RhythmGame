@@ -1,11 +1,12 @@
 #include "Lr2GameplayJudgeState.h"
 
-#include "gameplay_logic/Judgement.h"
+#include "gameplay/Judgement.h"
 
 #include <algorithm>
 #include <cmath>
 
-using gameplay_logic::Judgement;
+namespace qml::lr2 {
+using gameplay::Judgement;
 
 Lr2GameplayJudgeState::Lr2GameplayJudgeState(QObject* parent)
   : QObject(parent)
@@ -289,3 +290,4 @@ Lr2GameplayJudgeState::setJudgeNowValue(std::size_t side, int value)
         emit judgeNowValue2Changed();
     }
 }
+} // namespace qml::lr2

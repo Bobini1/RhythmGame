@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+namespace qml::lr2 {
 namespace {
 
 int positiveModulo(int value, int modulus) {
@@ -429,3 +430,4 @@ void Lr2SelectBarModel::updateAllCells() {
 		updateCellForVisualRow(row);
 	}
 }
+} // namespace qml::lr2

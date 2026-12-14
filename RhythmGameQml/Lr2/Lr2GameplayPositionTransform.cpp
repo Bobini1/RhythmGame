@@ -1,14 +1,15 @@
 #include "Lr2GameplayPositionTransform.h"
 
 #include "Lr2GameplayFrameState.h"
-#include "gameplay_logic/ChartRunner.h"
+#include "gameplay/ChartRunner.h"
 
 #include <QMatrix4x4>
 #include <QQuickWindow>
 
 #include <cmath>
 
-using gameplay_logic::Player;
+namespace qml::lr2 {
+using gameplay::Player;
 
 Lr2GameplayPositionTransform::Lr2GameplayPositionTransform(QObject* parent)
   : QQuickTransform(parent)
@@ -202,3 +203,4 @@ Lr2GameplayPositionTransform::updateForRenderFrame()
 {
     update();
 }
+} // namespace qml::lr2

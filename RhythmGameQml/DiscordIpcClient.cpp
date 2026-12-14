@@ -19,7 +19,7 @@
 #include <qt_windows.h>
 #endif
 
-namespace rhythm_game_qml {
+namespace qml {
 namespace {
 // https://docs.discord.com/developers/topics/rpc#rpc-over-ipc
 enum Opcode : quint32
@@ -346,4 +346,4 @@ DiscordIpcClient::readFrames()
         }
     }
 }
-} // namespace rhythm_game_qml
+} // namespace qml

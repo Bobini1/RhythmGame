@@ -14,6 +14,7 @@
 #include <array>
 #include <cstring>
 
+namespace qml::lr2 {
 namespace {
 
 class Lr2BlendMaterial final : public QSGMaterial
@@ -552,3 +553,4 @@ Lr2BlendSprite::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
                    m_blendMode);
     return node;
 }
+} // namespace qml::lr2

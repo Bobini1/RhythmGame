@@ -9,17 +9,18 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectBarCell;
 
 class Lr2SelectBarModel : public QAbstractListModel {
 	Q_OBJECT
 	QML_ELEMENT
-	Q_PROPERTY(Lr2SelectItemModel* sourceModel READ sourceModel WRITE setSourceModel NOTIFY sourceModelChanged)
+	Q_PROPERTY(qml::lr2::Lr2SelectItemModel* sourceModel READ sourceModel WRITE setSourceModel NOTIFY sourceModelChanged)
 	Q_PROPERTY(int logicalCount READ logicalCount WRITE setLogicalCount NOTIFY logicalCountChanged)
 	Q_PROPERTY(int rowCountLimit READ rowCountLimit WRITE setRowCountLimit NOTIFY rowCountLimitChanged)
 	Q_PROPERTY(int centerRow READ centerRow WRITE setCenterRow NOTIFY centerRowChanged)
 	Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
-	Q_PROPERTY(Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
+	Q_PROPERTY(qml::lr2::Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
 	Q_PROPERTY(int slotOffset READ slotOffset NOTIFY slotOffsetChanged)
 	Q_PROPERTY(QVariantList cells READ cells NOTIFY cellsChanged)
 
@@ -130,3 +131,4 @@ private:
 	int m_currentIndex = 0;
 	int m_slotOffset = 0;
 };
+} // namespace qml::lr2

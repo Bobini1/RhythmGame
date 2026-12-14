@@ -1,12 +1,12 @@
 #include "Rg.h"
-#include "resource_managers/ChartFactory.h"
-#include "resource_managers/GaugeFactory.h"
-#include "resource_managers/IniImageProvider.h"
-#include "resource_managers/Languages.h"
-#include "gameplay_logic/rules/Lr2Gauge.h"
-#include "gameplay_logic/rules/Lr2TimingWindows.h"
-#include "qml_components/InputAttached.h"
-#include "resource_managers/DefineDb.h"
+#include "gameplay/ChartFactory.h"
+#include "gameplay/rules/GaugeFactory.h"
+#include "providers/IniImageProvider.h"
+#include "app/Languages.h"
+#include "gameplay/rules/Lr2Gauge.h"
+#include "gameplay/rules/Lr2TimingWindows.h"
+#include "InputAttached.h"
+#include "db/DefineDb.h"
 #include "support/QStringToPath.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -59,22 +59,22 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     const auto root = support::qStringToPath(directory.path());
     const auto themePath = QString::fromUtf8(RHYTHMGAME_SOURCE_DIR) +
                            "/share/RhythmGame/themes/Default";
-    const qml_components::ThemeFamily theme(
+    const themes::ThemeFamily theme(
       themePath,
       { { key,
-          qml_components::Screen{
+          themes::Screen{
             QUrl::fromLocalFile(themePath + "/scripts/gameplay/Gameplay.qml"),
             QUrl::fromLocalFile(themePath + "/settings/" + key + ".json"),
             {},
             {} } } },
       {});
     db::SqliteCppDb database(root / "songs.sqlite");
-    resource_managers::defineDb(database);
+    db::defineDb(database);
     input::InputTranslator input(&database);
     QNetworkAccessManager network;
-    sounds::AudioEngine audio;
-    resource_managers::SongAssetStore assets;
-    resource_managers::Profile profile(root / "songs.sqlite",
+    audio::AudioEngine audio;
+    library::SongAssetStore assets;
+    profiles::Profile profile(root / "songs.sqlite",
                                        root / "profile.sqlite",
                                        { { "Default", theme } },
                                        {},
@@ -93,28 +93,28 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     };
     const auto initial = snapshot();
 
-    resource_managers::ChartFactory factory(&audio, &input, &assets);
-    auto components = resource_managers::ChartDataFactory{}.loadChartData(
+    gameplay::ChartFactory factory(&audio, &input, &assets);
+    auto components = charts::ChartDataFactory{}.loadChartData(
       "#TITLE Layout\n#BPM 120\n#01011:01\n",
       root / (popn ? "chart.pms" : "chart.bms"),
       [](auto) { return 1; });
-    resource_managers::ChartFactory::PlayerSpecificData player{
+    gameplay::ChartFactory::PlayerSpecificData player{
         .profile = &profile,
         .gauges = popn
-                    ? resource_managers::selectGauges(
+                    ? gameplay::rules::selectGauges(
                         &profile,
-                        gameplay_logic::rules::Lr2Gauge::getPopnGauges(260, 1))
-                    : resource_managers::GaugeFactory{}.getStandardGauges(
+                        gameplay::rules::Lr2Gauge::getPopnGauges(260, 1))
+                    : gameplay::rules::GaugeFactory{}.getStandardGauges(
                         &profile, 200, 1),
         .hitRules =
-          gameplay_logic::rules::HitRules{
-            gameplay_logic::rules::lr2_timing_windows::judgeNormal(),
-            [](std::chrono::nanoseconds, gameplay_logic::Judgement) {
+          gameplay::rules::HitRules{
+            gameplay::rules::lr2_timing_windows::judgeNormal(),
+            [](std::chrono::nanoseconds, gameplay::Judgement) {
                 return 2.0;
             } },
         .replayedScore = nullptr,
-        .noteOrderAlgorithm = resource_managers::NoteOrderAlgorithm::Normal,
-        .noteOrderAlgorithmP2 = resource_managers::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithm = profiles::NoteOrderAlgorithm::Normal,
+        .noteOrderAlgorithmP2 = profiles::NoteOrderAlgorithm::Normal,
         .randomSeed = 0
     };
     auto runner = factory.createChart(
@@ -122,18 +122,18 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
 
     QQmlEngine engine;
     engine.addImageProvider("test", new EmptyImageProvider);
-    resource_managers::Languages languages({}, &engine);
-    qml_components::FileQuery fileQuery;
-    Rg rg{ nullptr,    &input,     nullptr, nullptr, nullptr, nullptr,
+    app::Languages languages({}, &engine);
+    platform::FileQuery fileQuery;
+    qml::Rg rg{ nullptr,    &input,     nullptr, nullptr, nullptr, nullptr,
            &fileQuery, nullptr,    nullptr, nullptr, nullptr, nullptr,
            nullptr,    &languages, &audio,  nullptr, &assets };
-    auto* previousRg = Rg::instance;
-    auto* previousInput = qml_components::InputAttached::inputSignalProvider;
-    Rg::instance = &rg;
-    qml_components::InputAttached::inputSignalProvider = &input;
+    auto* previousRg = qml::Rg::instance;
+    auto* previousInput = qml::InputAttached::inputSignalProvider;
+    qml::Rg::instance = &rg;
+    qml::InputAttached::inputSignalProvider = &input;
     const auto restore = qScopeGuard([&] {
-        Rg::instance = previousRg;
-        qml_components::InputAttached::inputSignalProvider = previousInput;
+        qml::Rg::instance = previousRg;
+        qml::InputAttached::inputSignalProvider = previousInput;
     });
     QStringList warnings;
     QObject::connect(
@@ -269,7 +269,7 @@ Item {
             CHECK(field->x() + field->width() <= initial.value(panel).toReal());
 
         CHECK(settings->value("notes9").toString() == "lightpop.png");
-        resource_managers::IniImageProvider provider;
+        qml::providers::IniImageProvider provider;
         CHECK(settings->value("gauge").toString() == "dotgradation.png");
         for (const auto* sheet : { "lightpop.png",
                                    "dotgradation.png",

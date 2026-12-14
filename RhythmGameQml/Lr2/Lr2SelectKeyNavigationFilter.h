@@ -6,12 +6,13 @@
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectKeyNavigationFilter : public QObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QObject* target READ target WRITE setTarget NOTIFY targetChanged)
     Q_PROPERTY(bool selectScrollReady READ selectScrollReady WRITE setSelectScrollReady NOTIFY selectScrollReadyChanged)
-    Q_PROPERTY(Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
 
 public:
     explicit Lr2SelectKeyNavigationFilter(QObject* parent = nullptr);
@@ -42,3 +43,4 @@ private:
     QPointer<Lr2SelectNavigationController> m_navigationController;
     bool m_selectScrollReady = false;
 };
+} // namespace qml::lr2

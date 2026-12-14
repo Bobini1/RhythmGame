@@ -3,6 +3,7 @@
 #include <QEvent>
 #include <QKeyEvent>
 
+namespace qml::lr2 {
 Lr2SelectKeyNavigationFilter::Lr2SelectKeyNavigationFilter(QObject* parent)
     : QObject(parent) {}
 
@@ -83,3 +84,4 @@ void Lr2SelectKeyNavigationFilter::installTargetFilter() {
         m_target->installEventFilter(this);
     }
 }
+} // namespace qml::lr2

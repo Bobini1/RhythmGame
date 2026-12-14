@@ -10,6 +10,7 @@
 #include <QVector>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2BarBaseStateResolver : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -52,7 +53,7 @@ public:
     qreal fastScrollDx() const;
     qreal fastScrollDy() const;
     Q_INVOKABLE int stateCount() const;
-    Q_INVOKABLE Lr2TimelineStateValue stateAt(int row) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateAt(int row) const;
     Q_INVOKABLE bool stateNeedsInterpolationAt(int row) const;
     Lr2TimelineStateValue positionlessStateAt(int row) const;
     Lr2TimelineStateValue stateValueAt(int row) const;
@@ -70,7 +71,7 @@ signals:
     void animationLimitChanged();
 
 private:
-    using Dst = lr2skin::runtime::Dst;
+    using Dst = qml::lr2::runtime::Dst;
     using State = Lr2TimelineStateValue;
 
     struct Row {
@@ -103,3 +104,4 @@ private:
     qreal m_fastScrollDx = 0.0;
     qreal m_fastScrollDy = 0.0;
 };
+} // namespace qml::lr2

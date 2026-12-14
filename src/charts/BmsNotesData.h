@@ -7,7 +7,7 @@
 
 #include <vector>
 #include <chrono>
-#include "Snap.h"
+#include "ParsedSnap.h"
 #include "ParsedBmsChart.h"
 
 #include <QJsonObject>
@@ -66,7 +66,7 @@ struct BmsNotesData
     struct Note
     {
         Time time;
-        Snap snap;
+        ParsedSnap snap;
         NoteType noteType;
         uint16_t sound;
     };

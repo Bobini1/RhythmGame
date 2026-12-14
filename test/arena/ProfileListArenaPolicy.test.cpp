@@ -1,7 +1,7 @@
 #include "db/SqliteCppDb.h"
-#include "qml_components/ProfileList.h"
-#include "qml_components/ThemeFamily.h"
-#include "resource_managers/SongAssetStore.h"
+#include "profiles/ProfileList.h"
+#include "themes/ThemeFamily.h"
+#include "library/SongAssetStore.h"
 #include "support/QStringToPath.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -16,7 +16,7 @@
 #include <memory>
 #include <optional>
 
-namespace resource_managers {
+namespace profiles {
 
 struct ArenaTicketOperationTestAccess
 {
@@ -26,7 +26,7 @@ struct ArenaTicketOperationTestAccess
     }
 };
 
-} // namespace resource_managers
+} // namespace profiles
 
 namespace {
 
@@ -111,8 +111,8 @@ TEST_CASE("ArenaSession ProfileList silently enforces the generic battle gate",
     db::SqliteCppDb songDb(songDbPath);
     songDb.execute("CREATE TABLE properties (key TEXT PRIMARY KEY, value)");
     QNetworkAccessManager networkManager;
-    resource_managers::SongAssetStore songAssetStore;
-    qml_components::ProfileList profiles(songDbPath,
+    library::SongAssetStore songAssetStore;
+    profiles::ProfileList profiles(songDbPath,
                                          &songDb,
                                          {},
                                          root / "profiles",
@@ -134,11 +134,11 @@ TEST_CASE("ArenaSession ProfileList silently enforces the generic battle gate",
 
     int allowedChanges = 0;
     QObject::connect(&profiles,
-                     &qml_components::ProfileList::battleAllowedChanged,
+                     &profiles::ProfileList::battleAllowedChanged,
                      [&] { ++allowedChanges; });
     bool reentryAttempted = false;
     QObject::connect(
-      &profiles, &qml_components::ProfileList::battleActiveChanged, [&] {
+      &profiles, &profiles::ProfileList::battleActiveChanged, [&] {
           if (!profiles.getBattleActive()) {
               reentryAttempted = true;
               profiles.setBattleActive(true);
@@ -170,8 +170,8 @@ TEST_CASE("ArenaSession Profile queues enum-only ticket failure and "
     db::SqliteCppDb songDb(songDbPath);
     songDb.execute("CREATE TABLE properties (key TEXT PRIMARY KEY, value)");
     QNetworkAccessManager networkManager;
-    resource_managers::SongAssetStore songAssetStore;
-    qml_components::ProfileList profiles(songDbPath,
+    library::SongAssetStore songAssetStore;
+    profiles::ProfileList profiles(songDbPath,
                                          &songDb,
                                          {},
                                          root / "profiles",
@@ -181,26 +181,26 @@ TEST_CASE("ArenaSession Profile queues enum-only ticket failure and "
     auto* profile = profiles.getMainProfile();
     REQUIRE(profile != nullptr);
 
-    std::optional<resource_managers::ArenaTicketOperation::Error> failure{
+    std::optional<profiles::ArenaTicketOperation::Error> failure{
         std::nullopt
     };
     auto* operation = profile->requestArenaTicket();
     QObject::connect(operation,
-                     &resource_managers::ArenaTicketOperation::failed,
+                     &profiles::ArenaTicketOperation::failed,
                      [&](auto error) { failure = error; });
     CHECK_FALSE(failure.has_value());
     QCoreApplication::processEvents();
     REQUIRE(failure.has_value());
     CHECK(*failure ==
-          resource_managers::ArenaTicketOperation::Error::NotLoggedIn);
+          profiles::ArenaTicketOperation::Error::NotLoggedIn);
 
     int terminalSignals = 0;
     auto* cancelled = profile->requestArenaTicket();
     QObject::connect(cancelled,
-                     &resource_managers::ArenaTicketOperation::failed,
+                     &profiles::ArenaTicketOperation::failed,
                      [&] { ++terminalSignals; });
     QObject::connect(cancelled,
-                     &resource_managers::ArenaTicketOperation::succeeded,
+                     &profiles::ArenaTicketOperation::succeeded,
                      [&] { ++terminalSignals; });
     cancelled->cancel();
     QCoreApplication::processEvents();
@@ -212,13 +212,13 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
           "[arena][session]")
 {
     ensureCoreApplication();
-    auto* operation = new resource_managers::ArenaTicketOperation;
+    auto* operation = new profiles::ArenaTicketOperation;
     auto* reply = new StreamingNetworkReply;
-    std::optional<resource_managers::ArenaTicketOperation::Error> failure;
+    std::optional<profiles::ArenaTicketOperation::Error> failure;
     QObject::connect(operation,
-                     &resource_managers::ArenaTicketOperation::failed,
+                     &profiles::ArenaTicketOperation::failed,
                      [&](auto error) { failure = error; });
-    resource_managers::ArenaTicketOperationTestAccess::attach(operation, reply);
+    profiles::ArenaTicketOperationTestAccess::attach(operation, reply);
 
     reply->append(QByteArray(64 * 1024, 'x'));
     CHECK_FALSE(failure.has_value());
@@ -226,6 +226,6 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
 
     REQUIRE(failure.has_value());
     CHECK(*failure ==
-          resource_managers::ArenaTicketOperation::Error::MalformedResponse);
+          profiles::ArenaTicketOperation::Error::MalformedResponse);
     CHECK(reply->aborted);
 }

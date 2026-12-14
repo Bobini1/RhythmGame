@@ -4,6 +4,7 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SkinClock : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -99,3 +100,4 @@ private:
     int m_renderSkinTime = 0;
     int m_barSkinTime = 0;
 };
+} // namespace qml::lr2

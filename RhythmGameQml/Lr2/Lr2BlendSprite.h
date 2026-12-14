@@ -6,6 +6,7 @@
 #include <QRectF>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2AnimationFrameState;
 class Lr2TimelineFrameState;
 
@@ -96,3 +97,4 @@ class Lr2BlendSprite : public QQuickItem
     int m_blendMode = 1;
     bool m_sourceChanged = false;
 };
+} // namespace qml::lr2

@@ -1,8 +1,8 @@
 #pragma once
 
 #include "arena/ArenaGameplaySource.h"
-#include "gameplay_logic/BmsScore.h"
-#include "gameplay_logic/ChartRunner.h"
+#include "scores/BmsScore.h"
+#include "gameplay/ChartRunner.h"
 
 #include <QPointer>
 #include <QVector>
@@ -23,15 +23,15 @@ class FakeArenaGameplaySource final : public ArenaGameplaySource
       quint32)>
       sampleHandler;
     std::function<std::expected<FinalResult, ArenaGameplayCaptureFailure>(
-      gameplay_logic::BmsScore*)>
+      scores::BmsScore*)>
       finalHandler;
-    QPointer<gameplay_logic::ChartRunner> attachedRunner;
+    QPointer<gameplay::ChartRunner> attachedRunner;
     mutable QVector<quint32> sampledSequences;
-    mutable QVector<QPointer<gameplay_logic::BmsScore>> capturedScores;
+    mutable QVector<QPointer<scores::BmsScore>> capturedScores;
     int attachCount{};
     int detachCount{};
 
-    auto attach(gameplay_logic::ChartRunner* runner)
+    auto attach(gameplay::ChartRunner* runner)
       -> std::expected<QString, ArenaGameplayCaptureFailure> override
     {
         ++attachCount;
@@ -55,7 +55,7 @@ class FakeArenaGameplaySource final : public ArenaGameplaySource
         return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
     }
 
-    [[nodiscard]] auto captureFinal(gameplay_logic::BmsScore* score) const
+    [[nodiscard]] auto captureFinal(scores::BmsScore* score) const
       -> std::expected<FinalResult, ArenaGameplayCaptureFailure> override
     {
         capturedScores.append(score);

@@ -8,11 +8,12 @@
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2SelectInfoTimerBridge : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
-    Q_PROPERTY(Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectNavigationController* navigationController READ navigationController WRITE setNavigationController NOTIFY navigationControllerChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
 
 public:
@@ -41,3 +42,4 @@ private:
     QMetaObject::Connection m_focusedStateConnection;
     bool m_active = false;
 };
+} // namespace qml::lr2

@@ -1,5 +1,6 @@
 #include "Lr2SkinElementTimerState.h"
 
+namespace qml::lr2 {
 Lr2SkinElementTimerState::Lr2SkinElementTimerState(QObject* parent)
     : QObject(parent) {}
 
@@ -49,3 +50,4 @@ void Lr2SkinElementTimerState::setSnapshot(bool dstCanFire,
         emit srcTimerFireChanged();
     }
 }
+} // namespace qml::lr2

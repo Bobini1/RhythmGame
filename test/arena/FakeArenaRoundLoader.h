@@ -15,7 +15,7 @@ class FakeArenaRoundLoader final : public ArenaRoundLoader
 
     using ArenaRoundLoader::ArenaRoundLoader;
 
-    auto buildSelection(gameplay_logic::ChartData*)
+    auto buildSelection(charts::ChartData*)
       -> ArenaSelectionBuildResult override
     {
         if (!nextSelection) {

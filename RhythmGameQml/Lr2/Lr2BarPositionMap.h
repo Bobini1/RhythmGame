@@ -9,15 +9,16 @@
 #include <QVector>
 #include <QtQml/qqmlregistration.h>
 
+namespace qml::lr2 {
 class Lr2BarPositionMap : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(Lr2BarBaseStateResolver* baseStateResolver READ baseStateResolver WRITE setBaseStateResolver NOTIFY baseStateResolverChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarBaseStateResolver* baseStateResolver READ baseStateResolver WRITE setBaseStateResolver NOTIFY baseStateResolverChanged)
     Q_PROPERTY(qreal scrollOffset READ scrollOffset WRITE setScrollOffset NOTIFY scrollOffsetChanged)
     Q_PROPERTY(int slotOffset READ slotOffset WRITE setSlotOffset NOTIFY slotOffsetChanged)
-    Q_PROPERTY(Lr2SelectBarModel* slotOffsetModel READ slotOffsetModel WRITE setSlotOffsetModel NOTIFY slotOffsetModelChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectBarModel* slotOffsetModel READ slotOffsetModel WRITE setSlotOffsetModel NOTIFY slotOffsetModelChanged)
     Q_PROPERTY(int slotCount READ slotCount WRITE setSlotCount NOTIFY slotCountChanged)
-    Q_PROPERTY(Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2SelectVisualState* visualState READ visualState WRITE setVisualState NOTIFY visualStateChanged)
     Q_PROPERTY(int count READ count NOTIFY coordinatesChanged)
 
 public:
@@ -79,3 +80,4 @@ private:
     QPointer<Lr2SelectVisualState> m_visualState;
     QMetaObject::Connection m_visualStateOffsetConnection;
 };
+} // namespace qml::lr2

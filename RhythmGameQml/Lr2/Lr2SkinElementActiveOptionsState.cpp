@@ -1,5 +1,6 @@
 #include "Lr2SkinElementActiveOptionsState.h"
 
+namespace qml::lr2 {
 Lr2SkinElementActiveOptionsState::Lr2SkinElementActiveOptionsState(QObject* parent)
     : QObject(parent) {}
 
@@ -33,6 +34,4 @@ bool Lr2SkinElementActiveOptionsState::setActiveOptions(const QVariantList& valu
     emit activeOptionsChanged();
     return true;
 }
-
-
-
+} // namespace qml::lr2
