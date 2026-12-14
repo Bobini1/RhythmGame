@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['wantscontents_0',['WantsContents',['../classlibrary_1_1SongAssetStore.html#abaf170c05440daa66c0e5a0773d387fd',1,'library::SongAssetStore']]],
-  ['wav_5ft_1',['wav_t',['../namespacecharts.html#a9829ed4fc2d4d39ee97d1b460638c72f',1,'charts']]]
+  ['u16_0',['u16',['../namespacedxa.html#ab30765c63c58691e098910b39d63375e',1,'dxa']]],
+  ['u32_1',['u32',['../namespacedxa.html#a2bd395d710914da545ce92749ac78984',1,'dxa']]],
+  ['u64_2',['u64',['../namespacedxa.html#a8dbe348f0b0d4dc1bdcbceaee11bd5e1',1,'dxa']]],
+  ['u8_3',['u8',['../namespacedxa.html#a955973fdd8e7abf02bf5f7ac872877d5',1,'dxa']]]
 ];

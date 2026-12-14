@@ -144,7 +144,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
 <div class="line">      lexy::as_string&lt;std::string&gt; |</div>
-<div class="line">      lexy::callback&lt;double&gt;([](std::string&amp;&amp; str) {</div>
+<div class="line">      lexy::callback&lt;double&gt;([](<span class="keyword">const</span> std::string&amp; str) {</div>
 <div class="line">          <span class="keyword">auto</span> val = <a class="code hl_variable" href="structcharts_1_1ParsedBmsChart_1_1Measure.html#a24179ef11f473b2c0b052bc1dd7d1206">ParsedBmsChart::Measure::defaultMeter</a>;</div>
 <div class="line">          <span class="keyword">auto</span> err =</div>
 <div class="line">            std::from_chars(str.c_str(), str.c_str() + str.size(), val);</div>

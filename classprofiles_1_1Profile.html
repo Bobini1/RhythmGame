@@ -79,7 +79,6 @@ $(function() {
 <a href="#signals">Signals</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
-<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#properties">Properties</a> &#124;
 <a href="#friends">Friends</a> &#124;
 <a href="classprofiles_1_1Profile-members.html">List of all members</a>  </div>
@@ -135,9 +134,9 @@ Signals</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a217f9edabb976ad8f752277175d22903" id="r_a217f9edabb976ad8f752277175d22903"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a217f9edabb976ad8f752277175d22903">Profile</a> (const std::filesystem::path &amp;mainDbPath, const std::filesystem::path &amp;dbPath, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themeFamilies, QList&lt; QString &gt; assetsPaths, QNetworkAccessManager *networkManager, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *songAssetStore, QObject *parent=nullptr)</td></tr>
-<tr class="memdesc:a217f9edabb976ad8f752277175d22903"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a profile object living in the given database.  <br /></td></tr>
-<tr class="separator:a217f9edabb976ad8f752277175d22903"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4f8048891ca93df6936015222de5b60" id="r_ab4f8048891ca93df6936015222de5b60"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#ab4f8048891ca93df6936015222de5b60">Profile</a> (const std::filesystem::path &amp;mainDbPath, const std::filesystem::path &amp;initialDbPath, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themeFamilies, QList&lt; QString &gt; assetsPaths, QNetworkAccessManager *initialNetworkManager, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *initialSongAssetStore, QObject *parent=nullptr)</td></tr>
+<tr class="memdesc:ab4f8048891ca93df6936015222de5b60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a profile object living in the given database.  <br /></td></tr>
+<tr class="separator:ab4f8048891ca93df6936015222de5b60"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a686e39fdf11f4181a635144feff8e607" id="r_a686e39fdf11f4181a635144feff8e607"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a686e39fdf11f4181a635144feff8e607">~Profile</a> () override</td></tr>
 <tr class="separator:a686e39fdf11f4181a635144feff8e607"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a170a527556ad97ea1330fe2695839ffb" id="r_a170a527556ad97ea1330fe2695839ffb"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a170a527556ad97ea1330fe2695839ffb">getPath</a> () const -&gt; std::filesystem::path</td></tr>
@@ -197,13 +196,10 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a3e60bf9dd37c2bb8ee2764ae11d95c66" id="r_a3e60bf9dd37c2bb8ee2764ae11d95c66"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a3e60bf9dd37c2bb8ee2764ae11d95c66">keychainService</a> () -&gt; QString</td></tr>
+<tr class="separator:a3e60bf9dd37c2bb8ee2764ae11d95c66"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a71d565f5ab7eedcc51eec0fde6ca1d80" id="r_a71d565f5ab7eedcc51eec0fde6ca1d80"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a71d565f5ab7eedcc51eec0fde6ca1d80">credentialKey</a> (const QString &amp;<a class="el" href="classprofiles_1_1Profile.html#ae60090aa8fb728814d54c3d0e1360d53">guid</a>) -&gt; QString</td></tr>
 <tr class="separator:a71d565f5ab7eedcc51eec0fde6ca1d80"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:a8041d3bcaafe6c839e41472c9db6da22" id="r_a8041d3bcaafe6c839e41472c9db6da22"><td class="memItemLeft" align="right" valign="top">static const QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a8041d3bcaafe6c839e41472c9db6da22">keychainService</a> = &quot;RhythmGame&quot;</td></tr>
-<tr class="separator:a8041d3bcaafe6c839e41472c9db6da22"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
@@ -225,8 +221,8 @@ Properties</h2></td></tr>
 <tr class="separator:aa17b55f593a69da99d36451b9dc89b10"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af9a9fdfb94c5bc1b3a9c057748ced778" id="r_af9a9fdfb94c5bc1b3a9c057748ced778"><td class="memItemLeft" align="right" valign="top">QVariant&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#af9a9fdfb94c5bc1b3a9c057748ced778">tachiData</a></td></tr>
 <tr class="separator:af9a9fdfb94c5bc1b3a9c057748ced778"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a114268f24bf854e623a1c1b4b1fea36f" id="r_a114268f24bf854e623a1c1b4b1fea36f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classprofiles_1_1Profile.html#a5987c8325954e863c14385df7af0d713">profiles::Profile::LoginState</a> loginState READ&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a114268f24bf854e623a1c1b4b1fea36f">getLoginState</a></td></tr>
-<tr class="separator:a114268f24bf854e623a1c1b4b1fea36f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a53e2c8926eb6df7a5fea8e58b3cc3a80" id="r_a53e2c8926eb6df7a5fea8e58b3cc3a80"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classprofiles_1_1Profile.html#a5987c8325954e863c14385df7af0d713">profiles::Profile::LoginState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a53e2c8926eb6df7a5fea8e58b3cc3a80">loginState</a></td></tr>
+<tr class="separator:a53e2c8926eb6df7a5fea8e58b3cc3a80"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a30254d861730e4ddfb5df987aa3e0a20" id="r_a30254d861730e4ddfb5df987aa3e0a20"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classprofiles_1_1Profile.html#a5987c8325954e863c14385df7af0d713">profiles::Profile::LoginState</a> tachiLoginState READ&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a30254d861730e4ddfb5df987aa3e0a20">getTachiLoginState</a></td></tr>
 <tr class="separator:a30254d861730e4ddfb5df987aa3e0a20"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a85b54671649a8e90d713828d69726ac8" id="r_a85b54671649a8e90d713828d69726ac8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classscores_1_1importers_1_1ReplayImportOperation.html">scores::importers::ReplayImportOperation</a> *replayImportOperation READ&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Profile.html#a85b54671649a8e90d713828d69726ac8">getReplayImportOperation</a></td></tr>
@@ -269,8 +265,8 @@ Friends</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a217f9edabb976ad8f752277175d22903" name="a217f9edabb976ad8f752277175d22903"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a217f9edabb976ad8f752277175d22903">&#9670;&#160;</a></span>Profile()</h2>
+<a id="ab4f8048891ca93df6936015222de5b60" name="ab4f8048891ca93df6936015222de5b60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4f8048891ca93df6936015222de5b60">&#9670;&#160;</a></span>Profile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -288,7 +284,7 @@ Friends</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
-          <td class="paramname"><em>dbPath</em>, </td>
+          <td class="paramname"><em>initialDbPath</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -306,13 +302,13 @@ Friends</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">QNetworkAccessManager *&#160;</td>
-          <td class="paramname"><em>networkManager</em>, </td>
+          <td class="paramname"><em>initialNetworkManager</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *&#160;</td>
-          <td class="paramname"><em>songAssetStore</em>, </td>
+          <td class="paramname"><em>initialSongAssetStore</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -752,6 +748,32 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a3e60bf9dd37c2bb8ee2764ae11d95c66" name="a3e60bf9dd37c2bb8ee2764ae11d95c66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e60bf9dd37c2bb8ee2764ae11d95c66">&#9670;&#160;</a></span>keychainService()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static auto profiles::Profile::keychainService </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt; QString
+    </td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4d3d3b53b23e3cfd76c630d96bf85b84" name="a4d3d3b53b23e3cfd76c630d96bf85b84"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4d3d3b53b23e3cfd76c630d96bf85b84">&#9670;&#160;</a></span>login()</h2>
 
@@ -1035,44 +1057,7 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<h2 class="groupheader">Member Data Documentation</h2>
-<a id="a8041d3bcaafe6c839e41472c9db6da22" name="a8041d3bcaafe6c839e41472c9db6da22"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8041d3bcaafe6c839e41472c9db6da22">&#9670;&#160;</a></span>keychainService</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const QString profiles::Profile::keychainService = &quot;RhythmGame&quot;</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <h2 class="groupheader">Property Documentation</h2>
-<a id="a114268f24bf854e623a1c1b4b1fea36f" name="a114268f24bf854e623a1c1b4b1fea36f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a114268f24bf854e623a1c1b4b1fea36f">&#9670;&#160;</a></span>getLoginState</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classprofiles_1_1Profile.html#a5987c8325954e863c14385df7af0d713">profiles::Profile::LoginState</a> loginState READ profiles::Profile::getLoginState</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a85b54671649a8e90d713828d69726ac8" name="a85b54671649a8e90d713828d69726ac8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a85b54671649a8e90d713828d69726ac8">&#9670;&#160;</a></span>getReplayImportOperation</h2>
 
@@ -1136,6 +1121,28 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The unique identifier of the profile. </p>
+
+</div>
+</div>
+<a id="a53e2c8926eb6df7a5fea8e58b3cc3a80" name="a53e2c8926eb6df7a5fea8e58b3cc3a80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53e2c8926eb6df7a5fea8e58b3cc3a80">&#9670;&#160;</a></span>loginState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classprofiles_1_1Profile.html#a5987c8325954e863c14385df7af0d713">profiles::Profile::LoginState</a> profiles::Profile::loginState</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">read</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

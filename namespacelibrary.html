@@ -120,12 +120,12 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a6694b4ca06baa94abae6d7948b66e680" id="r_a6694b4ca06baa94abae6d7948b66e680"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a6694b4ca06baa94abae6d7948b66e680">addDirToParentDirs</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, QString root, QString folder)</td></tr>
-<tr class="separator:a6694b4ca06baa94abae6d7948b66e680"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa43f35936149b72a7288c3307d79de05" id="r_aa43f35936149b72a7288c3307d79de05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#aa43f35936149b72a7288c3307d79de05">loadChart</a> (QThreadPool &amp;threadPool, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, int64_t <a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, std::function&lt; void(QString)&gt; updateCurrentScannedFolder, std::atomic_bool *stop)</td></tr>
-<tr class="separator:aa43f35936149b72a7288c3307d79de05"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1737eab0f18b50b75ba70b9144ca7431" id="r_a1737eab0f18b50b75ba70b9144ca7431"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a1737eab0f18b50b75ba70b9144ca7431">loadArchivedChart</a> (QThreadPool &amp;threadPool, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, int64_t <a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;virtualPath, QByteArray contents, std::function&lt; void(QString)&gt; updateCurrentScannedFolder, std::atomic_bool *stop)</td></tr>
-<tr class="separator:a1737eab0f18b50b75ba70b9144ca7431"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f2e59a16fe87ba44afeb750b3028712" id="r_a6f2e59a16fe87ba44afeb750b3028712"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a6f2e59a16fe87ba44afeb750b3028712">addDirToParentDirs</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, const QString &amp;root, QString folder)</td></tr>
+<tr class="separator:a6f2e59a16fe87ba44afeb750b3028712"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a88dc0c5643a52cd6665b92f2274c3270" id="r_a88dc0c5643a52cd6665b92f2274c3270"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a88dc0c5643a52cd6665b92f2274c3270">loadChart</a> (QThreadPool &amp;threadPool, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, int64_t <a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const std::function&lt; void(QString)&gt; &amp;updateCurrentScannedFolder, std::atomic_bool *stop)</td></tr>
+<tr class="separator:a88dc0c5643a52cd6665b92f2274c3270"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a97f822008602594397b9663233f7a880" id="r_a97f822008602594397b9663233f7a880"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a97f822008602594397b9663233f7a880">loadArchivedChart</a> (QThreadPool &amp;threadPool, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, int64_t <a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;virtualPath, QByteArray contents, const std::function&lt; void(QString)&gt; &amp;updateCurrentScannedFolder, std::atomic_bool *stop)</td></tr>
+<tr class="separator:a97f822008602594397b9663233f7a880"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a78c1f8dca5299ee433a8a7a68929a909" id="r_a78c1f8dca5299ee433a8a7a68929a909"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a78c1f8dca5299ee433a8a7a68929a909">addSongDirectoryFileToDb</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, const char *table, const char *label, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>)</td></tr>
 <tr class="separator:a78c1f8dca5299ee433a8a7a68929a909"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3afa27d8e9d9fb4a265d6a3491b22601" id="r_a3afa27d8e9d9fb4a265d6a3491b22601"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibrary.html#a3afa27d8e9d9fb4a265d6a3491b22601">addPreviewFileToDb</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> &amp;db, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>)</td></tr>
@@ -148,8 +148,8 @@ Functions</h2></td></tr>
 <tr class="separator:af991c7dc0eee916898594b1c72311e2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="a6694b4ca06baa94abae6d7948b66e680" name="a6694b4ca06baa94abae6d7948b66e680"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6694b4ca06baa94abae6d7948b66e680">&#9670;&#160;</a></span>addDirToParentDirs()</h2>
+<a id="a6f2e59a16fe87ba44afeb750b3028712" name="a6f2e59a16fe87ba44afeb750b3028712"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f2e59a16fe87ba44afeb750b3028712">&#9670;&#160;</a></span>addDirToParentDirs()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -163,7 +163,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">QString&#160;</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
           <td class="paramname"><em>root</em>, </td>
         </tr>
         <tr>
@@ -372,8 +372,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a1737eab0f18b50b75ba70b9144ca7431" name="a1737eab0f18b50b75ba70b9144ca7431"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1737eab0f18b50b75ba70b9144ca7431">&#9670;&#160;</a></span>loadArchivedChart()</h2>
+<a id="a97f822008602594397b9663233f7a880" name="a97f822008602594397b9663233f7a880"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97f822008602594397b9663233f7a880">&#9670;&#160;</a></span>loadArchivedChart()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -411,7 +411,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::function&lt; void(QString)&gt;&#160;</td>
+          <td class="paramtype">const std::function&lt; void(QString)&gt; &amp;&#160;</td>
           <td class="paramname"><em>updateCurrentScannedFolder</em>, </td>
         </tr>
         <tr>
@@ -430,8 +430,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aa43f35936149b72a7288c3307d79de05" name="aa43f35936149b72a7288c3307d79de05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa43f35936149b72a7288c3307d79de05">&#9670;&#160;</a></span>loadChart()</h2>
+<a id="a88dc0c5643a52cd6665b92f2274c3270" name="a88dc0c5643a52cd6665b92f2274c3270"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88dc0c5643a52cd6665b92f2274c3270">&#9670;&#160;</a></span>loadChart()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -463,7 +463,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::function&lt; void(QString)&gt;&#160;</td>
+          <td class="paramtype">const std::function&lt; void(QString)&gt; &amp;&#160;</td>
           <td class="paramname"><em>updateCurrentScannedFolder</em>, </td>
         </tr>
         <tr>

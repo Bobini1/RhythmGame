@@ -304,38 +304,38 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">State</a> offsetDstState(<a class="code hl_class" href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">State</a> <a class="code hl_property" href="classqml_1_1lr2_1_1Lr2TimelineState.html#af7ebb9e0ede52782a798381cdc57143f">state</a>) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordtype">void</span> assignState(<span class="keyword">const</span> <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">State</a>&amp; <a class="code hl_property" href="classqml_1_1lr2_1_1Lr2TimelineState.html#af7ebb9e0ede52782a798381cdc57143f">state</a>);</div>
 <div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordtype">bool</span> m_enabled = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    QPointer&lt;Lr2SkinClock&gt; m_skinClock;</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    QMetaObject::Connection m_clockConnection;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keywordtype">int</span> m_clockMode = <a class="code hl_enumvalue" href="classqml_1_1lr2_1_1Lr2TimelineState.html#abba6bc64ea13ee1691035580ddf1e145a462f8d942bcbc1ca57d59a83744cd93f">ManualClock</a>;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    QVariantList m_dstsValue;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    QVector&lt;Dst&gt; m_dsts;</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keywordtype">int</span> m_requestedSkinTime = 0;</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordtype">int</span> m_effectiveSkinTime = 0;</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    QVariant m_timers;</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">int</span> m_timerFire = -2147483648;</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    QPointer&lt;Lr2SkinElementActiveOptionsState&gt; m_activeOptionsState;</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    QMetaObject::Connection m_activeOptionsStateConnection;</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    QVariant m_activeOptions;</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    QSet&lt;int&gt; m_activeOptionSet;</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordtype">bool</span> m_sliderTranslationEnabled = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    qreal m_sliderPosition = 0.0;</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keywordtype">int</span> m_sliderRange = 0;</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">int</span> m_sliderDirection = 0;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keywordtype">bool</span> m_dstOffsetsEnabled = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    qreal m_dstOffsetLiftY = 0.0;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    qreal m_dstOffsetLaneCoverY = 0.0;</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    qreal m_dstOffsetHiddenY = 0.0;</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    qreal m_dstOffsetHiddenA = 0.0;</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">State</a> m_state;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordtype">int</span> m_animationLimit = -1;</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keywordtype">bool</span> m_canUseStaticState = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keywordtype">bool</span> m_usesActiveOptions = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keywordtype">bool</span> m_usesDynamicTimer = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keywordtype">bool</span> m_loopsContinuously = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keywordtype">int</span> m_scratchRotationSide = 0;</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordtype">int</span> m_firstTimer = 0;</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keywordtype">int</span> m_firstSortId = 0;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordtype">bool</span> enabledValue = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    QPointer&lt;Lr2SkinClock&gt; skinClockValue;</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    QMetaObject::Connection clockConnection;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keywordtype">int</span> clockModeValue = <a class="code hl_enumvalue" href="classqml_1_1lr2_1_1Lr2TimelineState.html#abba6bc64ea13ee1691035580ddf1e145a462f8d942bcbc1ca57d59a83744cd93f">ManualClock</a>;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    QVariantList dstsValue;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    QVector&lt;Dst&gt; currentDsts;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keywordtype">int</span> requestedSkinTime = 0;</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordtype">int</span> effectiveSkinTimeValue = 0;</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    QVariant currentTimers;</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">int</span> timerFireValue = -2147483648;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    QPointer&lt;Lr2SkinElementActiveOptionsState&gt; activeOptionsStateValue;</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    QMetaObject::Connection activeOptionsStateConnection;</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    QVariant currentActiveOptions;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    QSet&lt;int&gt; activeOptionSetValue;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordtype">bool</span> sliderTranslationEnabledValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    qreal sliderPositionValue = 0.0;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keywordtype">int</span> sliderRangeValue = 0;</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">int</span> sliderDirectionValue = 0;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keywordtype">bool</span> dstOffsetsEnabledValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    qreal dstOffsetLiftYValue = 0.0;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    qreal dstOffsetLaneCoverYValue = 0.0;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    qreal dstOffsetHiddenYValue = 0.0;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    qreal dstOffsetHiddenAValue = 0.0;</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">State</a> stateValue;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordtype">int</span> animationLimit = -1;</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keywordtype">bool</span> canUseStaticStateValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keywordtype">bool</span> currentUsesActiveOptions = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keywordtype">bool</span> usesDynamicTimerValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keywordtype">bool</span> loopsContinuouslyValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keywordtype">int</span> scratchRotationSideValue = 0;</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordtype">int</span> firstTimerValue = 0;</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keywordtype">int</span> firstSortIdValue = 0;</div>
 <div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>};</div>
 </div>
 <div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>} <span class="comment">// namespace qml::lr2</span></div>
@@ -345,7 +345,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aLr2SkinRuntimeTypes_8h_html"><div class="ttname"><a href="Lr2SkinRuntimeTypes_8h.html">Lr2SkinRuntimeTypes.h</a></div></div>
 <div class="ttc" id="aLr2TimelineStateValue_8h_html"><div class="ttname"><a href="Lr2TimelineStateValue_8h.html">Lr2TimelineStateValue.h</a></div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SkinClock_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SkinClock.html">qml::lr2::Lr2SkinClock</a></div><div class="ttdef"><b>Definition</b> Lr2SkinClock.h:8</div></div>
-<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SkinElementActiveOptionsState_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SkinElementActiveOptionsState.html">qml::lr2::Lr2SkinElementActiveOptionsState</a></div><div class="ttdef"><b>Definition</b> Lr2SkinElementActiveOptionsState.h:9</div></div>
+<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SkinElementActiveOptionsState_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SkinElementActiveOptionsState.html">qml::lr2::Lr2SkinElementActiveOptionsState</a></div><div class="ttdef"><b>Definition</b> Lr2SkinElementActiveOptionsState.h:10</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2TimelineStateValue_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2TimelineStateValue.html">qml::lr2::Lr2TimelineStateValue</a></div><div class="ttdef"><b>Definition</b> Lr2TimelineStateValue.h:9</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2TimelineState_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2TimelineState.html">qml::lr2::Lr2TimelineState</a></div><div class="ttdef"><b>Definition</b> Lr2TimelineState.h:18</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2TimelineState_html_a0336b9adb02466b31df62534649fb0f9"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2TimelineState.html#a0336b9adb02466b31df62534649fb0f9">qml::lr2::Lr2TimelineState::stateSortId</a></div><div class="ttdeci">qreal stateSortId</div><div class="ttdef"><b>Definition</b> Lr2TimelineState.h:51</div></div>

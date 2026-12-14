@@ -72,6 +72,6 @@ var searchData=
   ['stopsource_69',['stopSource',['../structsupport_1_1detail_1_1PendingReplyState.html#a5a0d74772a307944e806958868494ee4',1,'support::detail::PendingReplyState']]],
   ['subartist_70',['subartist',['../structcharts_1_1ChartData_1_1DTO.html#a2560b688bed0fbac798de62657342b42',1,'charts::ChartData::DTO::subartist'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a896eaafcadf37a09af7c1b6dc0875cf9',1,'charts::ParsedBmsChart::Tags::subArtist']]],
   ['subscribers_71',['subscribers',['../structscores_1_1ScoreCache_1_1Load.html#ab4ac0da20837d106e9938144ae8a7992',1,'scores::ScoreCache::Load']]],
-  ['subtitle_72',['subtitle',['../structarena_1_1SelectionSnapshot.html#a6f453f615c724b14f9fc39043c388438',1,'arena::SelectionSnapshot::subtitle'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a9da9058c2beebd3a819c909824e49e26',1,'charts::ParsedBmsChart::Tags::subTitle'],['../structcharts_1_1ChartData_1_1DTO.html#a297380ffdde1f0d950392c831d18e825',1,'charts::ChartData::DTO::subtitle']]],
+  ['subtitle_72',['subtitle',['../structcharts_1_1ChartData_1_1DTO.html#a297380ffdde1f0d950392c831d18e825',1,'charts::ChartData::DTO::subtitle'],['../structarena_1_1SelectionSnapshot.html#a6f453f615c724b14f9fc39043c388438',1,'arena::SelectionSnapshot::subtitle'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a9da9058c2beebd3a819c909824e49e26',1,'charts::ParsedBmsChart::Tags::subTitle']]],
   ['systemfonts_73',['systemFonts',['../Lr2SkinParser_8cpp.html#ae0a07585c8da13cf1d9ea0dfb66d9338',1,'Lr2SkinParser.cpp']]]
 ];

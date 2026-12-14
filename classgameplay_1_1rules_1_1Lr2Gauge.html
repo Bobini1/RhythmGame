@@ -109,15 +109,15 @@ Collaboration diagram for gameplay::rules::Lr2Gauge:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a38f1be5e6e46eafe640754b4a5c0f742" id="r_a38f1be5e6e46eafe640754b4a5c0f742"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1Lr2Gauge.html#a38f1be5e6e46eafe640754b4a5c0f742">Lr2Gauge</a> (QString gaugeName, double <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#af3119fd0c59c9b24645872e9806f9ee5">gaugeMax</a>, double initialValue, double <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#ad6c75cf80b4c19f4e699a0a8741c1941">threshold</a>, bool permanentDeath, bool <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#afa039402a377f19bf024f36f37ce1382">courseGauge</a>, std::function&lt; double(double, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a>)&gt; judgementValueFactory, QObject *parent=nullptr)</td></tr>
-<tr class="separator:a38f1be5e6e46eafe640754b4a5c0f742"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab9b6c1f0eed4e84b4a6bde6dcafffb0e" id="r_ab9b6c1f0eed4e84b4a6bde6dcafffb0e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1Lr2Gauge.html#ab9b6c1f0eed4e84b4a6bde6dcafffb0e">Lr2Gauge</a> (QString gaugeName, double newGaugeMax, double initialValue, double newThreshold, bool initialPermanentDeath, bool newCourseGauge, std::function&lt; double(double, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a>)&gt; initialJudgementValueFactory, QObject *parent=nullptr)</td></tr>
+<tr class="separator:ab9b6c1f0eed4e84b4a6bde6dcafffb0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1fc83264ed0423fa9ec38cbafe53ab3d" id="r_a1fc83264ed0423fa9ec38cbafe53ab3d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1Lr2Gauge.html#a1fc83264ed0423fa9ec38cbafe53ab3d">addHit</a> (std::chrono::nanoseconds <a class="el" href="BmsReplayData_8cpp.html#a9f1b9a255b6468923cd96a957db82d36">offsetFromStart</a>, std::chrono::nanoseconds hitOffset, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a> judgement) override</td></tr>
 <tr class="separator:a1fc83264ed0423fa9ec38cbafe53ab3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1d90e2507623cdfee7b631de3bbe60f3" id="r_a1d90e2507623cdfee7b631de3bbe60f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1Lr2Gauge.html#a1d90e2507623cdfee7b631de3bbe60f3">addMineHit</a> (std::chrono::nanoseconds <a class="el" href="BmsReplayData_8cpp.html#a9f1b9a255b6468923cd96a957db82d36">offsetFromStart</a>, double penalty) override</td></tr>
 <tr class="separator:a1d90e2507623cdfee7b631de3bbe60f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_classgameplay_1_1rules_1_1BmsGauge"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classgameplay_1_1rules_1_1BmsGauge')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html">gameplay::rules::BmsGauge</a></td></tr>
-<tr class="memitem:acc34eb5e6aef28a251803f99b0265493 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge" id="r_acc34eb5e6aef28a251803f99b0265493"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#acc34eb5e6aef28a251803f99b0265493">BmsGauge</a> (QString <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a8cd0c096d6ff1baf77f7c76c997dfc68">name</a>, double <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#af3119fd0c59c9b24645872e9806f9ee5">gaugeMax</a>, double initialValue, double <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#ad6c75cf80b4c19f4e699a0a8741c1941">threshold</a>, bool <a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#afa039402a377f19bf024f36f37ce1382">courseGauge</a>, QObject *parent=nullptr)</td></tr>
-<tr class="separator:acc34eb5e6aef28a251803f99b0265493 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32e66894c29a21cb3d58929bdeeb9a94 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge" id="r_a32e66894c29a21cb3d58929bdeeb9a94"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a32e66894c29a21cb3d58929bdeeb9a94">BmsGauge</a> (QString initialName, double initialGaugeMax, double initialValue, double initialThreshold, bool initialCourseGauge, QObject *parent=nullptr)</td></tr>
+<tr class="separator:a32e66894c29a21cb3d58929bdeeb9a94 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26abd3bcbb6b70759305b63fa7b57601 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge" id="r_a26abd3bcbb6b70759305b63fa7b57601"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a26abd3bcbb6b70759305b63fa7b57601">getGauge</a> () const -&gt; double</td></tr>
 <tr class="separator:a26abd3bcbb6b70759305b63fa7b57601 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a042bcdd584feead35cedd5aad6c77120 inherit pub_methods_classgameplay_1_1rules_1_1BmsGauge" id="r_a042bcdd584feead35cedd5aad6c77120"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a042bcdd584feead35cedd5aad6c77120">getGaugeMax</a> () const -&gt; double</td></tr>
@@ -152,13 +152,13 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:a8cd0c096d6ff1baf77f7c76c997dfc68 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_a8cd0c096d6ff1baf77f7c76c997dfc68"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a8cd0c096d6ff1baf77f7c76c997dfc68">name</a></td></tr>
 <tr class="memdesc:a8cd0c096d6ff1baf77f7c76c997dfc68 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the gauge.  <br /></td></tr>
 <tr class="separator:a8cd0c096d6ff1baf77f7c76c997dfc68 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afa039402a377f19bf024f36f37ce1382 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_afa039402a377f19bf024f36f37ce1382"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#afa039402a377f19bf024f36f37ce1382">courseGauge</a></td></tr>
+<tr class="memitem:afa039402a377f19bf024f36f37ce1382 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_afa039402a377f19bf024f36f37ce1382"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#afa039402a377f19bf024f36f37ce1382">courseGauge</a> {}</td></tr>
 <tr class="memdesc:afa039402a377f19bf024f36f37ce1382 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the gauge is a course gauge.  <br /></td></tr>
 <tr class="separator:afa039402a377f19bf024f36f37ce1382 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3818b51dba3a3454ece968f45d8d7278 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_a3818b51dba3a3454ece968f45d8d7278"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#a3818b51dba3a3454ece968f45d8d7278">gauge</a></td></tr>
 <tr class="memdesc:a3818b51dba3a3454ece968f45d8d7278 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current value of the gauge.  <br /></td></tr>
 <tr class="separator:a3818b51dba3a3454ece968f45d8d7278 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3119fd0c59c9b24645872e9806f9ee5 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_af3119fd0c59c9b24645872e9806f9ee5"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#af3119fd0c59c9b24645872e9806f9ee5">gaugeMax</a></td></tr>
+<tr class="memitem:af3119fd0c59c9b24645872e9806f9ee5 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_af3119fd0c59c9b24645872e9806f9ee5"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#af3119fd0c59c9b24645872e9806f9ee5">gaugeMax</a> {}</td></tr>
 <tr class="memdesc:af3119fd0c59c9b24645872e9806f9ee5 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum possible value of the gauge.  <br /></td></tr>
 <tr class="separator:af3119fd0c59c9b24645872e9806f9ee5 inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad6c75cf80b4c19f4e699a0a8741c1941 inherit properties_classgameplay_1_1rules_1_1BmsGauge" id="r_ad6c75cf80b4c19f4e699a0a8741c1941"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1BmsGauge.html#ad6c75cf80b4c19f4e699a0a8741c1941">threshold</a> = 0</td></tr>
@@ -169,8 +169,8 @@ Additional Inherited Members</h2></td></tr>
 <tr class="separator:ae45157cdd3fb22d76996db86b65a939b inherit properties_classgameplay_1_1rules_1_1BmsGauge"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a38f1be5e6e46eafe640754b4a5c0f742" name="a38f1be5e6e46eafe640754b4a5c0f742"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a38f1be5e6e46eafe640754b4a5c0f742">&#9670;&#160;</a></span>Lr2Gauge()</h2>
+<a id="ab9b6c1f0eed4e84b4a6bde6dcafffb0e" name="ab9b6c1f0eed4e84b4a6bde6dcafffb0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9b6c1f0eed4e84b4a6bde6dcafffb0e">&#9670;&#160;</a></span>Lr2Gauge()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -188,7 +188,7 @@ Additional Inherited Members</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">double&#160;</td>
-          <td class="paramname"><em>gaugeMax</em>, </td>
+          <td class="paramname"><em>newGaugeMax</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -200,25 +200,25 @@ Additional Inherited Members</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">double&#160;</td>
-          <td class="paramname"><em>threshold</em>, </td>
+          <td class="paramname"><em>newThreshold</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>permanentDeath</em>, </td>
+          <td class="paramname"><em>initialPermanentDeath</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>courseGauge</em>, </td>
+          <td class="paramname"><em>newCourseGauge</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::function&lt; double(double, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a>)&gt;&#160;</td>
-          <td class="paramname"><em>judgementValueFactory</em>, </td>
+          <td class="paramname"><em>initialJudgementValueFactory</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

@@ -90,33 +90,34 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;boost/pfr/tuple_size.hpp&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;boost/pfr/core.hpp&gt;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacesupport.html">support</a> {</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">template</span>&lt;std::<span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">constexpr</span> <span class="keyword">auto</span></div>
-<div class="foldopen" id="foldopen00021" data-start="{" data-end="}">
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">   21</a></span><a class="code hl_function" href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">get</a>(T&amp;&amp; t) -&gt; <span class="keyword">auto</span>&amp;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">requires</span> <span class="keyword">requires</span> { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>{</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">return</span> std::get&lt;N&gt;(t);</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>}</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacesupport.html">support</a> {</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">template</span>&lt;std::<span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">constexpr</span> <span class="keyword">auto</span></div>
+<div class="foldopen" id="foldopen00022" data-start="{" data-end="}">
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">   22</a></span><a class="code hl_function" href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">get</a>(T&amp;&amp; t) -&gt; <span class="keyword">decltype</span>(<span class="keyword">auto</span>)</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">requires</span> <span class="keyword">requires</span> { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>{</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keywordflow">return</span> std::get&lt;N&gt;(std::forward&lt;T&gt;(t));</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>}</div>
 </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="keyword">template</span>&lt;std::<span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword">constexpr</span> <span class="keyword">auto</span></div>
-<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="namespacesupport.html#a79ffd2b9a7dddc7212fbcc8e60999cd0">   36</a></span><a class="code hl_function" href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">get</a>(T&amp;&amp; aggregate) -&gt; <span class="keyword">auto</span>&amp;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keyword">requires</span> std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>{</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">return</span> boost::pfr::get&lt;N&gt;(std::forward&lt;T&gt;(aggregate));</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword">template</span>&lt;std::<span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">constexpr</span> <span class="keyword">auto</span></div>
+<div class="foldopen" id="foldopen00037" data-start="{" data-end="}">
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="namespacesupport.html#a79ffd2b9a7dddc7212fbcc8e60999cd0">   37</a></span><a class="code hl_function" href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">get</a>(T&amp;&amp; aggregate) -&gt; <span class="keyword">auto</span>&amp;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keyword">requires</span> std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>{</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordflow">return</span> boost::pfr::get&lt;N&gt;(std::forward&lt;T&gt;(aggregate));</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>}</div>
 </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>} <span class="comment">// namespace support</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_GET_H</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>} <span class="comment">// namespace support</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_GET_H</span></div>
 <div class="ttc" id="anamespacesupport_html"><div class="ttname"><a href="namespacesupport.html">support</a></div><div class="ttdoc">Contains various helper classes and functions.</div><div class="ttdef"><b>Definition</b> Capitalize.h:9</div></div>
-<div class="ttc" id="anamespacesupport_html_a8d284947c7b3924dd880a510eddcf00b"><div class="ttname"><a href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">support::get</a></div><div class="ttdeci">constexpr auto get(T &amp;&amp;t) -&gt; auto &amp;</div><div class="ttdoc">Returns the nth element of a type that supports std::get.</div><div class="ttdef"><b>Definition</b> get.h:21</div></div>
+<div class="ttc" id="anamespacesupport_html_a698571dd7beaaf78a9242c02e7b7b8fa"><div class="ttname"><a href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">support::get</a></div><div class="ttdeci">constexpr auto get(T &amp;&amp;t) -&gt; decltype(auto)</div><div class="ttdoc">Returns the nth element of a type that supports std::get.</div><div class="ttdef"><b>Definition</b> get.h:22</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

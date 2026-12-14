@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['main_0',['main',['../main_8cpp.html#a7114aa2dd6837734db57667a298dfcc4',1,'main.cpp']]],
+  ['main_0',['main',['../main_8cpp.html#a33fe14de65d6e724fe58564bdd8e14d7',1,'main.cpp']]],
   ['mainprofilechanged_1',['mainProfileChanged',['../classprofiles_1_1ProfileList.html#aa82665ffd27697d68ff626200171b882',1,'profiles::ProfileList']]],
   ['makeidentityresult_2',['makeIdentityResult',['../namespacegameplay.html#a8a18d5b9c22785c25002038c968d05cb',1,'gameplay']]],
   ['makelaneidentity_3',['makeLaneIdentity',['../namespacegameplay.html#a9c27f108955a5cd2befbc7e487e13bc8',1,'gameplay']]],
@@ -25,7 +25,7 @@ var searchData=
   ['memberid_22',['memberId',['../classarena_1_1ArenaOpponentTarget.html#adc2b066cc74b7a0a8a43d642aea4247c',1,'arena::ArenaOpponentTarget']]],
   ['mergepermutationmap_23',['mergePermutationMap',['../namespacegameplay.html#a53a905b557b59fc6c45ab78f1ef3d6e4',1,'gameplay']]],
   ['mergetags_24',['mergeTags',['../structcharts_1_1ParsedBmsChart.html#a9c48b8e577d35da71cc03f794480b180',1,'charts::ParsedBmsChart']]],
-  ['meter_25',['meter',['../structcharts_1_1Meter.html#a9899f6d5ab672fef9dde87acc83ea7f5',1,'charts::Meter::Meter(meter_t t_) noexcept(std::is_nothrow_move_constructible_v&lt; meter_t &gt;)'],['../structcharts_1_1Meter.html#a74037db5499d571d20d3baf6fb2fdab0',1,'charts::Meter::Meter() noexcept(std::is_nothrow_constructible_v&lt; meter_t &gt;)'],['../structcharts_1_1Meter.html#a9ccbc6220e28b319f808e065abc04ea9',1,'charts::Meter::Meter(const Meter &amp;t_)'],['../structcharts_1_1Meter.html#a3c7340655523d53f00cda6c3a7dc0012',1,'charts::Meter::Meter(Meter &amp;&amp;t_) noexcept(std::is_nothrow_move_constructible_v&lt; meter_t &gt;)']]],
+  ['meter_25',['meter',['../structcharts_1_1Meter.html#ab33c97d445f795b76d96312a2e7aef7b',1,'charts::Meter::Meter(MeterData t_) noexcept(std::is_nothrow_move_constructible_v&lt; MeterData &gt;)'],['../structcharts_1_1Meter.html#ab691348ea90b881f3866b9234c1ccf56',1,'charts::Meter::Meter() noexcept(std::is_nothrow_constructible_v&lt; MeterData &gt;)'],['../structcharts_1_1Meter.html#a9ccbc6220e28b319f808e065abc04ea9',1,'charts::Meter::Meter(const Meter &amp;t_)'],['../structcharts_1_1Meter.html#a5be320f97ca9968cd9c2d67dc0d23c4a',1,'charts::Meter::Meter(Meter &amp;&amp;t_) noexcept(std::is_nothrow_move_constructible_v&lt; MeterData &gt;)']]],
   ['midimanager_26',['MidiManager',['../classinput_1_1MidiManager.html#acdd0c48302fd28e2afd82a2bf2adf896',1,'input::MidiManager']]],
   ['migratestoredreplaydata_27',['migrateStoredReplayData',['../classscores_1_1BmsReplayData.html#adbf3828cf591bad3f544306b90fd5b14',1,'scores::BmsReplayData']]],
   ['minbadpoor_28',['minBadPoor',['../classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#aa62b1e0277b33032bf7e74a6cf18ecc9',1,'qml::lr2::Lr2SelectScoreCounts']]],

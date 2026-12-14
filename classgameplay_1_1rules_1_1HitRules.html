@@ -105,8 +105,8 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a62cbaa48e583b2ee3c65955b03ad6b85" id="r_a62cbaa48e583b2ee3c65955b03ad6b85"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1HitRules.html#a62cbaa48e583b2ee3c65955b03ad6b85">HitRules</a> (<a class="el" href="namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2">TimingWindows</a> timingWindows, std::function&lt; double(std::chrono::nanoseconds, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a> judgement)&gt; hitValueFactory, std::optional&lt; double &gt; popnRank=std::nullopt)</td></tr>
-<tr class="separator:a62cbaa48e583b2ee3c65955b03ad6b85"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada9d038bdfaadc2face596747e3e36d3" id="r_ada9d038bdfaadc2face596747e3e36d3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1HitRules.html#ada9d038bdfaadc2face596747e3e36d3">HitRules</a> (<a class="el" href="namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2">TimingWindows</a> initialTimingWindows, std::function&lt; double(std::chrono::nanoseconds, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a> judgement)&gt; initialHitValueFactory, std::optional&lt; double &gt; initialPopnRank=std::nullopt)</td></tr>
+<tr class="separator:ada9d038bdfaadc2face596747e3e36d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2103510f6376904068cd7f53df643a34" id="r_a2103510f6376904068cd7f53df643a34"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1HitRules.html#a2103510f6376904068cd7f53df643a34">disableSound</a> ()</td></tr>
 <tr class="separator:a2103510f6376904068cd7f53df643a34"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a608b70f430dcebea42702664e574e8e3" id="r_a608b70f430dcebea42702664e574e8e3"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1rules_1_1HitRules.html#a608b70f430dcebea42702664e574e8e3">press</a> (std::span&lt; <a class="el" href="structgameplay_1_1rules_1_1HitRules_1_1Note.html">Note</a> &gt; notes, int <a class="el" href="BmsReplayData_8cpp.html#a60dae4c6e78188cd718b696e4f08fc71">column</a>, std::chrono::nanoseconds hitOffset, std::optional&lt; <a class="el" href="namespaceinput.html#a89dbd5c89689deb9b22511daf93d97b1">input::BmsKey</a> &gt; key=std::nullopt, std::span&lt; <a class="el" href="structgameplay_1_1rules_1_1HitRules_1_1Mine.html">Mine</a> &gt; mines={}, <a class="el" href="classaudio_1_1Sound.html">audio::Sound</a> *mineHitSound=nullptr) -&gt; QList&lt; <a class="el" href="classgameplay_1_1HitEvent.html">HitEvent</a> &gt;</td></tr>
@@ -157,8 +157,8 @@ get priority" algorithm instead. </dd></dl>
 </div>
 </div>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a62cbaa48e583b2ee3c65955b03ad6b85" name="a62cbaa48e583b2ee3c65955b03ad6b85"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62cbaa48e583b2ee3c65955b03ad6b85">&#9670;&#160;</a></span>HitRules()</h2>
+<a id="ada9d038bdfaadc2face596747e3e36d3" name="ada9d038bdfaadc2face596747e3e36d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada9d038bdfaadc2face596747e3e36d3">&#9670;&#160;</a></span>HitRules()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -170,19 +170,19 @@ get priority" algorithm instead. </dd></dl>
           <td class="memname">gameplay::rules::HitRules::HitRules </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2">TimingWindows</a>&#160;</td>
-          <td class="paramname"><em>timingWindows</em>, </td>
+          <td class="paramname"><em>initialTimingWindows</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::function&lt; double(std::chrono::nanoseconds, <a class="el" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">Judgement</a> judgement)&gt;&#160;</td>
-          <td class="paramname"><em>hitValueFactory</em>, </td>
+          <td class="paramname"><em>initialHitValueFactory</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::optional&lt; double &gt;&#160;</td>
-          <td class="paramname"><em>popnRank</em> = <code>std::nullopt</code>&#160;</td>
+          <td class="paramname"><em>initialPopnRank</em> = <code>std::nullopt</code>&#160;</td>
         </tr>
         <tr>
           <td></td>

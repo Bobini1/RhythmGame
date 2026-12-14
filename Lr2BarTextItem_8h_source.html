@@ -171,23 +171,23 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>                                 <span class="keyword">const</span> QSize&amp; targetSize,</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>                                 <span class="keywordtype">bool</span> <a class="code hl_variable" href="Lr2BlendSprite_8cpp.html#a397e306d46ace91fd421d0802e9db38d">smooth</a>);</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    QVariantList m_dsts;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    QVariantList m_timelineDsts;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    QVariant m_srcData;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    QVariantList m_barCellValues;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    QVector&lt;QPointer&lt;Lr2SelectBarCell&gt;&gt; m_barCells;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    QVector&lt;QMetaObject::Connection&gt; m_cellConnections;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    QPointer&lt;Lr2BarPositionMap&gt; m_barPositionMap;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    QMetaObject::Connection m_positionCoordinatesConnection;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    QMetaObject::Connection m_positionSlotOffsetConnection;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    QMetaObject::Connection m_positionSlotCountConnection;</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    qreal m_scaleOverride = 1.0;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keywordtype">bool</span> m_supported = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordtype">bool</span> m_hasUnsupportedBlend = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    Source m_source;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    Lr2TimelineState m_timeline;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    QHash&lt;QString, TextImage&gt; m_textImageCache;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    QHash&lt;QString, QImage&gt; m_scaledTextImageCache;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    QVariantList currentDsts;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    QVariantList timelineDsts;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    QVariant srcDataValue;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    QVariantList barCellValues;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    QVector&lt;QPointer&lt;Lr2SelectBarCell&gt;&gt; currentBarCells;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    QVector&lt;QMetaObject::Connection&gt; cellConnections;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    QPointer&lt;Lr2BarPositionMap&gt; barPositionMapValue;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    QMetaObject::Connection positionCoordinatesConnection;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    QMetaObject::Connection positionSlotOffsetConnection;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    QMetaObject::Connection positionSlotCountConnection;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    qreal scaleOverrideValue = 1.0;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keywordtype">bool</span> <a class="code hl_property" href="classqml_1_1lr2_1_1Lr2BarTextItem.html#adf0285109b6e4504c58400e60a637d42">supported</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordtype">bool</span> hasUnsupportedBlend = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    Source sourceValue;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    Lr2TimelineState timeline;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    QHash&lt;QString, TextImage&gt; textImageCache;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    QHash&lt;QString, QImage&gt; scaledTextImageCache;</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>};</div>
 </div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>} <span class="comment">// namespace qml::lr2</span></div>
@@ -196,7 +196,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aLr2BlendSprite_8cpp_html_a397e306d46ace91fd421d0802e9db38d"><div class="ttname"><a href="Lr2BlendSprite_8cpp.html#a397e306d46ace91fd421d0802e9db38d">smooth</a></div><div class="ttdeci">bool smooth</div><div class="ttdef"><b>Definition</b> Lr2BlendSprite.cpp:75</div></div>
 <div class="ttc" id="aLr2FontCache_8cpp_html_ad44c6ce322034044d573e6d4678d630b"><div class="ttname"><a href="Lr2FontCache_8cpp.html#ad44c6ce322034044d573e6d4678d630b">data</a></div><div class="ttdeci">QByteArray data</div><div class="ttdef"><b>Definition</b> Lr2FontCache.cpp:25</div></div>
 <div class="ttc" id="aLr2TimelineState_8h_html"><div class="ttname"><a href="Lr2TimelineState_8h.html">Lr2TimelineState.h</a></div></div>
-<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2BarPositionMap_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2BarPositionMap.html">qml::lr2::Lr2BarPositionMap</a></div><div class="ttdef"><b>Definition</b> Lr2BarPositionMap.h:13</div></div>
+<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2BarPositionMap_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2BarPositionMap.html">qml::lr2::Lr2BarPositionMap</a></div><div class="ttdef"><b>Definition</b> Lr2BarPositionMap.h:14</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2BarTextItem_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2BarTextItem.html">qml::lr2::Lr2BarTextItem</a></div><div class="ttdef"><b>Definition</b> Lr2BarTextItem.h:18</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2BarTextItem_html_a00a6bae3c890011b187d37b96ba99a7f"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2BarTextItem.html#a00a6bae3c890011b187d37b96ba99a7f">qml::lr2::Lr2BarTextItem::setDsts</a></div><div class="ttdeci">void setDsts(const QVariantList &amp;value)</div><div class="ttdef"><b>Definition</b> Lr2BarTextItem.cpp:224</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2BarTextItem_html_a1a9f5d465fdc281cc5c61f8901ca5e86"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2BarTextItem.html#a1a9f5d465fdc281cc5c61f8901ca5e86">qml::lr2::Lr2BarTextItem::setBarPositionMap</a></div><div class="ttdeci">void setBarPositionMap(Lr2BarPositionMap *value)</div><div class="ttdef"><b>Definition</b> Lr2BarTextItem.cpp:270</div></div>

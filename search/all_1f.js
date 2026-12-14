@@ -9,7 +9,7 @@ var searchData=
   ['valuemilli_6',['valueMilli',['../structarena_1_1GaugeSnapshot.html#ade2b91f65809342fb669c9ef42b54474',1,'arena::GaugeSnapshot']]],
   ['values_7',['values',['../classqml_1_1lr2_1_1Lr2SelectScoreStats.html#ada9d9dc322ff07a13186f2c6c4da4509',1,'qml::lr2::Lr2SelectScoreStats']]],
   ['variant_8',['variant',['../structthemes_1_1lr2_1_1Lr2SrcBarImage.html#a33b5edead52bc2f27fbfab97fc6c5325',1,'themes::lr2::Lr2SrcBarImage::variant'],['../structthemes_1_1lr2_1_1Lr2SrcBarNumber.html#a5219a9604b93ec8a965cde5754f725b5',1,'themes::lr2::Lr2SrcBarNumber::variant']]],
-  ['vars_9',['vars',['../classprofiles_1_1Vars.html',1,'profiles::Vars'],['../classprofiles_1_1Profile.html#ad730d0cd8753ccdd970e8ba73d03f2cd',1,'profiles::Profile::vars'],['../classprofiles_1_1Vars.html#a255141a31873d61dfdc894e6c45f6944',1,'profiles::Vars::Vars()']]],
+  ['vars_9',['vars',['../classprofiles_1_1Vars.html',1,'profiles::Vars'],['../classprofiles_1_1Vars.html#a16a82eb469f39a0a148cece35d046bbe',1,'profiles::Vars::Vars()'],['../classprofiles_1_1Profile.html#ad730d0cd8753ccdd970e8ba73d03f2cd',1,'profiles::Profile::vars']]],
   ['vars_2ecpp_10',['Vars.cpp',['../Vars_8cpp.html',1,'']]],
   ['vars_2eh_11',['Vars.h',['../Vars_8h.html',1,'']]],
   ['varsforeign_12',['VarsForeign',['../structqml_1_1VarsForeign.html',1,'qml']]],

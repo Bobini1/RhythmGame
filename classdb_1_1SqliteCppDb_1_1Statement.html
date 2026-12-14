@@ -87,34 +87,37 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a92dc3f33a678b14f1792413f30cc6e01" id="r_a92dc3f33a678b14f1792413f30cc6e01"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a92dc3f33a678b14f1792413f30cc6e01">Statement</a> (SQLite::Statement statement, <a class="el" href="classdb_1_1SqliteCppDb.html">SqliteCppDb</a> *db)</td></tr>
-<tr class="separator:a92dc3f33a678b14f1792413f30cc6e01"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a39e50dcdd8b5e3412e27a34549187fca" id="r_a39e50dcdd8b5e3412e27a34549187fca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a39e50dcdd8b5e3412e27a34549187fca">Statement</a> (SQLite::Statement initialStatement, <a class="el" href="classdb_1_1SqliteCppDb.html">SqliteCppDb</a> *dbArg)</td></tr>
+<tr class="separator:a39e50dcdd8b5e3412e27a34549187fca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d942f828dcd478e48280126a9d2e09a" id="r_a7d942f828dcd478e48280126a9d2e09a"><td class="memTemplParams" colspan="2">template&lt;typename... T&gt; </td></tr>
 <tr class="memitem:a7d942f828dcd478e48280126a9d2e09a"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a7d942f828dcd478e48280126a9d2e09a">bind</a> (int <a class="el" href="SongAssetStore_8cpp.html#a24a69b440b6b0c63948e0ea1afc2ec4d">index</a>, T &amp;&amp;... values) -&gt; void</td></tr>
 <tr class="separator:a7d942f828dcd478e48280126a9d2e09a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a03295a4ffffd3a640dc3bf80556b93bb" id="r_a03295a4ffffd3a640dc3bf80556b93bb"><td class="memTemplParams" colspan="2">template&lt;typename... T&gt; </td></tr>
 <tr class="memitem:a03295a4ffffd3a640dc3bf80556b93bb"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a03295a4ffffd3a640dc3bf80556b93bb">bind</a> (const std::string &amp;name, T &amp;&amp;... values) -&gt; void</td></tr>
 <tr class="separator:a03295a4ffffd3a640dc3bf80556b93bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3718f3020a2e45cad01980e14bda12db" id="r_a3718f3020a2e45cad01980e14bda12db"><td class="memTemplParams" colspan="2">template&lt;typename Key &gt; </td></tr>
+<tr class="memitem:a3718f3020a2e45cad01980e14bda12db"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a3718f3020a2e45cad01980e14bda12db">bindBlob</a> (const Key &amp;key, const QByteArray &amp;<a class="el" href="BgaBitmapOutput_8cpp.html#ace8b509ed03fa6df4ee6d3157fb72c07">bytes</a>)</td></tr>
+<tr class="separator:a3718f3020a2e45cad01980e14bda12db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aed3bf59a450a75800e671892f40ffcdc" id="r_aed3bf59a450a75800e671892f40ffcdc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#aed3bf59a450a75800e671892f40ffcdc">reset</a> ()</td></tr>
 <tr class="separator:aed3bf59a450a75800e671892f40ffcdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a80f78c21beee2e414a9ddb18216892f1" id="r_a80f78c21beee2e414a9ddb18216892f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a80f78c21beee2e414a9ddb18216892f1">execute</a> (std::stop_token stopToken={})</td></tr>
-<tr class="separator:a80f78c21beee2e414a9ddb18216892f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8d826ada1e3b73a74fea64178a1918e2" id="r_a8d826ada1e3b73a74fea64178a1918e2"><td class="memTemplParams" colspan="2">template&lt;std::default_initializable Ret&gt; </td></tr>
-<tr class="memitem:a8d826ada1e3b73a74fea64178a1918e2"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a8d826ada1e3b73a74fea64178a1918e2">executeAndGet</a> (std::stop_token stopToken={}) -&gt; std::optional&lt; Ret &gt;</td></tr>
-<tr class="memdesc:a8d826ada1e3b73a74fea64178a1918e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a query that returns a single row.  <br /></td></tr>
-<tr class="separator:a8d826ada1e3b73a74fea64178a1918e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad87b46d4cbca33d32fb2aaa9249cd641" id="r_ad87b46d4cbca33d32fb2aaa9249cd641"><td class="memTemplParams" colspan="2">template&lt;std::default_initializable Ret&gt; </td></tr>
-<tr class="memitem:ad87b46d4cbca33d32fb2aaa9249cd641"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#ad87b46d4cbca33d32fb2aaa9249cd641">executeAndGetAll</a> (std::stop_token stopToken={}) -&gt; std::vector&lt; Ret &gt;</td></tr>
-<tr class="memdesc:ad87b46d4cbca33d32fb2aaa9249cd641"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a query that returns any number of rows.  <br /></td></tr>
-<tr class="separator:ad87b46d4cbca33d32fb2aaa9249cd641"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae0befc276200400761c3923f27c03f54" id="r_ae0befc276200400761c3923f27c03f54"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#ae0befc276200400761c3923f27c03f54">execute</a> (const std::stop_token &amp;stopToken={})</td></tr>
+<tr class="separator:ae0befc276200400761c3923f27c03f54"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af226aabb7eeba56cab4163b3ddd2a292" id="r_af226aabb7eeba56cab4163b3ddd2a292"><td class="memTemplParams" colspan="2">template&lt;std::default_initializable Ret&gt; </td></tr>
+<tr class="memitem:af226aabb7eeba56cab4163b3ddd2a292"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#af226aabb7eeba56cab4163b3ddd2a292">executeAndGet</a> (const std::stop_token &amp;stopToken={}) -&gt; std::optional&lt; Ret &gt;</td></tr>
+<tr class="memdesc:af226aabb7eeba56cab4163b3ddd2a292"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a query that returns a single row.  <br /></td></tr>
+<tr class="separator:af226aabb7eeba56cab4163b3ddd2a292"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1243d058ca6277f55fd31371eb8efb40" id="r_a1243d058ca6277f55fd31371eb8efb40"><td class="memTemplParams" colspan="2">template&lt;std::default_initializable Ret&gt; </td></tr>
+<tr class="memitem:a1243d058ca6277f55fd31371eb8efb40"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classdb_1_1SqliteCppDb_1_1Statement.html#a1243d058ca6277f55fd31371eb8efb40">executeAndGetAll</a> (const std::stop_token &amp;stopToken={}) -&gt; std::vector&lt; Ret &gt;</td></tr>
+<tr class="memdesc:a1243d058ca6277f55fd31371eb8efb40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a query that returns any number of rows.  <br /></td></tr>
+<tr class="separator:a1243d058ca6277f55fd31371eb8efb40"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Wrapper for SQLiteCpp::Statement. </p>
 <dl class="section note"><dt>Note</dt><dd>A statement must not be used by multiple threads simultaneously.</dd></dl>
 <p>Execution accepts an optional stop token. Cancellation is checked after acquiring the connection and during SQL execution and row copying. It throws SQLite::Exception with SQLITE_INTERRUPT without interrupting other statements. Interrupted writes may roll back their transaction. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a92dc3f33a678b14f1792413f30cc6e01" name="a92dc3f33a678b14f1792413f30cc6e01"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92dc3f33a678b14f1792413f30cc6e01">&#9670;&#160;</a></span>Statement()</h2>
+<a id="a39e50dcdd8b5e3412e27a34549187fca" name="a39e50dcdd8b5e3412e27a34549187fca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39e50dcdd8b5e3412e27a34549187fca">&#9670;&#160;</a></span>Statement()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -123,13 +126,13 @@ Public Member Functions</h2></td></tr>
           <td class="memname">db::SqliteCppDb::Statement::Statement </td>
           <td>(</td>
           <td class="paramtype">SQLite::Statement&#160;</td>
-          <td class="paramname"><em>statement</em>, </td>
+          <td class="paramname"><em>initialStatement</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classdb_1_1SqliteCppDb.html">SqliteCppDb</a> *&#160;</td>
-          <td class="paramname"><em>db</em>&#160;</td>
+          <td class="paramname"><em>dbArg</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -220,8 +223,46 @@ template&lt;typename... T&gt; </div>
 
 </div>
 </div>
-<a id="a80f78c21beee2e414a9ddb18216892f1" name="a80f78c21beee2e414a9ddb18216892f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a80f78c21beee2e414a9ddb18216892f1">&#9670;&#160;</a></span>execute()</h2>
+<a id="a3718f3020a2e45cad01980e14bda12db" name="a3718f3020a2e45cad01980e14bda12db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3718f3020a2e45cad01980e14bda12db">&#9670;&#160;</a></span>bindBlob()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Key &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void db::SqliteCppDb::Statement::bindBlob </td>
+          <td>(</td>
+          <td class="paramtype">const Key &amp;&#160;</td>
+          <td class="paramname"><em>key</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QByteArray &amp;&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae0befc276200400761c3923f27c03f54" name="ae0befc276200400761c3923f27c03f54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0befc276200400761c3923f27c03f54">&#9670;&#160;</a></span>execute()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -229,7 +270,7 @@ template&lt;typename... T&gt; </div>
         <tr>
           <td class="memname">void db::SqliteCppDb::Statement::execute </td>
           <td>(</td>
-          <td class="paramtype">std::stop_token&#160;</td>
+          <td class="paramtype">const std::stop_token &amp;&#160;</td>
           <td class="paramname"><em>stopToken</em> = <code>{}</code></td><td>)</td>
           <td></td>
         </tr>
@@ -238,8 +279,8 @@ template&lt;typename... T&gt; </div>
 
 </div>
 </div>
-<a id="a8d826ada1e3b73a74fea64178a1918e2" name="a8d826ada1e3b73a74fea64178a1918e2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d826ada1e3b73a74fea64178a1918e2">&#9670;&#160;</a></span>executeAndGet()</h2>
+<a id="af226aabb7eeba56cab4163b3ddd2a292" name="af226aabb7eeba56cab4163b3ddd2a292"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af226aabb7eeba56cab4163b3ddd2a292">&#9670;&#160;</a></span>executeAndGet()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -252,7 +293,7 @@ template&lt;std::default_initializable Ret&gt; </div>
         <tr>
           <td class="memname">auto db::SqliteCppDb::Statement::executeAndGet </td>
           <td>(</td>
-          <td class="paramtype">std::stop_token&#160;</td>
+          <td class="paramtype">const std::stop_token &amp;&#160;</td>
           <td class="paramname"><em>stopToken</em> = <code>{}</code></td><td>)</td>
           <td> -&gt; std::optional&lt;Ret&gt;
         </td>
@@ -276,8 +317,8 @@ template&lt;std::default_initializable Ret&gt; </div>
 
 </div>
 </div>
-<a id="ad87b46d4cbca33d32fb2aaa9249cd641" name="ad87b46d4cbca33d32fb2aaa9249cd641"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad87b46d4cbca33d32fb2aaa9249cd641">&#9670;&#160;</a></span>executeAndGetAll()</h2>
+<a id="a1243d058ca6277f55fd31371eb8efb40" name="a1243d058ca6277f55fd31371eb8efb40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1243d058ca6277f55fd31371eb8efb40">&#9670;&#160;</a></span>executeAndGetAll()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -290,7 +331,7 @@ template&lt;std::default_initializable Ret&gt; </div>
         <tr>
           <td class="memname">auto db::SqliteCppDb::Statement::executeAndGetAll </td>
           <td>(</td>
-          <td class="paramtype">std::stop_token&#160;</td>
+          <td class="paramtype">const std::stop_token &amp;&#160;</td>
           <td class="paramname"><em>stopToken</em> = <code>{}</code></td><td>)</td>
           <td> -&gt; std::vector&lt;Ret&gt;
         </td>

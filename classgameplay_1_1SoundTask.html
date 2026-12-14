@@ -110,14 +110,14 @@ Signals</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3a9786f90535a1174a416b506a127e10" id="r_a3a9786f90535a1174a416b506a127e10"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1SoundTask.html#a3a9786f90535a1174a416b506a127e10">SoundTask</a> (<a class="el" href="classaudio_1_1AudioEngine.html">audio::AudioEngine</a> *engine, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *assetStore, std::filesystem::path path, std::unordered_map&lt; uint64_t, std::filesystem::path &gt; channelPaths, std::vector&lt; <a class="el" href="structcharts_1_1BmsNotesData_1_1BmsonSliceInfo.html">charts::BmsNotesData::BmsonSliceInfo</a> &gt; slices, std::unordered_map&lt; uint64_t, std::vector&lt; uint64_t &gt; &gt; fusions, std::stop_token stop)</td></tr>
-<tr class="separator:a3a9786f90535a1174a416b506a127e10"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac6f45a0d6ce85704e91b1ec161c22bce" id="r_ac6f45a0d6ce85704e91b1ec161c22bce"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1SoundTask.html#ac6f45a0d6ce85704e91b1ec161c22bce">SoundTask</a> (<a class="el" href="classaudio_1_1AudioEngine.html">audio::AudioEngine</a> *initialEngine, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *initialAssetStore, std::filesystem::path pathArg, std::unordered_map&lt; uint64_t, std::filesystem::path &gt; channelPaths, std::vector&lt; <a class="el" href="structcharts_1_1BmsNotesData_1_1BmsonSliceInfo.html">charts::BmsNotesData::BmsonSliceInfo</a> &gt; slices, std::unordered_map&lt; uint64_t, std::vector&lt; uint64_t &gt; &gt; fusions, std::stop_token initialStop)</td></tr>
+<tr class="separator:ac6f45a0d6ce85704e91b1ec161c22bce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a212efbc0f8be4aad402172980fc1a060" id="r_a212efbc0f8be4aad402172980fc1a060"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1SoundTask.html#a212efbc0f8be4aad402172980fc1a060">run</a> ()</td></tr>
 <tr class="separator:a212efbc0f8be4aad402172980fc1a060"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a3a9786f90535a1174a416b506a127e10" name="a3a9786f90535a1174a416b506a127e10"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3a9786f90535a1174a416b506a127e10">&#9670;&#160;</a></span>SoundTask()</h2>
+<a id="ac6f45a0d6ce85704e91b1ec161c22bce" name="ac6f45a0d6ce85704e91b1ec161c22bce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6f45a0d6ce85704e91b1ec161c22bce">&#9670;&#160;</a></span>SoundTask()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -126,19 +126,19 @@ Public Member Functions</h2></td></tr>
           <td class="memname">gameplay::SoundTask::SoundTask </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classaudio_1_1AudioEngine.html">audio::AudioEngine</a> *&#160;</td>
-          <td class="paramname"><em>engine</em>, </td>
+          <td class="paramname"><em>initialEngine</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *&#160;</td>
-          <td class="paramname"><em>assetStore</em>, </td>
+          <td class="paramname"><em>initialAssetStore</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::filesystem::path&#160;</td>
-          <td class="paramname"><em>path</em>, </td>
+          <td class="paramname"><em>pathArg</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -162,7 +162,7 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::stop_token&#160;</td>
-          <td class="paramname"><em>stop</em>&#160;</td>
+          <td class="paramname"><em>initialStop</em>&#160;</td>
         </tr>
         <tr>
           <td></td>

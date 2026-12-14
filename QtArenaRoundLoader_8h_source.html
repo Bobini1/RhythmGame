@@ -171,7 +171,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keyword">struct </span>FileCheckResult</div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    {</div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        FileCheckFailure failure{ FileCheckFailure::None };</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        QByteArray observedSha256;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        QByteArray observedSha256{};</div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    };</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keyword">struct </span>Operation</div>
@@ -180,41 +180,40 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        quint64 serial{};</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        std::shared_ptr&lt;std::atomic_bool&gt; cancelled;</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        QPointer&lt;QFutureWatcher&lt;FileCheckResult&gt;&gt; watcher;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        QPointer&lt;gameplay::ChartRunner&gt; runner;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        QPointer&lt;gameplay::ChartRunner&gt; runner{};</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        QString <a class="code hl_variable" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>;</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        std::optional&lt;gameplay::ChartPlayConfig&gt; playConfig;</div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <span class="keywordtype">bool</span> completionReported{};</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    };</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">PlayConfigProvider</a> m_playConfigProvider;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">PathResolver</a> m_pathResolver;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">RunnerLoader</a> m_runnerLoader;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#a8e6075e24814d59afa2a9982ed2246fc">SeedGenerator</a> m_seedGenerator;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <a class="code hl_class" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a>* m_songAssets = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    QHash&lt;quint64, Operation&gt; m_operations;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    quint64 m_nextSerial{ 1 };</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">PlayConfigProvider</a> playConfigProviderValue;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">PathResolver</a> pathResolverValue;</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">RunnerLoader</a> runnerLoaderValue;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <a class="code hl_typedef" href="classarena_1_1QtArenaRoundLoader.html#a8e6075e24814d59afa2a9982ed2246fc">SeedGenerator</a> seedGeneratorValue;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <a class="code hl_class" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a>* currentSongAssets = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    QHash&lt;quint64, Operation&gt; operations;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    quint64 nextSerial{ 1 };</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordtype">void</span> discard(quint64 requestId);</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordtype">void</span> startFileCheck(</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>      quint64 requestId,</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>      OperationKind kind,</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <span class="keyword">const</span> QByteArray&amp; expectedSha256,</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      QString <a class="code hl_variable" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>,</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>      std::optional&lt;gameplay::ChartPlayConfig&gt; playConfig);</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordtype">void</span> finishFileCheck(quint64 requestId, quint64 serial);</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordtype">void</span> prepareRunner(quint64 requestId, quint64 serial);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">void</span> observeRunner(quint64 requestId, quint64 serial);</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> failLoad(quint64 requestId, quint64 serial, <a class="code hl_enumeration" href="namespacearena.html#abbbd374961e556558add076cc967c272">ArenaLoadFailure</a> failure);</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>};</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordtype">void</span> startFileCheck(quint64 requestId,</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>                        OperationKind kind,</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>                        <span class="keyword">const</span> QByteArray&amp; expectedSha256,</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>                        QString <a class="code hl_variable" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>,</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>                        std::optional&lt;gameplay::ChartPlayConfig&gt; playConfig);</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keywordtype">void</span> finishFileCheck(quint64 requestId, quint64 serial);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordtype">void</span> prepareRunner(quint64 requestId, quint64 serial);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordtype">void</span> observeRunner(quint64 requestId, quint64 serial);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">void</span> failLoad(quint64 requestId, quint64 serial, <a class="code hl_enumeration" href="namespacearena.html#abbbd374961e556558add076cc967c272">ArenaLoadFailure</a> failure);</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>};</div>
 </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>} <span class="comment">// namespace arena</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_QTARENAROUNDLOADER_H</span></div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>} <span class="comment">// namespace arena</span></div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_QTARENAROUNDLOADER_H</span></div>
 <div class="ttc" id="aArenaRoundLoader_8h_html"><div class="ttname"><a href="ArenaRoundLoader_8h.html">ArenaRoundLoader.h</a></div></div>
 <div class="ttc" id="aBeatorajaReplayImporter_8cpp_html_ac08bf238fe8c57ef0755fd0794d6c504"><div class="ttname"><a href="BeatorajaReplayImporter_8cpp.html#ac08bf238fe8c57ef0755fd0794d6c504">sha256</a></div><div class="ttdeci">QString sha256</div><div class="ttdef"><b>Definition</b> BeatorajaReplayImporter.cpp:72</div></div>
 <div class="ttc" id="aChartPlayConfig_8h_html"><div class="ttname"><a href="ChartPlayConfig_8h.html">ChartPlayConfig.h</a></div></div>
-<div class="ttc" id="aSongAssetStore_8cpp_html_a34b772573db9a14b1acb61b24709ae73"><div class="ttname"><a href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a></div><div class="ttdeci">QString path</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:428</div></div>
+<div class="ttc" id="aSongAssetStore_8cpp_html_a34b772573db9a14b1acb61b24709ae73"><div class="ttname"><a href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a></div><div class="ttdeci">QString path</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:424</div></div>
 <div class="ttc" id="aclassQFutureWatcher_html"><div class="ttname"><a href="classQFutureWatcher.html">QFutureWatcher</a></div><div class="ttdef"><b>Definition</b> QtArenaRoundLoader.h:31</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaRoundLoader_html"><div class="ttname"><a href="classarena_1_1ArenaRoundLoader.html">arena::ArenaRoundLoader</a></div><div class="ttdef"><b>Definition</b> ArenaRoundLoader.h:80</div></div>
 <div class="ttc" id="aclassarena_1_1QtArenaRoundLoader_html"><div class="ttname"><a href="classarena_1_1QtArenaRoundLoader.html">arena::QtArenaRoundLoader</a></div><div class="ttdef"><b>Definition</b> QtArenaRoundLoader.h:36</div></div>
@@ -228,7 +227,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclassarena_1_1QtArenaRoundLoader_html_aea75557b9305e49ba298128c782f98e4"><div class="ttname"><a href="classarena_1_1QtArenaRoundLoader.html#aea75557b9305e49ba298128c782f98e4">arena::QtArenaRoundLoader::~QtArenaRoundLoader</a></div><div class="ttdeci">~QtArenaRoundLoader() override</div><div class="ttdef"><b>Definition</b> QtArenaRoundLoader.cpp:275</div></div>
 <div class="ttc" id="aclassarena_1_1QtArenaRoundLoader_html_aeca6b4bf099f570d205f18b7a85f7457"><div class="ttname"><a href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">arena::QtArenaRoundLoader::PathResolver</a></div><div class="ttdeci">std::function&lt; std::optional&lt; QString &gt;(QByteArrayView sha256)&gt; PathResolver</div><div class="ttdef"><b>Definition</b> QtArenaRoundLoader.h:43</div></div>
 <div class="ttc" id="aclasscharts_1_1ChartData_html"><div class="ttname"><a href="classcharts_1_1ChartData.html">charts::ChartData</a></div><div class="ttdoc">Metadata and basic stats of a chart.</div><div class="ttdef"><b>Definition</b> ChartData.h:28</div></div>
-<div class="ttc" id="aclassdb_1_1SqliteCppDb_html"><div class="ttname"><a href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a></div><div class="ttdoc">Database wrapper for SQLiteCpp.</div><div class="ttdef"><b>Definition</b> SqliteCppDb.h:30</div></div>
+<div class="ttc" id="aclassdb_1_1SqliteCppDb_html"><div class="ttname"><a href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a></div><div class="ttdoc">Database wrapper for SQLiteCpp.</div><div class="ttdef"><b>Definition</b> SqliteCppDb.h:33</div></div>
 <div class="ttc" id="aclassgameplay_1_1ChartLoader_html"><div class="ttname"><a href="classgameplay_1_1ChartLoader.html">gameplay::ChartLoader</a></div><div class="ttdoc">Loads charts and courses with the given parameters.</div><div class="ttdef"><b>Definition</b> ChartLoader.h:34</div></div>
 <div class="ttc" id="aclassgameplay_1_1ChartRunner_html"><div class="ttname"><a href="classgameplay_1_1ChartRunner.html">gameplay::ChartRunner</a></div><div class="ttdoc">The main class responsible for running a chart during gameplay.</div><div class="ttdef"><b>Definition</b> ChartRunner.h:35</div></div>
 <div class="ttc" id="aclasslibrary_1_1SongAssetStore_html"><div class="ttname"><a href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a></div><div class="ttdef"><b>Definition</b> SongAssetStore.h:31</div></div>

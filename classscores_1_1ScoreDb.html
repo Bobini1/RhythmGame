@@ -114,8 +114,8 @@ Signals</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6bd09f19bfef352a798edc06814e4225" id="r_a6bd09f19bfef352a798edc06814e4225"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classscores_1_1ScoreDb.html#a6bd09f19bfef352a798edc06814e4225">ScoreDb</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *scoreDb)</td></tr>
-<tr class="separator:a6bd09f19bfef352a798edc06814e4225"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41583d9a89afefa85032117c9865e7d6" id="r_a41583d9a89afefa85032117c9865e7d6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classscores_1_1ScoreDb.html#a41583d9a89afefa85032117c9865e7d6">ScoreDb</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *initialScoreDb)</td></tr>
+<tr class="separator:a41583d9a89afefa85032117c9865e7d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5a6ddd4d99d98090e834eacbc31e501b" id="r_a5a6ddd4d99d98090e834eacbc31e501b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classscores_1_1ScoreDb.html#a5a6ddd4d99d98090e834eacbc31e501b">~ScoreDb</a> () override</td></tr>
 <tr class="separator:a5a6ddd4d99d98090e834eacbc31e501b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab1360bbc034340d47960313b788abd98" id="r_ab1360bbc034340d47960313b788abd98"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE <a class="el" href="classsupport_1_1PendingReply.html">support::PendingReply</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classscores_1_1ScoreDb.html#ab1360bbc034340d47960313b788abd98">getScore</a> (QObject *<a class="el" href="ScoreDb_8cpp.html#ac4d61c5367515a3bceaed5468178b670">result</a>)</td></tr>
@@ -152,8 +152,8 @@ Properties</h2></td></tr>
 <div class="textblock"><p>Provides cached results and asynchronous full scores for one profile. </p>
 <p>Results are loaded into memory when the profile opens and refreshed after saves and imports. chartResults and courseResults update QML bindings automatically, without SQL or replay decoding when read. Result objects keep their identity and live as long as this profile's <a class="el" href="classscores_1_1ScoreDb.html" title="Provides cached results and asynchronous full scores for one profile.">ScoreDb</a>. Imports update their properties in place. Deleted runs leave the maps, but retained objects remain readable until the profile closes. Full-score queries execute in the thread pool. Each returned PendingReply owns its cancellation; callers retain and cancel only the work they started. Full scores returned to QML live independently of their reply. For C++-only queries, score objects are children of the reply and share its lifetime. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a6bd09f19bfef352a798edc06814e4225" name="a6bd09f19bfef352a798edc06814e4225"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6bd09f19bfef352a798edc06814e4225">&#9670;&#160;</a></span>ScoreDb()</h2>
+<a id="a41583d9a89afefa85032117c9865e7d6" name="a41583d9a89afefa85032117c9865e7d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41583d9a89afefa85032117c9865e7d6">&#9670;&#160;</a></span>ScoreDb()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -165,7 +165,7 @@ Properties</h2></td></tr>
           <td class="memname">scores::ScoreDb::ScoreDb </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *&#160;</td>
-          <td class="paramname"><em>scoreDb</em></td><td>)</td>
+          <td class="paramname"><em>initialScoreDb</em></td><td>)</td>
           <td></td>
         </tr>
       </table>

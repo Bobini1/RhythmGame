@@ -152,19 +152,19 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno"><a class="line" href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8bc304a7e9d6024225e42f4b3e180173">   66</a></span>    <span class="keywordtype">void</span> <a class="code hl_signal" href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8bc304a7e9d6024225e42f4b3e180173">changed</a>();</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>private:</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">int</span> m_play = 0;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordtype">int</span> m_clear = 0;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordtype">int</span> m_fail = 0;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordtype">int</span> m_noplay = 0;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keywordtype">int</span> m_assist = 0;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keywordtype">int</span> m_easy = 0;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keywordtype">int</span> m_normal = 0;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordtype">int</span> m_hard = 0;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keywordtype">int</span> m_exhard = 0;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordtype">int</span> m_fc = 0;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordtype">int</span> m_perfect = 0;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keywordtype">int</span> m_max = 0;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordtype">int</span> m_minBadPoor = 0;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">int</span> playValue = 0;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordtype">int</span> clearValue = 0;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordtype">int</span> failValue = 0;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordtype">int</span> noplayValue = 0;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keywordtype">int</span> assistValue = 0;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keywordtype">int</span> easyValue = 0;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keywordtype">int</span> normalValue = 0;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordtype">int</span> hardValue = 0;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keywordtype">int</span> exhardValue = 0;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordtype">int</span> fcValue = 0;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordtype">int</span> perfectValue = 0;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keywordtype">int</span> maxValue = 0;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordtype">int</span> minBadPoorValue = 0;</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>};</div>
 </div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
@@ -186,8 +186,8 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#a3563afe1edfab4530a5f9be33dfba72d">   98</a></span>    <span class="keywordtype">double</span> score = 0.0;</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#a62c82335ef04e5a664e32bbf5c7e70a5">   99</a></span>    <span class="keywordtype">double</span> exscore = 0.0;</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#a0c256519dd0fefa8175dd54f8e5a53c6">  100</a></span>    <span class="keywordtype">double</span> <a class="code hl_variable" href="ScoreDb_8cpp.html#aa7eceaca5d3cbc11ae41ce3d6a500736">maxPoints</a> = 0.0;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#aed8d7ab1acf742caf48ffe4a6a277447">  101</a></span>    QVariant <a class="code hl_variable" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#aed8d7ab1acf742caf48ffe4a6a277447">early</a>;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#ac90e0a2e588c024d9d8d630a814c3969">  102</a></span>    QVariant <a class="code hl_variable" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#ac90e0a2e588c024d9d8d630a814c3969">late</a>;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#aed8d7ab1acf742caf48ffe4a6a277447">  101</a></span>    QVariant early{};</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#ac90e0a2e588c024d9d8d630a814c3969">  102</a></span>    QVariant late{};</div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#abf11466dbdadc2b495258eb7949ea7ea">  103</a></span>    <span class="keywordtype">int</span> totalEarly = 0;</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#a2333b6f36942c3946ff5d43c391d783c">  104</a></span>    <span class="keywordtype">int</span> totalLate = 0;</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
@@ -248,7 +248,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno"><a class="line" href="classqml_1_1lr2_1_1Lr2SelectScoreStats.html#a5f74ed8e7734b66af320bbc7ddccb49d">  158</a></span>    <span class="keywordtype">void</span> changed();</div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>private:</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <a class="code hl_struct" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html">Lr2SelectScoreStatsData</a> m_values;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <a class="code hl_struct" href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html">Lr2SelectScoreStatsData</a> currentValues;</div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>};</div>
 </div>
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
@@ -322,14 +322,14 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00222" name="l00222"></a><span class="lineno"><a class="line" href="classqml_1_1lr2_1_1Lr2SelectScoreSummary.html#a0a65274b365cb4802db7c303408905ee">  222</a></span>    <span class="keywordtype">void</span> changed();</div>
 <div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>private:</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    QVariant m_bestScore;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreStats.html">Lr2SelectScoreStats</a> m_bestStats;</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html">Lr2SelectScoreCounts</a> m_scoreCounts;</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    QString m_clearType = QStringLiteral(&quot;NOPLAY&quot;);</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keywordtype">int</span> m_lamp = 0;</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">int</span> m_rank = 0;</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keywordtype">double</span> m_scoreRate = 0.0;</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    QVariantList m_optionIds;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    QVariant bestScoreValue;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreStats.html">Lr2SelectScoreStats</a> currentBestStats;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html">Lr2SelectScoreCounts</a> currentScoreCounts;</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    QString clearTypeValue = QStringLiteral(&quot;NOPLAY&quot;);</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keywordtype">int</span> lampValue = 0;</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">int</span> rankValue = 0;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keywordtype">double</span> scoreRateValue = 0.0;</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    QVariantList currentOptionIds;</div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>};</div>
 </div>
 <div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
@@ -384,7 +384,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>                                     <span class="keyword">const</span> QVariantList&amp; lamps,</div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                                     <span class="keywordtype">int</span> selectedDifficulty,</div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>                                     <span class="keywordtype">int</span> selectedLamp);</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    QList&lt;Row&gt; m_rows;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    QList&lt;Row&gt; currentRows;</div>
 <div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>};</div>
 </div>
 <div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span> </div>
@@ -531,33 +531,33 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>                                  <span class="keywordtype">bool</span> scoreDidChange,</div>
 <div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>                                  <span class="keywordtype">bool</span> difficultyDidChange);</div>
 <div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span> </div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>    <span class="keywordtype">int</span> m_scoreGeneration = -1;</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    <span class="keywordtype">int</span> m_listGeneration = -1;</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    <span class="keywordtype">bool</span> m_useBeatorajaSemantics = false;</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>    <span class="keywordtype">bool</span> m_buildScoreOptionIds = true;</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    <span class="keywordtype">bool</span> m_selectedIdentityValid = false;</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    QString m_selectedItemKey;</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>    QString m_selectedTargetItemKey;</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    <span class="keywordtype">bool</span> m_selectedRankingMode = false;</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>    <span class="keywordtype">bool</span> m_selectedDifficultyStateUsed = true;</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>    <span class="keywordtype">bool</span> m_selectedDifficultyLampStateUsed = true;</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    QVariant m_item;</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>    QVariant m_chartData;</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreSummary.html">Lr2SelectScoreSummary</a> m_summary;</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>    QVariant m_scoreOptionIds;</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html">Lr2SelectDifficultyModel</a> m_difficultyModel;</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>    <span class="keywordtype">int</span> m_selectedItemRevision = 0;</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>    <span class="keywordtype">int</span> m_selectedChartRevision = 0;</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>    <span class="keywordtype">int</span> m_selectedScoreRevision = 0;</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>    <span class="keywordtype">int</span> m_selectedDifficultyRevision = 0;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>    <span class="keywordtype">int</span> scoreGenerationValue = -1;</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    <span class="keywordtype">int</span> listGenerationValue = -1;</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    <span class="keywordtype">bool</span> currentUseBeatorajaSemantics = false;</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>    <span class="keywordtype">bool</span> currentBuildScoreOptionIds = true;</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    <span class="keywordtype">bool</span> selectedIdentityValid = false;</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    QString selectedItemKey;</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>    QString selectedTargetItemKey;</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    <span class="keywordtype">bool</span> selectedRankingMode = false;</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>    <span class="keywordtype">bool</span> selectedDifficultyStateUsed = true;</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>    <span class="keywordtype">bool</span> selectedDifficultyLampStateUsed = true;</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    QVariant itemValue;</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>    QVariant chartDataValue;</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreSummary.html">Lr2SelectScoreSummary</a> summaryValue;</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>    QVariant currentScoreOptionIds;</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>    <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html">Lr2SelectDifficultyModel</a> difficultyModelValue;</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>    <span class="keywordtype">int</span> selectedItemRevisionValue = 0;</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>    <span class="keywordtype">int</span> selectedChartRevisionValue = 0;</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>    <span class="keywordtype">int</span> selectedScoreRevisionValue = 0;</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>    <span class="keywordtype">int</span> selectedDifficultyRevisionValue = 0;</div>
 <div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>    struct CachedScoreSummary {</div>
 <div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>        <a class="code hl_struct" href="structqml_1_1lr2_1_1Lr2SelectScoreSummaryData.html">Lr2SelectScoreSummaryData</a> <a class="code hl_variable" href="Lr2FontCache_8cpp.html#ad44c6ce322034044d573e6d4678d630b">data</a>;</div>
 <div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>        <a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SelectScoreSummary.html">Lr2SelectScoreSummary</a>* <span class="keywordtype">object</span> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>    };</div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>    QHash&lt;Lr2SelectScoreSummaryCacheKey, CachedScoreSummary&gt; m_scoreSummaryCache;</div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>    <span class="keywordtype">bool</span> m_scoreSummaryCacheSemanticsInitialized = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>    <span class="keywordtype">bool</span> m_scoreSummaryCacheUseBeatorajaSemantics = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>    <span class="keywordtype">bool</span> m_scoreSummaryCacheBuildScoreOptionIds = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>    QHash&lt;Lr2SelectScoreSummaryCacheKey, CachedScoreSummary&gt; scoreSummaryCache;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>    <span class="keywordtype">bool</span> scoreSummaryCacheSemanticsInitialized = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>    <span class="keywordtype">bool</span> scoreSummaryCacheUseBeatorajaSemantics = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>    <span class="keywordtype">bool</span> scoreSummaryCacheBuildScoreOptionIds = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>};</div>
 </div>
 <div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>} <span class="comment">// namespace qml::lr2</span></div>
@@ -573,10 +573,10 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aImportedScoreImporter_8cpp_html_aef848ad600a6ebd4ed9bd2fc4b1f0733"><div class="ttname"><a href="ImportedScoreImporter_8cpp.html#aef848ad600a6ebd4ed9bd2fc4b1f0733">poor</a></div><div class="ttdeci">int poor</div><div class="ttdef"><b>Definition</b> ImportedScoreImporter.cpp:53</div></div>
 <div class="ttc" id="aLr2BarTextItem_8cpp_html_a28e3c179a86f337095088b3ca02a2b2a"><div class="ttname"><a href="Lr2BarTextItem_8cpp.html#a28e3c179a86f337095088b3ca02a2b2a">valid</a></div><div class="ttdeci">bool valid</div><div class="ttdef"><b>Definition</b> Lr2BarTextItem.cpp:29</div></div>
 <div class="ttc" id="aLr2FontCache_8cpp_html_ad44c6ce322034044d573e6d4678d630b"><div class="ttname"><a href="Lr2FontCache_8cpp.html#ad44c6ce322034044d573e6d4678d630b">data</a></div><div class="ttdeci">QByteArray data</div><div class="ttdef"><b>Definition</b> Lr2FontCache.cpp:25</div></div>
-<div class="ttc" id="aLr2SkinParser_8cpp_html_ad43c3812e6d13e0518d9f8b8f463ffcf"><div class="ttname"><a href="Lr2SkinParser_8cpp.html#ad43c3812e6d13e0518d9f8b8f463ffcf">count</a></div><div class="ttdeci">int count</div><div class="ttdef"><b>Definition</b> Lr2SkinParser.cpp:1112</div></div>
+<div class="ttc" id="aLr2SkinParser_8cpp_html_ad43c3812e6d13e0518d9f8b8f463ffcf"><div class="ttname"><a href="Lr2SkinParser_8cpp.html#ad43c3812e6d13e0518d9f8b8f463ffcf">count</a></div><div class="ttdeci">int count</div><div class="ttdef"><b>Definition</b> Lr2SkinParser.cpp:1111</div></div>
 <div class="ttc" id="aScoreDb_8cpp_html_aa7eceaca5d3cbc11ae41ce3d6a500736"><div class="ttname"><a href="ScoreDb_8cpp.html#aa7eceaca5d3cbc11ae41ce3d6a500736">maxPoints</a></div><div class="ttdeci">double maxPoints</div><div class="ttdef"><b>Definition</b> ScoreDb.cpp:71</div></div>
 <div class="ttc" id="aScoreDb_8cpp_html_aaabb77ab8d63699cb759523407834b88"><div class="ttname"><a href="ScoreDb_8cpp.html#aaabb77ab8d63699cb759523407834b88">hasScore</a></div><div class="ttdeci">bool hasScore</div><div class="ttdef"><b>Definition</b> ScoreDb.cpp:76</div></div>
-<div class="ttc" id="aSongAssetStore_8cpp_html_a24a69b440b6b0c63948e0ea1afc2ec4d"><div class="ttname"><a href="SongAssetStore_8cpp.html#a24a69b440b6b0c63948e0ea1afc2ec4d">index</a></div><div class="ttdeci">zip_uint64_t index</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:436</div></div>
+<div class="ttc" id="aSongAssetStore_8cpp_html_a24a69b440b6b0c63948e0ea1afc2ec4d"><div class="ttname"><a href="SongAssetStore_8cpp.html#a24a69b440b6b0c63948e0ea1afc2ec4d">index</a></div><div class="ttdeci">zip_uint64_t index</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:432</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectDetailState_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectDetailState.html">qml::lr2::Lr2SelectDetailState</a></div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:286</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectDifficultyModel_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html">qml::lr2::Lr2SelectDifficultyModel</a></div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:236</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectDifficultyModel_html_acfa7d64fd4a55c08a5058e46f13dd35f"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html#acfa7d64fd4a55c08a5058e46f13dd35f">qml::lr2::Lr2SelectDifficultyModel::Role</a></div><div class="ttdeci">Role</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:241</div></div>
@@ -585,10 +585,10 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectDifficultyModel_html_acfa7d64fd4a55c08a5058e46f13dd35facfd1e70a1a2b0b22ecb259846292d194"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html#acfa7d64fd4a55c08a5058e46f13dd35facfd1e70a1a2b0b22ecb259846292d194">qml::lr2::Lr2SelectDifficultyModel::CountRole</a></div><div class="ttdeci">@ CountRole</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:243</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html">qml::lr2::Lr2SelectScoreCounts</a></div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:28</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a1ee58993688a4a27549bc8157b38fc4c"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a1ee58993688a4a27549bc8157b38fc4c">qml::lr2::Lr2SelectScoreCounts::clear</a></div><div class="ttdeci">int clear</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:31</div></div>
-<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a5d4593592eddee35cdc0a3de990f0990"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a5d4593592eddee35cdc0a3de990f0990">qml::lr2::Lr2SelectScoreCounts::clearValues</a></div><div class="ttdeci">void clearValues()</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:728</div></div>
-<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a6ea2ce768c8fa9a7e8819ed9627ecb8d"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a6ea2ce768c8fa9a7e8819ed9627ecb8d">qml::lr2::Lr2SelectScoreCounts::setValues</a></div><div class="ttdeci">bool setValues(const Lr2SelectScoreCountsData &amp;values)</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:694</div></div>
+<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a5d4593592eddee35cdc0a3de990f0990"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a5d4593592eddee35cdc0a3de990f0990">qml::lr2::Lr2SelectScoreCounts::clearValues</a></div><div class="ttdeci">void clearValues()</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:764</div></div>
+<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a6ea2ce768c8fa9a7e8819ed9627ecb8d"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a6ea2ce768c8fa9a7e8819ed9627ecb8d">qml::lr2::Lr2SelectScoreCounts::setValues</a></div><div class="ttdeci">bool setValues(const Lr2SelectScoreCountsData &amp;values)</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:730</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a750a5abc9aa31736e32c2f0817d4ea68"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a750a5abc9aa31736e32c2f0817d4ea68">qml::lr2::Lr2SelectScoreCounts::fc</a></div><div class="ttdeci">int fc</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:39</div></div>
-<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a8256dc4f61d19be4e027e3dff00f50fa"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8256dc4f61d19be4e027e3dff00f50fa">qml::lr2::Lr2SelectScoreCounts::hasValues</a></div><div class="ttdeci">bool hasValues() const</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:678</div></div>
+<div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a8256dc4f61d19be4e027e3dff00f50fa"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8256dc4f61d19be4e027e3dff00f50fa">qml::lr2::Lr2SelectScoreCounts::hasValues</a></div><div class="ttdeci">bool hasValues() const</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.cpp:714</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a8bc304a7e9d6024225e42f4b3e180173"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8bc304a7e9d6024225e42f4b3e180173">qml::lr2::Lr2SelectScoreCounts::changed</a></div><div class="ttdeci">void changed()</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a8d8c3ce8aa51737b86c3e94ac8f03583"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a8d8c3ce8aa51737b86c3e94ac8f03583">qml::lr2::Lr2SelectScoreCounts::hard</a></div><div class="ttdeci">int hard</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:37</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectScoreCounts_html_a97dbe3486f233fd14edf1a4b829b5e98"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a97dbe3486f233fd14edf1a4b829b5e98">qml::lr2::Lr2SelectScoreCounts::fail</a></div><div class="ttdeci">int fail</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:32</div></div>
@@ -621,8 +621,6 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreCountsData_html_ada3bbddcfe16c939e28d95441e48bf2a"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreCountsData.html#ada3bbddcfe16c939e28d95441e48bf2a">qml::lr2::Lr2SelectScoreCountsData::fail</a></div><div class="ttdeci">int fail</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:15</div></div>
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreCountsData_html_afa2e1e4f8c4fc62c35a3c4954f9617fe"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreCountsData.html#afa2e1e4f8c4fc62c35a3c4954f9617fe">qml::lr2::Lr2SelectScoreCountsData::fc</a></div><div class="ttdeci">int fc</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:22</div></div>
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreStatsData_html"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html">qml::lr2::Lr2SelectScoreStatsData</a></div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:85</div></div>
-<div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreStatsData_html_ac90e0a2e588c024d9d8d630a814c3969"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#ac90e0a2e588c024d9d8d630a814c3969">qml::lr2::Lr2SelectScoreStatsData::late</a></div><div class="ttdeci">QVariant late</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:102</div></div>
-<div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreStatsData_html_aed8d7ab1acf742caf48ffe4a6a277447"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html#aed8d7ab1acf742caf48ffe4a6a277447">qml::lr2::Lr2SelectScoreStatsData::early</a></div><div class="ttdeci">QVariant early</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:101</div></div>
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey_html"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey.html">qml::lr2::Lr2SelectScoreSummaryCacheKey</a></div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:176</div></div>
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey_html_a5a9a9bc8eee7f5f48eb4b3f50a257fea"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey.html#a5a9a9bc8eee7f5f48eb4b3f50a257fea">qml::lr2::Lr2SelectScoreSummaryCacheKey::operator==</a></div><div class="ttdeci">bool operator==(const Lr2SelectScoreSummaryCacheKey &amp;other) const</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:180</div></div>
 <div class="ttc" id="astructqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey_html_a8a9e0ebda897528abc01e593a53553a7"><div class="ttname"><a href="structqml_1_1lr2_1_1Lr2SelectScoreSummaryCacheKey.html#a8a9e0ebda897528abc01e593a53553a7">qml::lr2::Lr2SelectScoreSummaryCacheKey::scoreGeneration</a></div><div class="ttdeci">int scoreGeneration</div><div class="ttdef"><b>Definition</b> Lr2SelectDetailState.h:178</div></div>

@@ -107,9 +107,9 @@ Collaboration diagram for audio::SlicedSoundBuffer:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0a9d874cafd9b407c01dc0f5062653b0" id="r_a0a9d874cafd9b407c01dc0f5062653b0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaudio_1_1SlicedSoundBuffer.html#a0a9d874cafd9b407c01dc0f5062653b0">SlicedSoundBuffer</a> (std::shared_ptr&lt; const <a class="el" href="classaudio_1_1SoundBuffer.html">SoundBuffer</a> &gt; parent, ma_uint64 startFrame, ma_uint64 frameCount)</td></tr>
-<tr class="memdesc:a0a9d874cafd9b407c01dc0f5062653b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a slice of an existing buffer.  <br /></td></tr>
-<tr class="separator:a0a9d874cafd9b407c01dc0f5062653b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f68910abf255f9f441e80b88aab30b0" id="r_a9f68910abf255f9f441e80b88aab30b0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaudio_1_1SlicedSoundBuffer.html#a9f68910abf255f9f441e80b88aab30b0">SlicedSoundBuffer</a> (std::shared_ptr&lt; const <a class="el" href="classaudio_1_1SoundBuffer.html">SoundBuffer</a> &gt; parentArg, ma_uint64 initialStartFrame, ma_uint64 initialFrameCount)</td></tr>
+<tr class="memdesc:a9f68910abf255f9f441e80b88aab30b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a slice of an existing buffer.  <br /></td></tr>
+<tr class="separator:a9f68910abf255f9f441e80b88aab30b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d3cea9a55fbcaca7954bf2d2c2ec4cc" id="r_a6d3cea9a55fbcaca7954bf2d2c2ec4cc"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaudio_1_1SlicedSoundBuffer.html#a6d3cea9a55fbcaca7954bf2d2c2ec4cc">getFrames</a> () const -&gt; ma_uint64 override</td></tr>
 <tr class="separator:a6d3cea9a55fbcaca7954bf2d2c2ec4cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97c6d796578d3f1059298fd71872077c" id="r_a97c6d796578d3f1059298fd71872077c"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaudio_1_1SlicedSoundBuffer.html#a97c6d796578d3f1059298fd71872077c">getSamples</a> () const -&gt; std::span&lt; const float &gt; override</td></tr>
@@ -122,8 +122,8 @@ Public Member Functions</h2></td></tr>
 <div class="textblock"><p>A view into a subsection of an existing <a class="el" href="classaudio_1_1SoundBuffer.html" title="A buffer that can be used to create sounds. Wraps an buffer.">SoundBuffer</a>. </p>
 <p>Used for bmson slicing. The parent buffer must outlive the slice. Frame indices are in stereo frames (2 floats each). </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0a9d874cafd9b407c01dc0f5062653b0" name="a0a9d874cafd9b407c01dc0f5062653b0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a9d874cafd9b407c01dc0f5062653b0">&#9670;&#160;</a></span>SlicedSoundBuffer()</h2>
+<a id="a9f68910abf255f9f441e80b88aab30b0" name="a9f68910abf255f9f441e80b88aab30b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f68910abf255f9f441e80b88aab30b0">&#9670;&#160;</a></span>SlicedSoundBuffer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -132,19 +132,19 @@ Public Member Functions</h2></td></tr>
           <td class="memname">audio::SlicedSoundBuffer::SlicedSoundBuffer </td>
           <td>(</td>
           <td class="paramtype">std::shared_ptr&lt; const <a class="el" href="classaudio_1_1SoundBuffer.html">SoundBuffer</a> &gt;&#160;</td>
-          <td class="paramname"><em>parent</em>, </td>
+          <td class="paramname"><em>parentArg</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">ma_uint64&#160;</td>
-          <td class="paramname"><em>startFrame</em>, </td>
+          <td class="paramname"><em>initialStartFrame</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">ma_uint64&#160;</td>
-          <td class="paramname"><em>frameCount</em>&#160;</td>
+          <td class="paramname"><em>initialFrameCount</em>&#160;</td>
         </tr>
         <tr>
           <td></td>

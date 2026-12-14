@@ -204,26 +204,26 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">void</span> connectVisualState();</div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> syncCurrentIndexFromVisualState();</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    QPointer&lt;Lr2SelectItemModel&gt; m_sourceModel;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    QPointer&lt;Lr2SelectVisualState&gt; m_visualState;</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    QList&lt;QMetaObject::Connection&gt; m_sourceConnections;</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    QMetaObject::Connection m_visualStateConnection;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    QList&lt;BarRow&gt; m_rows;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    QList&lt;QPointer&lt;Lr2SelectBarCell&gt;&gt; m_cellObjects;</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    QVariantList m_cellValues;</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordtype">int</span> m_logicalCount = 0;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">int</span> m_rowCountLimit = 0;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordtype">int</span> m_centerRow = 0;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordtype">int</span> m_currentIndex = 0;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordtype">int</span> m_slotOffset = 0;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    QPointer&lt;Lr2SelectItemModel&gt; sourceModelValue;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    QPointer&lt;Lr2SelectVisualState&gt; visualStateValue;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    QList&lt;QMetaObject::Connection&gt; sourceConnections;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    QMetaObject::Connection visualStateConnection;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    QList&lt;BarRow&gt; rows;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    QList&lt;QPointer&lt;Lr2SelectBarCell&gt;&gt; cellObjects;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    QVariantList cellValues;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordtype">int</span> logicalCountValue = 0;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">int</span> rowCountLimitValue = 0;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordtype">int</span> centerRowValue = 0;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordtype">int</span> currentIndexValue = 0;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordtype">int</span> slotOffsetValue = 0;</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>};</div>
 </div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>} <span class="comment">// namespace qml::lr2</span></div>
 <div class="ttc" id="aLr2FontCache_8cpp_html_ad44c6ce322034044d573e6d4678d630b"><div class="ttname"><a href="Lr2FontCache_8cpp.html#ad44c6ce322034044d573e6d4678d630b">data</a></div><div class="ttdeci">QByteArray data</div><div class="ttdef"><b>Definition</b> Lr2FontCache.cpp:25</div></div>
 <div class="ttc" id="aLr2SelectItemModel_8h_html"><div class="ttname"><a href="Lr2SelectItemModel_8h.html">Lr2SelectItemModel.h</a></div></div>
 <div class="ttc" id="aLr2SelectVisualState_8h_html"><div class="ttname"><a href="Lr2SelectVisualState_8h.html">Lr2SelectVisualState.h</a></div></div>
-<div class="ttc" id="aLr2SkinParser_8cpp_html_ad43c3812e6d13e0518d9f8b8f463ffcf"><div class="ttname"><a href="Lr2SkinParser_8cpp.html#ad43c3812e6d13e0518d9f8b8f463ffcf">count</a></div><div class="ttdeci">int count</div><div class="ttdef"><b>Definition</b> Lr2SkinParser.cpp:1112</div></div>
-<div class="ttc" id="aSongAssetStore_8cpp_html_a24a69b440b6b0c63948e0ea1afc2ec4d"><div class="ttname"><a href="SongAssetStore_8cpp.html#a24a69b440b6b0c63948e0ea1afc2ec4d">index</a></div><div class="ttdeci">zip_uint64_t index</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:436</div></div>
+<div class="ttc" id="aLr2SkinParser_8cpp_html_ad43c3812e6d13e0518d9f8b8f463ffcf"><div class="ttname"><a href="Lr2SkinParser_8cpp.html#ad43c3812e6d13e0518d9f8b8f463ffcf">count</a></div><div class="ttdeci">int count</div><div class="ttdef"><b>Definition</b> Lr2SkinParser.cpp:1111</div></div>
+<div class="ttc" id="aSongAssetStore_8cpp_html_a24a69b440b6b0c63948e0ea1afc2ec4d"><div class="ttname"><a href="SongAssetStore_8cpp.html#a24a69b440b6b0c63948e0ea1afc2ec4d">index</a></div><div class="ttdeci">zip_uint64_t index</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:432</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectBarModel_html"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectBarModel.html">qml::lr2::Lr2SelectBarModel</a></div><div class="ttdef"><b>Definition</b> Lr2SelectBarModel.h:15</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectBarModel_html_a10ce466359231866fd3468b36a03cbf6"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectBarModel.html#a10ce466359231866fd3468b36a03cbf6">qml::lr2::Lr2SelectBarModel::slotOffset</a></div><div class="ttdeci">int slotOffset</div><div class="ttdef"><b>Definition</b> Lr2SelectBarModel.h:24</div></div>
 <div class="ttc" id="aclassqml_1_1lr2_1_1Lr2SelectBarModel_html_a2e86f876bd64397c338a568ea3e47323"><div class="ttname"><a href="classqml_1_1lr2_1_1Lr2SelectBarModel.html#a2e86f876bd64397c338a568ea3e47323">qml::lr2::Lr2SelectBarModel::cellsChanged</a></div><div class="ttdeci">void cellsChanged()</div></div>

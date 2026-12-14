@@ -81,16 +81,19 @@ $(function() {
 <div class="contents">
 <div class="textblock"><code>#include &lt;boost/pfr/tuple_size.hpp&gt;</code><br />
 <code>#include &lt;boost/pfr/core.hpp&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for get.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="get_8h__incl.png" border="0" usemap="#asrc_2support_2get_8h" alt=""/></div>
 <map name="asrc_2support_2get_8h" id="asrc_2support_2get_8h">
-<area shape="rect" title=" " alt="" coords="121,5,252,31"/>
+<area shape="rect" title=" " alt="" coords="213,5,344,31"/>
 <area shape="rect" title=" " alt="" coords="5,79,184,104"/>
-<area shape="poly" title=" " alt="" coords="174,33,122,72,119,68,170,29"/>
+<area shape="poly" title=" " alt="" coords="250,33,139,76,137,71,248,28"/>
 <area shape="rect" title=" " alt="" coords="209,79,349,104"/>
-<area shape="poly" title=" " alt="" coords="203,29,255,68,251,72,200,33"/>
+<area shape="poly" title=" " alt="" coords="281,31,281,65,276,65,276,31"/>
+<area shape="rect" title=" " alt="" coords="373,79,433,104"/>
+<area shape="poly" title=" " alt="" coords="300,28,372,69,369,74,297,33"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -276,11 +279,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a8d284947c7b3924dd880a510eddcf00b" id="r_a8d284947c7b3924dd880a510eddcf00b"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
+<tr class="memitem:a698571dd7beaaf78a9242c02e7b7b8fa" id="r_a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
 requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</td></tr>
-<tr class="memitem:a8d284947c7b3924dd880a510eddcf00b"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">support::get</a> (T &amp;&amp;t) -&gt; auto &amp;</td></tr>
-<tr class="memdesc:a8d284947c7b3924dd880a510eddcf00b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the nth element of a type that supports std::get.  <br /></td></tr>
-<tr class="separator:a8d284947c7b3924dd880a510eddcf00b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">support::get</a> (T &amp;&amp;t) -&gt; decltype(auto)</td></tr>
+<tr class="memdesc:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the nth element of a type that supports std::get.  <br /></td></tr>
+<tr class="separator:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a79ffd2b9a7dddc7212fbcc8e60999cd0" id="r_a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
 requires std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</td></tr>
 <tr class="memitem:a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a79ffd2b9a7dddc7212fbcc8e60999cd0">support::get</a> (T &amp;&amp;aggregate) -&gt; auto &amp;</td></tr>

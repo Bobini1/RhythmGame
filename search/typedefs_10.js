@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['u16_0',['u16',['../namespacedxa.html#ab30765c63c58691e098910b39d63375e',1,'dxa']]],
-  ['u32_1',['u32',['../namespacedxa.html#a2bd395d710914da545ce92749ac78984',1,'dxa']]],
-  ['u64_2',['u64',['../namespacedxa.html#a8dbe348f0b0d4dc1bdcbceaee11bd5e1',1,'dxa']]],
-  ['u8_3',['u8',['../namespacedxa.html#a955973fdd8e7abf02bf5f7ac872877d5',1,'dxa']]]
+  ['taskid_0',['TaskId',['../classarena_1_1ArenaScheduler.html#a09dca0a7fc86b58d026fcae08fd24d9a',1,'arena::ArenaScheduler']]],
+  ['timepoint_1',['timepoint',['../classplatform_1_1FrameRateLimiter.html#ac98bfdc04c431b2e6d02eb7930bdc037',1,'platform::FrameRateLimiter::TimePoint'],['../namespacegameplay.html#ada49980e8e058a563264e1ce4eb458f2',1,'gameplay::TimePoint']]],
+  ['timingwindows_2',['TimingWindows',['../namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2',1,'gameplay::rules']]],
+  ['track_3',['Track',['../structgameplay_1_1BgaResources.html#a36b2fdc903647950d7b4a02b09b1d705',1,'gameplay::BgaResources']]]
 ];

@@ -16,7 +16,7 @@ var searchData=
   ['normaldensitymax_13',['normalDensityMax',['../classqml_1_1lr2_1_1Lr2ChartDataSnapshot.html#a52aff8ca15f97e8d8f15a6d67bae78e3',1,'qml::lr2::Lr2ChartDataSnapshot']]],
   ['normalizedxapath_14',['normalizeDxaPath',['../namespacesupport.html#ab5af9e72697e5f427e4c51b6804f881f',1,'support']]],
   ['normalnotecount_15',['normalNoteCount',['../classqml_1_1lr2_1_1Lr2ChartDataSnapshot.html#aa733e65eb3ff12d5e0a6e938038c87cc',1,'qml::lr2::Lr2ChartDataSnapshot']]],
-  ['normalsound_16',['NormalSound',['../classaudio_1_1NormalSound.html#a02d5a3b21560db9a457e4d95be39152b',1,'audio::NormalSound']]],
+  ['normalsound_16',['NormalSound',['../classaudio_1_1NormalSound.html#a62e0ffcc692056f172c9dc43996c8ad2',1,'audio::NormalSound']]],
   ['normalsoundbuffer_17',['normalsoundbuffer',['../classaudio_1_1NormalSoundBuffer.html#a2e34850f354096c9355bfbcddaa3821a',1,'audio::NormalSoundBuffer::NormalSoundBuffer(AudioEngine *engine, const std::filesystem::path &amp;filename)'],['../classaudio_1_1NormalSoundBuffer.html#ac644e89710e26eb47fa7ed9b4d29ff6e',1,'audio::NormalSoundBuffer::NormalSoundBuffer(AudioEngine *engine, QByteArrayView encoded)']]],
   ['notechanged_18',['noteChanged',['../classinput_1_1MidiManager.html#a425139e1088e94dad2af0085d132db22',1,'input::MidiManager']]],
   ['notedsts_19',['noteDsts',['../classthemes_1_1lr2_1_1Lr2SkinModel.html#a98d55a7f5f98fa376b51e906b1dd9979',1,'themes::lr2::Lr2SkinModel']]],
@@ -40,7 +40,8 @@ var searchData=
   ['nowbarfixedchanged_37',['nowBarFixedChanged',['../classqml_1_1lr2_1_1Lr2SelectNavigationController.html#aa5650ebfe663bff42e157b6df883fa90',1,'qml::lr2::Lr2SelectNavigationController']]],
   ['nowms_38',['nowMs',['../classqml_1_1lr2_1_1Lr2SkinClock.html#a80571a57b06ba0b800752fd94fae5090',1,'qml::lr2::Lr2SkinClock']]],
   ['nowmschanged_39',['nowMsChanged',['../classqml_1_1lr2_1_1Lr2SkinClock.html#ad2a5fa8b3a8d5f6adc712f8102d7e216',1,'qml::lr2::Lr2SkinClock']]],
-  ['numbervalueforvariant_40',['numberValueForVariant',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#ac8340540592261a1ba23a7cc0d877423',1,'qml::lr2::Lr2SelectBarCell']]],
-  ['numbervalueorinvisibleforvariant_41',['numberValueOrInvisibleForVariant',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#a3e8e652d53607eb8f71d6f5de33cc187',1,'qml::lr2::Lr2SelectBarCell']]],
-  ['numbervisible_42',['numberVisible',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#ab02aa4758771be4f2faae1f139699771',1,'qml::lr2::Lr2SelectBarCell']]]
+  ['nullvariant_40',['nullVariant',['../namespacesupport.html#ac2fb7eb30c769494f3f2cc8a3089a530',1,'support']]],
+  ['numbervalueforvariant_41',['numberValueForVariant',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#ac8340540592261a1ba23a7cc0d877423',1,'qml::lr2::Lr2SelectBarCell']]],
+  ['numbervalueorinvisibleforvariant_42',['numberValueOrInvisibleForVariant',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#a3e8e652d53607eb8f71d6f5de33cc187',1,'qml::lr2::Lr2SelectBarCell']]],
+  ['numbervisible_43',['numberVisible',['../classqml_1_1lr2_1_1Lr2SelectBarCell.html#ab02aa4758771be4f2faae1f139699771',1,'qml::lr2::Lr2SelectBarCell']]]
 ];

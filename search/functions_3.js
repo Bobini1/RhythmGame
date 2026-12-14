@@ -29,7 +29,7 @@ var searchData=
   ['disablesound_26',['disableSound',['../classgameplay_1_1rules_1_1HitRules.html#a2103510f6376904068cd7f53df643a34',1,'gameplay::rules::HitRules']]],
   ['discard_27',['discard',['../classgameplay_1_1Lr2Random.html#aaa5fc33ac05ee0c0097ee6b54a479659',1,'gameplay::Lr2Random']]],
   ['disconnected_28',['disconnected',['../classarena_1_1ArenaTransport.html#a56788df17844a07c56c0cf4d72e49d92',1,'arena::ArenaTransport']]],
-  ['discordipcclient_29',['discordipcclient',['../classqml_1_1DiscordIpcClient.html#aef3448629089b0d67f442b188432b6c2',1,'qml::DiscordIpcClient::DiscordIpcClient(QStringList endpoints, QObject *parent)'],['../classqml_1_1DiscordIpcClient.html#a12396319acc80eab174d1c36a4c096f6',1,'qml::DiscordIpcClient::DiscordIpcClient(QObject *parent=nullptr)']]],
+  ['discordipcclient_29',['discordipcclient',['../classqml_1_1DiscordIpcClient.html#af310b57cfc2d9a37f05bd43f891440bc',1,'qml::DiscordIpcClient::DiscordIpcClient(QStringList initialEndpoints, QObject *parent)'],['../classqml_1_1DiscordIpcClient.html#a12396319acc80eab174d1c36a4c096f6',1,'qml::DiscordIpcClient::DiscordIpcClient(QObject *parent=nullptr)']]],
   ['displaymessagekey_30',['displayMessageKey',['../namespacearena.html#acf7eb2e2e4a3d80db0d4694cb688255b',1,'arena']]],
   ['displayname_31',['displayName',['../classarena_1_1ArenaOpponentTarget.html#aa277215d2804f9ef40a7387c5f163b01',1,'arena::ArenaOpponentTarget']]],
   ['displaynameformemberid_32',['displayNameForMemberId',['../classarena_1_1ArenaMemberListModel.html#a3ed366d71f0729da42a205c50c3b05e5',1,'arena::ArenaMemberListModel']]],

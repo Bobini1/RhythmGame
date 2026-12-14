@@ -115,8 +115,8 @@ Signals</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a02d274c03a9fef9227e99d9d28158bde" id="r_a02d274c03a9fef9227e99d9d28158bde"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#a02d274c03a9fef9227e99d9d28158bde">Tables</a> (QNetworkAccessManager *networkManager, const QDir &amp;tableLocation, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *db, QObject *parent=nullptr)</td></tr>
-<tr class="separator:a02d274c03a9fef9227e99d9d28158bde"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a226bb8c26e8a03cf853c3b8750c9434b" id="r_a226bb8c26e8a03cf853c3b8750c9434b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#a226bb8c26e8a03cf853c3b8750c9434b">Tables</a> (QNetworkAccessManager *initialNetworkManager, const QDir &amp;initialTableLocation, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *dbArg, QObject *parent=nullptr)</td></tr>
+<tr class="separator:a226bb8c26e8a03cf853c3b8750c9434b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3615145dfd22e6e65835663b997bbc85" id="r_a3615145dfd22e6e65835663b997bbc85"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#a3615145dfd22e6e65835663b997bbc85">~Tables</a> () override</td></tr>
 <tr class="separator:a3615145dfd22e6e65835663b997bbc85"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa765a1f9e812e9575b368514a5f765a6" id="r_aa765a1f9e812e9575b368514a5f765a6"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#aa765a1f9e812e9575b368514a5f765a6">rowCount</a> (const QModelIndex &amp;parent) const -&gt; int override</td></tr>
@@ -144,8 +144,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:adc07c90374bbe3ecc84a413f1e8d73c0" id="r_adc07c90374bbe3ecc84a413f1e8d73c0"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QVariantList&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#adc07c90374bbe3ecc84a413f1e8d73c0">getList</a> ()</td></tr>
 <tr class="memdesc:adc07c90374bbe3ecc84a413f1e8d73c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves a list of all tables as QVariantList.  <br /></td></tr>
 <tr class="separator:adc07c90374bbe3ecc84a413f1e8d73c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a148eedac5312776458ee27a30fe85f97" id="r_a148eedac5312776458ee27a30fe85f97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#a148eedac5312776458ee27a30fe85f97">setExternalTables</a> (QList&lt; <a class="el" href="structlibrary_1_1Table.html">Table</a> &gt; tables)</td></tr>
-<tr class="separator:a148eedac5312776458ee27a30fe85f97"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5bd29479d6a9189a9c8fc54e306e943" id="r_ad5bd29479d6a9189a9c8fc54e306e943"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#ad5bd29479d6a9189a9c8fc54e306e943">setExternalTables</a> (QList&lt; <a class="el" href="structlibrary_1_1Table.html">Table</a> &gt; updated)</td></tr>
+<tr class="separator:ad5bd29479d6a9189a9c8fc54e306e943"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aadfe1837749016565d0bf1d84a53156b" id="r_aadfe1837749016565d0bf1d84a53156b"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QList&lt; <a class="el" href="structlibrary_1_1TableInfo.html">TableInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1Tables.html#aadfe1837749016565d0bf1d84a53156b">search</a> (const QString &amp;identifier)</td></tr>
 <tr class="memdesc:aadfe1837749016565d0bf1d84a53156b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches for a chart across downloaded and externally managed tables.  <br /></td></tr>
 <tr class="separator:aadfe1837749016565d0bf1d84a53156b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -154,8 +154,8 @@ Public Member Functions</h2></td></tr>
 <div class="textblock"><p>Manages the download and storage of tables from given URLs. </p>
 <p>The <a class="el" href="classlibrary_1_1Tables.html" title="Manages the download and storage of tables from given URLs.">Tables</a> class handles downloading table data from specified URLs, storing it in a local cache file, and parsing the data for use in QML. It provides methods to add, remove, reload, and reorder tables, as well as search for entries by MD5 or sha256/&lt;hash&gt; identifier. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a02d274c03a9fef9227e99d9d28158bde" name="a02d274c03a9fef9227e99d9d28158bde"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02d274c03a9fef9227e99d9d28158bde">&#9670;&#160;</a></span>Tables()</h2>
+<a id="a226bb8c26e8a03cf853c3b8750c9434b" name="a226bb8c26e8a03cf853c3b8750c9434b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a226bb8c26e8a03cf853c3b8750c9434b">&#9670;&#160;</a></span>Tables()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -167,19 +167,19 @@ Public Member Functions</h2></td></tr>
           <td class="memname">library::Tables::Tables </td>
           <td>(</td>
           <td class="paramtype">QNetworkAccessManager *&#160;</td>
-          <td class="paramname"><em>networkManager</em>, </td>
+          <td class="paramname"><em>initialNetworkManager</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const QDir &amp;&#160;</td>
-          <td class="paramname"><em>tableLocation</em>, </td>
+          <td class="paramname"><em>initialTableLocation</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *&#160;</td>
-          <td class="paramname"><em>db</em>, </td>
+          <td class="paramname"><em>dbArg</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -570,8 +570,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a148eedac5312776458ee27a30fe85f97" name="a148eedac5312776458ee27a30fe85f97"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a148eedac5312776458ee27a30fe85f97">&#9670;&#160;</a></span>setExternalTables()</h2>
+<a id="ad5bd29479d6a9189a9c8fc54e306e943" name="ad5bd29479d6a9189a9c8fc54e306e943"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5bd29479d6a9189a9c8fc54e306e943">&#9670;&#160;</a></span>setExternalTables()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -580,7 +580,7 @@ Public Member Functions</h2></td></tr>
           <td class="memname">void library::Tables::setExternalTables </td>
           <td>(</td>
           <td class="paramtype">QList&lt; <a class="el" href="structlibrary_1_1Table.html">Table</a> &gt;&#160;</td>
-          <td class="paramname"><em>tables</em></td><td>)</td>
+          <td class="paramname"><em>updated</em></td><td>)</td>
           <td></td>
         </tr>
       </table>

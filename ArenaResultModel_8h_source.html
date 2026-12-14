@@ -142,19 +142,19 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="classarena_1_1ArenaResultModel.html#a423100a2c8d7257bf1be28d29e81b288">   59</a></span>    <span class="keywordtype">void</span> <a class="code hl_signal" href="classarena_1_1ArenaResultModel.html#a423100a2c8d7257bf1be28d29e81b288">changed</a>();</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  private:</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordtype">bool</span> m_finalized{};</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    QString m_roundId{};</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    qint64 m_resultRevision{};</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keywordtype">int</span> m_participantCount{};</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    QStringList m_winnerMemberIds{};</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    QStringList m_winnerNames{};</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordtype">int</span> m_localRank{};</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">bool</span> m_localDnf{};</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordtype">bool</span> m_localWinner{};</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    QString m_selectionTitle{};</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    QString m_selectionOptionsSummary{};</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    ArenaStandingsModel m_standings;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    quint64 m_mutationGeneration{};</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordtype">bool</span> finalizedValue{};</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    QString roundIdValue{};</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    qint64 resultRevisionValue{};</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keywordtype">int</span> participantCountValue{};</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    QStringList currentWinnerMemberIds{};</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    QStringList currentWinnerNames{};</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordtype">int</span> currentLocalRank{};</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">bool</span> currentLocalDnf{};</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordtype">bool</span> localWinnerValue{};</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    QString selectionTitleValue{};</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    QString selectionOptionsSummaryValue{};</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    ArenaStandingsModel currentStandings;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    quint64 mutationGeneration{};</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>};</div>
 </div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
@@ -170,10 +170,10 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a5c414394e5e6090f01d61cfa2bc4bbe3"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a5c414394e5e6090f01d61cfa2bc4bbe3">arena::ArenaResultModel::selectionTitle</a></div><div class="ttdeci">QString selectionTitle</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:26</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a5cc35a446cd500d12cdab7f1fd191b4a"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a5cc35a446cd500d12cdab7f1fd191b4a">arena::ArenaResultModel::resultRevision</a></div><div class="ttdeci">qint64 resultRevision</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:18</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a683df0ca0710f790aba0b58005bebc19"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a683df0ca0710f790aba0b58005bebc19">arena::ArenaResultModel::selectionOptionsSummary</a></div><div class="ttdeci">QString selectionOptionsSummary</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:28</div></div>
-<div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a793a00a1c78350c941b3d3632cabf1d6"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a793a00a1c78350c941b3d3632cabf1d6">arena::ArenaResultModel::clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition</b> ArenaResultModel.cpp:225</div></div>
+<div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a793a00a1c78350c941b3d3632cabf1d6"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a793a00a1c78350c941b3d3632cabf1d6">arena::ArenaResultModel::clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition</b> ArenaResultModel.cpp:226</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_a9bd29bbdd62f18493b3894902d6985a0"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#a9bd29bbdd62f18493b3894902d6985a0">arena::ArenaResultModel::localRank</a></div><div class="ttdeci">int localRank</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:23</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_aac0618fcd047c389680720c0f06344d7"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#aac0618fcd047c389680720c0f06344d7">arena::ArenaResultModel::participantCount</a></div><div class="ttdeci">int participantCount</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:19</div></div>
-<div class="ttc" id="aclassarena_1_1ArenaResultModel_html_ad3c3425c2409eca0c85dba086802584f"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#ad3c3425c2409eca0c85dba086802584f">arena::ArenaResultModel::replaceFinal</a></div><div class="ttdeci">auto replaceFinal(const RoundResultSnapshot &amp;snapshot, QStringView localMemberId, QString selectionOptionsSummary) -&gt; bool</div><div class="ttdef"><b>Definition</b> ArenaResultModel.cpp:130</div></div>
+<div class="ttc" id="aclassarena_1_1ArenaResultModel_html_ad3c3425c2409eca0c85dba086802584f"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#ad3c3425c2409eca0c85dba086802584f">arena::ArenaResultModel::replaceFinal</a></div><div class="ttdeci">auto replaceFinal(const RoundResultSnapshot &amp;snapshot, QStringView localMemberId, QString selectionOptionsSummary) -&gt; bool</div><div class="ttdef"><b>Definition</b> ArenaResultModel.cpp:131</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_ad84a11e07f338ac8f5ea1a522a4256b3"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#ad84a11e07f338ac8f5ea1a522a4256b3">arena::ArenaResultModel::roundId</a></div><div class="ttdeci">QString roundId</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:17</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_ae1a1d3a7cf2fc95285af679d60181ba1"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#ae1a1d3a7cf2fc95285af679d60181ba1">arena::ArenaResultModel::winnerNames</a></div><div class="ttdeci">QStringList winnerNames</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:22</div></div>
 <div class="ttc" id="aclassarena_1_1ArenaResultModel_html_af1cdff1258b8a602d9fcc51b0b0932d3"><div class="ttname"><a href="classarena_1_1ArenaResultModel.html#af1cdff1258b8a602d9fcc51b0b0932d3">arena::ArenaResultModel::winnerMemberIds</a></div><div class="ttdeci">QStringList winnerMemberIds</div><div class="ttdef"><b>Definition</b> ArenaResultModel.h:21</div></div>

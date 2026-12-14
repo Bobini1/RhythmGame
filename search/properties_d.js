@@ -22,7 +22,7 @@ var searchData=
   ['noteexpansionwidth_19',['noteExpansionWidth',['../classthemes_1_1lr2_1_1Lr2SkinModel.html#a1bfa380ecfbafecc5f2d6cbb294bf5c4',1,'themes::lr2::Lr2SkinModel']]],
   ['notefieldusesactiveoptions_20',['noteFieldUsesActiveOptions',['../classqml_1_1lr2_1_1Lr2SkinRuntime.html#ae235e837a65602656ea5f3b3e65608ad',1,'qml::lr2::Lr2SkinRuntime']]],
   ['noteindex_21',['noteIndex',['../classgameplay_1_1HitEvent.html#a1aa6ecd2aacb58cc52fe50f1a0fbe838',1,'gameplay::HitEvent']]],
-  ['noteorderalgorithm_22',['noteorderalgorithm',['../classgameplay_1_1BmsLiveScore.html#add9a66b2c504a7c193743bf1927148af',1,'gameplay::BmsLiveScore::noteOrderAlgorithm'],['../classprofiles_1_1GeneralVars.html#aa69cf1644a4ddc1f833c6fc78369b8a0',1,'profiles::GeneralVars::noteOrderAlgorithm']]],
+  ['noteorderalgorithm_22',['noteOrderAlgorithm',['../classgameplay_1_1BmsLiveScore.html#add9a66b2c504a7c193743bf1927148af',1,'gameplay::BmsLiveScore']]],
   ['noteorderalgorithmp2_23',['noteorderalgorithmp2',['../classgameplay_1_1BmsLiveScore.html#ac1ab8c5025d2add777b2148c80722c2e',1,'gameplay::BmsLiveScore::noteOrderAlgorithmP2'],['../classprofiles_1_1GeneralVars.html#a34ae2b6cbff91a6dc00ecc279e7d7785',1,'profiles::GeneralVars::noteOrderAlgorithmP2']]],
   ['noteremoved_24',['noteRemoved',['../classgameplay_1_1HitEvent.html#abe645deacc250695079e21fcc5b23236',1,'gameplay::HitEvent']]],
   ['notes_25',['notes',['../classcharts_1_1BmsNotes.html#a7e6fd3571fcd21d4c062f87f7a4d6de4',1,'charts::BmsNotes::notes'],['../classgameplay_1_1Player.html#a2cc0665055c7fe2c5613d8789865e9ae',1,'gameplay::Player::notes']]],

@@ -319,55 +319,55 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordtype">void</span> reconnectGameplayFrameState();</div>
 <div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keywordtype">bool</span> setInt(<span class="keywordtype">int</span>&amp; field, <span class="keywordtype">int</span> <a class="code hl_variable" href="BmsNotesData_8cpp.html#aee90379adb0307effb138f4871edbc5c">value</a>);</div>
 <div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span> </div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    QPointer&lt;<a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SkinClock.html">Lr2SkinClock</a>&gt; m_clock;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    QMetaObject::Connection m_clockSelectInfoConnection;</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordtype">bool</span> m_selectVisualMoveActive = false;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordtype">bool</span> m_selectScrollFixedPointDragging = false;</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordtype">int</span> m_selectScrollDirection = 0;</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keywordtype">int</span> m_selectScrollUp = 1;</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">int</span> m_selectScrollDown = 2;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordtype">int</span> m_gameplayRhythmTimerSkinTime = -1;</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    QPointer&lt;<a class="code hl_class" href="classqml_1_1lr2_1_1Lr2GameplayFrameState.html">Lr2GameplayFrameState</a>&gt; m_gameplayFrameState;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    QMetaObject::Connection m_gameplayFrameStateConnection;</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    QMetaObject::Connection m_gameplayFrameStateDestroyedConnection;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    QHash&lt;<span class="keywordtype">int</span>, <span class="keywordtype">int</span>&gt; m_selectHeldButtonTimerStarts;</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    QString m_screenKey;</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordtype">bool</span> m_gameplayScreen = false;</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keywordtype">bool</span> m_resultScreen = false;</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keywordtype">bool</span> m_acceptsInput = false;</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keywordtype">int</span> m_startInput = 0;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keywordtype">int</span> m_globalSkinTime = 0;</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordtype">int</span> m_renderSkinTime = 0;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keywordtype">int</span> m_selectSourceSkinTime = 0;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordtype">int</span> m_selectLiveSkinTime = 0;</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keywordtype">int</span> m_selectInfoElapsed = 0;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keywordtype">int</span> m_selectScrollStartSkinTime = 0;</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keywordtype">int</span> m_selectNoScrollStartSkinTime = 0;</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keywordtype">int</span> m_selectDatabaseLoadedSkinTime = 0;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <span class="keywordtype">int</span> m_selectPanel = 0;</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keywordtype">int</span> m_selectPanelStartSkinTime = 0;</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    <span class="keywordtype">int</span> m_selectPanelClosing = 0;</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <span class="keywordtype">int</span> m_selectPanelCloseStartSkinTime = 0;</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keywordtype">int</span> m_selectPanelHoldTime = 0;</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    <span class="keywordtype">int</span> m_lr2ReadmeMode = 0;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keywordtype">int</span> m_lr2ReadmeElapsed = 0;</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    <span class="keywordtype">int</span> m_lr2RankingTransitionPhase = 0;</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keywordtype">int</span> m_lr2RankingTransitionElapsed = 0;</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    <span class="keywordtype">int</span> m_resultTimer151SkinTime = -1;</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    <span class="keywordtype">int</span> m_resultTimer152SkinTime = -1;</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordtype">int</span> m_resultGraphStartSkinTime = 0;</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <span class="keywordtype">int</span> m_resultGraphEndSkinTime = 0;</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    QHash&lt;<span class="keywordtype">int</span>, <span class="keywordtype">int</span>&gt; m_gameplayTimerValues;</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keywordtype">bool</span> m_gameplayTimerValuesDirty = false;</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    <span class="keywordtype">bool</span> m_pendingGameplayTimerFullRefresh = false;</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keywordtype">bool</span> m_committedGameplayTimerFullRefresh = false;</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    QSet&lt;<span class="keywordtype">int</span>&gt; m_pendingGameplayTimerChanges;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    QSet&lt;<span class="keywordtype">int</span>&gt; m_committedGameplayTimerChanges;</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    <span class="keywordtype">int</span> m_cacheEpoch = 0;</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    mutable <span class="keywordtype">int</span> m_cacheFrame = -1;</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    mutable <span class="keywordtype">int</span> m_cacheEpochSnapshot = -1;</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    mutable std::array&lt;<span class="keywordtype">int</span>, 10&gt; m_cacheValues;</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    mutable std::array&lt;<span class="keywordtype">bool</span>, 10&gt; m_cacheValid;</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    QPointer&lt;<a class="code hl_class" href="classqml_1_1lr2_1_1Lr2SkinClock.html">Lr2SkinClock</a>&gt; clockValue;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    QMetaObject::Connection clockSelectInfoConnection;</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordtype">bool</span> selectVisualMoveActiveValue = false;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordtype">bool</span> selectScrollFixedPointDraggingValue = false;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordtype">int</span> selectScrollDirectionValue = 0;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keywordtype">int</span> selectScrollUpValue = 1;</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">int</span> selectScrollDownValue = 2;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordtype">int</span> gameplayRhythmTimerSkinTimeValue = -1;</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    QPointer&lt;<a class="code hl_class" href="classqml_1_1lr2_1_1Lr2GameplayFrameState.html">Lr2GameplayFrameState</a>&gt; gameplayFrameStateValue;</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    QMetaObject::Connection gameplayFrameStateConnection;</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    QMetaObject::Connection gameplayFrameStateDestroyedConnection;</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    QHash&lt;<span class="keywordtype">int</span>, <span class="keywordtype">int</span>&gt; currentSelectHeldButtonTimerStarts;</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    QString screenKeyValue;</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordtype">bool</span> <a class="code hl_property" href="classqml_1_1lr2_1_1Lr2SkinTimerState.html#ae36dc5e781d60ca8b4f484e137c17973">gameplayScreen</a> = false;</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keywordtype">bool</span> <a class="code hl_property" href="classqml_1_1lr2_1_1Lr2SkinTimerState.html#a75981438b3974cb7cf6437c33349a9bf">resultScreen</a> = false;</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keywordtype">bool</span> acceptsInputValue = false;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keywordtype">int</span> startInputValue = 0;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keywordtype">int</span> globalSkinTimeValue = 0;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordtype">int</span> renderSkinTimeValue = 0;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keywordtype">int</span> selectSourceSkinTimeValue = 0;</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordtype">int</span> selectLiveSkinTimeValue = 0;</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keywordtype">int</span> selectInfoElapsedValue = 0;</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keywordtype">int</span> selectScrollStartSkinTimeValue = 0;</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keywordtype">int</span> selectNoScrollStartSkinTimeValue = 0;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keywordtype">int</span> selectDatabaseLoadedSkinTimeValue = 0;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <span class="keywordtype">int</span> selectPanelValue = 0;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keywordtype">int</span> selectPanelStartSkinTimeValue = 0;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    <span class="keywordtype">int</span> selectPanelClosingValue = 0;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <span class="keywordtype">int</span> selectPanelCloseStartSkinTimeValue = 0;</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keywordtype">int</span> selectPanelHoldTimeValue = 0;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    <span class="keywordtype">int</span> lr2ReadmeModeValue = 0;</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keywordtype">int</span> lr2ReadmeElapsedValue = 0;</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    <span class="keywordtype">int</span> lr2RankingTransitionPhaseValue = 0;</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keywordtype">int</span> lr2RankingTransitionElapsedValue = 0;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    <span class="keywordtype">int</span> resultTimer151SkinTimeValue = -1;</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    <span class="keywordtype">int</span> resultTimer152SkinTimeValue = -1;</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordtype">int</span> resultGraphStartSkinTimeValue = 0;</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <span class="keywordtype">int</span> resultGraphEndSkinTimeValue = 0;</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    QHash&lt;<span class="keywordtype">int</span>, <span class="keywordtype">int</span>&gt; gameplayTimerValues;</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keywordtype">bool</span> gameplayTimerValuesDirty = false;</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    <span class="keywordtype">bool</span> pendingGameplayTimerFullRefresh = false;</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keywordtype">bool</span> committedGameplayTimerFullRefresh = false;</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    QSet&lt;<span class="keywordtype">int</span>&gt; pendingGameplayTimerChanges;</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    QSet&lt;<span class="keywordtype">int</span>&gt; committedGameplayTimerChanges;</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    <span class="keywordtype">int</span> cacheEpoch = 0;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    mutable <span class="keywordtype">int</span> cacheFrameValue = -1;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    mutable <span class="keywordtype">int</span> cacheEpochSnapshot = -1;</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    mutable std::array&lt;<span class="keywordtype">int</span>, 10&gt; cacheValues{};</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keyword">mutable</span> std::array&lt;bool, 10&gt; cacheValid{};</div>
 <div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>};</div>
 </div>
 <div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>} <span class="comment">// namespace qml::lr2</span></div>

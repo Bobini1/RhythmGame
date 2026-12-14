@@ -142,25 +142,27 @@ Functions</h2></td></tr>
 <tr class="separator:affbabac25c1b9d90cbbc4c5108f195ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7422a8ba2f2526bf95f8cdb3978706cf" id="r_a7422a8ba2f2526bf95f8cdb3978706cf"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a7422a8ba2f2526bf95f8cdb3978706cf">folderName</a> (QString <a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QString</td></tr>
 <tr class="separator:a7422a8ba2f2526bf95f8cdb3978706cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8d284947c7b3924dd880a510eddcf00b" id="r_a8d284947c7b3924dd880a510eddcf00b"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
+<tr class="memitem:a698571dd7beaaf78a9242c02e7b7b8fa" id="r_a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
 requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</td></tr>
-<tr class="memitem:a8d284947c7b3924dd880a510eddcf00b"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a8d284947c7b3924dd880a510eddcf00b">get</a> (T &amp;&amp;t) -&gt; auto &amp;</td></tr>
-<tr class="memdesc:a8d284947c7b3924dd880a510eddcf00b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the nth element of a type that supports std::get.  <br /></td></tr>
-<tr class="separator:a8d284947c7b3924dd880a510eddcf00b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a698571dd7beaaf78a9242c02e7b7b8fa">get</a> (T &amp;&amp;t) -&gt; decltype(auto)</td></tr>
+<tr class="memdesc:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the nth element of a type that supports std::get.  <br /></td></tr>
+<tr class="separator:a698571dd7beaaf78a9242c02e7b7b8fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a79ffd2b9a7dddc7212fbcc8e60999cd0" id="r_a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, typename T &gt; <br />
 requires std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</td></tr>
 <tr class="memitem:a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="memTemplItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a79ffd2b9a7dddc7212fbcc8e60999cd0">get</a> (T &amp;&amp;aggregate) -&gt; auto &amp;</td></tr>
 <tr class="memdesc:a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the nth member of an aggregate.  <br /></td></tr>
 <tr class="separator:a79ffd2b9a7dddc7212fbcc8e60999cd0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac2fb7eb30c769494f3f2cc8a3089a530" id="r_ac2fb7eb30c769494f3f2cc8a3089a530"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#ac2fb7eb30c769494f3f2cc8a3089a530">nullVariant</a> () -&gt; QVariant</td></tr>
+<tr class="separator:ac2fb7eb30c769494f3f2cc8a3089a530"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae5189bdc9394b59f0f681ecd8b9dfd30" id="r_ae5189bdc9394b59f0f681ecd8b9dfd30"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#ae5189bdc9394b59f0f681ecd8b9dfd30">pathToQString</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QString</td></tr>
 <tr class="separator:ae5189bdc9394b59f0f681ecd8b9dfd30"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8bcd1faa0a380cd2e6644a4a9a8abfc1" id="r_a8bcd1faa0a380cd2e6644a4a9a8abfc1"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a8bcd1faa0a380cd2e6644a4a9a8abfc1">pathToUtfString</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; std::string</td></tr>
 <tr class="separator:a8bcd1faa0a380cd2e6644a4a9a8abfc1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2875accf02f5de208f6f8b1f73cfed4f" id="r_a2875accf02f5de208f6f8b1f73cfed4f"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a2875accf02f5de208f6f8b1f73cfed4f">qStringToPath</a> (const QString &amp;qString) -&gt; std::filesystem::path</td></tr>
 <tr class="separator:a2875accf02f5de208f6f8b1f73cfed4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a30700ae77e1397aa79c0e247aa2777b8" id="r_a30700ae77e1397aa79c0e247aa2777b8"><td class="memTemplParams" colspan="2">template&lt;typename Factory  = spdlog::synchronous_factory&gt; </td></tr>
-<tr class="memitem:a30700ae77e1397aa79c0e247aa2777b8"><td class="memTemplItemLeft" align="right" valign="top">std::shared_ptr&lt; spdlog::logger &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a30700ae77e1397aa79c0e247aa2777b8">qtLoggerMt</a> (const std::string &amp;logger_name, QObject *qt_object, const std::string &amp;meta_method)</td></tr>
-<tr class="separator:a30700ae77e1397aa79c0e247aa2777b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad460aca8f742eacd61ebff0064b6c11b" id="r_ad460aca8f742eacd61ebff0064b6c11b"><td class="memTemplParams" colspan="2">template&lt;typename Factory  = spdlog::synchronous_factory&gt; </td></tr>
+<tr class="memitem:ad460aca8f742eacd61ebff0064b6c11b"><td class="memTemplItemLeft" align="right" valign="top">std::shared_ptr&lt; spdlog::logger &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesupport.html#ad460aca8f742eacd61ebff0064b6c11b">qtLoggerMt</a> (const std::string &amp;loggerName, QObject *qtObject, const std::string &amp;metaMethod)</td></tr>
+<tr class="separator:ad460aca8f742eacd61ebff0064b6c11b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a114b7c59089eeda7296bcbc25d8b8148" id="r_a114b7c59089eeda7296bcbc25d8b8148"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a114b7c59089eeda7296bcbc25d8b8148">sha256</a> (const std::string_view str) -&gt; <a class="el" href="namespacesupport.html#a84561464bafe0f5cf44a2c0b7a40631a">Sha256</a></td></tr>
 <tr class="separator:a114b7c59089eeda7296bcbc25d8b8148"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeefb6b9245ec904c54c847d56bbb722f" id="r_aeefb6b9245ec904c54c847d56bbb722f"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#aeefb6b9245ec904c54c847d56bbb722f">md5</a> (const std::string_view str) -&gt; <a class="el" href="namespacesupport.html#a03827070f559c16b76bc550d360bbb6c">Md5</a></td></tr>
@@ -169,8 +171,8 @@ requires std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</td></tr>
 <tr class="separator:aed23aa2db17e3d23ec7deeb2f4431f1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a612974d26f4e28e48dfbf405a89227d8" id="r_a612974d26f4e28e48dfbf405a89227d8"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#a612974d26f4e28e48dfbf405a89227d8">utfStringToPath</a> (const std::string &amp;utfString) -&gt; std::filesystem::path</td></tr>
 <tr class="separator:a612974d26f4e28e48dfbf405a89227d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adcaaf99f41558deb0cb8ecf9198165b8" id="r_adcaaf99f41558deb0cb8ecf9198165b8"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#adcaaf99f41558deb0cb8ecf9198165b8">packVersion</a> (const uint32_t major, const uint32_t minor, const uint32_t patch) -&gt; int64_t</td></tr>
-<tr class="separator:adcaaf99f41558deb0cb8ecf9198165b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad1c8f057190e677fd87b65eafe867bad" id="r_ad1c8f057190e677fd87b65eafe867bad"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#ad1c8f057190e677fd87b65eafe867bad">packVersion</a> (const uint32_t major, const uint32_t minor, const uint32_t patch) -&gt; uint64_t</td></tr>
+<tr class="separator:ad1c8f057190e677fd87b65eafe867bad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab17ec3749f573715221810dfbac5d8f7" id="r_ab17ec3749f573715221810dfbac5d8f7"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesupport.html#ab17ec3749f573715221810dfbac5d8f7">unpackVersion</a> (const uint64_t version) -&gt; std::tuple&lt; uint32_t, uint32_t, uint32_t &gt;</td></tr>
 <tr class="separator:ab17ec3749f573715221810dfbac5d8f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -458,8 +460,8 @@ requires std::is_aggregate_v&lt;std::remove_cvref_t&lt;T&gt;&gt;</div>
 
 </div>
 </div>
-<a id="a8d284947c7b3924dd880a510eddcf00b" name="a8d284947c7b3924dd880a510eddcf00b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d284947c7b3924dd880a510eddcf00b">&#9670;&#160;</a></span>get() <span class="overload">[2/2]</span></h2>
+<a id="a698571dd7beaaf78a9242c02e7b7b8fa" name="a698571dd7beaaf78a9242c02e7b7b8fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a698571dd7beaaf78a9242c02e7b7b8fa">&#9670;&#160;</a></span>get() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -475,7 +477,7 @@ requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
           <td>(</td>
           <td class="paramtype">T &amp;&amp;&#160;</td>
           <td class="paramname"><em>t</em></td><td>)</td>
-          <td> -&gt; auto&amp;
+          <td> -&gt; decltype(auto)
     </td>
         </tr>
       </table>
@@ -540,8 +542,34 @@ requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
 
 </div>
 </div>
-<a id="adcaaf99f41558deb0cb8ecf9198165b8" name="adcaaf99f41558deb0cb8ecf9198165b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcaaf99f41558deb0cb8ecf9198165b8">&#9670;&#160;</a></span>packVersion()</h2>
+<a id="ac2fb7eb30c769494f3f2cc8a3089a530" name="ac2fb7eb30c769494f3f2cc8a3089a530"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2fb7eb30c769494f3f2cc8a3089a530">&#9670;&#160;</a></span>nullVariant()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto support::nullVariant </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt; QVariant
+</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad1c8f057190e677fd87b65eafe867bad" name="ad1c8f057190e677fd87b65eafe867bad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1c8f057190e677fd87b65eafe867bad">&#9670;&#160;</a></span>packVersion()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -570,7 +598,7 @@ requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td> -&gt; int64_t
+          <td></td><td> -&gt; uint64_t
 </td>
         </tr>
       </table>
@@ -637,8 +665,8 @@ requires requires { std::get&lt;N&gt;(std::declval&lt;T&gt;()); }</div>
 
 </div>
 </div>
-<a id="a30700ae77e1397aa79c0e247aa2777b8" name="a30700ae77e1397aa79c0e247aa2777b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a30700ae77e1397aa79c0e247aa2777b8">&#9670;&#160;</a></span>qtLoggerMt()</h2>
+<a id="ad460aca8f742eacd61ebff0064b6c11b" name="ad460aca8f742eacd61ebff0064b6c11b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad460aca8f742eacd61ebff0064b6c11b">&#9670;&#160;</a></span>qtLoggerMt()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -652,19 +680,19 @@ template&lt;typename Factory  = spdlog::synchronous_factory&gt; </div>
           <td class="memname">std::shared_ptr&lt; spdlog::logger &gt; support::qtLoggerMt </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;&#160;</td>
-          <td class="paramname"><em>logger_name</em>, </td>
+          <td class="paramname"><em>loggerName</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">QObject *&#160;</td>
-          <td class="paramname"><em>qt_object</em>, </td>
+          <td class="paramname"><em>qtObject</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::string &amp;&#160;</td>
-          <td class="paramname"><em>meta_method</em>&#160;</td>
+          <td class="paramname"><em>metaMethod</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -791,10 +819,10 @@ template&lt;typename Factory  = spdlog::synchronous_factory&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= <a class="code hl_function" href="namespacesupport.html#adcaaf99f41558deb0cb8ecf9198165b8">packVersion</a>(RHYTHMGAME_VERSION_MAJOR,</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= <a class="code hl_function" href="namespacesupport.html#ad1c8f057190e677fd87b65eafe867bad">packVersion</a>(RHYTHMGAME_VERSION_MAJOR,</div>
 <div class="line">                                                RHYTHMGAME_VERSION_MINOR,</div>
 <div class="line">                                                RHYTHMGAME_VERSION_PATCH)</div>
-<div class="ttc" id="anamespacesupport_html_adcaaf99f41558deb0cb8ecf9198165b8"><div class="ttname"><a href="namespacesupport.html#adcaaf99f41558deb0cb8ecf9198165b8">support::packVersion</a></div><div class="ttdeci">constexpr auto packVersion(const uint32_t major, const uint32_t minor, const uint32_t patch) -&gt; int64_t</div><div class="ttdef"><b>Definition</b> Version.h:12</div></div>
+<div class="ttc" id="anamespacesupport_html_ad1c8f057190e677fd87b65eafe867bad"><div class="ttname"><a href="namespacesupport.html#ad1c8f057190e677fd87b65eafe867bad">support::packVersion</a></div><div class="ttdeci">constexpr auto packVersion(const uint32_t major, const uint32_t minor, const uint32_t patch) -&gt; uint64_t</div><div class="ttdef"><b>Definition</b> Version.h:12</div></div>
 </div><!-- fragment -->
 </div>
 </div>

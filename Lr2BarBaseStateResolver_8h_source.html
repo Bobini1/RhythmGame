@@ -174,19 +174,19 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keyword">static</span> QVariant rowField(<span class="keyword">const</span> QVariant&amp; row, <span class="keyword">const</span> QString&amp; name);</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keyword">static</span> <span class="keywordtype">bool</span> statesEqual(<span class="keyword">const</span> QVector&lt;State&gt;&amp; lhs, <span class="keyword">const</span> QVector&lt;State&gt;&amp; rhs);</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    QVariantList m_barRows;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    QVector&lt;Row&gt; m_rows;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keywordtype">int</span> m_selectedRow = 0;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordtype">int</span> m_requestedSkinTime = 0;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordtype">int</span> m_effectiveSkinTime = 0;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    QVariant m_timers;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    QVariant m_activeOptions;</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    QSet&lt;int&gt; m_activeOptionSet;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    QVector&lt;State&gt; m_baseStates;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordtype">int</span> m_animationLimit = 0;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="keywordtype">bool</span> m_fastScrollActive = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    qreal m_fastScrollDx = 0.0;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    qreal m_fastScrollDy = 0.0;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    QVariantList currentBarRows;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    QVector&lt;Row&gt; currentRows;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keywordtype">int</span> selectedRowValue = 0;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordtype">int</span> requestedSkinTime = 0;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordtype">int</span> effectiveSkinTimeValue = 0;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    QVariant currentTimers;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    QVariant currentActiveOptions;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    QSet&lt;int&gt; activeOptionSetValue;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    QVector&lt;State&gt; currentBaseStates;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordtype">int</span> animationLimitValue = 0;</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="keywordtype">bool</span> fastScrollActiveValue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    qreal fastScrollDxValue = 0.0;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    qreal fastScrollDyValue = 0.0;</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>};</div>
 </div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>} <span class="comment">// namespace qml::lr2</span></div>

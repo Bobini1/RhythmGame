@@ -102,9 +102,9 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:adfbe59240a24d67850cdd4f0cc0ca6d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1d353f984f5020ed35215d8fe4629353" id="r_a1d353f984f5020ed35215d8fe4629353"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FrameRateLimiter.html#a1d353f984f5020ed35215d8fe4629353">wait</a> (int frameRateLimit)</td></tr>
 <tr class="separator:a1d353f984f5020ed35215d8fe4629353"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2d29f681ffd2b82618a8aec78b49b865" id="r_a2d29f681ffd2b82618a8aec78b49b865"><td class="memTemplParams" colspan="2">template&lt;typename Now , typename WaitUntil &gt; </td></tr>
-<tr class="memitem:a2d29f681ffd2b82618a8aec78b49b865"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classplatform_1_1FrameRateLimiter.html#a2d29f681ffd2b82618a8aec78b49b865">pace</a> (const int frameRateLimit, Now &amp;&amp;now, WaitUntil &amp;&amp;waitUntil)</td></tr>
-<tr class="separator:a2d29f681ffd2b82618a8aec78b49b865"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afabb177b9c3d1b1893bc4deee7465c16" id="r_afabb177b9c3d1b1893bc4deee7465c16"><td class="memTemplParams" colspan="2">template&lt;typename Now , typename WaitUntil &gt; </td></tr>
+<tr class="memitem:afabb177b9c3d1b1893bc4deee7465c16"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classplatform_1_1FrameRateLimiter.html#afabb177b9c3d1b1893bc4deee7465c16">pace</a> (const int frameRateLimit, const Now &amp;now, const WaitUntil &amp;waitUntil)</td></tr>
+<tr class="separator:afabb177b9c3d1b1893bc4deee7465c16"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="a18c5c264166b65819c3079c43ef3337f" name="a18c5c264166b65819c3079c43ef3337f"></a>
@@ -231,8 +231,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a2d29f681ffd2b82618a8aec78b49b865" name="a2d29f681ffd2b82618a8aec78b49b865"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d29f681ffd2b82618a8aec78b49b865">&#9670;&#160;</a></span>pace()</h2>
+<a id="afabb177b9c3d1b1893bc4deee7465c16" name="afabb177b9c3d1b1893bc4deee7465c16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afabb177b9c3d1b1893bc4deee7465c16">&#9670;&#160;</a></span>pace()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -251,13 +251,13 @@ template&lt;typename Now , typename WaitUntil &gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Now &amp;&amp;&#160;</td>
+          <td class="paramtype">const Now &amp;&#160;</td>
           <td class="paramname"><em>now</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">WaitUntil &amp;&amp;&#160;</td>
+          <td class="paramtype">const WaitUntil &amp;&#160;</td>
           <td class="paramname"><em>waitUntil</em>&#160;</td>
         </tr>
         <tr>
