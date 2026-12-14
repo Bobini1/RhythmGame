@@ -1,21 +1,21 @@
-<map id="src/qml_components/ScoreSyncOperation.cpp" name="src/qml_components/ScoreSyncOperation.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="353,5,537,45"/>
-<area shape="rect" id="Node000002" href="$ScoreSyncOperation_8h.html" title=" " alt="" coords="295,93,460,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="431,47,398,84,394,81,427,44"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="485,93,545,119"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="464,44,497,81,493,84,460,47"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="5,167,80,192"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="322,121,94,169,93,164,320,116"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="105,167,229,192"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="344,121,214,165,213,160,343,116"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="253,167,307,192"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="363,121,309,160,306,156,360,117"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="331,167,424,192"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="380,119,380,153,375,153,375,119"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="448,167,515,192"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="396,116,454,156,451,161,393,121"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="539,167,626,192"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="411,116,537,160,536,165,409,121"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="651,167,789,192"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="433,116,652,161,651,166,432,121"/>
+<map id="src/online/ScoreSyncOperation.cpp" name="src/online/ScoreSyncOperation.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="322,5,569,31"/>
+<area shape="rect" id="Node000002" href="$ScoreSyncOperation_8h.html" title=" " alt="" coords="295,79,460,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="436,33,400,70,396,67,432,29"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="485,79,545,104"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="459,29,496,67,492,71,455,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,152,80,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="322,107,94,154,93,149,320,101"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="105,152,229,177"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="344,107,214,150,213,145,343,101"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="253,152,307,177"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="363,106,309,146,306,141,360,102"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="331,152,424,177"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="380,104,380,138,375,138,375,104"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="448,152,515,177"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="396,102,454,142,451,146,393,106"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="539,152,626,177"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="411,101,537,145,536,150,409,107"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="651,152,789,177"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="433,101,652,147,651,152,432,107"/>
 </map>

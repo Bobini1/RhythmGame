@@ -1,5 +1,5 @@
-<map id="src/resource_managers/FindDataFolder.h" name="src/resource_managers/FindDataFolder.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,179,45"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="47,93,137,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,46,95,79,89,79,89,46"/>
+<map id="src/platform/FindDataFolder.h" name="src/platform/FindDataFolder.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,220,31"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="67,79,158,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="115,31,115,65,110,65,110,31"/>
 </map>

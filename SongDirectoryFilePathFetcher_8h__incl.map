@@ -1,5 +1,5 @@
-<map id="src/qml_components/SongDirectoryFilePathFetcher.h" name="src/qml_components/SongDirectoryFilePathFetcher.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="424,5,652,45"/>
+<map id="src/library/SongDirectoryFilePathFetcher.h" name="src/library/SongDirectoryFilePathFetcher.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="447,5,629,45"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="336,93,447,119"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="504,48,426,89,424,84,502,43"/>
 <area shape="rect" id="Node000003" href="$SqliteCppDb_8h.html" title=" " alt="" coords="471,93,605,119"/>

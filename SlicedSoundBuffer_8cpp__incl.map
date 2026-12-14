@@ -1,5 +1,5 @@
-<map id="src/sounds/SlicedSoundBuffer.cpp" name="src/sounds/SlicedSoundBuffer.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="617,5,856,31"/>
+<map id="src/audio/SlicedSoundBuffer.cpp" name="src/audio/SlicedSoundBuffer.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="622,5,851,31"/>
 <area shape="rect" id="Node000002" href="$SlicedSoundBuffer_8h.html" title=" " alt="" coords="591,79,741,104"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="727,33,689,71,685,67,723,29"/>
 <area shape="rect" id="Node000016" title=" " alt="" coords="766,79,851,104"/>

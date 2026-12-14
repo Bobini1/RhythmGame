@@ -1,18 +1,18 @@
-<map id="src/qml_components/ProgramSettings.h" name="src/qml_components/ProgramSettings.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="211,5,368,45"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,93,72,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="230,48,86,93,84,88,229,43"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="360,167,427,192"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="211,46,174,59,144,76,135,85,130,95,130,105,137,117,150,128,170,138,225,153,289,165,346,171,346,177,288,170,224,159,168,143,147,132,133,120,125,107,125,94,131,82,141,72,172,54,209,41"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="147,93,213,119"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="264,48,209,87,206,83,261,43"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="238,93,341,119"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="292,46,292,79,287,79,287,46"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="365,93,443,119"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="319,43,377,83,374,88,316,48"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="468,93,553,119"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="343,43,466,86,464,91,341,48"/>
-<area shape="rect" id="Node000008" href="$FrameRateLimiter_8h.html" title=" " alt="" coords="577,93,780,119"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="369,40,609,88,608,93,368,45"/>
-<area shape="poly" id="edge8_Node000008_Node000003" title=" " alt="" coords="633,121,441,169,439,164,632,116"/>
+<map id="src/app/ProgramSettings.h" name="src/app/ProgramSettings.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="193,5,386,31"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,79,72,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="250,33,86,79,84,74,248,28"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="363,152,429,177"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="225,33,184,45,149,60,137,69,131,79,130,90,137,102,150,113,171,123,227,139,291,150,349,157,348,162,290,155,226,144,169,128,147,118,133,106,125,91,126,78,133,66,146,56,182,40,224,28"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="147,79,213,104"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="273,33,211,73,208,69,270,28"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="238,79,341,104"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="292,31,292,65,287,65,287,31"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="365,79,443,104"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="309,28,375,69,372,74,306,33"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="468,79,553,104"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="326,28,463,72,461,77,324,33"/>
+<area shape="rect" id="Node000008" href="$FrameRateLimiter_8h.html" title=" " alt="" coords="577,79,788,104"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="353,28,606,74,605,79,352,33"/>
+<area shape="poly" id="edge8_Node000008_Node000003" title=" " alt="" coords="637,107,443,154,442,149,636,101"/>
 </map>

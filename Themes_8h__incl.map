@@ -1,11 +1,11 @@
-<map id="src/qml_components/Themes.h" name="src/qml_components/Themes.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="65,5,222,45"/>
-<area shape="rect" id="Node000002" href="$ThemeFamily_8h.html" title=" " alt="" coords="15,93,135,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,47,96,84,92,81,125,44"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="159,93,266,119"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="162,44,195,81,191,84,158,47"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="5,167,65,192"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="71,120,51,156,46,153,66,118"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="90,167,141,192"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="84,118,104,153,100,156,80,120"/>
+<map id="src/themes/Themes.h" name="src/themes/Themes.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="62,5,225,31"/>
+<area shape="rect" id="Node000002" href="$ThemeFamily_8h.html" title=" " alt="" coords="15,79,135,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="134,33,98,70,94,67,130,29"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="159,79,266,104"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="157,29,194,67,190,71,153,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,152,65,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="71,106,51,141,46,139,66,103"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="90,152,141,177"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="84,103,104,139,100,141,80,106"/>
 </map>

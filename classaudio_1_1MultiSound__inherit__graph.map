@@ -1,0 +1,5 @@
+<map id="audio::MultiSound" name="audio::MultiSound">
+<area shape="rect" id="Node000001" title="A sound that plays multiple underlying sounds simultaneously." alt="" coords="5,79,144,104"/>
+<area shape="rect" id="Node000002" href="$classaudio_1_1Sound.html" title="A sound that can be played." alt="" coords="21,5,128,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="77,44,77,79,72,79,72,44"/>
+</map>

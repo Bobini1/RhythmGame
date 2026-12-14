@@ -1,5 +1,35 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,5,132,31"/>
-<area shape="rect" id="Node000001" href="$classinput_1_1CustomNotifyApp.html" title=" " alt="" coords="180,5,357,31"/>
-<area shape="poly" id="edge131_Node000000_Node000001" title=" " alt="" coords="146,15,180,15,180,21,146,21"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,376,155,401"/>
+<area shape="rect" id="Node000001" href="$classarena_1_1ArenaChatModel.html" title=" " alt="" coords="227,5,401,31"/>
+<area shape="poly" id="edge5_Node000000_Node000001" title=" " alt="" coords="80,362,86,297,105,209,120,163,141,118,168,76,201,40,225,25,228,30,204,44,172,79,146,121,125,165,110,211,92,297,85,363"/>
+<area shape="rect" id="Node000002" href="$classarena_1_1ArenaMemberListModel.html" title=" " alt="" coords="203,55,425,80"/>
+<area shape="poly" id="edge6_Node000000_Node000002" title=" " alt="" coords="81,362,91,305,112,231,127,192,147,154,171,119,201,89,219,78,222,82,204,93,175,123,151,157,132,194,117,233,96,306,87,363"/>
+<area shape="rect" id="Node000003" href="$classarena_1_1ArenaRoomListModel.html" title=" " alt="" coords="211,104,417,129"/>
+<area shape="poly" id="edge7_Node000000_Node000003" title=" " alt="" coords="84,362,96,314,119,253,153,191,175,163,201,139,220,127,223,132,204,143,179,166,157,194,123,255,101,315,89,363"/>
+<area shape="rect" id="Node000004" href="$classarena_1_1ArenaStandingsModel.html" title=" " alt="" coords="209,153,419,179"/>
+<area shape="poly" id="edge8_Node000000_Node000004" title=" " alt="" coords="87,362,102,323,126,276,159,228,179,206,201,188,222,176,225,181,204,192,183,210,163,231,131,278,107,325,92,364"/>
+<area shape="rect" id="Node000005" href="$classgameplay_1_1BarLinesState.html" title="The state of the barlines in the chart." alt="" coords="222,203,406,228"/>
+<area shape="poly" id="edge9_Node000000_Node000005" title=" " alt="" coords="92,362,135,299,165,265,201,237,225,226,228,231,204,242,169,269,139,302,97,365"/>
+<area shape="rect" id="Node000006" href="$classgameplay_1_1ColumnState.html" title="The state of a single column, including its notes and whether it is currently pressed." alt="" coords="225,252,403,277"/>
+<area shape="poly" id="edge10_Node000000_Node000006" title=" " alt="" coords="101,364,144,324,172,303,202,286,231,275,233,280,204,291,175,308,148,328,104,368"/>
+<area shape="rect" id="Node000007" href="$classgameplay_1_1JudgementCounts.html" title=" " alt="" coords="209,301,419,327"/>
+<area shape="poly" id="edge11_Node000000_Node000007" title=" " alt="" coords="119,368,202,335,245,324,246,329,203,341,121,373"/>
+<area shape="rect" id="Node000008" href="$classlibrary_1_1RootSongFolders.html" title=" " alt="" coords="224,351,404,376"/>
+<area shape="poly" id="edge12_Node000000_Node000008" title=" " alt="" coords="168,376,223,370,224,376,169,382"/>
+<area shape="rect" id="Node000009" href="$classlibrary_1_1ScanningQueue.html" title=" " alt="" coords="228,400,400,425"/>
+<area shape="poly" id="edge13_Node000000_Node000009" title=" " alt="" coords="169,395,228,401,228,407,169,400"/>
+<area shape="rect" id="Node000010" href="$classlibrary_1_1Tables.html" title="Manages the download and storage of tables from given URLs." alt="" coords="258,449,370,475"/>
+<area shape="poly" id="edge14_Node000000_Node000010" title=" " alt="" coords="124,404,203,434,259,449,257,454,202,439,122,409"/>
+<area shape="rect" id="Node000011" href="$classonline_1_1OnlineRankingModel.html" title=" " alt="" coords="211,499,417,524"/>
+<area shape="poly" id="edge15_Node000000_Node000011" title=" " alt="" coords="105,410,149,448,204,484,237,496,236,501,201,488,145,452,102,414"/>
+<area shape="rect" id="Node000012" href="$classqml_1_1lr2_1_1Lr2SelectBarModel.html" title=" " alt="" coords="213,548,415,573"/>
+<area shape="poly" id="edge16_Node000000_Node000012" title=" " alt="" coords="97,412,139,474,169,506,204,533,231,545,229,550,201,538,166,510,135,477,93,415"/>
+<area shape="rect" id="Node000013" href="$classqml_1_1lr2_1_1Lr2SelectDifficultyModel.html" title=" " alt="" coords="215,598,413,638"/>
+<area shape="poly" id="edge17_Node000000_Node000013" title=" " alt="" coords="93,413,109,451,133,497,165,543,204,583,226,595,223,600,201,587,160,547,128,500,104,453,88,415"/>
+<area shape="rect" id="Node000014" href="$classqml_1_1lr2_1_1Lr2SelectItemModel.html" title=" " alt="" coords="209,663,419,688"/>
+<area shape="poly" id="edge18_Node000000_Node000014" title=" " alt="" coords="88,414,100,464,122,528,156,593,178,623,204,648,225,660,222,665,201,652,174,626,151,596,117,530,95,466,83,415"/>
+<area shape="rect" id="Node000015" href="$classscores_1_1importers_1_1ReplayImportOperation.html" title="Tracks the progress of an asynchronous replay import." alt="" coords="227,713,401,753"/>
+<area shape="poly" id="edge19_Node000000_Node000015" title=" " alt="" coords="87,415,96,473,117,549,132,589,151,629,175,665,204,697,228,713,225,717,201,701,171,669,147,631,127,591,112,551,91,474,81,415"/>
+<area shape="rect" id="Node000016" href="$classthemes_1_1lr2_1_1Lr2SkinModel.html" title=" " alt="" coords="218,777,410,803"/>
+<area shape="poly" id="edge20_Node000000_Node000016" title=" " alt="" coords="84,415,89,485,106,579,121,629,142,678,170,723,204,763,223,775,220,779,201,767,165,727,138,680,116,631,101,580,84,485,79,415"/>
 </map>

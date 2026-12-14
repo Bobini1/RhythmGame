@@ -1,4 +1,4 @@
-<map id="src/qml_components/ReplayImportOperation.h" name="src/qml_components/ReplayImportOperation.h">
+<map id="src/scores/importers/ReplayImportOperation.h" name="src/scores/importers/ReplayImportOperation.h">
 <area shape="rect" id="Node000001" title=" " alt="" coords="130,5,321,45"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,93,155,119"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="192,48,115,89,112,84,189,43"/>

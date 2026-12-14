@@ -1,5 +1,5 @@
-<map id="src/sounds/AudioEngine.h" name="src/sounds/AudioEngine.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="331,5,519,31"/>
+<map id="src/audio/AudioEngine.h" name="src/audio/AudioEngine.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="335,5,514,31"/>
 <area shape="rect" id="Node000002" href="$MiniaudioBackend_8h.html" title=" " alt="" coords="40,79,193,104"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="376,33,180,78,179,73,375,28"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="218,79,303,104"/>

@@ -1,0 +1,5 @@
+<map id="gameplay::rules::HitRules::Note" name="gameplay::rules::HitRules::Note">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,93,195,133"/>
+<area shape="rect" id="Node000002" href="$classaudio_1_1Sound.html" title="A sound that can be played." alt="" coords="47,5,153,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,44,103,93,97,93,97,44"/>
+</map>

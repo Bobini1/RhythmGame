@@ -1,0 +1,11 @@
+<map id="gameplay::ChartFactory::PlayerSpecificData" name="gameplay::ChartFactory::PlayerSpecificData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="200,183,376,223"/>
+<area shape="rect" id="Node000002" href="$classgameplay_1_1rules_1_1HitRules.html" title="The class that determines which notes get hit or missed." alt="" coords="5,80,195,105"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="133,110,256,180,254,185,130,114"/>
+<area shape="rect" id="Node000003" href="$classscores_1_1BmsScore.html" title="The result of playing a chart." alt="" coords="219,80,357,105"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="291,119,291,182,285,182,285,119"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="251,5,325,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="291,45,291,80,285,80,285,45"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="381,80,534,105"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="441,117,419,140,392,161,345,185,343,180,389,156,415,136,437,114"/>
+</map>

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['hitvaluefactory_0',['HitValueFactory',['../classqml__components_1_1ChartLoader.html#a482312280c7632a3dde1160caf4e0f8f',1,'qml_components::ChartLoader']]]
+  ['hitvaluefactory_0',['HitValueFactory',['../classgameplay_1_1ChartLoader.html#a4a56cc3b57d5fd9bdc2cbc83abb5a603',1,'gameplay::ChartLoader']]]
 ];

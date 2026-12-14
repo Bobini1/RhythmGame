@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: src/support/TimingWindowsFromHash.h Source File</title>
+<title>RhythmGame: src/gameplay/rules/TimingWindowsFromHash.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_021c64f412f6b3b6708367bb6d6ca209.html">support</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_6425294c249cc3d9e7adb2f34254d0c5.html">gameplay</a></li><li class="navelem"><a class="el" href="dir_68e6f1eb342eaba8700cf5f46c7b90e9.html">rules</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -89,25 +89,25 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#define RHYTHMGAME_TIMINGWINDOWSFROMHASH_H</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;QHash&gt;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;QPair&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="Judgement_8h.html">gameplay_logic/Judgement.h</a>&quot;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="TimingWindows_8h.html">gameplay_logic/rules/TimingWindows.h</a>&quot;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacesupport.html">support</a> {</div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="Judgement_8h.html">gameplay/Judgement.h</a>&quot;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="TimingWindows_8h.html">gameplay/rules/TimingWindows.h</a>&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacegameplay_1_1rules.html">gameplay::rules</a> {</div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">auto</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><a class="code hl_function" href="namespacesupport.html#ab113e97684ac1f5e38789e10731486d3">timingWindowsFromHash</a>(</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <span class="keyword">const</span> QHash&lt;<a class="code hl_enumeration" href="namespacegameplay__logic_1_1judgement.html#a4dd73363d266a4e4aa41782d0e02b6e6">gameplay_logic::Judgement</a>, QPair&lt;qint64, qint64&gt;&gt;&amp; <a class="code hl_variable" href="SongAssetStore_8cpp.html#a2b07c49e916f21a26aa731f4db68785a">hash</a>)</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  -&gt; <a class="code hl_typedef" href="namespacegameplay__logic_1_1rules.html#a0a8cef460ac2d13e98de365dc8b265cd">gameplay_logic::rules::TimingWindows</a>;</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><a class="code hl_function" href="namespacegameplay_1_1rules.html#a7f57b0d0becc2ef118fec16891dadcc9">timingWindowsFromHash</a>(</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <span class="keyword">const</span> QHash&lt;<a class="code hl_enumeration" href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">gameplay::Judgement</a>, QPair&lt;qint64, qint64&gt;&gt;&amp; <a class="code hl_variable" href="SongAssetStore_8cpp.html#a2b07c49e916f21a26aa731f4db68785a">hash</a>)</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  -&gt; <a class="code hl_typedef" href="namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2">gameplay::rules::TimingWindows</a>;</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>} <span class="comment">// namespace support</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>} <span class="comment">// namespace gameplay::rules</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_TIMINGWINDOWSFROMHASH_H</span></div>
 <div class="ttc" id="aJudgement_8h_html"><div class="ttname"><a href="Judgement_8h.html">Judgement.h</a></div></div>
 <div class="ttc" id="aSongAssetStore_8cpp_html_a2b07c49e916f21a26aa731f4db68785a"><div class="ttname"><a href="SongAssetStore_8cpp.html#a2b07c49e916f21a26aa731f4db68785a">hash</a></div><div class="ttdeci">size_t hash</div><div class="ttdef"><b>Definition</b> SongAssetStore.cpp:435</div></div>
 <div class="ttc" id="aTimingWindows_8h_html"><div class="ttname"><a href="TimingWindows_8h.html">TimingWindows.h</a></div></div>
-<div class="ttc" id="anamespacegameplay__logic_1_1judgement_html_a4dd73363d266a4e4aa41782d0e02b6e6"><div class="ttname"><a href="namespacegameplay__logic_1_1judgement.html#a4dd73363d266a4e4aa41782d0e02b6e6">gameplay_logic::judgement::Judgement</a></div><div class="ttdeci">Judgement</div><div class="ttdoc">The possible judgements for note hits.</div><div class="ttdef"><b>Definition</b> Judgement.h:18</div></div>
-<div class="ttc" id="anamespacegameplay__logic_1_1rules_html_a0a8cef460ac2d13e98de365dc8b265cd"><div class="ttname"><a href="namespacegameplay__logic_1_1rules.html#a0a8cef460ac2d13e98de365dc8b265cd">gameplay_logic::rules::TimingWindows</a></div><div class="ttdeci">boost::icl::split_interval_map&lt; std::chrono::nanoseconds, Judgement &gt; TimingWindows</div><div class="ttdef"><b>Definition</b> TimingWindows.h:12</div></div>
-<div class="ttc" id="anamespacesupport_html"><div class="ttname"><a href="namespacesupport.html">support</a></div><div class="ttdoc">Contains various helper classes and functions.</div><div class="ttdef"><b>Definition</b> Capitalize.h:9</div></div>
-<div class="ttc" id="anamespacesupport_html_ab113e97684ac1f5e38789e10731486d3"><div class="ttname"><a href="namespacesupport.html#ab113e97684ac1f5e38789e10731486d3">support::timingWindowsFromHash</a></div><div class="ttdeci">auto timingWindowsFromHash(const QHash&lt; gameplay_logic::Judgement, QPair&lt; qint64, qint64 &gt; &gt; &amp;hash) -&gt; gameplay_logic::rules::TimingWindows</div><div class="ttdef"><b>Definition</b> TimingWindowsFromHash.cpp:12</div></div>
+<div class="ttc" id="anamespacegameplay_1_1judgement_html_a77c6a29fdafd88e08e634be6ca681569"><div class="ttname"><a href="namespacegameplay_1_1judgement.html#a77c6a29fdafd88e08e634be6ca681569">gameplay::judgement::Judgement</a></div><div class="ttdeci">Judgement</div><div class="ttdoc">The possible judgements for note hits.</div><div class="ttdef"><b>Definition</b> Judgement.h:18</div></div>
+<div class="ttc" id="anamespacegameplay_1_1rules_html"><div class="ttname"><a href="namespacegameplay_1_1rules.html">gameplay::rules</a></div><div class="ttdoc">Namespace for logic that affects how the game plays exactly.</div><div class="ttdef"><b>Definition</b> BmsGauge.cpp:7</div></div>
+<div class="ttc" id="anamespacegameplay_1_1rules_html_a03d22fac747be51dbf2141b00b2c87a2"><div class="ttname"><a href="namespacegameplay_1_1rules.html#a03d22fac747be51dbf2141b00b2c87a2">gameplay::rules::TimingWindows</a></div><div class="ttdeci">boost::icl::split_interval_map&lt; std::chrono::nanoseconds, Judgement &gt; TimingWindows</div><div class="ttdef"><b>Definition</b> TimingWindows.h:12</div></div>
+<div class="ttc" id="anamespacegameplay_1_1rules_html_a7f57b0d0becc2ef118fec16891dadcc9"><div class="ttname"><a href="namespacegameplay_1_1rules.html#a7f57b0d0becc2ef118fec16891dadcc9">gameplay::rules::timingWindowsFromHash</a></div><div class="ttdeci">auto timingWindowsFromHash(const QHash&lt; gameplay::Judgement, QPair&lt; qint64, qint64 &gt; &gt; &amp;hash) -&gt; gameplay::rules::TimingWindows</div><div class="ttdef"><b>Definition</b> TimingWindowsFromHash.cpp:12</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

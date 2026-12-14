@@ -1,4 +1,4 @@
-<map id="src/qml_components/ImportedScoreImporter.h" name="src/qml_components/ImportedScoreImporter.h">
+<map id="src/scores/importers/ImportedScoreImporter.h" name="src/scores/importers/ImportedScoreImporter.h">
 <area shape="rect" id="Node000001" title=" " alt="" coords="637,5,825,45"/>
 <area shape="rect" id="Node000002" href="$SqliteCppDb_8h.html" title=" " alt="" coords="471,93,605,119"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="686,48,580,91,578,86,684,43"/>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: src/sounds/MultiSound.h Source File</title>
+<title>RhythmGame: src/audio/MultiSound.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_a96564f6348ccf85c63c82abdf96cc4c.html">sounds</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_a63dedf81f1e5ea1d42bb45ef831eb8c.html">audio</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -92,36 +92,37 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacesounds.html">sounds</a> {</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaudio.html">audio</a> {</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
 <div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classsounds_1_1MultiSound.html">   20</a></span><span class="keyword">class </span><a class="code hl_class" href="classsounds_1_1MultiSound.html">MultiSound</a> : <span class="keyword">public</span> <a class="code hl_class" href="classsounds_1_1Sound.html">Sound</a></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classaudio_1_1MultiSound.html">   20</a></span><span class="keyword">class </span><a class="code hl_class" href="classaudio_1_1MultiSound.html">MultiSound</a> : <span class="keyword">public</span> <a class="code hl_class" href="classaudio_1_1Sound.html">Sound</a></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    std::vector&lt;std::shared_ptr&lt;Sound&gt;&gt; childSounds;</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">explicit</span> <a class="code hl_class" href="classsounds_1_1MultiSound.html">MultiSound</a>(std::vector&lt;std::shared_ptr&lt;Sound&gt;&gt; <a class="code hl_namespace" href="namespacesounds.html">sounds</a>);</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">explicit</span> <a class="code hl_class" href="classaudio_1_1MultiSound.html">MultiSound</a>(std::vector&lt;std::shared_ptr&lt;Sound&gt;&gt; <a class="code hl_variable" href="ChartAudioPlayer_8cpp.html#ab82e3753a29c916b128fbea09890567f">sounds</a>);</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classsounds_1_1MultiSound.html#afe62ddcb61fbb9e042b94b8dd08bd93c">play</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classsounds_1_1MultiSound.html#a1497f796bc6d310d2e3d896190df0d57">stop</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classsounds_1_1MultiSound.html#aece07ea5eedb8c8487b261d172fe5f0b">setVolume</a>(<span class="keywordtype">float</span> volume) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classsounds_1_1MultiSound.html#a98ea3191c2d8623004b779bc085d5d97">isPlaying</a>() <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span> <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classsounds_1_1MultiSound.html#acb9491a1d810ab7344e54e8c205931c7">getVolume</a>() <span class="keyword">const</span> -&gt; <span class="keywordtype">float</span> <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classaudio_1_1MultiSound.html#ab39542383b40e3d3e2bf0f37f325c5c9">play</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classaudio_1_1MultiSound.html#a16252f1ab782154c8d52d501c992e98a">stop</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classaudio_1_1MultiSound.html#a0ce23c9ab074fc49b010816750aeca88">setVolume</a>(<span class="keywordtype">float</span> volume) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classaudio_1_1MultiSound.html#a817684cb895dd65533633ebf28f34864">isPlaying</a>() <span class="keyword">const</span> -&gt; <span class="keywordtype">bool</span> <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classaudio_1_1MultiSound.html#acd13e7ccf7a43c7dd539677d55fb9628">getVolume</a>() <span class="keyword">const</span> -&gt; <span class="keywordtype">float</span> <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>};</div>
 </div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>} <span class="comment">// namespace sounds</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>} <span class="comment">// namespace audio</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_MULTISOUND_H</span></div>
+<div class="ttc" id="aChartAudioPlayer_8cpp_html_ab82e3753a29c916b128fbea09890567f"><div class="ttname"><a href="ChartAudioPlayer_8cpp.html#ab82e3753a29c916b128fbea09890567f">sounds</a></div><div class="ttdeci">std::unordered_map&lt; std::uint64_t, std::shared_ptr&lt; Sound &gt; &gt; sounds</div><div class="ttdef"><b>Definition</b> ChartAudioPlayer.cpp:33</div></div>
 <div class="ttc" id="aSound_8h_html"><div class="ttname"><a href="Sound_8h.html">Sound.h</a></div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html"><div class="ttname"><a href="classsounds_1_1MultiSound.html">sounds::MultiSound</a></div><div class="ttdoc">A sound that plays multiple underlying sounds simultaneously.</div><div class="ttdef"><b>Definition</b> MultiSound.h:21</div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html_a1497f796bc6d310d2e3d896190df0d57"><div class="ttname"><a href="classsounds_1_1MultiSound.html#a1497f796bc6d310d2e3d896190df0d57">sounds::MultiSound::stop</a></div><div class="ttdeci">void stop() override</div><div class="ttdoc">Stops the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:23</div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html_a98ea3191c2d8623004b779bc085d5d97"><div class="ttname"><a href="classsounds_1_1MultiSound.html#a98ea3191c2d8623004b779bc085d5d97">sounds::MultiSound::isPlaying</a></div><div class="ttdeci">auto isPlaying() const -&gt; bool override</div><div class="ttdoc">Is the sound playing right now?</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:39</div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html_acb9491a1d810ab7344e54e8c205931c7"><div class="ttname"><a href="classsounds_1_1MultiSound.html#acb9491a1d810ab7344e54e8c205931c7">sounds::MultiSound::getVolume</a></div><div class="ttdeci">auto getVolume() const -&gt; float override</div><div class="ttdoc">Gets the volume of the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:50</div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html_aece07ea5eedb8c8487b261d172fe5f0b"><div class="ttname"><a href="classsounds_1_1MultiSound.html#aece07ea5eedb8c8487b261d172fe5f0b">sounds::MultiSound::setVolume</a></div><div class="ttdeci">void setVolume(float volume) override</div><div class="ttdoc">Sets the volume of the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:31</div></div>
-<div class="ttc" id="aclasssounds_1_1MultiSound_html_afe62ddcb61fbb9e042b94b8dd08bd93c"><div class="ttname"><a href="classsounds_1_1MultiSound.html#afe62ddcb61fbb9e042b94b8dd08bd93c">sounds::MultiSound::play</a></div><div class="ttdeci">void play() override</div><div class="ttdoc">Plays the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:15</div></div>
-<div class="ttc" id="aclasssounds_1_1Sound_html"><div class="ttname"><a href="classsounds_1_1Sound.html">sounds::Sound</a></div><div class="ttdoc">A sound that can be played.</div><div class="ttdef"><b>Definition</b> Sound.h:25</div></div>
-<div class="ttc" id="anamespacesounds_html"><div class="ttname"><a href="namespacesounds.html">sounds</a></div><div class="ttdoc">The namespace for all sound related classes.</div><div class="ttdef"><b>Definition</b> HitRules.h:16</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html"><div class="ttname"><a href="classaudio_1_1MultiSound.html">audio::MultiSound</a></div><div class="ttdoc">A sound that plays multiple underlying sounds simultaneously.</div><div class="ttdef"><b>Definition</b> MultiSound.h:21</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html_a0ce23c9ab074fc49b010816750aeca88"><div class="ttname"><a href="classaudio_1_1MultiSound.html#a0ce23c9ab074fc49b010816750aeca88">audio::MultiSound::setVolume</a></div><div class="ttdeci">void setVolume(float volume) override</div><div class="ttdoc">Sets the volume of the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:31</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html_a16252f1ab782154c8d52d501c992e98a"><div class="ttname"><a href="classaudio_1_1MultiSound.html#a16252f1ab782154c8d52d501c992e98a">audio::MultiSound::stop</a></div><div class="ttdeci">void stop() override</div><div class="ttdoc">Stops the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:23</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html_a817684cb895dd65533633ebf28f34864"><div class="ttname"><a href="classaudio_1_1MultiSound.html#a817684cb895dd65533633ebf28f34864">audio::MultiSound::isPlaying</a></div><div class="ttdeci">auto isPlaying() const -&gt; bool override</div><div class="ttdoc">Is the sound playing right now?</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:39</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html_ab39542383b40e3d3e2bf0f37f325c5c9"><div class="ttname"><a href="classaudio_1_1MultiSound.html#ab39542383b40e3d3e2bf0f37f325c5c9">audio::MultiSound::play</a></div><div class="ttdeci">void play() override</div><div class="ttdoc">Plays the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:15</div></div>
+<div class="ttc" id="aclassaudio_1_1MultiSound_html_acd13e7ccf7a43c7dd539677d55fb9628"><div class="ttname"><a href="classaudio_1_1MultiSound.html#acd13e7ccf7a43c7dd539677d55fb9628">audio::MultiSound::getVolume</a></div><div class="ttdeci">auto getVolume() const -&gt; float override</div><div class="ttdoc">Gets the volume of the sound.</div><div class="ttdef"><b>Definition</b> MultiSound.cpp:50</div></div>
+<div class="ttc" id="aclassaudio_1_1Sound_html"><div class="ttname"><a href="classaudio_1_1Sound.html">audio::Sound</a></div><div class="ttdoc">A sound that can be played.</div><div class="ttdef"><b>Definition</b> Sound.h:25</div></div>
+<div class="ttc" id="anamespaceaudio_html"><div class="ttname"><a href="namespaceaudio.html">audio</a></div><div class="ttdoc">The namespace for all sound related classes.</div><div class="ttdef"><b>Definition</b> AudioEngine.cpp:22</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

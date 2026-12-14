@@ -1,16 +1,16 @@
-<map id="src/gameplay_logic/HitEvent.h" name="src/gameplay_logic/HitEvent.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="47,5,195,45"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="69,240,144,265"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="70,48,39,67,15,95,9,113,9,132,15,150,24,169,52,203,82,230,78,234,48,206,20,172,10,152,4,132,4,112,11,92,36,63,68,43"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="24,93,103,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="109,47,83,84,78,80,105,44"/>
-<area shape="rect" id="Node000004" href="$BmsPoints_8h.html" title=" " alt="" coords="127,93,230,119"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="137,44,164,80,160,84,133,47"/>
-<area shape="rect" id="Node000006" href="$BmsKeys_8h.html" title=" " alt="" coords="228,167,358,192"/>
-<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="169,43,208,64,244,91,268,122,285,153,280,155,264,125,241,95,205,68,167,48"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="148,121,116,140,101,153,90,168,86,182,86,197,95,227,90,228,81,198,80,181,85,165,97,149,112,135,145,116"/>
-<area shape="rect" id="Node000005" href="$Judgement_8h.html" title=" " alt="" coords="100,167,204,192"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="176,120,163,155,158,153,171,118"/>
-<area shape="poly" id="edge6_Node000005_Node000002" title=" " alt="" coords="146,194,123,230,119,227,142,191"/>
-<area shape="poly" id="edge8_Node000006_Node000002" title=" " alt="" coords="264,195,150,237,149,233,262,190"/>
+<map id="src/gameplay/HitEvent.h" name="src/gameplay/HitEvent.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="30,5,213,31"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="70,225,144,251"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,33,44,51,28,64,16,80,9,98,9,117,14,135,24,154,52,188,82,215,78,219,48,191,20,157,9,137,4,117,4,97,11,77,25,60,42,47,78,28"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="25,79,104,104"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="114,33,84,70,80,66,110,29"/>
+<area shape="rect" id="Node000004" href="$BmsPoints_8h.html" title=" " alt="" coords="128,79,230,104"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="133,29,163,66,159,70,129,33"/>
+<area shape="rect" id="Node000006" href="$BmsKeys_8h.html" title=" " alt="" coords="228,152,359,177"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="159,28,202,48,245,77,269,107,286,138,281,140,265,110,241,81,200,52,157,33"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="149,106,116,125,102,138,91,153,86,167,86,183,96,212,91,214,81,183,81,167,86,151,98,134,113,121,146,102"/>
+<area shape="rect" id="Node000005" href="$Judgement_8h.html" title=" " alt="" coords="100,152,204,177"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="177,105,164,140,159,138,172,103"/>
+<area shape="poly" id="edge6_Node000005_Node000002" title=" " alt="" coords="147,179,124,215,119,212,142,176"/>
+<area shape="poly" id="edge8_Node000006_Node000002" title=" " alt="" coords="265,180,151,223,149,218,263,175"/>
 </map>

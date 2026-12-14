@@ -1,3 +1,11 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structrhythm__game__qml_1_1RankingEntryForeign.html" title=" " alt="" coords="5,5,212,45"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,109,169,134"/>
+<area shape="rect" id="Node000001" href="$classqml_1_1providers_1_1AvatarImageProvider.html" title=" " alt="" coords="221,5,427,45"/>
+<area shape="poly" id="edge143_Node000000_Node000001" title=" " alt="" coords="122,100,216,55,250,43,252,48,218,60,125,105"/>
+<area shape="rect" id="Node000002" href="$classqml_1_1providers_1_1DxaImageProvider.html" title=" " alt="" coords="229,69,419,109"/>
+<area shape="poly" id="edge144_Node000000_Node000002" title=" " alt="" coords="183,106,228,100,229,105,184,111"/>
+<area shape="rect" id="Node000003" href="$classqml_1_1providers_1_1IniImageProvider.html" title=" " alt="" coords="233,133,415,173"/>
+<area shape="poly" id="edge145_Node000000_Node000003" title=" " alt="" coords="184,132,234,138,233,144,183,137"/>
+<area shape="rect" id="Node000004" href="$classqml_1_1providers_1_1Lr2FontImageProvider.html" title=" " alt="" coords="217,197,431,237"/>
+<area shape="poly" id="edge146_Node000000_Node000004" title=" " alt="" coords="125,138,218,183,252,195,250,200,216,188,122,143"/>
 </map>

@@ -1,9 +1,9 @@
-<map id="src/resource_managers/DxaImageProvider.cpp" name="src/resource_managers/DxaImageProvider.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="584,5,757,45"/>
+<map id="RhythmGameQml/providers/DxaImageProvider.cpp" name="RhythmGameQml/providers/DxaImageProvider.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="569,5,773,45"/>
 <area shape="rect" id="Node000002" href="$DxaImageProvider_8h.html" title=" " alt="" coords="323,93,477,119"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="607,48,453,92,452,87,605,43"/>
 <area shape="rect" id="Node000003" href="$dxa_8h.html" title=" " alt="" coords="63,167,174,192"/>
-<area shape="poly" id="edge14_Node000001_Node000003" title=" " alt="" coords="584,40,454,61,382,77,311,96,225,129,153,163,151,158,223,124,310,91,381,71,453,56,583,34"/>
+<area shape="poly" id="edge14_Node000001_Node000003" title=" " alt="" coords="569,42,445,63,311,96,225,129,153,163,151,158,223,124,310,91,443,58,568,37"/>
 <area shape="rect" id="Node000011" href="$QStringToPath_8h.html" title=" " alt="" coords="582,93,759,119"/>
 <area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="673,46,673,79,668,79,668,46"/>
 <area shape="rect" id="Node000013" title=" " alt="" coords="783,93,854,119"/>

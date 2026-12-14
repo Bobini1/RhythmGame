@@ -1,0 +1,5 @@
+<map id="audio::SlicedSoundBuffer" name="audio::SlicedSoundBuffer">
+<area shape="rect" id="Node000001" title="A view into a subsection of an existing SoundBuffer." alt="" coords="5,79,189,104"/>
+<area shape="rect" id="Node000002" href="$classaudio_1_1SoundBuffer.html" title="A buffer that can be used to create sounds. Wraps an buffer." alt="" coords="25,5,170,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,44,100,79,95,79,95,44"/>
+</map>

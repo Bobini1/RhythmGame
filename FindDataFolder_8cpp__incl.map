@@ -1,17 +1,17 @@
-<map id="src/resource_managers/FindDataFolder.cpp" name="src/resource_managers/FindDataFolder.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="289,5,463,45"/>
-<area shape="rect" id="Node000002" href="$FindDataFolder_8h.html" title=" " alt="" coords="5,93,136,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="304,48,129,92,128,87,302,43"/>
-<area shape="rect" id="Node000004" href="$QStringToPath_8h.html" title=" " alt="" coords="161,93,338,119"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="347,48,281,88,278,84,344,43"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="277,167,347,192"/>
-<area shape="poly" id="edge8_Node000001_Node000005" title=" " alt="" coords="375,46,367,81,353,120,331,157,327,154,348,118,362,79,370,45"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="413,93,464,119"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="393,44,423,81,419,84,389,47"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="489,93,615,119"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="419,43,515,85,512,90,417,48"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="125,167,216,192"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="88,117,145,156,142,161,85,121"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="238,121,195,159,192,156,235,117"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="262,117,295,154,291,158,258,121"/>
+<map id="src/platform/FindDataFolder.cpp" name="src/platform/FindDataFolder.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="261,5,491,31"/>
+<area shape="rect" id="Node000002" href="$FindDataFolder_8h.html" title=" " alt="" coords="5,79,136,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="328,33,134,78,133,73,326,28"/>
+<area shape="rect" id="Node000004" href="$QStringToPath_8h.html" title=" " alt="" coords="161,79,338,104"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="357,33,283,74,281,69,354,28"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="277,152,347,177"/>
+<area shape="poly" id="edge8_Node000001_Node000005" title=" " alt="" coords="376,32,368,65,353,105,331,142,327,139,348,103,363,64,371,31"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="413,79,464,104"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="388,29,421,66,417,70,384,33"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="489,79,615,104"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="405,28,511,71,509,76,403,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="125,152,216,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="88,102,145,142,142,146,85,106"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="238,106,195,145,192,141,235,102"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="262,103,295,140,291,143,258,106"/>
 </map>

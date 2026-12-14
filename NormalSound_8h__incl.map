@@ -1,5 +1,5 @@
-<map id="src/sounds/NormalSound.h" name="src/sounds/NormalSound.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="69,5,264,31"/>
+<map id="src/audio/NormalSound.h" name="src/audio/NormalSound.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="74,5,259,31"/>
 <area shape="rect" id="Node000002" href="$Sound_8h.html" title=" " alt="" coords="129,79,204,104"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="169,31,169,65,164,65,164,31"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,152,80,177"/>

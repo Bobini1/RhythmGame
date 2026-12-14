@@ -1,7 +1,7 @@
-<map id="src/cimplugin/CimHandler.h" name="src/cimplugin/CimHandler.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="130,5,331,31"/>
-<area shape="rect" id="Node000002" href="$CimHandler_8cpp.html" title=" " alt="" coords="5,79,221,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,40,134,81,131,76,199,35"/>
-<area shape="rect" id="Node000003" href="$CimPlugin_8cpp.html" title=" " alt="" coords="246,79,453,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="263,35,331,76,329,81,260,40"/>
+<map id="src/plugins/cim/CimHandler.h" name="src/plugins/cim/CimHandler.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="135,5,347,31"/>
+<area shape="rect" id="Node000002" href="$CimHandler_8cpp.html" title=" " alt="" coords="5,79,232,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="211,40,140,81,137,76,209,35"/>
+<area shape="rect" id="Node000003" href="$CimPlugin_8cpp.html" title=" " alt="" coords="257,79,474,104"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="274,35,346,76,344,81,272,40"/>
 </map>

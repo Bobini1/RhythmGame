@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: src/gameplay_logic/NoteState.h File Reference</title>
+<title>RhythmGame: src/gameplay/NoteState.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -69,7 +69,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_532906d8876b5477dcd3b8816c48a7ca.html">gameplay_logic</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_6425294c249cc3d9e7adb2f34254d0c5.html">gameplay</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -79,7 +79,7 @@ $(function() {
   <div class="headertitle"><div class="title">NoteState.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="BmsNotes_8h_source.html">BmsNotes.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="BmsNotes_8h_source.html">charts/BmsNotes.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="HitEvent_8h_source.html">HitEvent.h</a>&quot;</code><br />
 <code>#include &lt;QAbstractProxyModel&gt;</code><br />
 <code>#include &lt;boost/icl/interval_map.hpp&gt;</code><br />
@@ -89,135 +89,135 @@ $(function() {
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for NoteState.h:</div>
 <div class="dyncontent">
-<div class="center"><img src="NoteState_8h__incl.png" border="0" usemap="#asrc_2gameplay__logic_2NoteState_8h" alt=""/></div>
-<map name="asrc_2gameplay__logic_2NoteState_8h" id="asrc_2gameplay__logic_2NoteState_8h">
-<area shape="rect" title=" " alt="" coords="1217,5,1365,45"/>
-<area shape="rect" href="BmsNotes_8h.html" title=" " alt="" coords="790,101,891,126"/>
-<area shape="poly" title=" " alt="" coords="1217,43,905,103,904,97,1216,38"/>
-<area shape="rect" title=" " alt="" coords="1635,255,1710,280"/>
-<area shape="poly" title=" " alt="" coords="1256,48,1229,66,1206,87,1194,110,1195,121,1200,131,1216,140,1254,153,1371,186,1623,251,1621,256,1369,191,1252,158,1214,145,1196,135,1189,122,1189,108,1202,84,1225,62,1253,43"/>
-<area shape="rect" href="HitEvent_8h.html" title=" " alt="" coords="166,101,257,126"/>
-<area shape="poly" title=" " alt="" coords="1217,35,271,110,270,105,1217,30"/>
-<area shape="rect" title=" " alt="" coords="1210,101,1373,126"/>
-<area shape="poly" title=" " alt="" coords="1294,46,1294,87,1289,87,1289,46"/>
-<area shape="rect" title=" " alt="" coords="1397,93,1527,133"/>
-<area shape="poly" title=" " alt="" coords="1330,43,1414,85,1411,90,1328,48"/>
-<area shape="rect" title=" " alt="" coords="1551,101,1610,126"/>
-<area shape="poly" title=" " alt="" coords="1366,41,1450,63,1540,91,1545,93,1543,98,1538,96,1449,68,1365,46"/>
-<area shape="rect" title=" " alt="" coords="1635,101,1695,126"/>
-<area shape="poly" title=" " alt="" coords="1366,34,1487,56,1623,91,1629,93,1628,98,1621,96,1486,61,1365,40"/>
-<area shape="rect" title=" " alt="" coords="263,328,338,353"/>
-<area shape="poly" title=" " alt="" coords="826,128,715,200,636,244,552,282,500,300,447,315,352,334,351,329,445,310,499,295,550,278,634,239,712,196,823,124"/>
-<area shape="rect" href="Sha256_8h.html" title=" " alt="" coords="443,181,577,207"/>
-<area shape="poly" title=" " alt="" coords="793,129,572,181,571,176,792,123"/>
-<area shape="rect" href="SqliteCppDb_8h.html" title=" " alt="" coords="1000,181,1135,207"/>
-<area shape="poly" title=" " alt="" coords="874,123,1022,174,1021,179,873,129"/>
-<area shape="rect" title=" " alt="" coords="481,255,539,280"/>
-<area shape="poly" title=" " alt="" coords="513,207,513,241,507,241,507,207"/>
-<area shape="rect" title=" " alt="" coords="1145,255,1317,280"/>
-<area shape="poly" title=" " alt="" coords="1095,204,1193,247,1191,252,1093,209"/>
-<area shape="poly" title=" " alt="" coords="1135,202,1154,204,1284,217,1387,224,1490,234,1622,252,1621,257,1490,239,1386,230,1284,222,1154,209,1135,207"/>
-<area shape="rect" title=" " alt="" coords="1341,255,1404,280"/>
-<area shape="poly" title=" " alt="" coords="1121,204,1328,252,1327,257,1120,209"/>
-<area shape="rect" title=" " alt="" coords="1428,255,1520,280"/>
-<area shape="poly" title=" " alt="" coords="1136,204,1415,252,1414,257,1135,209"/>
-<area shape="rect" title=" " alt="" coords="1545,255,1611,280"/>
-<area shape="poly" title=" " alt="" coords="1135,202,1154,204,1342,224,1425,234,1532,252,1531,257,1424,240,1341,230,1154,209,1135,207"/>
-<area shape="rect" title=" " alt="" coords="633,255,699,280"/>
-<area shape="poly" title=" " alt="" coords="1000,208,871,228,713,257,712,252,870,223,999,202"/>
-<area shape="rect" title=" " alt="" coords="723,255,817,280"/>
-<area shape="poly" title=" " alt="" coords="1020,209,831,254,829,249,1019,204"/>
-<area shape="rect" href="get_8h.html" title=" " alt="" coords="1013,255,1121,280"/>
-<area shape="poly" title=" " alt="" coords="1070,207,1070,241,1065,241,1065,207"/>
-<area shape="rect" href="TupleSize_8h.html" title=" " alt="" coords="841,255,989,280"/>
-<area shape="poly" title=" " alt="" coords="1044,209,953,251,951,246,1042,204"/>
-<area shape="rect" title=" " alt="" coords="897,328,1075,353"/>
-<area shape="poly" title=" " alt="" coords="1056,282,1011,321,1008,317,1053,278"/>
-<area shape="rect" title=" " alt="" coords="1100,328,1240,353"/>
-<area shape="poly" title=" " alt="" coords="1085,278,1143,318,1140,322,1082,282"/>
-<area shape="poly" title=" " alt="" coords="929,278,967,316,963,320,925,282"/>
-<area shape="rect" title=" " alt="" coords="817,328,872,353"/>
-<area shape="poly" title=" " alt="" coords="906,282,868,320,864,316,902,278"/>
-<area shape="poly" title=" " alt="" coords="196,128,171,151,150,183,140,210,135,232,137,254,150,278,170,300,195,315,223,325,250,332,249,337,221,330,193,320,166,304,145,282,132,256,129,232,134,208,145,180,167,148,193,124"/>
-<area shape="rect" title=" " alt="" coords="5,181,84,207"/>
-<area shape="poly" title=" " alt="" coords="188,128,82,178,80,173,186,124"/>
-<area shape="rect" href="BmsPoints_8h.html" title=" " alt="" coords="160,181,263,207"/>
-<area shape="poly" title=" " alt="" coords="214,126,214,167,209,167,209,126"/>
-<area shape="rect" href="BmsKeys_8h.html" title=" " alt="" coords="287,181,418,207"/>
-<area shape="poly" title=" " alt="" coords="233,124,321,172,318,177,231,129"/>
-<area shape="poly" title=" " alt="" coords="230,205,255,226,278,253,292,284,299,314,294,315,287,286,273,256,251,229,227,209"/>
-<area shape="rect" href="Judgement_8h.html" title=" " alt="" coords="159,255,263,280"/>
-<area shape="poly" title=" " alt="" coords="214,207,214,241,209,241,209,207"/>
-<area shape="poly" title=" " alt="" coords="227,278,277,317,274,321,224,282"/>
-<area shape="poly" title=" " alt="" coords="351,208,312,316,307,314,346,206"/>
+<div class="center"><img src="NoteState_8h__incl.png" border="0" usemap="#asrc_2gameplay_2NoteState_8h" alt=""/></div>
+<map name="asrc_2gameplay_2NoteState_8h" id="asrc_2gameplay_2NoteState_8h">
+<area shape="rect" title=" " alt="" coords="1196,5,1387,31"/>
+<area shape="rect" href="BmsNotes_8h.html" title=" " alt="" coords="765,86,911,111"/>
+<area shape="poly" title=" " alt="" coords="1226,33,918,86,917,81,1225,28"/>
+<area shape="rect" title=" " alt="" coords="1635,240,1710,265"/>
+<area shape="poly" title=" " alt="" coords="1260,33,1226,52,1212,64,1200,80,1193,99,1200,117,1216,125,1254,138,1371,172,1623,236,1621,242,1369,177,1252,143,1214,130,1196,120,1188,99,1196,77,1208,61,1223,47,1257,28"/>
+<area shape="rect" href="HitEvent_8h.html" title=" " alt="" coords="166,86,257,111"/>
+<area shape="poly" title=" " alt="" coords="1196,29,271,96,270,90,1196,24"/>
+<area shape="rect" title=" " alt="" coords="1210,86,1373,111"/>
+<area shape="poly" title=" " alt="" coords="1294,31,1294,72,1289,72,1289,31"/>
+<area shape="rect" title=" " alt="" coords="1397,79,1527,119"/>
+<area shape="poly" title=" " alt="" coords="1317,28,1409,70,1407,75,1315,33"/>
+<area shape="rect" title=" " alt="" coords="1551,86,1610,111"/>
+<area shape="poly" title=" " alt="" coords="1353,28,1442,48,1540,76,1546,78,1544,83,1539,81,1441,53,1352,33"/>
+<area shape="rect" title=" " alt="" coords="1635,86,1695,111"/>
+<area shape="poly" title=" " alt="" coords="1387,28,1501,47,1623,76,1629,78,1628,83,1621,81,1500,52,1386,33"/>
+<area shape="rect" title=" " alt="" coords="263,313,338,339"/>
+<area shape="poly" title=" " alt="" coords="824,114,714,185,635,229,552,268,500,286,447,300,352,320,351,314,445,295,499,281,550,263,633,225,711,181,821,109"/>
+<area shape="rect" href="Sha256_8h.html" title=" " alt="" coords="443,167,577,192"/>
+<area shape="poly" title=" " alt="" coords="791,114,571,166,570,161,790,109"/>
+<area shape="rect" href="SqliteCppDb_8h.html" title=" " alt="" coords="1000,167,1135,192"/>
+<area shape="poly" title=" " alt="" coords="872,109,1022,160,1020,165,870,114"/>
+<area shape="rect" title=" " alt="" coords="481,240,539,265"/>
+<area shape="poly" title=" " alt="" coords="513,192,513,226,507,226,507,192"/>
+<area shape="rect" title=" " alt="" coords="1145,240,1317,265"/>
+<area shape="poly" title=" " alt="" coords="1095,190,1193,232,1191,237,1093,194"/>
+<area shape="poly" title=" " alt="" coords="1135,187,1154,189,1284,202,1387,210,1490,219,1622,237,1621,243,1490,224,1386,215,1284,207,1154,195,1135,192"/>
+<area shape="rect" title=" " alt="" coords="1341,240,1404,265"/>
+<area shape="poly" title=" " alt="" coords="1121,189,1328,237,1327,242,1120,195"/>
+<area shape="rect" title=" " alt="" coords="1428,240,1520,265"/>
+<area shape="poly" title=" " alt="" coords="1136,189,1415,237,1414,242,1135,194"/>
+<area shape="rect" title=" " alt="" coords="1545,240,1611,265"/>
+<area shape="poly" title=" " alt="" coords="1135,187,1154,189,1342,210,1425,220,1532,237,1531,243,1424,225,1341,215,1154,195,1135,192"/>
+<area shape="rect" title=" " alt="" coords="633,240,699,265"/>
+<area shape="poly" title=" " alt="" coords="1000,193,871,213,713,243,712,237,870,208,999,188"/>
+<area shape="rect" title=" " alt="" coords="723,240,817,265"/>
+<area shape="poly" title=" " alt="" coords="1020,195,831,240,829,234,1019,189"/>
+<area shape="rect" href="get_8h.html" title=" " alt="" coords="1013,240,1121,265"/>
+<area shape="poly" title=" " alt="" coords="1070,192,1070,226,1065,226,1065,192"/>
+<area shape="rect" href="TupleSize_8h.html" title=" " alt="" coords="841,240,989,265"/>
+<area shape="poly" title=" " alt="" coords="1044,194,953,237,951,232,1042,190"/>
+<area shape="rect" title=" " alt="" coords="897,313,1075,339"/>
+<area shape="poly" title=" " alt="" coords="1056,267,1011,306,1008,302,1053,263"/>
+<area shape="rect" title=" " alt="" coords="1100,313,1240,339"/>
+<area shape="poly" title=" " alt="" coords="1085,263,1143,303,1140,307,1082,268"/>
+<area shape="poly" title=" " alt="" coords="929,264,967,302,963,306,925,268"/>
+<area shape="rect" title=" " alt="" coords="817,313,872,339"/>
+<area shape="poly" title=" " alt="" coords="906,268,868,306,864,302,902,264"/>
+<area shape="poly" title=" " alt="" coords="196,113,171,136,150,168,140,195,135,218,137,240,150,264,170,285,195,300,223,311,250,317,249,322,221,316,193,305,166,289,145,267,132,241,129,218,134,193,145,165,167,133,193,110"/>
+<area shape="rect" title=" " alt="" coords="5,167,84,192"/>
+<area shape="poly" title=" " alt="" coords="188,114,82,163,80,158,186,109"/>
+<area shape="rect" href="BmsPoints_8h.html" title=" " alt="" coords="160,167,263,192"/>
+<area shape="poly" title=" " alt="" coords="214,112,214,153,209,153,209,112"/>
+<area shape="rect" href="BmsKeys_8h.html" title=" " alt="" coords="287,167,418,192"/>
+<area shape="poly" title=" " alt="" coords="233,109,321,158,318,162,231,114"/>
+<area shape="poly" title=" " alt="" coords="230,190,255,211,278,239,292,269,299,299,294,300,287,271,273,241,251,215,227,194"/>
+<area shape="rect" href="Judgement_8h.html" title=" " alt="" coords="159,240,263,265"/>
+<area shape="poly" title=" " alt="" coords="214,192,214,226,209,226,209,192"/>
+<area shape="poly" title=" " alt="" coords="227,263,277,302,274,307,224,267"/>
+<area shape="poly" title=" " alt="" coords="351,193,312,301,307,300,346,192"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><img src="NoteState_8h__dep__incl.png" border="0" usemap="#asrc_2gameplay__logic_2NoteState_8hdep" alt=""/></div>
-<map name="asrc_2gameplay__logic_2NoteState_8hdep" id="asrc_2gameplay__logic_2NoteState_8hdep">
-<area shape="rect" title=" " alt="" coords="1123,5,1271,45"/>
-<area shape="rect" href="ChartRunner_8h.html" title=" " alt="" coords="1037,93,1185,133"/>
-<area shape="poly" title=" " alt="" coords="1170,57,1132,95,1128,91,1166,53"/>
-<area shape="rect" href="NoteState_8cpp.html" title=" " alt="" coords="1209,93,1357,133"/>
-<area shape="poly" title=" " alt="" coords="1227,53,1266,91,1262,95,1224,57"/>
-<area shape="rect" href="Lr2GameplayFrameState_8cpp.html" title=" " alt="" coords="5,357,260,397"/>
-<area shape="poly" title=" " alt="" coords="1023,122,729,144,580,162,519,172,473,184,378,223,288,272,212,321,159,359,155,355,209,316,285,267,376,218,472,179,518,167,579,157,729,139,1023,117"/>
-<area shape="rect" href="Lr2GameplayPositionTransform_8cpp.html" title=" " alt="" coords="485,181,740,221"/>
-<area shape="poly" title=" " alt="" coords="1024,132,722,184,721,179,1023,127"/>
-<area shape="rect" href="QmlForeignTypes_8h.html" title=" " alt="" coords="790,357,1009,397"/>
-<area shape="poly" title=" " alt="" coords="1054,142,1014,164,973,192,935,228,907,271,900,292,897,316,899,357,893,357,892,315,895,291,902,268,931,225,969,188,1011,159,1051,137"/>
-<area shape="rect" href="main_8cpp.html" title=" " alt="" coords="1108,445,1213,471"/>
-<area shape="poly" title=" " alt="" coords="1199,133,1261,154,1285,166,1300,180,1318,209,1331,236,1339,263,1341,289,1338,315,1330,342,1300,399,1283,418,1261,433,1215,451,1213,446,1259,428,1279,414,1296,396,1326,340,1333,314,1336,289,1334,263,1326,238,1314,211,1296,183,1282,171,1259,159,1198,138"/>
-<area shape="rect" href="ScreenContexts_8h.html" title=" " alt="" coords="508,365,765,390"/>
-<area shape="poly" title=" " alt="" coords="1039,140,987,160,934,184,848,232,766,285,653,367,650,362,763,281,845,228,931,179,985,155,1037,135"/>
-<area shape="rect" href="ArenaSession_8cpp.html" title=" " alt="" coords="1084,365,1285,390"/>
-<area shape="poly" title=" " alt="" coords="1088,146,1069,182,1066,201,1070,220,1079,236,1090,245,1103,254,1117,268,1154,320,1180,363,1176,366,1150,323,1113,271,1100,258,1087,249,1075,239,1065,222,1061,201,1064,180,1083,143"/>
-<area shape="rect" href="ArenaSession_8h.html" title=" " alt="" coords="917,277,1103,302"/>
-<area shape="poly" title=" " alt="" coords="1063,143,1042,161,1024,183,1015,207,1010,233,1011,276,1006,277,1005,233,1010,206,1020,180,1038,157,1060,139"/>
-<area shape="rect" href="QtArenaGameplaySource_8cpp.html" title=" " alt="" coords="1079,181,1285,221"/>
-<area shape="poly" title=" " alt="" coords="1138,142,1168,179,1164,183,1133,146"/>
-<area shape="rect" href="QtArenaRoundLoader_8cpp.html" title=" " alt="" coords="1790,365,2041,390"/>
-<area shape="poly" title=" " alt="" coords="1199,130,1264,135,1341,136,1515,135,1601,138,1681,145,1749,158,1777,167,1801,179,1826,198,1848,222,1881,275,1903,327,1915,364,1910,365,1898,328,1877,278,1843,225,1822,202,1798,184,1775,172,1747,163,1680,150,1601,143,1515,141,1341,141,1264,140,1199,136"/>
-<area shape="rect" href="ChartRunner_8cpp.html" title=" " alt="" coords="1361,181,1509,221"/>
-<area shape="poly" title=" " alt="" coords="1196,134,1365,179,1364,184,1195,139"/>
-<area shape="rect" href="CourseRunner_8h.html" title=" " alt="" coords="563,269,711,309"/>
-<area shape="poly" title=" " alt="" coords="1024,128,920,148,865,164,811,184,781,202,753,224,672,271,669,267,750,219,778,198,809,179,863,159,919,143,1023,122"/>
-<area shape="rect" href="ChartLoader_8cpp.html" title=" " alt="" coords="1609,357,1766,397"/>
-<area shape="poly" title=" " alt="" coords="1199,130,1328,135,1509,141,1679,154,1739,164,1759,171,1772,179,1792,211,1796,242,1788,274,1772,311,1751,339,1725,359,1722,355,1748,335,1768,308,1783,273,1791,242,1787,213,1768,183,1757,176,1737,169,1678,159,1509,146,1327,141,1199,135"/>
-<area shape="rect" href="ChartLoader_8h.html" title=" " alt="" coords="1403,269,1561,309"/>
-<area shape="poly" title=" " alt="" coords="1199,130,1282,135,1378,139,1424,143,1466,151,1500,162,1524,180,1531,191,1533,203,1529,227,1517,251,1502,271,1497,267,1512,248,1524,225,1528,203,1526,192,1520,183,1498,167,1465,156,1424,149,1378,145,1281,141,1199,136"/>
-<area shape="rect" href="ChartFactory_8h.html" title=" " alt="" coords="1585,181,1758,221"/>
-<area shape="poly" title=" " alt="" coords="1199,131,1304,147,1385,156,1566,179,1585,182,1584,187,1566,184,1384,161,1303,152,1199,136"/>
-<area shape="poly" title=" " alt="" coords="976,399,1123,443,1122,448,974,404"/>
-<area shape="rect" href="ScreenContexts_8cpp.html" title=" " alt="" coords="501,445,773,471"/>
-<area shape="poly" title=" " alt="" coords="639,404,639,445,634,445,634,404"/>
-<area shape="poly" title=" " alt="" coords="986,313,925,359,922,355,982,309"/>
-<area shape="poly" title=" " alt="" coords="1023,313,1044,354,1075,396,1107,423,1139,443,1137,447,1104,427,1071,399,1039,357,1018,316"/>
-<area shape="poly" title=" " alt="" coords="947,308,687,367,686,362,946,302"/>
-<area shape="poly" title=" " alt="" coords="1047,306,1162,362,1160,367,1045,311"/>
-<area shape="rect" href="Rg_8h.html" title=" " alt="" coords="1361,365,1533,390"/>
-<area shape="poly" title=" " alt="" coords="1082,302,1390,362,1389,367,1081,307"/>
-<area shape="poly" title=" " alt="" coords="1393,396,1203,448,1202,443,1392,391"/>
-<area shape="rect" href="Rg_8cpp.html" title=" " alt="" coords="1354,445,1541,471"/>
-<area shape="poly" title=" " alt="" coords="1450,404,1450,445,1445,445,1445,404"/>
-<area shape="poly" title=" " alt="" coords="550,308,244,360,243,355,549,303"/>
-<area shape="poly" title=" " alt="" coords="708,311,843,355,841,360,706,316"/>
-<area shape="poly" title=" " alt="" coords="565,317,530,333,502,353,493,363,489,374,490,384,497,395,509,403,528,410,588,422,761,440,955,449,1108,453,1108,459,955,455,761,445,587,428,527,415,506,408,493,399,485,386,484,373,489,360,498,349,527,329,563,312"/>
-<area shape="poly" title=" " alt="" coords="639,323,639,364,634,364,634,323"/>
-<area shape="rect" href="CourseRunner_8cpp.html" title=" " alt="" coords="284,357,432,397"/>
-<area shape="poly" title=" " alt="" coords="563,316,420,360,418,355,562,311"/>
-<area shape="poly" title=" " alt="" coords="725,294,1546,355,1609,362,1608,367,1546,360,724,299"/>
-<area shape="poly" title=" " alt="" coords="1390,307,1010,363,1009,357,1389,302"/>
-<area shape="poly" title=" " alt="" coords="1520,317,1537,335,1551,356,1556,378,1548,399,1531,409,1500,418,1410,434,1214,455,1213,450,1409,428,1499,413,1529,404,1544,396,1551,378,1546,358,1533,339,1516,321"/>
-<area shape="poly" title=" " alt="" coords="1390,301,1116,325,778,360,719,367,718,362,778,355,1115,320,1390,296"/>
-<area shape="poly" title=" " alt="" coords="1472,323,1455,365,1450,363,1467,321"/>
-<area shape="poly" title=" " alt="" coords="1575,307,1856,362,1855,367,1574,312"/>
-<area shape="poly" title=" " alt="" coords="1541,312,1643,355,1641,360,1539,317"/>
-<area shape="poly" title=" " alt="" coords="1619,229,1525,272,1522,267,1616,225"/>
-<area shape="rect" href="ChartFactory_8cpp.html" title=" " alt="" coords="1585,269,1758,309"/>
-<area shape="poly" title=" " alt="" coords="1674,235,1674,269,1669,269,1669,235"/>
+<div class="center"><img src="NoteState_8h__dep__incl.png" border="0" usemap="#asrc_2gameplay_2NoteState_8hdep" alt=""/></div>
+<map name="asrc_2gameplay_2NoteState_8hdep" id="asrc_2gameplay_2NoteState_8hdep">
+<area shape="rect" title=" " alt="" coords="1197,5,1388,31"/>
+<area shape="rect" href="ChartRunner_8h.html" title=" " alt="" coords="1075,79,1281,104"/>
+<area shape="poly" title=" " alt="" coords="1264,40,1198,81,1195,76,1261,35"/>
+<area shape="rect" href="NoteState_8cpp.html" title=" " alt="" coords="1305,79,1512,104"/>
+<area shape="poly" title=" " alt="" coords="1324,35,1391,76,1388,81,1321,40"/>
+<area shape="rect" href="Lr2GameplayFrameState_8cpp.html" title=" " alt="" coords="1880,313,2135,353"/>
+<area shape="poly" title=" " alt="" coords="1277,103,1388,122,1508,149,1640,189,1769,234,1964,311,1962,316,1767,239,1638,194,1507,155,1387,128,1276,109"/>
+<area shape="rect" href="Lr2GameplayPositionTransform_8cpp.html" title=" " alt="" coords="137,152,392,192"/>
+<area shape="poly" title=" " alt="" coords="1061,103,766,123,412,155,392,157,392,151,411,149,765,118,1060,97"/>
+<area shape="rect" href="QmlForeignTypes_8h.html" title=" " alt="" coords="814,313,1033,353"/>
+<area shape="poly" title=" " alt="" coords="1158,116,1145,133,1135,153,1132,169,1133,184,1142,211,1149,237,1147,252,1139,267,1121,282,1093,295,1021,316,1020,311,1091,290,1118,277,1135,264,1142,250,1144,237,1137,212,1128,185,1127,169,1130,151,1140,130,1154,113"/>
+<area shape="rect" href="main_8cpp.html" title=" " alt="" coords="827,401,932,427"/>
+<area shape="poly" title=" " alt="" coords="1295,101,1461,104,1663,104,1764,108,1858,115,1940,129,2003,150,2079,190,2113,214,2142,239,2163,266,2173,295,2170,325,2149,355,2130,364,2093,371,1973,384,1612,401,1215,411,932,415,932,410,1215,406,1612,396,1972,378,2092,366,2128,359,2146,351,2165,323,2168,295,2159,269,2139,243,2110,218,2076,195,2001,154,1939,134,1858,120,1764,113,1663,110,1461,109,1295,107"/>
+<area shape="rect" href="ScreenContexts_8h.html" title=" " alt="" coords="285,321,543,346"/>
+<area shape="poly" title=" " alt="" coords="1061,102,884,120,786,135,689,155,617,169,560,179,534,187,508,199,482,217,453,242,439,261,429,282,418,321,413,319,424,280,434,258,449,238,479,213,506,195,532,182,559,174,616,163,688,149,785,129,884,114,1061,96"/>
+<area shape="rect" href="ArenaSession_8cpp.html" title=" " alt="" coords="5,321,207,346"/>
+<area shape="poly" title=" " alt="" coords="1061,98,806,105,505,117,248,133,164,143,126,154,112,172,103,194,96,241,99,287,105,320,100,321,94,287,90,241,98,192,107,170,123,150,163,138,247,128,505,111,806,100,1061,93"/>
+<area shape="rect" href="ArenaSession_8h.html" title=" " alt="" coords="463,240,650,265"/>
+<area shape="poly" title=" " alt="" coords="1061,107,937,126,805,155,741,175,678,200,581,242,579,237,676,195,739,170,804,149,936,120,1060,102"/>
+<area shape="rect" href="QtArenaGameplaySource_8cpp.html" title=" " alt="" coords="1145,152,1352,192"/>
+<area shape="poly" title=" " alt="" coords="1199,112,1234,150,1230,154,1195,116"/>
+<area shape="rect" href="QtArenaRoundLoader_8cpp.html" title=" " alt="" coords="1057,321,1307,346"/>
+<area shape="poly" title=" " alt="" coords="1296,103,1335,121,1352,134,1367,151,1378,179,1374,206,1358,232,1333,256,1271,296,1212,323,1210,318,1268,291,1330,251,1354,228,1369,204,1373,179,1362,153,1349,138,1332,126,1293,108"/>
+<area shape="rect" href="ChartFactory_8h.html" title=" " alt="" coords="863,159,1069,185"/>
+<area shape="poly" title=" " alt="" coords="1136,111,998,162,996,157,1134,106"/>
+<area shape="rect" href="ChartLoader_8h.html" title=" " alt="" coords="675,240,879,265"/>
+<area shape="poly" title=" " alt="" coords="1061,107,939,127,887,139,851,154,828,174,809,198,784,241,779,239,804,195,824,170,849,150,886,134,938,121,1060,102"/>
+<area shape="rect" href="ChartLoader_8cpp.html" title=" " alt="" coords="1331,321,1550,346"/>
+<area shape="poly" title=" " alt="" coords="1258,104,1336,124,1369,136,1390,150,1407,170,1420,193,1435,242,1442,287,1444,320,1438,321,1437,288,1430,243,1415,195,1402,173,1387,154,1366,141,1335,129,1257,109"/>
+<area shape="rect" href="ChartRunner_8cpp.html" title=" " alt="" coords="1769,159,1990,185"/>
+<area shape="poly" title=" " alt="" coords="1295,102,1750,149,1805,157,1804,162,1750,155,1295,107"/>
+<area shape="rect" href="CourseRunner_8h.html" title=" " alt="" coords="1478,240,1694,265"/>
+<area shape="poly" title=" " alt="" coords="1296,103,1378,120,1460,150,1496,170,1529,194,1577,238,1573,242,1526,199,1493,175,1458,154,1377,125,1295,108"/>
+<area shape="poly" title=" " alt="" coords="908,367,888,402,884,400,904,364"/>
+<area shape="rect" href="ScreenContexts_8cpp.html" title=" " alt="" coords="270,401,542,427"/>
+<area shape="poly" title=" " alt="" coords="414,360,410,401,405,401,409,360"/>
+<area shape="poly" title=" " alt="" coords="624,266,836,311,835,316,623,271"/>
+<area shape="poly" title=" " alt="" coords="450,261,371,271,302,288,278,300,264,314,262,331,275,351,285,358,303,364,358,375,512,388,765,399,827,405,826,410,764,404,512,393,357,380,301,369,283,363,271,355,257,332,259,312,275,296,300,283,370,266,449,256"/>
+<area shape="poly" title=" " alt="" coords="525,274,436,323,434,318,522,270"/>
+<area shape="poly" title=" " alt="" coords="478,270,172,323,171,318,477,265"/>
+<area shape="rect" href="Rg_8h.html" title=" " alt="" coords="567,321,739,346"/>
+<area shape="poly" title=" " alt="" coords="583,272,640,318,637,323,580,276"/>
+<area shape="poly" title=" " alt="" coords="699,348,847,399,845,404,698,353"/>
+<area shape="rect" href="Rg_8cpp.html" title=" " alt="" coords="566,401,753,427"/>
+<area shape="poly" title=" " alt="" coords="657,360,661,401,656,401,652,360"/>
+<area shape="rect" href="ChartFactory_8cpp.html" title=" " alt="" coords="903,240,1125,265"/>
+<area shape="poly" title=" " alt="" coords="982,195,1009,238,1005,241,978,198"/>
+<area shape="poly" title=" " alt="" coords="927,192,805,242,803,238,925,187"/>
+<area shape="poly" title=" " alt="" coords="812,270,889,311,887,316,809,274"/>
+<area shape="poly" title=" " alt="" coords="781,278,788,315,804,352,830,379,859,399,856,403,827,383,800,355,783,316,776,279"/>
+<area shape="poly" title=" " alt="" coords="711,271,467,323,466,318,710,266"/>
+<area shape="poly" title=" " alt="" coords="748,275,672,323,670,318,745,270"/>
+<area shape="poly" title=" " alt="" coords="849,265,1123,318,1122,323,848,270"/>
+<area shape="poly" title=" " alt="" coords="893,263,1320,311,1371,318,1370,323,1319,316,892,269"/>
+<area shape="poly" title=" " alt="" coords="1661,265,1907,311,1906,316,1660,270"/>
+<area shape="poly" title=" " alt="" coords="1465,268,1045,316,1033,318,1033,312,1044,311,1464,263"/>
+<area shape="poly" title=" " alt="" coords="1590,279,1585,318,1577,339,1564,355,1528,370,1465,382,1287,399,1088,409,932,414,932,409,1088,404,1286,394,1465,376,1527,365,1560,351,1573,336,1580,317,1585,278"/>
+<area shape="poly" title=" " alt="" coords="1464,261,1060,279,808,295,554,316,492,323,491,318,554,311,807,290,1060,274,1464,255"/>
+<area shape="poly" title=" " alt="" coords="1554,274,1463,323,1461,318,1551,270"/>
+<area shape="rect" href="CourseRunner_8cpp.html" title=" " alt="" coords="1625,321,1856,346"/>
+<area shape="poly" title=" " alt="" coords="1622,269,1719,318,1717,323,1620,274"/>
 </map>
 </div>
 </div>
@@ -225,30 +225,30 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1NoteState.html">gameplay_logic::NoteState</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1NoteState.html">gameplay::NoteState</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1ColumnState.html">gameplay_logic::ColumnState</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of a single column, including its notes and whether it is currently pressed.  <a href="classgameplay__logic_1_1ColumnState.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1ColumnState.html">gameplay::ColumnState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of a single column, including its notes and whether it is currently pressed.  <a href="classgameplay_1_1ColumnState.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1BarLineState.html">gameplay_logic::BarLineState</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1BarLineState.html">gameplay::BarLineState</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1BarLinesState.html">gameplay_logic::BarLinesState</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the barlines in the chart.  <a href="classgameplay__logic_1_1BarLinesState.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1BarLinesState.html">gameplay::BarLinesState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the barlines in the chart.  <a href="classgameplay_1_1BarLinesState.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1Filter.html">gameplay_logic::Filter</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A filter model that only shows the notes that are in the visible area.  <a href="classgameplay__logic_1_1Filter.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1Filter.html">gameplay::Filter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A filter model that only shows the notes that are in the visible area.  <a href="classgameplay_1_1Filter.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1BarlineFilter.html">gameplay_logic::BarlineFilter</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A filter model that only shows the barlines that are in the visible area.  <a href="classgameplay__logic_1_1BarlineFilter.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1BarlineFilter.html">gameplay::BarlineFilter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A filter model that only shows the barlines that are in the visible area.  <a href="classgameplay_1_1BarlineFilter.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay__logic_1_1GameplayState.html">gameplay_logic::GameplayState</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of gameplay columns and barlines.  <a href="classgameplay__logic_1_1GameplayState.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classgameplay_1_1GameplayState.html">gameplay::GameplayState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of gameplay columns and barlines.  <a href="classgameplay_1_1GameplayState.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
-<tr class="memitem:namespacegameplay__logic" id="r_namespacegameplay__logic"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacegameplay__logic.html">gameplay_logic</a></td></tr>
-<tr class="memdesc:namespacegameplay__logic"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classes and functions mostly related to gameplay. <br /></td></tr>
+<tr class="memitem:namespacegameplay" id="r_namespacegameplay"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacegameplay.html">gameplay</a></td></tr>
+<tr class="memdesc:namespacegameplay"><td class="mdescLeft">&#160;</td><td class="mdescRight">Contains classes that wrap some functionality for use in QML. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->

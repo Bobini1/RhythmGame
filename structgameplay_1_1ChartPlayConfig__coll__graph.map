@@ -1,0 +1,5 @@
+<map id="gameplay::ChartPlayConfig" name="gameplay::ChartPlayConfig">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,108,204,133"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="28,5,181,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,45,107,108,102,108,102,45"/>
+</map>

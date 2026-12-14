@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structcharts_1_1BannerTag.html" title=" " alt="" coords="5,5,144,31"/>
+<area shape="rect" id="Node000000" href="$classaudio_1_1SoundBuffer.html" title="A buffer that can be used to create sounds. Wraps an buffer." alt="" coords="5,31,151,56"/>
+<area shape="rect" id="Node000001" href="$classaudio_1_1NormalSoundBuffer.html" title="A buffer that can be used to create sounds. Wraps an buffer." alt="" coords="199,5,392,31"/>
+<area shape="poly" id="edge3_Node000000_Node000001" title=" " alt="" coords="164,31,198,27,199,32,165,36"/>
+<area shape="rect" id="Node000002" href="$classaudio_1_1SlicedSoundBuffer.html" title="A view into a subsection of an existing SoundBuffer." alt="" coords="203,55,387,80"/>
+<area shape="poly" id="edge4_Node000000_Node000002" title=" " alt="" coords="165,50,203,55,203,60,164,55"/>
 </map>

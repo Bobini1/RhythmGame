@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['judgementrole_0',['JudgementRole',['../classgameplay__logic_1_1JudgementCounts.html#a85a716b9b6bd73e0dabf994ed4553ef6a4a4db6dc2a701d8d823e96efb75a190c',1,'gameplay_logic::JudgementCounts']]]
+  ['judgementrole_0',['JudgementRole',['../classgameplay_1_1JudgementCounts.html#a135e9a50af3586a7236ed958066d9af9a7e4385c667b8ca7092e83d294640c415',1,'gameplay::JudgementCounts']]]
 ];

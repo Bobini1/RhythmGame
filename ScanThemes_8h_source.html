@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: src/resource_managers/ScanThemes.h Source File</title>
+<title>RhythmGame: src/themes/ScanThemes.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_527bc9af833e63dbc16533b60a5f5ab8.html">resource_managers</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_e081a7a5c590926bad9223559b89aad5.html">themes</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -87,27 +87,27 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#ifndef SCANSKINS_H</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#define SCANSKINS_H</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;<a class="code" href="ThemeFamily_8h.html">qml_components/ThemeFamily.h</a>&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;<a class="code" href="ThemeFamily_8h.html">themes/ThemeFamily.h</a>&quot;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;QMap&gt;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;QQmlPropertyMap&gt;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;filesystem&gt;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceresource__managers.html">resource_managers</a> {</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacethemes.html">themes</a> {</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">auto</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><a class="code hl_function" href="namespaceresource__managers.html#ab508fb10f79b853e3606272b9c8d009a">scanThemes</a>(<span class="keyword">const</span> std::filesystem::path&amp; themesFolder,</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><a class="code hl_function" href="namespacethemes.html#a0b57307951c9f7fe420be9c758a8269d">scanThemes</a>(<span class="keyword">const</span> std::filesystem::path&amp; themesFolder,</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>           <span class="keyword">const</span> std::filesystem::path&amp; userThemesFolder = {})</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  -&gt; QMap&lt;QString, qml_components::ThemeFamily&gt;;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  -&gt; QMap&lt;QString, themes::ThemeFamily&gt;;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keywordtype">void</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><a class="code hl_function" href="namespaceresource__managers.html#afd50ac873ffb6f3786d8bc1853f5d53c">fillWithDefaults</a>(QQmlPropertyMap&amp; <span class="keywordtype">object</span>,</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>                 <span class="keyword">const</span> QMap&lt;QString, qml_components::ThemeFamily&gt;&amp; themes);</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>} <span class="comment">// namespace resource_managers</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><a class="code hl_function" href="namespacethemes.html#a4446168fb69f51e9468830d388131e7e">fillWithDefaults</a>(QQmlPropertyMap&amp; <span class="keywordtype">object</span>,</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>                 <span class="keyword">const</span> QMap&lt;QString, themes::ThemeFamily&gt;&amp; <a class="code hl_namespace" href="namespacethemes.html">themes</a>);</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>} <span class="comment">// namespace themes</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#endif </span><span class="comment">// SCANSKINS_H</span></div>
 <div class="ttc" id="aThemeFamily_8h_html"><div class="ttname"><a href="ThemeFamily_8h.html">ThemeFamily.h</a></div></div>
-<div class="ttc" id="anamespaceresource__managers_html"><div class="ttname"><a href="namespaceresource__managers.html">resource_managers</a></div><div class="ttdoc">Classes and functions related to loading and managing resources such as charts, sounds,...</div><div class="ttdef"><b>Definition</b> ProfileArenaIdentityProvider.h:12</div></div>
-<div class="ttc" id="anamespaceresource__managers_html_ab508fb10f79b853e3606272b9c8d009a"><div class="ttname"><a href="namespaceresource__managers.html#ab508fb10f79b853e3606272b9c8d009a">resource_managers::scanThemes</a></div><div class="ttdeci">auto scanThemes(const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}) -&gt; QMap&lt; QString, qml_components::ThemeFamily &gt;</div><div class="ttdef"><b>Definition</b> ScanThemes.cpp:194</div></div>
-<div class="ttc" id="anamespaceresource__managers_html_afd50ac873ffb6f3786d8bc1853f5d53c"><div class="ttname"><a href="namespaceresource__managers.html#afd50ac873ffb6f3786d8bc1853f5d53c">resource_managers::fillWithDefaults</a></div><div class="ttdeci">void fillWithDefaults(QQmlPropertyMap &amp;object, const QMap&lt; QString, qml_components::ThemeFamily &gt; &amp;themes)</div><div class="ttdef"><b>Definition</b> ScanThemes.cpp:243</div></div>
+<div class="ttc" id="anamespacethemes_html"><div class="ttname"><a href="namespacethemes.html">themes</a></div><div class="ttdef"><b>Definition</b> ProfileList.h:12</div></div>
+<div class="ttc" id="anamespacethemes_html_a0b57307951c9f7fe420be9c758a8269d"><div class="ttname"><a href="namespacethemes.html#a0b57307951c9f7fe420be9c758a8269d">themes::scanThemes</a></div><div class="ttdeci">auto scanThemes(const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}) -&gt; QMap&lt; QString, themes::ThemeFamily &gt;</div><div class="ttdef"><b>Definition</b> ScanThemes.cpp:194</div></div>
+<div class="ttc" id="anamespacethemes_html_a4446168fb69f51e9468830d388131e7e"><div class="ttname"><a href="namespacethemes.html#a4446168fb69f51e9468830d388131e7e">themes::fillWithDefaults</a></div><div class="ttdeci">void fillWithDefaults(QQmlPropertyMap &amp;object, const QMap&lt; QString, themes::ThemeFamily &gt; &amp;themes)</div><div class="ttdef"><b>Definition</b> ScanThemes.cpp:243</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

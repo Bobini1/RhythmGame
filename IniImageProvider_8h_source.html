@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: src/resource_managers/IniImageProvider.h Source File</title>
+<title>RhythmGame: RhythmGameQml/providers/IniImageProvider.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a class="el" href="dir_527bc9af833e63dbc16533b60a5f5ab8.html">resource_managers</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_93b620ca52d15d6769586ad1bbe408e7.html">RhythmGameQml</a></li><li class="navelem"><a class="el" href="dir_9df4803aa79c218eebeb6e9967df1a13.html">providers</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -90,30 +90,30 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;QQuickImageProvider&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;mutex&gt;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceresource__managers.html">resource_managers</a> {</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceqml_1_1providers.html">qml::providers</a> {</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
 <div class="foldopen" id="foldopen00012" data-start="{" data-end="};">
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="classresource__managers_1_1IniImageProvider.html">   12</a></span><span class="keyword">class </span><a class="code hl_class" href="classresource__managers_1_1IniImageProvider.html">IniImageProvider</a> final : <span class="keyword">public</span> QQuickImageProvider</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="classqml_1_1providers_1_1IniImageProvider.html">   12</a></span><span class="keyword">class </span><a class="code hl_class" href="classqml_1_1providers_1_1IniImageProvider.html">IniImageProvider</a> final : <span class="keyword">public</span> QQuickImageProvider</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>{</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    QHash&lt;QString, QHash&lt;QRect, QPixmap&gt;&gt; pixmaps;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    std::mutex pixmapsMutex;</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <a class="code hl_function" href="classresource__managers_1_1IniImageProvider.html#ae31804aa8b616eef3717c0289c246b9e">IniImageProvider</a>();</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classresource__managers_1_1IniImageProvider.html#a8d42cba5006895bb69320a55ce94f30d">requestPixmap</a>(<span class="keyword">const</span> QString&amp; <span class="keywordtype">id</span>,</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <a class="code hl_function" href="classqml_1_1providers_1_1IniImageProvider.html#a60aeab6a8e9f28d11116cdcb0d1ea975">IniImageProvider</a>();</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classqml_1_1providers_1_1IniImageProvider.html#a435187f4c400747dad99985cdd63b0e7">requestPixmap</a>(<span class="keyword">const</span> QString&amp; <span class="keywordtype">id</span>,</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>                       QSize* <a class="code hl_variable" href="Lr2SkinParser_8cpp.html#a439227feff9d7f55384e8780cfc2eb82">size</a>,</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>                       <span class="keyword">const</span> QSize&amp; requestedSize) -&gt; QPixmap <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>};</div>
 </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>} <span class="comment">// namespace resource_managers</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>} <span class="comment">// namespace qml::providers</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#endif </span><span class="comment">// RHYTHMGAME_INIIMAGEPROVIDER_H</span></div>
 <div class="ttc" id="aLr2SkinParser_8cpp_html_a439227feff9d7f55384e8780cfc2eb82"><div class="ttname"><a href="Lr2SkinParser_8cpp.html#a439227feff9d7f55384e8780cfc2eb82">size</a></div><div class="ttdeci">int size</div><div class="ttdef"><b>Definition</b> Lr2SkinParser.cpp:93</div></div>
-<div class="ttc" id="aclassresource__managers_1_1IniImageProvider_html"><div class="ttname"><a href="classresource__managers_1_1IniImageProvider.html">resource_managers::IniImageProvider</a></div><div class="ttdef"><b>Definition</b> IniImageProvider.h:13</div></div>
-<div class="ttc" id="aclassresource__managers_1_1IniImageProvider_html_a8d42cba5006895bb69320a55ce94f30d"><div class="ttname"><a href="classresource__managers_1_1IniImageProvider.html#a8d42cba5006895bb69320a55ce94f30d">resource_managers::IniImageProvider::requestPixmap</a></div><div class="ttdeci">auto requestPixmap(const QString &amp;id, QSize *size, const QSize &amp;requestedSize) -&gt; QPixmap override</div><div class="ttdef"><b>Definition</b> IniImageProvider.cpp:13</div></div>
-<div class="ttc" id="aclassresource__managers_1_1IniImageProvider_html_ae31804aa8b616eef3717c0289c246b9e"><div class="ttname"><a href="classresource__managers_1_1IniImageProvider.html#ae31804aa8b616eef3717c0289c246b9e">resource_managers::IniImageProvider::IniImageProvider</a></div><div class="ttdeci">IniImageProvider()</div><div class="ttdef"><b>Definition</b> IniImageProvider.cpp:74</div></div>
-<div class="ttc" id="anamespaceresource__managers_html"><div class="ttname"><a href="namespaceresource__managers.html">resource_managers</a></div><div class="ttdoc">Classes and functions related to loading and managing resources such as charts, sounds,...</div><div class="ttdef"><b>Definition</b> ProfileArenaIdentityProvider.h:12</div></div>
+<div class="ttc" id="aclassqml_1_1providers_1_1IniImageProvider_html"><div class="ttname"><a href="classqml_1_1providers_1_1IniImageProvider.html">qml::providers::IniImageProvider</a></div><div class="ttdef"><b>Definition</b> IniImageProvider.h:13</div></div>
+<div class="ttc" id="aclassqml_1_1providers_1_1IniImageProvider_html_a435187f4c400747dad99985cdd63b0e7"><div class="ttname"><a href="classqml_1_1providers_1_1IniImageProvider.html#a435187f4c400747dad99985cdd63b0e7">qml::providers::IniImageProvider::requestPixmap</a></div><div class="ttdeci">auto requestPixmap(const QString &amp;id, QSize *size, const QSize &amp;requestedSize) -&gt; QPixmap override</div><div class="ttdef"><b>Definition</b> IniImageProvider.cpp:13</div></div>
+<div class="ttc" id="aclassqml_1_1providers_1_1IniImageProvider_html_a60aeab6a8e9f28d11116cdcb0d1ea975"><div class="ttname"><a href="classqml_1_1providers_1_1IniImageProvider.html#a60aeab6a8e9f28d11116cdcb0d1ea975">qml::providers::IniImageProvider::IniImageProvider</a></div><div class="ttdeci">IniImageProvider()</div><div class="ttdef"><b>Definition</b> IniImageProvider.cpp:74</div></div>
+<div class="ttc" id="anamespaceqml_1_1providers_html"><div class="ttname"><a href="namespaceqml_1_1providers.html">qml::providers</a></div><div class="ttdef"><b>Definition</b> AvatarImageProvider.cpp:6</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

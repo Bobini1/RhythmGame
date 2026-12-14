@@ -1,5 +1,5 @@
-<map id="src/sounds/SoundBuffer.h" name="src/sounds/SoundBuffer.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="496,5,681,31"/>
+<map id="src/audio/SoundBuffer.h" name="src/audio/SoundBuffer.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="501,5,676,31"/>
 <area shape="rect" id="Node000002" href="$AudioEngine_8h.html" title=" " alt="" coords="367,79,482,104"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="563,33,465,76,463,71,561,28"/>
 <area shape="rect" id="Node000011" title=" " alt="" coords="507,79,569,104"/>

@@ -78,11 +78,11 @@ $(function() {
   <div class="headertitle"><div class="title">main.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="FindDataFolder_8h_source.html">resource_managers/FindDataFolder.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="IniImageProvider_8h_source.html">resource_managers/IniImageProvider.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2TimingWindows_8h_source.html">gameplay_logic/rules/Lr2TimingWindows.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ProgramSettings_8h_source.html">qml_components/ProgramSettings.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ChartLoader_8h_source.html">qml_components/ChartLoader.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="FindDataFolder_8h_source.html">platform/FindDataFolder.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="IniImageProvider_8h_source.html">../RhythmGameQml/providers/IniImageProvider.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2TimingWindows_8h_source.html">gameplay/rules/Lr2TimingWindows.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ProgramSettings_8h_source.html">app/ProgramSettings.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ChartLoader_8h_source.html">gameplay/ChartLoader.h</a>&quot;</code><br />
 <code>#include &lt;QGuiApplication&gt;</code><br />
 <code>#include &lt;QObject&gt;</code><br />
 <code>#include &lt;QPixmapCache&gt;</code><br />
@@ -93,53 +93,53 @@ $(function() {
 <code>#include &lt;SDL_messagebox.h&gt;</code><br />
 <code>#include &lt;spdlog/sinks/stdout_color_sinks.h&gt;</code><br />
 <code>#include &lt;spdlog/sinks/basic_file_sink.h&gt;</code><br />
-<code>#include &quot;<a class="el" href="Logger_8h_source.html">qml_components/Logger.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2HitValues_8h_source.html">gameplay_logic/rules/Lr2HitValues.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SongDbScanner_8h_source.html">resource_managers/SongDbScanner.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SongAssetImageProvider_8h_source.html">resource_managers/SongAssetImageProvider.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SongAssetStore_8h_source.html">resource_managers/SongAssetStore.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="DefineDb_8h_source.html">resource_managers/DefineDb.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Logger_8h_source.html">app/Logger.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2HitValues_8h_source.html">gameplay/rules/Lr2HitValues.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SongDbScanner_8h_source.html">library/SongDbScanner.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SongAssetImageProvider_8h_source.html">../RhythmGameQml/providers/SongAssetImageProvider.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SongAssetStore_8h_source.html">library/SongAssetStore.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="DefineDb_8h_source.html">db/DefineDb.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="GamepadManager_8h_source.html">input/GamepadManager.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="InputTranslator_8h_source.html">input/InputTranslator.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="MidiManager_8h_source.html">input/MidiManager.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="RootSongFoldersConfig_8h_source.html">qml_components/RootSongFoldersConfig.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SongFolderFactory_8h_source.html">qml_components/SongFolderFactory.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="RootSongFoldersConfig_8h_source.html">library/RootSongFoldersConfig.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SongFolderFactory_8h_source.html">library/SongFolderFactory.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="PathToQString_8h_source.html">support/PathToQString.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ProfileList_8h_source.html">qml_components/ProfileList.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SongDirectoryFilePathFetcher_8h_source.html">qml_components/SongDirectoryFilePathFetcher.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="FileQuery_8h_source.html">qml_components/FileQuery.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2NativeCursor_8h_source.html">qml_components/Lr2NativeCursor.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="InputAttached_8h_source.html">qml_components/InputAttached.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ProfileList_8h_source.html">profiles/ProfileList.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SongDirectoryFilePathFetcher_8h_source.html">library/SongDirectoryFilePathFetcher.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="FileQuery_8h_source.html">platform/FileQuery.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2NativeCursor_8h_source.html">../RhythmGameQml/Lr2/Lr2NativeCursor.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="InputAttached_8h_source.html">../RhythmGameQml/InputAttached.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="DiscordIpcClient_8h_source.html">../RhythmGameQml/DiscordIpcClient.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="QmlForeignTypes_8h_source.html">../RhythmGameQml/QmlForeignTypes.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Rg_8h_source.html">../RhythmGameQml/Rg.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="BmsScoreCourse_8h_source.html">gameplay_logic/BmsScoreCourse.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="BmsScoreCourse_8h_source.html">scores/BmsScoreCourse.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="CustomNotifyApp_8h_source.html">input/CustomNotifyApp.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="QmlUtils_8h_source.html">qml_components/QmlUtils.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Themes_8h_source.html">qml_components/Themes.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="GaugeFactory_8h_source.html">resource_managers/GaugeFactory.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Languages_8h_source.html">resource_managers/Languages.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ScanThemes_8h_source.html">resource_managers/ScanThemes.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Tables_8h_source.html">resource_managers/Tables.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="QmlUtils_8h_source.html">../RhythmGameQml/QmlUtils.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Themes_8h_source.html">themes/Themes.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="GaugeFactory_8h_source.html">gameplay/rules/GaugeFactory.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Languages_8h_source.html">app/Languages.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ScanThemes_8h_source.html">themes/ScanThemes.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Tables_8h_source.html">library/Tables.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="PathToUtfString_8h_source.html">support/PathToUtfString.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="UtfStringToPath_8h_source.html">support/UtfStringToPath.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ChartRunner_8h_source.html">gameplay_logic/ChartRunner.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="CourseRunner_8h_source.html">gameplay_logic/CourseRunner.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="OnlineProfileInfo_8h_source.html">qml_components/OnlineProfileInfo.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="OnlineRankingModel_8h_source.html">qml_components/OnlineRankingModel.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ScoreReplayer_8h_source.html">qml_components/ScoreReplayer.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="BmsPoints_8h_source.html">gameplay_logic/BmsPoints.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="AudioEngine_8h_source.html">sounds/AudioEngine.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="AudioPlayer_8h_source.html">sounds/AudioPlayer.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ChartAudioPlayer_8h_source.html">sounds/ChartAudioPlayer.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="SoundBuffer_8h_source.html">sounds/SoundBuffer.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ChartRunner_8h_source.html">gameplay/ChartRunner.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="CourseRunner_8h_source.html">gameplay/CourseRunner.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="OnlineProfileInfo_8h_source.html">online/OnlineProfileInfo.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="OnlineRankingModel_8h_source.html">online/OnlineRankingModel.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ScoreReplayer_8h_source.html">scores/ScoreReplayer.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="BmsPoints_8h_source.html">gameplay/BmsPoints.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="AudioEngine_8h_source.html">audio/AudioEngine.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="AudioPlayer_8h_source.html">audio/AudioPlayer.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ChartAudioPlayer_8h_source.html">audio/ChartAudioPlayer.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="SoundBuffer_8h_source.html">audio/SoundBuffer.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="QtSink_8h_source.html">support/QtSink.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="AvatarImageProvider_8h_source.html">resource_managers/AvatarImageProvider.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="DxaImageProvider_8h_source.html">resource_managers/DxaImageProvider.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2FontImageProvider_8h_source.html">resource_managers/Lr2FontImageProvider.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="AvatarImageProvider_8h_source.html">../RhythmGameQml/providers/AvatarImageProvider.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="DxaImageProvider_8h_source.html">../RhythmGameQml/providers/DxaImageProvider.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2FontImageProvider_8h_source.html">../RhythmGameQml/providers/Lr2FontImageProvider.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="QStringToPath_8h_source.html">support/QStringToPath.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="OnlineScores_8h_source.html">qml_components/OnlineScores.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2SkinModel_8h_source.html">gameplay_logic/lr2_skin/Lr2SkinModel.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="OnlineScores_8h_source.html">online/OnlineScores.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2SkinModel_8h_source.html">themes/lr2/Lr2SkinModel.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ArenaSession_8h_source.html">arena/ArenaSession.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ProfileArenaIdentityProvider_8h_source.html">arena/ProfileArenaIdentityProvider.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="QtArenaGameplaySource_8h_source.html">arena/QtArenaGameplaySource.h</a>&quot;</code><br />

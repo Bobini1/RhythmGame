@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['hispeedfix_0',['HiSpeedFix',['../namespaceresource__managers_1_1hi__speed__fix.html#ac715382b9422d7bab66ac00314eb3e7e',1,'resource_managers::hi_speed_fix']]],
-  ['histogramnotetype_1',['HistogramNoteType',['../classgameplay__logic_1_1ChartData.html#a795d2eb4ed70a64a020ae8e5fb7a23d4',1,'gameplay_logic::ChartData']]]
+  ['hispeedfix_0',['HiSpeedFix',['../namespaceprofiles_1_1hi__speed__fix.html#aa5fe27caa22012af89a0e1ab077e2a61',1,'profiles::hi_speed_fix']]],
+  ['histogramnotetype_1',['HistogramNoteType',['../classcharts_1_1ChartData.html#a8235fd7bf90b1d8b87fbb852677137f0',1,'charts::ChartData']]]
 ];

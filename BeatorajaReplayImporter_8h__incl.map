@@ -1,4 +1,4 @@
-<map id="src/qml_components/BeatorajaReplayImporter.h" name="src/qml_components/BeatorajaReplayImporter.h">
+<map id="src/scores/importers/BeatorajaReplayImporter.h" name="src/scores/importers/BeatorajaReplayImporter.h">
 <area shape="rect" id="Node000001" title=" " alt="" coords="125,5,326,45"/>
 <area shape="rect" id="Node000002" href="$ReplayImportOperation_8h.html" title=" " alt="" coords="132,93,319,119"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="228,46,228,79,223,79,223,46"/>

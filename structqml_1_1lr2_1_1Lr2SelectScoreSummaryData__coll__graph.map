@@ -1,0 +1,7 @@
+<map id="qml::lr2::Lr2SelectScoreSummaryData" name="qml::lr2::Lr2SelectScoreSummaryData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="105,108,281,148"/>
+<area shape="rect" id="Node000002" href="$structqml_1_1lr2_1_1Lr2SelectScoreStatsData.html" title=" " alt="" coords="5,5,181,45"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,53,176,106,173,110,120,57"/>
+<area shape="rect" id="Node000003" href="$structqml_1_1lr2_1_1Lr2SelectScoreCountsData.html" title=" " alt="" coords="205,5,381,45"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="267,57,214,110,210,106,263,53"/>
+</map>

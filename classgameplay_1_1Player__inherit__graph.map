@@ -1,0 +1,9 @@
+<map id="gameplay::Player" name="gameplay::Player">
+<area shape="rect" id="Node000001" title="A player of a chart." alt="" coords="111,79,246,104"/>
+<area shape="rect" id="Node000003" href="$classgameplay_1_1AutoPlayer.html" title="A player that plays automatically, hitting all notes perfectly." alt="" coords="5,152,171,177"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="155,115,104,154,101,150,152,110"/>
+<area shape="rect" id="Node000004" href="$classgameplay_1_1RePlayer.html" title="A player that replays a recorded score." alt="" coords="195,152,347,177"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="206,110,257,150,254,154,202,114"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="141,5,216,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="181,44,181,79,176,79,176,44"/>
+</map>

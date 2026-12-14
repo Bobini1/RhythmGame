@@ -73,6 +73,8 @@ $(function() {
 </div>
 </div><!-- top -->
 <div class="header">
+  <div class="summary">
+<a href="#namespaces">Namespaces</a>  </div>
   <div class="headertitle"><div class="title">Lr2SkinRuntime.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -81,7 +83,7 @@ $(function() {
 <code>#include &quot;<a class="el" href="Lr2SkinElementNumberState_8h_source.html">Lr2SkinElementNumberState.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Lr2SkinElementTimerState_8h_source.html">Lr2SkinElementTimerState.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Lr2SkinTimerState_8h_source.html">Lr2SkinTimerState.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Lr2SkinParser_8h_source.html">gameplay_logic/lr2_skin/Lr2SkinParser.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="Lr2SkinParser_8h_source.html">themes/lr2/Lr2SkinParser.h</a>&quot;</code><br />
 <code>#include &lt;QVariantMap&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
@@ -102,8 +104,8 @@ Include dependency graph for Lr2SkinRuntime.cpp:</div>
 <area shape="poly" title=" " alt="" coords="902,48,863,67,830,95,811,127,802,161,797,159,807,125,826,92,861,63,900,43"/>
 <area shape="rect" href="Lr2SkinElementTimerState_8h.html" title=" " alt="" coords="5,93,213,119"/>
 <area shape="poly" title=" " alt="" coords="854,39,228,97,227,91,854,34"/>
-<area shape="rect" href="Lr2SkinParser_8h.html" title=" " alt="" coords="1922,167,2081,207"/>
-<area shape="poly" title=" " alt="" coords="973,44,1000,83,1019,102,1041,116,1076,130,1118,141,1219,156,1335,163,1459,164,1703,159,1808,159,1892,164,1908,166,1908,171,1892,169,1808,165,1703,165,1459,169,1334,168,1218,161,1117,147,1075,135,1039,121,1016,106,996,86,969,47"/>
+<area shape="rect" href="Lr2SkinParser_8h.html" title=" " alt="" coords="1904,174,2099,199"/>
+<area shape="poly" title=" " alt="" coords="973,44,1000,83,1019,102,1041,116,1076,130,1117,141,1217,156,1331,163,1454,164,1696,160,1800,160,1883,164,1924,169,1923,175,1882,169,1800,165,1696,165,1454,169,1331,168,1216,161,1116,146,1074,135,1039,121,1016,106,996,86,969,47"/>
 <area shape="rect" title=" " alt="" coords="1052,93,1159,119"/>
 <area shape="poly" title=" " alt="" coords="997,43,1073,84,1071,89,995,48"/>
 <area shape="rect" title=" " alt="" coords="1183,93,1246,119"/>
@@ -178,18 +180,26 @@ Include dependency graph for Lr2SkinRuntime.cpp:</div>
 <area shape="poly" title=" " alt="" coords="760,289,733,332,728,330,756,286"/>
 <area shape="poly" title=" " alt="" coords="826,283,888,292,1037,308,1153,318,1418,340,1466,345,1465,351,1417,345,1152,323,1036,313,888,297,825,288"/>
 <area shape="poly" title=" " alt="" coords="100,120,86,138,73,160,66,183,70,206,88,231,109,253,158,291,212,318,260,337,258,342,209,323,156,295,105,257,83,234,66,208,60,183,68,157,81,135,96,117"/>
-<area shape="poly" title=" " alt="" coords="2001,208,1986,253,1972,277,1952,297,1910,317,1854,329,1788,337,1717,340,1576,342,1468,345,1419,351,1418,345,1468,340,1576,336,1716,335,1787,331,1853,324,1908,312,1949,292,1968,274,1981,251,1996,206"/>
-<area shape="poly" title=" " alt="" coords="2081,188,2162,194,2249,206,2324,225,2352,237,2371,253,2382,273,2379,292,2364,307,2342,319,2284,338,2222,350,2221,344,2283,333,2340,315,2361,303,2374,289,2377,274,2367,256,2349,242,2322,230,2248,211,2162,200,2081,194"/>
-<area shape="poly" title=" " alt="" coords="1950,209,1826,257,1822,259,1820,254,1824,252,1948,204"/>
-<area shape="poly" title=" " alt="" coords="2009,207,2014,251,2009,275,1996,297,1973,308,1932,318,1812,335,1564,354,1563,349,1812,330,1931,313,1972,303,1993,293,2004,274,2008,251,2004,207"/>
-<area shape="poly" title=" " alt="" coords="1978,209,1916,256,1913,251,1975,205"/>
+<area shape="poly" title=" " alt="" coords="2002,200,1988,248,1974,275,1952,297,1910,317,1854,329,1788,337,1717,340,1576,342,1468,345,1419,351,1418,345,1468,340,1576,336,1716,335,1787,331,1853,324,1908,312,1949,292,1969,272,1983,246,1997,199"/>
+<area shape="poly" title=" " alt="" coords="2099,189,2178,196,2258,208,2327,226,2353,238,2371,253,2382,273,2379,292,2364,307,2342,319,2284,338,2222,350,2221,344,2283,333,2340,315,2361,303,2374,289,2377,274,2367,256,2351,243,2326,231,2257,213,2177,201,2099,195"/>
+<area shape="poly" title=" " alt="" coords="1970,202,1826,257,1822,259,1820,254,1824,252,1968,197"/>
+<area shape="poly" title=" " alt="" coords="2008,199,2014,246,2010,273,1997,297,1973,308,1932,318,1812,335,1564,354,1563,349,1812,330,1931,313,1972,303,1993,293,2005,271,2008,246,2002,200"/>
+<area shape="poly" title=" " alt="" coords="1988,202,1916,256,1913,252,1984,197"/>
 <area shape="rect" title=" " alt="" coords="2433,262,2493,287"/>
-<area shape="poly" title=" " alt="" coords="2081,193,2236,215,2326,231,2414,252,2423,255,2422,260,2413,257,2325,237,2236,220,2081,199"/>
+<area shape="poly" title=" " alt="" coords="2099,196,2249,217,2332,233,2414,252,2423,255,2422,260,2413,257,2331,238,2248,222,2099,201"/>
 <area shape="rect" title=" " alt="" coords="2280,262,2357,287"/>
-<area shape="poly" title=" " alt="" coords="2081,203,2172,225,2269,252,2277,255,2276,260,2267,257,2170,230,2080,208"/>
+<area shape="poly" title=" " alt="" coords="2055,197,2154,220,2269,252,2277,255,2276,260,2267,257,2153,226,2053,202"/>
 </map>
 </div>
-</div></div><!-- contents -->
+</div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:namespaceqml" id="r_namespaceqml"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceqml.html">qml</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:namespaceqml_1_1lr2" id="r_namespaceqml_1_1lr2"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceqml_1_1lr2.html">qml::lr2</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+</div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8

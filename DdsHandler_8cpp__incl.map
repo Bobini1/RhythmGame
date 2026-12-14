@@ -1,7 +1,7 @@
-<map id="src/ddsplugin/DdsHandler.cpp" name="src/ddsplugin/DdsHandler.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="678,5,893,31"/>
+<map id="src/plugins/dds/DdsHandler.cpp" name="src/plugins/dds/DdsHandler.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="673,5,898,31"/>
 <area shape="rect" id="Node000002" href="$DdsHandler_8h.html" title=" " alt="" coords="81,79,191,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="678,31,464,51,205,81,204,76,464,46,678,26"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="673,31,460,52,205,81,204,76,460,46,672,26"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="215,79,395,104"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="709,33,397,79,396,74,708,28"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="419,79,517,104"/>
@@ -21,9 +21,9 @@
 <area shape="rect" id="Node000013" title=" " alt="" coords="1167,79,1233,104"/>
 <area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="869,28,999,48,1153,76,1152,81,998,53,869,33"/>
 <area shape="rect" id="Node000014" title=" " alt="" coords="1257,79,1316,104"/>
-<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="893,26,1055,45,1244,76,1243,81,1054,50,893,32"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="898,27,1058,46,1244,76,1243,81,1057,51,898,32"/>
 <area shape="rect" id="Node000015" title=" " alt="" coords="1341,79,1403,104"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="893,24,1091,42,1208,57,1327,76,1327,81,1207,62,1091,48,893,29"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="899,24,1095,43,1210,57,1328,76,1327,82,1209,63,1094,48,898,30"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,152,144,177"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="128,106,96,143,92,140,124,103"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="168,152,229,177"/>

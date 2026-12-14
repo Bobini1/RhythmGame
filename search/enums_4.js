@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['error_0',['error',['../classarena_1_1ArenaTransport.html#af58d489751758c249f0adcc385e3cb23',1,'arena::ArenaTransport::Error'],['../classresource__managers_1_1ArenaTicketOperation.html#aad36171bbb7010de2357d0f2dfae7884',1,'resource_managers::ArenaTicketOperation::Error']]],
-  ['eventtype_1',['EventType',['../classgameplay__logic_1_1ChartRunner.html#af0f679d67348402a76ef38b12cc47dae',1,'gameplay_logic::ChartRunner']]]
+  ['error_0',['error',['../classarena_1_1ArenaTransport.html#af58d489751758c249f0adcc385e3cb23',1,'arena::ArenaTransport::Error'],['../classprofiles_1_1ArenaTicketOperation.html#a7963af7c1c8f769fa39920564628109e',1,'profiles::ArenaTicketOperation::Error']]],
+  ['eventtype_1',['EventType',['../classgameplay_1_1ChartRunner.html#a5603d49b8d22b6b4f7d8316a835fb144',1,'gameplay::ChartRunner']]]
 ];

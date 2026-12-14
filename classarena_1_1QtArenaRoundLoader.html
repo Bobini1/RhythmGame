@@ -110,25 +110,25 @@ Collaboration diagram for arena::QtArenaRoundLoader:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a94cd370b84bd42c57a54834ba1508744" id="r_a94cd370b84bd42c57a54834ba1508744"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a94cd370b84bd42c57a54834ba1508744">PlayConfigProvider</a> = std::function&lt; std::optional&lt; <a class="el" href="structresource__managers_1_1ChartPlayConfig.html">resource_managers::ChartPlayConfig</a> &gt;()&gt;</td></tr>
-<tr class="separator:a94cd370b84bd42c57a54834ba1508744"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa64a33df6b823b66f801352f775a5d2c" id="r_aa64a33df6b823b66f801352f775a5d2c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">PlayConfigProvider</a> = std::function&lt; std::optional&lt; <a class="el" href="structgameplay_1_1ChartPlayConfig.html">gameplay::ChartPlayConfig</a> &gt;()&gt;</td></tr>
+<tr class="separator:aa64a33df6b823b66f801352f775a5d2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeca6b4bf099f570d205f18b7a85f7457" id="r_aeca6b4bf099f570d205f18b7a85f7457"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">PathResolver</a> = std::function&lt; std::optional&lt; QString &gt;(QByteArrayView <a class="el" href="BeatorajaReplayImporter_8cpp.html#ac08bf238fe8c57ef0755fd0794d6c504">sha256</a>)&gt;</td></tr>
 <tr class="separator:aeca6b4bf099f570d205f18b7a85f7457"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a12ce6e68aac7f932d453d4fce3b3a8ee" id="r_a12ce6e68aac7f932d453d4fce3b3a8ee"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a12ce6e68aac7f932d453d4fce3b3a8ee">RunnerLoader</a> = std::function&lt; <a class="el" href="classgameplay__logic_1_1ChartRunner.html">gameplay_logic::ChartRunner</a> *(const QString &amp;<a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const <a class="el" href="structresource__managers_1_1ChartPlayConfig.html">resource_managers::ChartPlayConfig</a> &amp;config)&gt;</td></tr>
-<tr class="separator:a12ce6e68aac7f932d453d4fce3b3a8ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11e70ab2074d2645b431d7fee8b7b4ea" id="r_a11e70ab2074d2645b431d7fee8b7b4ea"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">RunnerLoader</a> = std::function&lt; <a class="el" href="classgameplay_1_1ChartRunner.html">gameplay::ChartRunner</a> *(const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const <a class="el" href="structgameplay_1_1ChartPlayConfig.html">gameplay::ChartPlayConfig</a> &amp;config)&gt;</td></tr>
+<tr class="separator:a11e70ab2074d2645b431d7fee8b7b4ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e6075e24814d59afa2a9982ed2246fc" id="r_a8e6075e24814d59afa2a9982ed2246fc"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a8e6075e24814d59afa2a9982ed2246fc">SeedGenerator</a> = std::function&lt; quint64()&gt;</td></tr>
 <tr class="separator:a8e6075e24814d59afa2a9982ed2246fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:afe53718d2267ed0d2e6259b4bf2770b1" id="r_afe53718d2267ed0d2e6259b4bf2770b1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#afe53718d2267ed0d2e6259b4bf2770b1">QtArenaRoundLoader</a> (<a class="el" href="classarena_1_1QtArenaRoundLoader.html#a94cd370b84bd42c57a54834ba1508744">PlayConfigProvider</a> playConfigProvider, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">PathResolver</a> pathResolver, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a12ce6e68aac7f932d453d4fce3b3a8ee">RunnerLoader</a> runnerLoader, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a8e6075e24814d59afa2a9982ed2246fc">SeedGenerator</a> seedGenerator={}, QObject *parent=nullptr)</td></tr>
+<tr class="memitem:afe53718d2267ed0d2e6259b4bf2770b1" id="r_afe53718d2267ed0d2e6259b4bf2770b1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#afe53718d2267ed0d2e6259b4bf2770b1">QtArenaRoundLoader</a> (<a class="el" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">PlayConfigProvider</a> playConfigProvider, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#aeca6b4bf099f570d205f18b7a85f7457">PathResolver</a> pathResolver, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">RunnerLoader</a> runnerLoader, <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a8e6075e24814d59afa2a9982ed2246fc">SeedGenerator</a> seedGenerator={}, QObject *parent=nullptr)</td></tr>
 <tr class="separator:afe53718d2267ed0d2e6259b4bf2770b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a50e515b93d14796ead9b23e52e73896d" id="r_a50e515b93d14796ead9b23e52e73896d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a50e515b93d14796ead9b23e52e73896d">QtArenaRoundLoader</a> (<a class="el" href="classqml__components_1_1ProfileList.html">qml_components::ProfileList</a> *profileList, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *songDb, <a class="el" href="classqml__components_1_1ChartLoader.html">qml_components::ChartLoader</a> *chartLoader, <a class="el" href="classresource__managers_1_1SongAssetStore.html">resource_managers::SongAssetStore</a> *songAssets, QObject *parent=nullptr)</td></tr>
-<tr class="separator:a50e515b93d14796ead9b23e52e73896d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8173b8666078e791571e728d9739fa04" id="r_a8173b8666078e791571e728d9739fa04"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a8173b8666078e791571e728d9739fa04">QtArenaRoundLoader</a> (<a class="el" href="classprofiles_1_1ProfileList.html">profiles::ProfileList</a> *profileList, <a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *songDb, <a class="el" href="classgameplay_1_1ChartLoader.html">gameplay::ChartLoader</a> *chartLoader, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *songAssets, QObject *parent=nullptr)</td></tr>
+<tr class="separator:a8173b8666078e791571e728d9739fa04"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aea75557b9305e49ba298128c782f98e4" id="r_aea75557b9305e49ba298128c782f98e4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#aea75557b9305e49ba298128c782f98e4">~QtArenaRoundLoader</a> () override</td></tr>
 <tr class="separator:aea75557b9305e49ba298128c782f98e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a32b520d459a4aa6ef1ccc0c1f9d5b8bb" id="r_a32b520d459a4aa6ef1ccc0c1f9d5b8bb"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a32b520d459a4aa6ef1ccc0c1f9d5b8bb">buildSelection</a> (<a class="el" href="classgameplay__logic_1_1ChartData.html">gameplay_logic::ChartData</a> *chart) -&gt; <a class="el" href="namespacearena.html#a0fb162166e8628140d77f1342f2e57b3">ArenaSelectionBuildResult</a> override</td></tr>
-<tr class="separator:a32b520d459a4aa6ef1ccc0c1f9d5b8bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac197ecf106122114c4588ef343678bfd" id="r_ac197ecf106122114c4588ef343678bfd"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#ac197ecf106122114c4588ef343678bfd">buildSelection</a> (<a class="el" href="classcharts_1_1ChartData.html">charts::ChartData</a> *chart) -&gt; <a class="el" href="namespacearena.html#a0fb162166e8628140d77f1342f2e57b3">ArenaSelectionBuildResult</a> override</td></tr>
+<tr class="separator:ac197ecf106122114c4588ef343678bfd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a13c524504f4e3d7c718eeb68ae72ce" id="r_a2a13c524504f4e3d7c718eeb68ae72ce"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a2a13c524504f4e3d7c718eeb68ae72ce">probe</a> (quint64 requestId, const QByteArray &amp;<a class="el" href="BeatorajaReplayImporter_8cpp.html#ac08bf238fe8c57ef0755fd0794d6c504">sha256</a>) override</td></tr>
 <tr class="separator:a2a13c524504f4e3d7c718eeb68ae72ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5ffb29f24d2612542b645a2b912c9017" id="r_a5ffb29f24d2612542b645a2b912c9017"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a5ffb29f24d2612542b645a2b912c9017">load</a> (quint64 requestId, const <a class="el" href="structarena_1_1ArenaRoundLoadRequest.html">ArenaRoundLoadRequest</a> &amp;request) override</td></tr>
@@ -142,10 +142,10 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header signals_classarena_1_1ArenaRoundLoader"><td colspan="2" onclick="javascript:toggleInherit('signals_classarena_1_1ArenaRoundLoader')"><img src="closed.png" alt="-"/>&#160;Signals inherited from <a class="el" href="classarena_1_1ArenaRoundLoader.html">arena::ArenaRoundLoader</a></td></tr>
-<tr class="memitem:aad281db003f5bc73122c6c93e34ce9ab inherit signals_classarena_1_1ArenaRoundLoader" id="r_aad281db003f5bc73122c6c93e34ce9ab"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1ArenaRoundLoader.html#aad281db003f5bc73122c6c93e34ce9ab">probeFinished</a> (quint64 requestId, <a class="el" href="structarena_1_1ArenaProbeResult.html">arena::ArenaProbeResult</a> <a class="el" href="ScoreDb_8cpp.html#afbb329fbfdef81b93d95f33c6757bd5b">result</a>)</td></tr>
+<tr class="memitem:aad281db003f5bc73122c6c93e34ce9ab inherit signals_classarena_1_1ArenaRoundLoader" id="r_aad281db003f5bc73122c6c93e34ce9ab"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1ArenaRoundLoader.html#aad281db003f5bc73122c6c93e34ce9ab">probeFinished</a> (quint64 requestId, <a class="el" href="structarena_1_1ArenaProbeResult.html">arena::ArenaProbeResult</a> <a class="el" href="ScoreDb_8cpp.html#ac4d61c5367515a3bceaed5468178b670">result</a>)</td></tr>
 <tr class="separator:aad281db003f5bc73122c6c93e34ce9ab inherit signals_classarena_1_1ArenaRoundLoader"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a58145c5125db7fb77c2416d00061e2aa inherit signals_classarena_1_1ArenaRoundLoader" id="r_a58145c5125db7fb77c2416d00061e2aa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1ArenaRoundLoader.html#a58145c5125db7fb77c2416d00061e2aa">loadFinished</a> (quint64 requestId, <a class="el" href="classgameplay__logic_1_1ChartRunner.html">gameplay_logic::ChartRunner</a> *runner)</td></tr>
-<tr class="separator:a58145c5125db7fb77c2416d00061e2aa inherit signals_classarena_1_1ArenaRoundLoader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aecc81286a9dc86ed5aa852cfd8222f74 inherit signals_classarena_1_1ArenaRoundLoader" id="r_aecc81286a9dc86ed5aa852cfd8222f74"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1ArenaRoundLoader.html#aecc81286a9dc86ed5aa852cfd8222f74">loadFinished</a> (quint64 requestId, <a class="el" href="classgameplay_1_1ChartRunner.html">gameplay::ChartRunner</a> *runner)</td></tr>
+<tr class="separator:aecc81286a9dc86ed5aa852cfd8222f74 inherit signals_classarena_1_1ArenaRoundLoader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af1bbf16b72847af41a6377f36d2dc81d inherit signals_classarena_1_1ArenaRoundLoader" id="r_af1bbf16b72847af41a6377f36d2dc81d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classarena_1_1ArenaRoundLoader.html#af1bbf16b72847af41a6377f36d2dc81d">loadFailed</a> (quint64 requestId, <a class="el" href="namespacearena.html#abbbd374961e556558add076cc967c272">arena::ArenaLoadFailure</a> failure)</td></tr>
 <tr class="separator:af1bbf16b72847af41a6377f36d2dc81d inherit signals_classarena_1_1ArenaRoundLoader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -164,28 +164,28 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a94cd370b84bd42c57a54834ba1508744" name="a94cd370b84bd42c57a54834ba1508744"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a94cd370b84bd42c57a54834ba1508744">&#9670;&#160;</a></span>PlayConfigProvider</h2>
+<a id="aa64a33df6b823b66f801352f775a5d2c" name="aa64a33df6b823b66f801352f775a5d2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa64a33df6b823b66f801352f775a5d2c">&#9670;&#160;</a></span>PlayConfigProvider</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a94cd370b84bd42c57a54834ba1508744">arena::QtArenaRoundLoader::PlayConfigProvider</a> =  std::function&lt;std::optional&lt;<a class="el" href="structresource__managers_1_1ChartPlayConfig.html">resource_managers::ChartPlayConfig</a>&gt;()&gt;</td>
+          <td class="memname">using <a class="el" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">arena::QtArenaRoundLoader::PlayConfigProvider</a> =  std::function&lt;std::optional&lt;<a class="el" href="structgameplay_1_1ChartPlayConfig.html">gameplay::ChartPlayConfig</a>&gt;()&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a12ce6e68aac7f932d453d4fce3b3a8ee" name="a12ce6e68aac7f932d453d4fce3b3a8ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12ce6e68aac7f932d453d4fce3b3a8ee">&#9670;&#160;</a></span>RunnerLoader</h2>
+<a id="a11e70ab2074d2645b431d7fee8b7b4ea" name="a11e70ab2074d2645b431d7fee8b7b4ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11e70ab2074d2645b431d7fee8b7b4ea">&#9670;&#160;</a></span>RunnerLoader</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a12ce6e68aac7f932d453d4fce3b3a8ee">arena::QtArenaRoundLoader::RunnerLoader</a> =  std::function&lt;<a class="el" href="classgameplay__logic_1_1ChartRunner.html">gameplay_logic::ChartRunner</a>*( const QString&amp; <a class="el" href="Lr2SkinParser_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const <a class="el" href="structresource__managers_1_1ChartPlayConfig.html">resource_managers::ChartPlayConfig</a>&amp; config)&gt;</td>
+          <td class="memname">using <a class="el" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">arena::QtArenaRoundLoader::RunnerLoader</a> =  std::function&lt;<a class="el" href="classgameplay_1_1ChartRunner.html">gameplay::ChartRunner</a>*( const QString&amp; <a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, const <a class="el" href="structgameplay_1_1ChartPlayConfig.html">gameplay::ChartPlayConfig</a>&amp; config)&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -216,7 +216,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">arena::QtArenaRoundLoader::QtArenaRoundLoader </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a94cd370b84bd42c57a54834ba1508744">PlayConfigProvider</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#aa64a33df6b823b66f801352f775a5d2c">PlayConfigProvider</a>&#160;</td>
           <td class="paramname"><em>playConfigProvider</em>, </td>
         </tr>
         <tr>
@@ -228,7 +228,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a12ce6e68aac7f932d453d4fce3b3a8ee">RunnerLoader</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="classarena_1_1QtArenaRoundLoader.html#a11e70ab2074d2645b431d7fee8b7b4ea">RunnerLoader</a>&#160;</td>
           <td class="paramname"><em>runnerLoader</em>, </td>
         </tr>
         <tr>
@@ -253,8 +253,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a50e515b93d14796ead9b23e52e73896d" name="a50e515b93d14796ead9b23e52e73896d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a50e515b93d14796ead9b23e52e73896d">&#9670;&#160;</a></span>QtArenaRoundLoader() <span class="overload">[2/2]</span></h2>
+<a id="a8173b8666078e791571e728d9739fa04" name="a8173b8666078e791571e728d9739fa04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8173b8666078e791571e728d9739fa04">&#9670;&#160;</a></span>QtArenaRoundLoader() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -262,7 +262,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">arena::QtArenaRoundLoader::QtArenaRoundLoader </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classqml__components_1_1ProfileList.html">qml_components::ProfileList</a> *&#160;</td>
+          <td class="paramtype"><a class="el" href="classprofiles_1_1ProfileList.html">profiles::ProfileList</a> *&#160;</td>
           <td class="paramname"><em>profileList</em>, </td>
         </tr>
         <tr>
@@ -274,13 +274,13 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classqml__components_1_1ChartLoader.html">qml_components::ChartLoader</a> *&#160;</td>
+          <td class="paramtype"><a class="el" href="classgameplay_1_1ChartLoader.html">gameplay::ChartLoader</a> *&#160;</td>
           <td class="paramname"><em>chartLoader</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classresource__managers_1_1SongAssetStore.html">resource_managers::SongAssetStore</a> *&#160;</td>
+          <td class="paramtype"><a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *&#160;</td>
           <td class="paramname"><em>songAssets</em>, </td>
         </tr>
         <tr>
@@ -325,8 +325,8 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a32b520d459a4aa6ef1ccc0c1f9d5b8bb" name="a32b520d459a4aa6ef1ccc0c1f9d5b8bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a32b520d459a4aa6ef1ccc0c1f9d5b8bb">&#9670;&#160;</a></span>buildSelection()</h2>
+<a id="ac197ecf106122114c4588ef343678bfd" name="ac197ecf106122114c4588ef343678bfd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac197ecf106122114c4588ef343678bfd">&#9670;&#160;</a></span>buildSelection()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -337,7 +337,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">auto arena::QtArenaRoundLoader::buildSelection </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classgameplay__logic_1_1ChartData.html">gameplay_logic::ChartData</a> *&#160;</td>
+          <td class="paramtype"><a class="el" href="classcharts_1_1ChartData.html">charts::ChartData</a> *&#160;</td>
           <td class="paramname"><em>chart</em></td><td>)</td>
           <td> -&gt; <a class="el" href="namespacearena.html#a0fb162166e8628140d77f1342f2e57b3">ArenaSelectionBuildResult</a></td>
         </tr>
@@ -349,7 +349,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classarena_1_1ArenaRoundLoader.html#ae5ecf5dd36d31730175b1283423dff8a">arena::ArenaRoundLoader</a>.</p>
+<p>Implements <a class="el" href="classarena_1_1ArenaRoundLoader.html#a95e2f53f89b57f23175074ec86bca9e1">arena::ArenaRoundLoader</a>.</p>
 
 </div>
 </div>

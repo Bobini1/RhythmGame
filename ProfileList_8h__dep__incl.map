@@ -1,36 +1,36 @@
-<map id="src/qml_components/ProfileList.h" name="src/qml_components/ProfileList.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="588,5,745,45"/>
-<area shape="rect" id="Node000002" href="$QmlForeignTypes_8h.html" title=" " alt="" coords="25,181,244,221"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="574,38,449,58,381,75,315,96,271,115,229,139,161,183,158,179,226,134,269,111,313,91,380,69,448,53,574,33"/>
-<area shape="rect" id="Node000003" href="$main_8cpp.html" title=" " alt="" coords="131,269,236,295"/>
-<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="574,36,426,53,255,81,175,101,105,124,50,151,30,167,15,183,8,201,15,220,39,243,68,259,100,270,131,275,130,281,99,275,66,264,35,247,11,223,3,201,11,180,26,163,47,147,103,119,174,95,254,76,425,47,573,31"/>
-<area shape="rect" id="Node000004" href="$ProfileArenaIdentityProvider_8cpp.html" title=" " alt="" coords="559,93,774,133"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="669,59,669,93,664,93,664,59"/>
-<area shape="rect" id="Node000005" href="$QtArenaRoundLoader_8cpp.html" title=" " alt="" coords="978,189,1229,214"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="607,54,577,71,553,90,545,101,542,111,543,121,550,132,563,143,581,153,627,166,683,174,746,177,870,176,967,179,1023,186,1022,191,966,184,870,181,745,182,683,179,626,171,579,157,560,147,546,135,538,123,537,110,541,98,549,87,574,66,605,49"/>
-<area shape="rect" id="Node000006" href="$ChartLoader_8h.html" title=" " alt="" coords="326,93,484,133"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="597,52,463,96,461,91,595,47"/>
-<area shape="rect" id="Node000012" href="$OnlineRankingModel_8cpp.html" title=" " alt="" coords="798,93,986,133"/>
-<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="729,48,843,91,841,96,728,53"/>
-<area shape="rect" id="Node000013" href="$ProfileList_8cpp.html" title=" " alt="" coords="1010,93,1168,133"/>
-<area shape="poly" id="edge17_Node000001_Node000013" title=" " alt="" coords="759,42,999,91,1010,93,1009,98,998,96,758,48"/>
-<area shape="rect" id="Node000014" href="$ChartFactory_8cpp.html" title=" " alt="" coords="1192,93,1365,133"/>
-<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="759,34,953,58,1180,91,1192,93,1191,98,1179,96,952,64,758,40"/>
-<area shape="rect" id="Node000015" href="$Vars_8cpp.html" title=" " alt="" coords="1389,93,1562,133"/>
-<area shape="poly" id="edge19_Node000001_Node000015" title=" " alt="" coords="759,30,1036,52,1207,69,1377,91,1389,92,1388,98,1377,96,1206,75,1036,57,759,35"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,232,179,268,174,270,151,234"/>
-<area shape="poly" id="edge7_Node000006_Node000002" title=" " alt="" coords="333,140,194,184,193,179,332,135"/>
-<area shape="poly" id="edge14_Node000006_Node000003" title=" " alt="" coords="366,143,308,183,199,271,196,267,305,179,363,139"/>
-<area shape="poly" id="edge13_Node000006_Node000005" title=" " alt="" coords="498,130,503,131,633,147,734,157,967,179,1024,186,1023,191,966,184,734,162,632,153,502,136,497,135"/>
-<area shape="rect" id="Node000007" href="$Rg_8h.html" title=" " alt="" coords="319,189,491,214"/>
-<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="408,147,408,188,402,188,402,147"/>
-<area shape="rect" id="Node000009" href="$ScreenContexts_8h.html" title=" " alt="" coords="515,189,772,214"/>
-<area shape="poly" id="edge11_Node000006_Node000009" title=" " alt="" coords="471,135,613,186,611,191,469,140"/>
-<area shape="rect" id="Node000011" href="$ChartLoader_8cpp.html" title=" " alt="" coords="797,181,954,221"/>
-<area shape="poly" id="edge15_Node000006_Node000011" title=" " alt="" coords="498,130,503,131,785,179,797,181,796,186,785,184,502,136,497,135"/>
-<area shape="poly" id="edge10_Node000007_Node000003" title=" " alt="" coords="361,221,217,272,215,267,359,216"/>
-<area shape="rect" id="Node000008" href="$Rg_8cpp.html" title=" " alt="" coords="304,269,490,295"/>
-<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="405,228,401,269,396,269,400,228"/>
-<area shape="rect" id="Node000010" href="$ScreenContexts_8cpp.html" title=" " alt="" coords="514,269,786,295"/>
-<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="648,228,652,269,647,269,643,228"/>
+<map id="src/profiles/ProfileList.h" name="src/profiles/ProfileList.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="604,5,777,31"/>
+<area shape="rect" id="Node000002" href="$QmlForeignTypes_8h.html" title=" " alt="" coords="25,167,244,207"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="590,24,522,30,446,40,367,57,291,81,252,100,215,123,157,168,154,164,212,119,249,95,289,76,366,52,445,35,522,25,590,19"/>
+<area shape="rect" id="Node000003" href="$main_8cpp.html" title=" " alt="" coords="131,255,236,280"/>
+<area shape="poly" id="edge16_Node000001_Node000003" title=" " alt="" coords="590,27,436,41,260,67,178,85,106,108,50,136,30,151,15,168,8,187,15,205,39,228,68,245,100,255,131,261,130,266,99,260,66,249,35,233,11,208,3,187,11,165,26,148,47,131,104,103,177,80,259,62,435,36,590,22"/>
+<area shape="rect" id="Node000004" href="$ProfileArenaIdentityProvider_8cpp.html" title=" " alt="" coords="583,79,798,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="693,44,693,79,688,79,688,44"/>
+<area shape="rect" id="Node000005" href="$QtArenaRoundLoader_8cpp.html" title=" " alt="" coords="1040,174,1290,199"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="629,38,598,55,574,80,566,100,568,108,574,117,588,129,608,139,658,154,719,161,787,164,923,162,1028,164,1085,171,1084,177,1027,169,923,167,787,169,719,167,657,159,606,144,585,134,570,120,563,110,561,99,569,77,595,51,627,33"/>
+<area shape="rect" id="Node000006" href="$ChartFactory_8cpp.html" title=" " alt="" coords="822,86,1044,111"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="740,32,898,83,897,89,738,37"/>
+<area shape="rect" id="Node000007" href="$ChartLoader_8h.html" title=" " alt="" coords="303,86,507,111"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="636,37,447,89,446,83,635,32"/>
+<area shape="rect" id="Node000013" href="$OnlineRankingModel_8cpp.html" title=" " alt="" coords="1068,79,1252,119"/>
+<area shape="poly" id="edge17_Node000001_Node000013" title=" " alt="" coords="776,30,1056,76,1068,78,1067,83,1055,81,775,35"/>
+<area shape="rect" id="Node000014" href="$ProfileList_8cpp.html" title=" " alt="" coords="1276,86,1464,111"/>
+<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="791,25,1008,46,1264,76,1310,83,1309,89,1263,81,1008,51,790,30"/>
+<area shape="rect" id="Node000015" href="$Vars_8cpp.html" title=" " alt="" coords="1489,86,1641,111"/>
+<area shape="poly" id="edge19_Node000001_Node000015" title=" " alt="" coords="791,20,1099,37,1288,53,1477,76,1518,83,1517,89,1477,81,1287,59,1098,42,791,25"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,217,178,253,174,256,151,220"/>
+<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="356,118,195,169,193,164,355,113"/>
+<area shape="poly" id="edge15_Node000007_Node000003" title=" " alt="" coords="377,121,308,169,199,257,196,252,305,165,374,117"/>
+<area shape="poly" id="edge13_Node000007_Node000005" title=" " alt="" coords="488,111,527,116,667,132,777,141,1028,164,1086,171,1085,177,1027,169,777,146,667,137,526,121,487,116"/>
+<area shape="rect" id="Node000008" href="$Rg_8h.html" title=" " alt="" coords="319,174,491,199"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="408,125,408,173,402,173,402,125"/>
+<area shape="rect" id="Node000010" href="$ScreenContexts_8h.html" title=" " alt="" coords="515,174,772,199"/>
+<area shape="poly" id="edge11_Node000007_Node000010" title=" " alt="" coords="451,113,612,171,611,176,449,119"/>
+<area shape="rect" id="Node000012" href="$ChartLoader_8cpp.html" title=" " alt="" coords="797,174,1016,199"/>
+<area shape="poly" id="edge14_Node000007_Node000012" title=" " alt="" coords="486,111,840,171,839,177,485,116"/>
+<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="360,206,217,257,215,252,359,201"/>
+<area shape="rect" id="Node000009" href="$Rg_8cpp.html" title=" " alt="" coords="304,255,490,280"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="405,213,401,255,395,254,400,213"/>
+<area shape="rect" id="Node000011" href="$ScreenContexts_8cpp.html" title=" " alt="" coords="514,255,786,280"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="648,213,652,254,647,255,643,213"/>
 </map>

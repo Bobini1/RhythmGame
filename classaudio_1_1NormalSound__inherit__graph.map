@@ -1,0 +1,5 @@
+<map id="audio::NormalSound" name="audio::NormalSound">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,79,160,104"/>
+<area shape="rect" id="Node000002" href="$classaudio_1_1Sound.html" title="A sound that can be played." alt="" coords="29,5,136,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="85,44,85,79,80,79,80,44"/>
+</map>

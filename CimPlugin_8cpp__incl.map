@@ -1,5 +1,5 @@
-<map id="src/cimplugin/CimPlugin.cpp" name="src/cimplugin/CimPlugin.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="44,5,251,31"/>
+<map id="src/plugins/cim/CimPlugin.cpp" name="src/plugins/cim/CimPlugin.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="39,5,256,31"/>
 <area shape="rect" id="Node000002" href="$CimPlugin_8h.html" title=" " alt="" coords="33,79,133,104"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="139,33,105,70,101,67,135,29"/>
 <area shape="rect" id="Node000004" href="$CimHandler_8h.html" title=" " alt="" coords="171,79,281,104"/>

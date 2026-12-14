@@ -1,22 +1,12 @@
 var searchData=
 [
-  ['resource_5fmanagers_0',['resource_managers',['../namespaceresource__managers.html',1,'']]],
-  ['resource_5fmanagers_3a_3adp_5foptions_1',['dp_options',['../namespaceresource__managers_1_1dp__options.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3agauge_5fmode_2',['gauge_mode',['../namespaceresource__managers_1_1gauge__mode.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3ahi_5fspeed_5ffix_3',['hi_speed_fix',['../namespaceresource__managers_1_1hi__speed__fix.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3alr2_5fskin_4',['lr2_skin',['../namespaceresource__managers_1_1lr2__skin.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3anote_5forder_5falgorithm_5',['note_order_algorithm',['../namespaceresource__managers_1_1note__order__algorithm.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3ascore_5ftarget_6',['score_target',['../namespaceresource__managers_1_1score__target.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3aselect_5fkeymode_5ffilter_7',['select_keymode_filter',['../namespaceresource__managers_1_1select__keymode__filter.html',1,'resource_managers']]],
-  ['resource_5fmanagers_3a_3aselect_5fsort_5fmode_8',['select_sort_mode',['../namespaceresource__managers_1_1select__sort__mode.html',1,'resource_managers']]],
-  ['rhythm_5fgame_5fqml_9',['rhythm_game_qml',['../namespacerhythm__game__qml.html',1,'']]],
-  ['rhythm_5fgame_5fqml_3a_3abmskeyforeign_10',['BmsKeyForeign',['../namespacerhythm__game__qml_1_1BmsKeyForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3adpoptionsforeign_11',['DpOptionsForeign',['../namespacerhythm__game__qml_1_1DpOptionsForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3agaugemodeforeign_12',['GaugeModeForeign',['../namespacerhythm__game__qml_1_1GaugeModeForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3ahispeedfixforeign_13',['HiSpeedFixForeign',['../namespacerhythm__game__qml_1_1HiSpeedFixForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3ajudgementforeign_14',['JudgementForeign',['../namespacerhythm__game__qml_1_1JudgementForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3anoteorderalgorithmforeign_15',['NoteOrderAlgorithmForeign',['../namespacerhythm__game__qml_1_1NoteOrderAlgorithmForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3ascoretargetforeign_16',['ScoreTargetForeign',['../namespacerhythm__game__qml_1_1ScoreTargetForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3aselectkeymodefilterforeign_17',['SelectKeymodeFilterForeign',['../namespacerhythm__game__qml_1_1SelectKeymodeFilterForeign.html',1,'rhythm_game_qml']]],
-  ['rhythm_5fgame_5fqml_3a_3aselectsortmodeforeign_18',['SelectSortModeForeign',['../namespacerhythm__game__qml_1_1SelectSortModeForeign.html',1,'rhythm_game_qml']]]
+  ['platform_0',['platform',['../namespaceplatform.html',1,'']]],
+  ['profiles_1',['profiles',['../namespaceprofiles.html',1,'']]],
+  ['profiles_3a_3adp_5foptions_2',['dp_options',['../namespaceprofiles_1_1dp__options.html',1,'profiles']]],
+  ['profiles_3a_3agauge_5fmode_3',['gauge_mode',['../namespaceprofiles_1_1gauge__mode.html',1,'profiles']]],
+  ['profiles_3a_3ahi_5fspeed_5ffix_4',['hi_speed_fix',['../namespaceprofiles_1_1hi__speed__fix.html',1,'profiles']]],
+  ['profiles_3a_3anote_5forder_5falgorithm_5',['note_order_algorithm',['../namespaceprofiles_1_1note__order__algorithm.html',1,'profiles']]],
+  ['profiles_3a_3ascore_5ftarget_6',['score_target',['../namespaceprofiles_1_1score__target.html',1,'profiles']]],
+  ['profiles_3a_3aselect_5fkeymode_5ffilter_7',['select_keymode_filter',['../namespaceprofiles_1_1select__keymode__filter.html',1,'profiles']]],
+  ['profiles_3a_3aselect_5fsort_5fmode_8',['select_sort_mode',['../namespaceprofiles_1_1select__sort__mode.html',1,'profiles']]]
 ];

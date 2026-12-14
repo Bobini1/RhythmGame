@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RhythmGame: RhythmGameQml/BgaBitmapOutput.h Source File</title>
+<title>RhythmGame: RhythmGameQml/items/BgaBitmapOutput.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -74,7 +74,7 @@ $(document).ready(function() { init_codefold(0); });
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_93b620ca52d15d6769586ad1bbe408e7.html">RhythmGameQml</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_93b620ca52d15d6769586ad1bbe408e7.html">RhythmGameQml</a></li><li class="navelem"><a class="el" href="dir_432217ae1940f9161d2c32e3d3016234.html">items</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -88,34 +88,37 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;QVideoFrame&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;QVideoSink&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="foldopen" id="foldopen00008" data-start="{" data-end="};">
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="classBgaBitmapOutput.html">    8</a></span><span class="keyword">class </span><a class="code hl_class" href="classBgaBitmapOutput.html">BgaBitmapOutput</a> : <span class="keyword">public</span> QQuickItem</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>{</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    Q_OBJECT</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    QML_ELEMENT</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="classBgaBitmapOutput.html#af4b5d95262c5cbcee4e23e024c1fd2fa">   12</a></span>    Q_PROPERTY(QVideoSink* <a class="code hl_property" href="classBgaBitmapOutput.html#af4b5d95262c5cbcee4e23e024c1fd2fa">videoSink</a> READ <a class="code hl_property" href="classBgaBitmapOutput.html#af4b5d95262c5cbcee4e23e024c1fd2fa">videoSink</a> CONSTANT)</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    QVideoSink sink;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    QVideoFrame frame;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keyword">explicit</span> <a class="code hl_class" href="classBgaBitmapOutput.html">BgaBitmapOutput</a>(QQuickItem* parent = <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classBgaBitmapOutput.html#a06b45aac7b9d4e37c2ee1d096267431c">   19</a></span>    <span class="keyword">auto</span> <a class="code hl_function" href="classBgaBitmapOutput.html#a06b45aac7b9d4e37c2ee1d096267431c">videoSink</a>() -&gt; QVideoSink* { <span class="keywordflow">return</span> &amp;sink; }</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classBgaBitmapOutput.html#af3884cf6a143d91c3ee0b5a06b85c846">   21</a></span>    Q_INVOKABLE <span class="keywordtype">void</span> <a class="code hl_function" href="classBgaBitmapOutput.html#af3884cf6a143d91c3ee0b5a06b85c846">clearOutput</a>() { sink.setVideoFrame({}); }</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classBgaBitmapOutput.html#a037f723d9b4bfcfd81e0b06b4348b832">updatePaintNode</a>(QSGNode* oldNode, UpdatePaintNodeData*)</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>      -&gt; QSGNode* <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>};</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceqml_1_1items.html">qml::items</a> {</div>
+<div class="foldopen" id="foldopen00009" data-start="{" data-end="};">
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="classqml_1_1items_1_1BgaBitmapOutput.html">    9</a></span><span class="keyword">class </span><a class="code hl_class" href="classqml_1_1items_1_1BgaBitmapOutput.html">BgaBitmapOutput</a> : <span class="keyword">public</span> QQuickItem</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>{</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    Q_OBJECT</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    QML_ELEMENT</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classqml_1_1items_1_1BgaBitmapOutput.html#ab03ecd9d48ea6a01703f4d28683e7ac2">   13</a></span>    Q_PROPERTY(QVideoSink* <a class="code hl_property" href="classqml_1_1items_1_1BgaBitmapOutput.html#ab03ecd9d48ea6a01703f4d28683e7ac2">videoSink</a> READ <a class="code hl_property" href="classqml_1_1items_1_1BgaBitmapOutput.html#ab03ecd9d48ea6a01703f4d28683e7ac2">videoSink</a> CONSTANT)</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    QVideoSink sink;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    QVideoFrame frame;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>  <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">explicit</span> <a class="code hl_class" href="classqml_1_1items_1_1BgaBitmapOutput.html">BgaBitmapOutput</a>(QQuickItem* parent = <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classqml_1_1items_1_1BgaBitmapOutput.html#a7b96dffb4c3ac0973de461dd1dc1c703">   20</a></span>    <span class="keyword">auto</span> <a class="code hl_function" href="classqml_1_1items_1_1BgaBitmapOutput.html#a7b96dffb4c3ac0973de461dd1dc1c703">videoSink</a>() -&gt; QVideoSink* { <span class="keywordflow">return</span> &amp;sink; }</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classqml_1_1items_1_1BgaBitmapOutput.html#afb3a33cd1b90e2433385280d60c19d76">   22</a></span>    Q_INVOKABLE <span class="keywordtype">void</span> <a class="code hl_function" href="classqml_1_1items_1_1BgaBitmapOutput.html#afb3a33cd1b90e2433385280d60c19d76">clearOutput</a>() { sink.setVideoFrame({}); }</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classqml_1_1items_1_1BgaBitmapOutput.html#abeaf65a5f653682caca9a7e5dfd2f221">updatePaintNode</a>(QSGNode* oldNode, UpdatePaintNodeData*)</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>      -&gt; QSGNode* <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>};</div>
 </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="aclassBgaBitmapOutput_html"><div class="ttname"><a href="classBgaBitmapOutput.html">BgaBitmapOutput</a></div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:9</div></div>
-<div class="ttc" id="aclassBgaBitmapOutput_html_a037f723d9b4bfcfd81e0b06b4348b832"><div class="ttname"><a href="classBgaBitmapOutput.html#a037f723d9b4bfcfd81e0b06b4348b832">BgaBitmapOutput::updatePaintNode</a></div><div class="ttdeci">auto updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) -&gt; QSGNode *override</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.cpp:93</div></div>
-<div class="ttc" id="aclassBgaBitmapOutput_html_a06b45aac7b9d4e37c2ee1d096267431c"><div class="ttname"><a href="classBgaBitmapOutput.html#a06b45aac7b9d4e37c2ee1d096267431c">BgaBitmapOutput::videoSink</a></div><div class="ttdeci">auto videoSink() -&gt; QVideoSink *</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:19</div></div>
-<div class="ttc" id="aclassBgaBitmapOutput_html_af3884cf6a143d91c3ee0b5a06b85c846"><div class="ttname"><a href="classBgaBitmapOutput.html#af3884cf6a143d91c3ee0b5a06b85c846">BgaBitmapOutput::clearOutput</a></div><div class="ttdeci">Q_INVOKABLE void clearOutput()</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:21</div></div>
-<div class="ttc" id="aclassBgaBitmapOutput_html_af4b5d95262c5cbcee4e23e024c1fd2fa"><div class="ttname"><a href="classBgaBitmapOutput.html#af4b5d95262c5cbcee4e23e024c1fd2fa">BgaBitmapOutput::videoSink</a></div><div class="ttdeci">QML_ELEMENTQVideoSink * videoSink</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:12</div></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>} <span class="comment">// namespace qml::items</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassqml_1_1items_1_1BgaBitmapOutput_html"><div class="ttname"><a href="classqml_1_1items_1_1BgaBitmapOutput.html">qml::items::BgaBitmapOutput</a></div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:10</div></div>
+<div class="ttc" id="aclassqml_1_1items_1_1BgaBitmapOutput_html_a7b96dffb4c3ac0973de461dd1dc1c703"><div class="ttname"><a href="classqml_1_1items_1_1BgaBitmapOutput.html#a7b96dffb4c3ac0973de461dd1dc1c703">qml::items::BgaBitmapOutput::videoSink</a></div><div class="ttdeci">auto videoSink() -&gt; QVideoSink *</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:20</div></div>
+<div class="ttc" id="aclassqml_1_1items_1_1BgaBitmapOutput_html_ab03ecd9d48ea6a01703f4d28683e7ac2"><div class="ttname"><a href="classqml_1_1items_1_1BgaBitmapOutput.html#ab03ecd9d48ea6a01703f4d28683e7ac2">qml::items::BgaBitmapOutput::videoSink</a></div><div class="ttdeci">QML_ELEMENTQVideoSink * videoSink</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:13</div></div>
+<div class="ttc" id="aclassqml_1_1items_1_1BgaBitmapOutput_html_abeaf65a5f653682caca9a7e5dfd2f221"><div class="ttname"><a href="classqml_1_1items_1_1BgaBitmapOutput.html#abeaf65a5f653682caca9a7e5dfd2f221">qml::items::BgaBitmapOutput::updatePaintNode</a></div><div class="ttdeci">auto updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) -&gt; QSGNode *override</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.cpp:94</div></div>
+<div class="ttc" id="aclassqml_1_1items_1_1BgaBitmapOutput_html_afb3a33cd1b90e2433385280d60c19d76"><div class="ttname"><a href="classqml_1_1items_1_1BgaBitmapOutput.html#afb3a33cd1b90e2433385280d60c19d76">qml::items::BgaBitmapOutput::clearOutput</a></div><div class="ttdeci">Q_INVOKABLE void clearOutput()</div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.h:22</div></div>
+<div class="ttc" id="anamespaceqml_1_1items_html"><div class="ttname"><a href="namespaceqml_1_1items.html">qml::items</a></div><div class="ttdef"><b>Definition</b> BgaBitmapOutput.cpp:10</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
