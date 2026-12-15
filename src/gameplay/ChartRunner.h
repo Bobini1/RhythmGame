@@ -246,6 +246,7 @@ class Player : public QObject
     void setBeatPosition(BmsGameReferee::Position newBeatPosition);
     void setBpm(double newBpm);
     void setScroll(double second);
+    auto visualOffset() const -> std::chrono::nanoseconds;
     auto positionInfoAt(std::chrono::nanoseconds offsetFromStart) const
       -> BmsGameReferee::PositionInfo;
 

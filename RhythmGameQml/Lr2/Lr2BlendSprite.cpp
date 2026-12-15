@@ -515,16 +515,16 @@ Lr2BlendSprite::setTimelineFrameState(QObject* state)
 void
 Lr2BlendSprite::updateSourceRectFromAnimationState()
 {
-    if (animationFrameStateValue) {
-        setSourceRect(animationFrameStateValue->effectiveSourceClipRect());
+    if (const auto* animation = animationFrameStateValue.data()) {
+        setSourceRect(animation->effectiveSourceClipRect());
     }
 }
 
 void
 Lr2BlendSprite::updateTintFromTimelineState()
 {
-    if (timelineFrameStateValue) {
-        setTint(timelineFrameStateValue->tintColor());
+    if (const auto* timeline = timelineFrameStateValue.data()) {
+        setTint(timeline->tintColor());
     }
 }
 

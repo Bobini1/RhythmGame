@@ -11,7 +11,6 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <QElapsedTimer>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -224,19 +223,16 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     REQUIRE(controls->property("retryAvailable").toBool());
     input.buttonPressed(BmsKey::Start1, 11000);
     input.buttonPressed(BmsKey::Select1, 11001);
-    QElapsedTimer retryTimeout;
-    retryTimeout.start();
-    while (!controls->property("retryChoosing").toBool() &&
-           retryTimeout.elapsed() < 1000) {
-        QTest::qWait(10);
-    }
-    REQUIRE(controls->property("retryChoosing").toBool());
+    const auto retryChoosing = [&] {
+        return controls->property("retryChoosing").toBool();
+    };
+    REQUIRE(QTest::qWaitFor(retryChoosing, 1000));
     scratchDown(0);
     CHECK(vars->getNoteScreenTimeMillis() == Catch::Approx(1002.001));
     input.buttonReleased(BmsKey::Start1, 11002);
     input.buttonReleased(BmsKey::Select1, 11003);
     QCoreApplication::processEvents();
-    CHECK_FALSE(controls->property("retryChoosing").toBool());
+    CHECK_FALSE(retryChoosing());
 
     // Cancelling retry must not require a held scratch to be pressed again.
     for (const auto scratch : { BmsKey::Col1sUp, BmsKey::Col1sDown }) {
@@ -251,19 +247,14 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
         input.buttonPressed(scratch, 12000);
         input.buttonPressed(BmsKey::Start1, 12001);
         input.buttonPressed(BmsKey::Select1, 12002);
-        retryTimeout.restart();
-        while (!controls->property("retryChoosing").toBool() &&
-               retryTimeout.elapsed() < 1000) {
-            QTest::qWait(10);
-        }
-        REQUIRE(controls->property("retryChoosing").toBool());
+        REQUIRE(QTest::qWaitFor(retryChoosing, 1000));
         const auto duration = vars->getNoteScreenTimeMillis();
         tick();
         CHECK(vars->getNoteScreenTimeMillis() == duration);
         input.buttonReleased(BmsKey::Start1, 12003);
         input.buttonReleased(BmsKey::Select1, 12004);
         QCoreApplication::processEvents();
-        REQUIRE_FALSE(controls->property("retryChoosing").toBool());
+        REQUIRE_FALSE(retryChoosing());
         input.buttonPressed(BmsKey::Select1, 13000);
         tick();
         CHECK(vars->getNoteScreenTimeMillis() ==
@@ -289,12 +280,7 @@ TEST_CASE("Gameplay controls and BGA follow players and replacement stages",
     REQUIRE(bga);
     for (auto* stage : { solo.get(), courseStage.get() }) {
         bga->setProperty("gameplay", QVariant::fromValue(stage));
-        QElapsedTimer timeout;
-        timeout.start();
-        while ((stage->bga() == nullptr) && timeout.elapsed() < 5000) {
-            QTest::qWait(1);
-        }
-        REQUIRE(stage->bga());
+        REQUIRE(QTest::qWaitFor([&] { return stage->bga() != nullptr; }));
         for (auto* layer : stage->bga()->getLayers()) {
             CHECK(layer->getVideoSink());
         }

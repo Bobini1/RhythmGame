@@ -50,103 +50,36 @@ jobs:
       - name: Lint
         run: cmake -P cmake/lint.cmake
 
-  coverage:
-    needs: test
+  linux:
+    name: test (ubuntu-24.04)
     runs-on: ubuntu-24.04
-
-    if: ${{ github.repository_owner == 'Bobini1' && needs.test.result == 'success' }}
-
     steps:
       - uses: actions/checkout@v7
-
-      - name: Install Backbeat Rust toolchain
-        run: rustup toolchain install 1.96.0 --profile minimal --no-self-update
-
-      - name: Prepare vcpkg cache folders
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path `
-            "${{ github.workspace }}/.vcpkg-cache/binary", `
-            "${{ github.workspace }}/.vcpkg-cache/downloads", `
-            "${{ github.workspace }}/.vcpkg-buildtrees", `
-            "${{ github.workspace }}/.vcpkg-packages" | Out-Null
-
-      - name: Restore vcpkg cache
-        id: vcpkg-cache
-        uses: actions/cache/restore@v6
+      - uses: ./.github/actions/release
         with:
-          path: .vcpkg-cache
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-
-            vcpkg-${{ runner.os }}-
+          artifact: ubuntu-24.04
 
-      - name: Install LCov
-        run: sudo apt-get update -q
-          && sudo apt-get install lcov -q -y
-
-      - name: Install system dependencies
-        run: sudo apt-get install libtbb-dev libgl-dev libegl1-mesa-dev libdrm-dev libgles2-mesa-dev libudev-dev nasm autoconf automake autoconf-archive gperf pkg-config python3-jinja2 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbcommon-x11-dev libltdl-dev libxrandr-dev mono-complete -y
-
-      - name: Free disk space
-        run: bash .github/scripts/free-disk-space-ubuntu.sh
-
-      - name: Export environment variables for vcpkg binary caching
-        uses: actions/github-script@v9
+  windows:
+    name: test (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/release
         with:
-          script: |
-            core.exportVariable('VCPKG_ROOT', process.env.VCPKG_INSTALLATION_ROOT || '');
-            core.exportVariable('VCPKG_EXE', process.env.VCPKG_INSTALLATION_ROOT + '/vcpkg' || '');
-            core.exportVariable('NUGET_FEED_URL', 'https://nuget.pkg.github.com/Bobini1/index.json' || '');
+          artifact: windows-latest
 
-      - name: Prepare vcpkg baseline
-        shell: pwsh
-        run: .github/scripts/prepare-vcpkg.ps1
-
-      - name: Add NuGet sources
-        shell: bash
-        run: |
-          bash .github/scripts/prepare-mono-trust.sh
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            sources add \
-            -Source "${{ env.NUGET_FEED_URL }}" \
-            -StorePasswordInClearText \
-            -Name GitHubPackages \
-            -UserName "Bobini1" \
-            -Password "${{ secrets.GITHUB_TOKEN }}"
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            setapikey "${{ secrets.GITHUB_TOKEN }}" \
-            -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Configure
-        run: |
-          set -o pipefail
-          cmake --preset=ci-coverage 2>&1 | tee configure.log
-
-      - name: Report configure failure
-        if: failure()
-        shell: pwsh
-        run: .github/scripts/report-configure-failure.ps1
-
-      - name: Upload configure logs
-        if: failure()
-        uses: actions/upload-artifact@v4
+  # Both jobs can use the dependency cache populated by the Linux build.
+  coverage:
+    needs: linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/configure
         with:
-          name: configure-logs-${{ github.job }}-${{ runner.os }}
-          path: |
-            configure.log
-            build/**/CMakeFiles/CMakeConfigureLog.yaml
-            build/**/CMakeFiles/CMakeError.log
-            build/**/CMakeFiles/CMakeOutput.log
-            build/**/vcpkg-manifest-install.log
-          if-no-files-found: ignore
+          preset: ci-coverage
 
-      - name: Save vcpkg cache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .vcpkg-cache
-          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+      - name: Install coverage and analysis tools
+        run: sudo apt-get install lcov python3-venv -q -y
 
       - name: Build
         run: cmake --build build/coverage -j 2
@@ -154,11 +87,11 @@ jobs:
       - name: Test
         working-directory: build/coverage
         env:
-          RHYTHMGAME_AUDIO_BACKEND: Null
+          RHYTHMGAME_AUDIO_BACKEND: 'Null'
         run: |
           export DISPLAY=:99
           sudo Xvfb -ac :99 -screen 0 1280x1024x24 -noreset > /dev/null 2>&1 &
-          ctest --output-on-failure -j 2
+          ctest --output-on-failure --no-tests=error -j 2
 
       - name: Process coverage info
         run: cmake --build build/coverage -t coverage
@@ -171,6 +104,7 @@ jobs:
           if-no-files-found: error
 
       - name: Submit to codecov.io
+        if: github.repository_owner == 'Bobini1'
         uses: codecov/codecov-action@v7
         continue-on-error: true
         with:
@@ -179,99 +113,22 @@ jobs:
           disable_search: true
           plugins: noop
 
+      # Reuse the compilation database and generated moc files from this build.
+      - name: Check C++ with clang-tidy
+        run: |
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/tidy"
+          source "$RUNNER_TEMP/tidy/bin/activate"
+          python -m pip install -r tools/requirements-tidy.txt
+          cmake --build build/coverage --target tidy
+
   sanitize:
-    needs: [ coverage, test ]
-    if: ${{ always() && needs.test.result == 'success' && (needs.coverage.result == 'success' || needs.coverage.result == 'skipped') }}
-
+    needs: linux
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v7
-
-      - name: Install Backbeat Rust toolchain
-        run: rustup toolchain install 1.96.0 --profile minimal --no-self-update
-
-      - name: Prepare vcpkg cache folders
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path `
-            "${{ github.workspace }}/.vcpkg-cache/binary", `
-            "${{ github.workspace }}/.vcpkg-cache/downloads", `
-            "${{ github.workspace }}/.vcpkg-buildtrees", `
-            "${{ github.workspace }}/.vcpkg-packages" | Out-Null
-
-      - name: Restore vcpkg cache
-        id: vcpkg-cache
-        uses: actions/cache/restore@v6
+      - uses: ./.github/actions/configure
         with:
-          path: .vcpkg-cache
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-
-            vcpkg-${{ runner.os }}-
-
-      - name: Install system dependencies
-        run: sudo apt-get install libtbb-dev libgl-dev libegl1-mesa-dev libdrm-dev libgles2-mesa-dev libudev-dev nasm autoconf automake autoconf-archive gperf pkg-config python3-jinja2 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbcommon-x11-dev libltdl-dev libxrandr-dev mono-complete -y
-
-      - name: Free disk space
-        run: bash .github/scripts/free-disk-space-ubuntu.sh
-
-      - name: Export environment variables for vcpkg binary caching
-        uses: actions/github-script@v9
-        with:
-          script: |
-            core.exportVariable('VCPKG_ROOT', process.env.VCPKG_INSTALLATION_ROOT || '');
-            core.exportVariable('VCPKG_EXE', process.env.VCPKG_INSTALLATION_ROOT + '/vcpkg' || '');
-            core.exportVariable('NUGET_FEED_URL', 'https://nuget.pkg.github.com/Bobini1/index.json' || '');
-
-      - name: Prepare vcpkg baseline
-        shell: pwsh
-        run: .github/scripts/prepare-vcpkg.ps1
-
-      - name: Add NuGet sources
-        shell: bash
-        run: |
-          bash .github/scripts/prepare-mono-trust.sh
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            sources add \
-            -Source "${{ env.NUGET_FEED_URL }}" \
-            -StorePasswordInClearText \
-            -Name GitHubPackages \
-            -UserName "Bobini1" \
-            -Password "${{ secrets.GITHUB_TOKEN }}"
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            setapikey "${{ secrets.GITHUB_TOKEN }}" \
-            -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Configure
-        run: |
-          set -o pipefail
-          cmake --preset=ci-sanitize 2>&1 | tee configure.log
-
-      - name: Report configure failure
-        if: failure()
-        shell: pwsh
-        run: .github/scripts/report-configure-failure.ps1
-
-      - name: Upload configure logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: configure-logs-${{ github.job }}-${{ runner.os }}
-          path: |
-            configure.log
-            build/**/CMakeFiles/CMakeConfigureLog.yaml
-            build/**/CMakeFiles/CMakeError.log
-            build/**/CMakeFiles/CMakeOutput.log
-            build/**/vcpkg-manifest-install.log
-          if-no-files-found: ignore
-
-      - name: Save vcpkg cache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .vcpkg-cache
-          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+          preset: ci-sanitize
 
       - name: Build
         run: cmake --build build/sanitize -j 2
@@ -279,7 +136,7 @@ jobs:
       - name: Test
         working-directory: build/sanitize
         env:
-          RHYTHMGAME_AUDIO_BACKEND: Null
+          RHYTHMGAME_AUDIO_BACKEND: 'Null'
           ASAN_OPTIONS: "strict_string_checks=1:\
           detect_stack_use_after_return=1:\
           check_initialization_order=1:\
@@ -290,410 +147,7 @@ jobs:
         run: |
           export DISPLAY=:99
           sudo Xvfb -ac :99 -screen 0 1280x1024x24 -noreset > /dev/null 2>&1 &
-          ctest --output-on-failure -j 2
-
-  test:
-    strategy:
-      matrix:
-        os: [ ubuntu-24.04, windows-latest ]
-      fail-fast: false
-
-    runs-on: ${{ matrix.os }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Backbeat Rust toolchain
-        run: rustup toolchain install 1.96.0 --profile minimal --no-self-update
-
-      - name: Prepare vcpkg cache folders
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path `
-            "${{ github.workspace }}/.vcpkg-cache/binary", `
-            "${{ github.workspace }}/.vcpkg-cache/downloads", `
-            "${{ github.workspace }}/.vcpkg-buildtrees", `
-            "${{ github.workspace }}/.vcpkg-packages" | Out-Null
-
-      - name: Restore vcpkg cache
-        id: vcpkg-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: .vcpkg-cache
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-
-            vcpkg-${{ runner.os }}-
-
-      - name: Setup MultiToolTask
-        if: matrix.os == 'windows-latest'
-        run: |
-          Add-Content "$env:GITHUB_ENV" 'UseMultiToolTask=true'
-          Add-Content "$env:GITHUB_ENV" 'EnforceProcessCountAcrossBuilds=true'
-
-      - name: Install WMF
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: Install-WindowsFeature Server-Media-Foundation
-
-      - name: Free disk space
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: .github/scripts/free-disk-space-windows.ps1
-
-      - name: Install system dependencies
-        if: matrix.os == 'ubuntu-24.04' || matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          if [ ${{ matrix.os }} = ubuntu-24.04 ]; then
-            sudo apt-get update && sudo apt-get install libtbb-dev libgl-dev libegl1-mesa-dev libdrm-dev libgles2-mesa-dev libudev-dev nasm autoconf automake autoconf-archive gperf pkg-config python3-jinja2 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbcommon-x11-dev libltdl-dev libxrandr-dev mono-complete -y
-          else
-            brew install autoconf automake autoconf-archive libtool nuget
-          fi
-
-      - name: Free disk space
-        if: matrix.os == 'ubuntu-24.04'
-        run: bash .github/scripts/free-disk-space-ubuntu.sh
-
-      - name: Set up Python for vcpkg
-        if: matrix.os == 'windows-latest'
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Install Python virtualenv for vcpkg
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          python -m pip install --disable-pip-version-check virtualenv
-          $python = python -c "import sys; print(sys.executable)"
-          Set-Content -Path .vcpkg-ci-python3 -Value $python -NoNewline
-          Add-Content "$env:GITHUB_ENV" "VCPKG_PYTHON3=$python"
-
-      - name: Export environment variables for vcpkg binary caching
-        uses: actions/github-script@v9
-        with:
-          script: |
-            core.exportVariable('VCPKG_ROOT', process.env.VCPKG_INSTALLATION_ROOT || '');
-            core.exportVariable('VCPKG_EXE', process.env.VCPKG_INSTALLATION_ROOT + '/vcpkg' || '');
-            core.exportVariable('NUGET_FEED_URL', 'https://nuget.pkg.github.com/Bobini1/index.json' || '');
-
-      - name: Prepare vcpkg baseline
-        shell: pwsh
-        run: .github/scripts/prepare-vcpkg.ps1
-
-      - name: Add NuGet sources
-        shell: bash
-        if: matrix.os == 'ubuntu-24.04'
-        run: |
-          bash .github/scripts/prepare-mono-trust.sh
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            sources add \
-            -Source "${{ env.NUGET_FEED_URL }}" \
-            -StorePasswordInClearText \
-            -Name GitHubPackages \
-            -UserName "Bobini1" \
-            -Password "${{ secrets.GITHUB_TOKEN }}"
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            setapikey "${{ secrets.GITHUB_TOKEN }}" \
-            -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Add NuGet sources
-        shell: pwsh
-        if: matrix.os == 'windows-latest'
-        run: |
-          .$(${{ env.VCPKG_EXE }} fetch nuget) `
-          sources add `
-          -Source "${{ env.NUGET_FEED_URL }}" `
-          -StorePasswordInClearText `
-          -Name GitHubPackages `
-          -UserName "Bobini1" `
-          -Password "${{ secrets.GITHUB_TOKEN }}"
-          .$(${{ env.VCPKG_EXE }} fetch nuget) `
-          setapikey "${{ secrets.GITHUB_TOKEN }}" `
-          -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Add NuGet sources for vcpkg binary caching
-        if: matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          nuget sources add \
-          -Source "${{ env.NUGET_FEED_URL }}" \
-          -StorePasswordInClearText \
-          -Name GitHubPackages \
-          -UserName "Bobini1" \
-          -Password "${{ secrets.GITHUB_TOKEN }}"
-          nuget setapikey "${{ secrets.GITHUB_TOKEN }}" \
-          -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Configure
-        if: matrix.os == 'ubuntu-24.04'
-        shell: bash
-        run: |
-          set -o pipefail
-          cmake --preset=ci-ubuntu 2>&1 | tee configure.log
-
-      - name: Configure
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          cmake --preset=ci-windows 2>&1 | Tee-Object -FilePath configure.log
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
-      - name: Report configure failure
-        if: failure()
-        shell: pwsh
-        run: .github/scripts/report-configure-failure.ps1
-
-      - name: Upload configure logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: configure-logs-${{ github.job }}-${{ runner.os }}
-          path: |
-            configure.log
-            build/**/CMakeFiles/CMakeConfigureLog.yaml
-            build/**/CMakeFiles/CMakeError.log
-            build/**/CMakeFiles/CMakeOutput.log
-            build/**/vcpkg-manifest-install.log
-          if-no-files-found: ignore
-
-      - name: Save vcpkg cache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .vcpkg-cache
-          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
-
-      - name: Build
-        run: cmake --build build --config Release -j 2
-
-      - name: Install
-        shell: bash
-        run: cmake --install build --config Release --prefix $PWD/prefix
-
-      - name: Test
-        working-directory: build
-        shell: bash
-        env:
-          RHYTHMGAME_AUDIO_BACKEND: Null
-        run: |
-          if [ ${{ matrix.os }} = ubuntu-24.04 ]; then
-            export DISPLAY=:99
-            sudo Xvfb -ac :99 -screen 0 1280x1024x24 -noreset > /dev/null 2>&1 &
-            ctest --output-on-failure -C Release -j 2
-          else
-            ctest --output-on-failure -C Release -j 2
-          fi
-
-  deploy:
-    needs: test
-
-    strategy:
-      matrix:
-        os: [ ubuntu-24.04, windows-latest ]
-      fail-fast: false
-
-    runs-on: ${{ matrix.os }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Backbeat Rust toolchain
-        run: rustup toolchain install 1.96.0 --profile minimal --no-self-update
-
-      - name: Prepare vcpkg cache folders
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path `
-            "${{ github.workspace }}/.vcpkg-cache/binary", `
-            "${{ github.workspace }}/.vcpkg-cache/downloads", `
-            "${{ github.workspace }}/.vcpkg-buildtrees", `
-            "${{ github.workspace }}/.vcpkg-packages" | Out-Null
-
-      - name: Restore vcpkg cache
-        id: vcpkg-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: .vcpkg-cache
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-
-            vcpkg-${{ runner.os }}-
-
-      - name: Install WMF
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: Install-WindowsFeature Server-Media-Foundation
-
-      - name: Free disk space
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: .github/scripts/free-disk-space-windows.ps1
-
-      - name: Install system dependencies
-        if: matrix.os == 'ubuntu-24.04' || matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          if [ ${{ matrix.os }} = ubuntu-24.04 ]; then
-            sudo apt-get update && sudo apt-get install libtbb-dev libgl-dev libegl1-mesa-dev libdrm-dev libgles2-mesa-dev libudev-dev nasm autoconf automake autoconf-archive gperf pkg-config python3-jinja2 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbcommon-x11-dev libltdl-dev libxrandr-dev mono-complete -y
-          else
-            brew install autoconf automake autoconf-archive libtool nuget
-          fi
-
-      - name: Free disk space
-        if: matrix.os == 'ubuntu-24.04'
-        run: bash .github/scripts/free-disk-space-ubuntu.sh
-
-      - name: Set up Python for vcpkg
-        if: matrix.os == 'windows-latest'
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Install Python virtualenv for vcpkg
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          python -m pip install --disable-pip-version-check virtualenv
-          $python = python -c "import sys; print(sys.executable)"
-          Set-Content -Path .vcpkg-ci-python3 -Value $python -NoNewline
-          Add-Content "$env:GITHUB_ENV" "VCPKG_PYTHON3=$python"
-
-      - name: Export environment variables for vcpkg binary caching
-        uses: actions/github-script@v9
-        with:
-          script: |
-            core.exportVariable('VCPKG_ROOT', process.env.VCPKG_INSTALLATION_ROOT || '');
-            core.exportVariable('VCPKG_EXE', process.env.VCPKG_INSTALLATION_ROOT + '/vcpkg' || '');
-            core.exportVariable('NUGET_FEED_URL', 'https://nuget.pkg.github.com/Bobini1/index.json' || '');
-
-      - name: Prepare vcpkg baseline
-        shell: pwsh
-        run: .github/scripts/prepare-vcpkg.ps1
-
-      - name: Add NuGet sources
-        shell: bash
-        if: matrix.os == 'ubuntu-24.04'
-        run: |
-          bash .github/scripts/prepare-mono-trust.sh
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            sources add \
-            -Source "${{ env.NUGET_FEED_URL }}" \
-            -StorePasswordInClearText \
-            -Name GitHubPackages \
-            -UserName "Bobini1" \
-            -Password "${{ secrets.GITHUB_TOKEN }}"
-          mono `${{ env.VCPKG_EXE }} fetch nuget | tail -n 1` \
-            setapikey "${{ secrets.GITHUB_TOKEN }}" \
-            -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Add NuGet sources
-        shell: pwsh
-        if: matrix.os == 'windows-latest'
-        run: |
-          .$(${{ env.VCPKG_EXE }} fetch nuget) `
-          sources add `
-          -Source "${{ env.NUGET_FEED_URL }}" `
-          -StorePasswordInClearText `
-          -Name GitHubPackages `
-          -UserName "Bobini1" `
-          -Password "${{ secrets.GITHUB_TOKEN }}"
-          .$(${{ env.VCPKG_EXE }} fetch nuget) `
-          setapikey "${{ secrets.GITHUB_TOKEN }}" `
-          -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Add NuGet sources for vcpkg binary caching
-        if: matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          nuget sources add \
-          -Source "${{ env.NUGET_FEED_URL }}" \
-          -StorePasswordInClearText \
-          -Name GitHubPackages \
-          -UserName "Bobini1" \
-          -Password "${{ secrets.GITHUB_TOKEN }}"
-          nuget setapikey "${{ secrets.GITHUB_TOKEN }}" \
-          -Source "${{ env.NUGET_FEED_URL }}"
-
-      - name: Configure
-        if: matrix.os == 'ubuntu-24.04'
-        shell: bash
-        run: |
-          set -o pipefail
-          cmake --preset=ci-ubuntu 2>&1 | tee configure.log
-
-      - name: Configure
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          cmake --preset=ci-windows 2>&1 | Tee-Object -FilePath configure.log
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
-
-      - name: Report configure failure
-        if: failure()
-        shell: pwsh
-        run: .github/scripts/report-configure-failure.ps1
-
-      - name: Upload configure logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: configure-logs-${{ github.job }}-${{ runner.os }}
-          path: |
-            configure.log
-            build/**/CMakeFiles/CMakeConfigureLog.yaml
-            build/**/CMakeFiles/CMakeError.log
-            build/**/CMakeFiles/CMakeOutput.log
-            build/**/vcpkg-manifest-install.log
-          if-no-files-found: ignore
-
-      - name: Save vcpkg cache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .vcpkg-cache
-          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
-
-      - name: Build
-        run: cmake --build build --config Release -j 2
-
-      - name: Install NSIS
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          choco install nsis -y --no-progress
-          Add-Content "$env:GITHUB_PATH" "C:\Program Files (x86)\NSIS"
-
-      - name: Package
-        working-directory: build
-        run: cpack -B artifacts --config CPackConfig.cmake
-
-      - name: Check Linux keychain dependencies
-        if: matrix.os == 'ubuntu-24.04'
-        shell: bash
-        run: |
-          packages=(build/artifacts/*.tar.gz)
-          test "${#packages[@]}" -eq 1
-          package_dir=$(mktemp -d "$RUNNER_TEMP/rhythmgame-package.XXXXXX")
-          tar -xzf "${packages[0]}" -C "$package_dir" --strip-components=1
-          python3 .github/scripts/check-linux-keychain.py "$package_dir"
-
-      - name: Remove CPack folders
-        working-directory: build
-        shell: bash
-        run: rm -rf ./artifacts/_CPack_Packages
-
-      - name: Upload Binary
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.os }}
-          path: ${{ github.workspace }}/build/artifacts/
-          if-no-files-found: error
+          ctest --output-on-failure --no-tests=error -j 2
 
   docs:
     runs-on: ubuntu-24.04

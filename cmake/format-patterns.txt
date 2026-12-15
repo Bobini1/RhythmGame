@@ -1,0 +1,9 @@
+src/*.cpp
+src/*.h
+src/*.hpp
+RhythmGameQml/*.cpp
+RhythmGameQml/*.h
+RhythmGameQml/*.hpp
+test/*.cpp
+test/*.h
+test/*.hpp

@@ -244,9 +244,11 @@ struct ContextFixture
         bgas.back()->addResult(std::unique_ptr<gameplay::BgaContainer>(
           new gameplay::BgaContainer({}, {}, {})));
         bgas.back()->finish();
-        runner->getPlayer1()->setStatus(ChartRunner::Ready);
-        if (runner->getPlayer2()) {
-            runner->getPlayer2()->setStatus(ChartRunner::Ready);
+        auto* primaryPlayer = runner->getPlayer1();
+        REQUIRE(primaryPlayer != nullptr);
+        primaryPlayer->setStatus(ChartRunner::Ready);
+        if (auto* secondaryPlayer = runner->getPlayer2()) {
+            secondaryPlayer->setStatus(ChartRunner::Ready);
         }
         QCoreApplication::processEvents();
         REQUIRE(runner->getStatus() == ChartRunner::Ready);
@@ -325,10 +327,11 @@ TEST_CASE("Gameplay contexts cover single charts and courses for every "
                 REQUIRE(view);
                 CHECK(view->property("courseVisible").toBool() ==
                       (runner == course.get()));
+                auto* chart = context->chartData();
+                REQUIRE(chart != nullptr);
                 CHECK(view->property("title").toString() ==
-                      (runner == course.get()
-                         ? QStringLiteral("Two stages")
-                         : context->chartData()->getTitle()));
+                      (runner == course.get() ? QStringLiteral("Two stages")
+                                              : chart->getTitle()));
                 CHECK(context->runner() == runner);
             }
         }
@@ -687,22 +690,31 @@ TEST_CASE("Course summary contexts pair aggregate scores with participants",
         REQUIRE(result);
         CHECK(result->course().name == "Two stages");
         CHECK(result->charts().size() == 2);
-        CHECK(result->players().size() == scores.size());
+        const auto players = result->players();
+        REQUIRE(players.size() == scores.size());
+        REQUIRE_FALSE(players.isEmpty());
         for (qsizetype i = 0; i < scores.size(); ++i) {
-            CHECK(result->players()[i]->profile() == profiles[i]);
-            CHECK(result->players()[i]->score() != scores[i]);
-            CHECK(result->players()[i]->score()->getResult()->getGuid() ==
+            auto* player = players[i];
+            REQUIRE(player != nullptr);
+            CHECK(player->profile() == profiles[i]);
+            auto* copy = player->score();
+            REQUIRE(copy != nullptr);
+            CHECK(copy != scores[i]);
+            CHECK(copy->getResult()->getGuid() ==
                   scores[i]->getResult()->getGuid());
-            CHECK(result->players()[i]->score()->getScores().size() == 2);
+            CHECK(copy->getScores().size() == 2);
         }
         CHECK_FALSE(fixture.contexts.createCourseResult(
           scores, {}, result->charts(), result->course()));
         CHECK_FALSE(fixture.contexts.createCourseResult(
           scores, profiles, {}, result->course()));
         ownedScores.clear();
-        CHECK(result->players()[0]->score()->getResult()->getGuid() ==
-              "summary");
-        CHECK(result->players()[0]->score()->getScores().size() == 2);
+        auto* retained = result->players().value(0);
+        REQUIRE(retained != nullptr);
+        auto* summary = retained->score();
+        REQUIRE(summary != nullptr);
+        CHECK(summary->getResult()->getGuid() == "summary");
+        CHECK(summary->getScores().size() == 2);
     }
 }
 

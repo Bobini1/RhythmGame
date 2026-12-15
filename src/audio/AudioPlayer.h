@@ -36,7 +36,7 @@ class AudioPlayer : public QObject
     Q_PROPERTY(float volume READ getVolume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(
       bool looping READ isLooping WRITE setLooping NOTIFY loopingChanged)
-    Q_PROPERTY(double fadeInMillis READ getFadeInMillis WRITE setFadeInMillis
+    Q_PROPERTY(double fadeInMillis READ qmlFadeInMillis WRITE setQmlFadeInMillis
                  NOTIFY fadeInMillisChanged)
     Q_PROPERTY(
       bool playing READ isPlaying WRITE setPlaying NOTIFY playingChanged)
@@ -61,6 +61,8 @@ class AudioPlayer : public QObject
     bool playing = false;
     bool loaded = false;
     uint64_t fadeInMillis = 0;
+    auto qmlFadeInMillis() const -> double;
+    void setQmlFadeInMillis(double value);
     float length = 0.0f;
     QTimer playingFinishedTimer;
     QTimer overlappingCleanupTimer;

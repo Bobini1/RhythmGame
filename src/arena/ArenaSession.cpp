@@ -2138,22 +2138,22 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
     flushCompetitionMessages();
     reportPreparedRound();
 
+    const auto guardedRunner = preparedRunner;
+    const auto* resumed = guardedRunner.data();
     if (!resumesSamePreparedRound || !roundValue ||
-        roundValue->stage != FrozenRoundStage::Playing ||
-        preparedRunner == nullptr) {
+        roundValue->stage != FrozenRoundStage::Playing || resumed == nullptr) {
         return;
     }
     const auto roundId = roundValue->roundId;
     const auto launchAttemptId = roundValue->launchAttemptId;
-    const auto guardedRunner = preparedRunner;
     if (!preparedGameplayExposed ||
-        guardedRunner->getStatus() < gameplay::ChartRunner::Running) {
+        resumed->getStatus() < gameplay::ChartRunner::Running) {
         // A missed shared start cannot be recovered by starting at chart time
         // zero after reconnecting.
         abandonCurrentRound();
         return;
     }
-    if (guardedRunner->getStatus() == gameplay::ChartRunner::Finished &&
+    if (resumed->getStatus() == gameplay::ChartRunner::Finished &&
         !gameplaySourceAttached) {
         return;
     }
@@ -2168,8 +2168,9 @@ ArenaSession::applyRoomSnapshot(const RoomSnapshot& snapshot)
         guardedRunner == nullptr || guardedRunner != preparedRunner) {
         return;
     }
-    if (!roundRunnerStartedEmitted &&
-        guardedRunner->getStatus() == gameplay::ChartRunner::Running) {
+    if (auto* running = guardedRunner.data();
+        !roundRunnerStartedEmitted && running != nullptr &&
+        running->getStatus() == gameplay::ChartRunner::Running) {
         startTelemetrySampling();
         roundRunnerStartedEmitted = true;
         emit roundRunnerStarted(roundId, guardedRunner);
@@ -2865,16 +2866,16 @@ ArenaSession::handleLoadFinished(quint64 requestId,
 void
 ArenaSession::reportPreparedRound()
 {
+    auto* runner = preparedRunner.data();
     if (stateValue != State::InRoom || !protocolReady || !roundValue ||
         roundValue->stage != FrozenRoundStage::Loading || !loadRequestRound ||
-        !preparedRunner || !preparedGameplayExposed || localRoundAbandoned ||
+        runner == nullptr || !preparedGameplayExposed || localRoundAbandoned ||
         !loadResultRequestId.isEmpty() ||
         !sameFrozenRound(*roundValue, *loadRequestRound) ||
-        preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
-        !preparedRunner->startPending()) {
+        runner->getStatus() != gameplay::ChartRunner::Ready ||
+        !runner->startPending()) {
         return;
     }
-    const auto runner = preparedRunner;
     constexpr qint64 NanosecondsPerMillisecond = 1'000'000;
     const auto chartLengthNs = runner->getPlayer1()->getChartLength();
     const auto chartLengthMs =
@@ -2968,15 +2969,16 @@ ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
         failProtocol(ProtocolFailureCode::MalformedMessage);
         return;
     }
+    auto* readyRunner = preparedRunner.data();
     if (scheduled.connectionGeneration != connectionGenerationValue ||
         roomPhase != RoomPhase::Loading || !roundValue ||
         (roundValue->stage != FrozenRoundStage::Loading &&
          roundValue->stage != FrozenRoundStage::Scheduled) ||
-        !loadRequestRound || preparedRunner == nullptr ||
+        !loadRequestRound || readyRunner == nullptr ||
         scheduled.roundId != roundValue->roundId ||
         scheduled.launchAttemptId != roundValue->launchAttemptId ||
-        preparedRunner->getStatus() != gameplay::ChartRunner::Ready ||
-        !preparedGameplayExposed || !preparedRunner->startPending() ||
+        readyRunner->getStatus() != gameplay::ChartRunner::Ready ||
+        !preparedGameplayExposed || !readyRunner->startPending() ||
         localRoundAbandoned) {
         return;
     }
@@ -3021,14 +3023,15 @@ ArenaSession::handleRoundStartScheduled(const RoundStartScheduled& scheduled)
       this,
       [this, lifecycle, roundId, launchAttemptId, guardedRunner] {
           roundStartTask = ArenaScheduler::InvalidTaskId;
+          auto* runner = guardedRunner.data();
           if (lifecycle != lifecycleGenerationValue || !roundValue ||
               roundValue->roundId != roundId ||
               roundValue->launchAttemptId != launchAttemptId ||
-              guardedRunner == nullptr || guardedRunner != preparedRunner ||
-              !guardedRunner->startPending()) {
+              runner == nullptr || runner != preparedRunner ||
+              !runner->startPending()) {
               return;
           }
-          guardedRunner->releaseStart();
+          runner->releaseStart();
           if (lifecycle != lifecycleGenerationValue || !roundValue ||
               roundValue->roundId != roundId ||
               roundValue->launchAttemptId != launchAttemptId ||
@@ -3298,8 +3301,9 @@ ArenaSession::detachGameplaySource(bool preserveScoreGuid)
 void
 ArenaSession::handleArenaRunnerStatusChanged()
 {
-    if (arenaRunnerValue == nullptr ||
-        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Finished) {
+    const auto* runner = arenaRunnerValue.data();
+    if (runner == nullptr ||
+        runner->getStatus() != gameplay::ChartRunner::Finished) {
         return;
     }
     stopTelemetrySampling();
@@ -3313,9 +3317,10 @@ ArenaSession::handleArenaRunnerStatusChanged()
 void
 ArenaSession::startTelemetrySampling()
 {
+    const auto* runner = arenaRunnerValue.data();
     if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
-        arenaRunnerValue == nullptr ||
-        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Running ||
+        runner == nullptr ||
+        runner->getStatus() != gameplay::ChartRunner::Running ||
         pendingTerminal || localTerminalSubmitted || localRoundAbandoned ||
         !roundValue) {
         return;
@@ -3359,9 +3364,10 @@ void
 ArenaSession::sampleTelemetry()
 {
     constexpr qint64 IntervalMs = 200;
+    const auto* runner = arenaRunnerValue.data();
     if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
-        arenaRunnerValue == nullptr ||
-        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Running ||
+        runner == nullptr ||
+        runner->getStatus() != gameplay::ChartRunner::Running ||
         pendingTerminal || localTerminalSubmitted || localRoundAbandoned ||
         !roundValue) {
         stopTelemetrySampling();
@@ -3893,9 +3899,10 @@ ArenaSession::submitLocalResult(scores::BmsScore* score) -> bool
         return std::holds_alternative<RoundResultSubmit>(
           pendingTerminal->message);
     }
+    const auto* runner = arenaRunnerValue.data();
     if (gameplaySourceValue == nullptr || !gameplaySourceAttached ||
-        arenaRunnerValue == nullptr ||
-        arenaRunnerValue->getStatus() != gameplay::ChartRunner::Finished) {
+        runner == nullptr ||
+        runner->getStatus() != gameplay::ChartRunner::Finished) {
         return false;
     }
     const auto lifecycle = lifecycleGenerationValue;
@@ -3992,8 +3999,9 @@ ArenaSession::abandonCurrentRound()
     localRoundAbandoned = true;
     stopTelemetrySampling();
     setChatOpen(false);
-    const auto preparing = preparedRunner && preparedRunner->getStatus() <
-                                               gameplay::ChartRunner::Running;
+    const auto* runner = preparedRunner.data();
+    const auto preparing =
+      runner != nullptr && runner->getStatus() < gameplay::ChartRunner::Running;
     sendAbandon(DnfReason::Aborted);
     cancelPreparedRound(preparing, true);
 }

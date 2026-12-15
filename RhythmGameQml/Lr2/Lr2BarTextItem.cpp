@@ -583,7 +583,8 @@ Lr2BarTextItem::scaledLr2TextImageFor(const QString& text,
 QSGNode*
 Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
 {
-    if ((window() == nullptr) || !supported || !barPositionMapValue ||
+    const auto* positions = barPositionMapValue.data();
+    if ((window() == nullptr) || !supported || positions == nullptr ||
         currentBarCells.isEmpty()) {
         delete oldNode;
         return nullptr;
@@ -619,9 +620,8 @@ Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
             continue;
         }
 
-        const int row = barPositionMapValue->rowForSlot(slot);
-        if (row <= 0 || row >= barPositionMapValue->count() ||
-            !barPositionMapValue->validAt(row)) {
+        const int row = positions->rowForSlot(slot);
+        if (row <= 0 || row >= positions->count() || !positions->validAt(row)) {
             continue;
         }
 
@@ -656,11 +656,9 @@ Lr2BarTextItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*)
             ? (boxW - drawnW) * 0.5
             : (sourceValue.align == 2 ? boxW - drawnW : 0.0);
 
-        const qreal x =
-          (barPositionMapValue->xAt(row) + state.x) * scaleOverrideValue +
-          anchorOffsetX + alignedX;
-        const qreal y =
-          (barPositionMapValue->yAt(row) + state.y) * scaleOverrideValue;
+        const qreal x = (positions->xAt(row) + state.x) * scaleOverrideValue +
+                        anchorOffsetX + alignedX;
+        const qreal y = (positions->yAt(row) + state.y) * scaleOverrideValue;
         if (drawnW <= 0.0 || drawnH <= 0.0) {
             continue;
         }

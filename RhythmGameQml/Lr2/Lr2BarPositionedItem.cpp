@@ -288,8 +288,9 @@ Lr2BarPositionedItem::sameReal(qreal lhs, qreal rhs)
 int
 Lr2BarPositionedItem::resolvedRow() const
 {
-    if (useSlotRowValue && positionMapValue) {
-        return positionMapValue->rowForSlot(slotValue);
+    if (const auto* map = positionMapValue.data();
+        useSlotRowValue && map != nullptr) {
+        return map->rowForSlot(slotValue);
     }
     return rowValue;
 }
@@ -303,9 +304,10 @@ Lr2BarPositionedItem::updatePosition()
         emit effectiveRowChanged();
     }
 
+    const auto* positions = positionMapValue.data();
     const bool rowVisible =
-      row > 0 && (!positionMapValue || (row < positionMapValue->count() &&
-                                        positionMapValue->validAt(row)));
+      row > 0 && (positions == nullptr ||
+                  (row < positions->count() && positions->validAt(row)));
     if (rowVisibleValue != rowVisible) {
         rowVisibleValue = rowVisible;
         emit rowVisibleChanged();
@@ -317,11 +319,11 @@ Lr2BarPositionedItem::updatePosition()
     if (hasOverrideValue) {
         nextX = overrideXValue;
         nextY = overrideYValue;
-    } else if (usePositionMapValue && positionMapValue && row >= 0 &&
-               row < positionMapValue->count() &&
-               positionMapValue->validAt(row)) {
-        nextX = positionMapValue->xAt(row);
-        nextY = positionMapValue->yAt(row);
+    } else if (const auto* map = positionMapValue.data();
+               usePositionMapValue && map != nullptr && row >= 0 &&
+               row < map->count() && map->validAt(row)) {
+        nextX = map->xAt(row);
+        nextY = map->yAt(row);
     }
 
     const qreal scaledX = (nextX - adjustXValue) * scaleOverrideValue;

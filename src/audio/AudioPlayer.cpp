@@ -11,6 +11,7 @@
 #include <QtConcurrentRun>
 #include <QUrl>
 #include <algorithm>
+#include <limits>
 
 namespace audio {
 AudioPlayer::AudioPlayer(QObject* parent)
@@ -451,6 +452,22 @@ AudioPlayer::setLooping(bool value)
         }
     }
     emit loopingChanged();
+}
+
+auto
+AudioPlayer::qmlFadeInMillis() const -> double
+{
+    return static_cast<double>(getFadeInMillis());
+}
+
+void
+AudioPlayer::setQmlFadeInMillis(double value)
+{
+    // Keep the QML property real-valued and convert only valid durations.
+    if (value >= 0.0 &&
+        value < static_cast<double>(std::numeric_limits<uint64_t>::max())) {
+        setFadeInMillis(static_cast<uint64_t>(value));
+    }
 }
 
 auto

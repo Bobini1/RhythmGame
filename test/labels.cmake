@@ -1,0 +1,43 @@
+execute_process(
+    COMMAND "${EXECUTABLE}" --list-tests --verbosity high --reporter json
+    OUTPUT_VARIABLE listing
+    COMMAND_ERROR_IS_FATAL ANY
+)
+string(JSON tests GET "${listing}" listings tests)
+string(JSON count LENGTH "${tests}")
+if(count EQUAL 0)
+    message(FATAL_ERROR "Catch2 did not discover any native tests")
+endif()
+math(EXPR last "${count} - 1")
+set(commands "")
+foreach(index RANGE ${last})
+    string(JSON entry GET "${tests}" ${index})
+    string(JSON name GET "${entry}" name)
+    string(JSON source GET "${entry}" source-location filename)
+    string(JSON tags GET "${entry}" tags)
+    string(REPLACE "\\" "/" source "${source}")
+    string(REGEX REPLACE "^(.*/)?test/" "" source "${source}")
+    get_filename_component(suite "${source}" NAME_WE)
+
+    if(source MATCHES "^(db|library|online|scores/importers)/" OR
+       suite MATCHES "^ArenaSession" OR
+       suite MATCHES "^(ScoreDb|ArenaRoundLoader|ArenaInventorySource|ChartLoading|GameplaySession|ScreenContexts)$")
+        set(labels integration)
+    else()
+        set(labels unit)
+    endif()
+    if(source MATCHES "^qml/" OR tags MATCHES "\"qml\"")
+        list(APPEND labels qml)
+    endif()
+    if(source MATCHES "^(gameplay|charts)/" OR suite MATCHES "^(GameplaySession|ScreenContexts|ChartAudioPlayer)$")
+        list(APPEND labels gameplay)
+    endif()
+    if(source MATCHES "^(db|library|scores/importers)/" OR suite STREQUAL "ScoreDb")
+        list(APPEND labels database)
+    endif()
+    if(source MATCHES "^(arena|online)/")
+        list(APPEND labels network)
+    endif()
+    string(APPEND commands "set_tests_properties([==[${name}]==] PROPERTIES LABELS \"${labels}\")\n")
+endforeach()
+file(WRITE "${OUTPUT}" "${commands}")

@@ -233,8 +233,9 @@ CourseRunner::nextStage()
         currentChartIndex + 1 >= chartDatas.size()) {
         return false;
     }
+    const auto* p1 = getPlayer1();
     const auto* p2 = getPlayer2();
-    if ((getPlayer1()->getProfile() == nullptr) ||
+    if (p1 == nullptr || p1->getProfile() == nullptr ||
         ((p2 != nullptr) && (p2->getProfile() == nullptr))) {
         return false;
     }
@@ -321,7 +322,9 @@ CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
     auto score1 =
       scores::BmsScoreCourse::fromScores(std::move(result1), scores1, this);
     try {
-        if (auto* profile = getPlayer1()->getProfile()) {
+        auto* player = getPlayer1();
+        if (auto* profile =
+              player != nullptr ? player->getProfile() : nullptr) {
             score1->save(profile->getDb());
             profile->getScoreDb()->rememberCourseScore(score1.get());
         }
@@ -349,7 +352,9 @@ CourseRunner::finish() -> QList<scores::BmsScoreCourse*>
         auto score2 =
           scores::BmsScoreCourse::fromScores(std::move(result2), scores2, this);
         try {
-            if (auto* profile = getPlayer2()->getProfile()) {
+            auto* player = getPlayer2();
+            if (auto* profile =
+                  player != nullptr ? player->getProfile() : nullptr) {
                 score2->save(profile->getDb());
                 profile->getScoreDb()->rememberCourseScore(score2.get());
             }

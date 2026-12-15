@@ -165,16 +165,13 @@ Lr2BarPositionMap::setVisualState(Lr2SelectVisualState* state)
     }
 
     visualStateValue = state;
-    if (visualStateValue) {
+    if (state != nullptr) {
         visualStateOffsetConnection =
-          connect(visualStateValue,
-                  &Lr2SelectVisualState::offsetChanged,
-                  this,
-                  [this]() {
-                      setScrollOffset(
-                        visualStateValue ? visualStateValue->offset() : 0.0);
-                  });
-        setScrollOffset(visualStateValue->offset());
+          connect(state, &Lr2SelectVisualState::offsetChanged, this, [this]() {
+              const auto* current = visualStateValue.data();
+              setScrollOffset(current != nullptr ? current->offset() : 0.0);
+          });
+        setScrollOffset(state->offset());
     } else {
         visualStateOffsetConnection = {};
         setScrollOffset(0.0);
@@ -271,25 +268,24 @@ Lr2BarPositionMap::notifyCoordinatesChanged()
 void
 Lr2BarPositionMap::syncSlotOffsetFromModel()
 {
-    if (!slotOffsetModelValue) {
-        return;
+    if (const auto* model = slotOffsetModelValue.data()) {
+        setSlotOffset(model->slotOffset());
     }
-    setSlotOffset(slotOffsetModelValue->slotOffset());
 }
 
 void
 Lr2BarPositionMap::rebuildBaseCoordinatesFromResolver()
 {
-    const int size =
-      baseStateResolverValue ? baseStateResolverValue->stateCount() : 0;
+    const auto* resolver = baseStateResolverValue.data();
+    const int size = resolver != nullptr ? resolver->stateCount() : 0;
     baseXs.resize(size);
     baseYs.resize(size);
     validRows.resize(size);
 
     for (int row = 0; row < size; ++row) {
-        validRows[row] = baseStateResolverValue->stateValidAt(row);
-        baseXs[row] = baseStateResolverValue->stateXAt(row);
-        baseYs[row] = baseStateResolverValue->stateYAt(row);
+        validRows[row] = resolver->stateValidAt(row);
+        baseXs[row] = resolver->stateXAt(row);
+        baseYs[row] = resolver->stateYAt(row);
     }
 }
 } // namespace qml::lr2

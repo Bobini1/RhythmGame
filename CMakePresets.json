@@ -23,6 +23,7 @@
       "inherits": "cmake-pedantic",
       "cacheVariables": {
         "RhythmGame_DEVELOPER_MODE": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "VCPKG_MANIFEST_FEATURES": "test"
       }
     },
@@ -201,6 +202,9 @@
     {
       "name": "ci-build",
       "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "RhythmGame_WARNINGS_AS_ERRORS": "ON"
+      },
       "hidden": true
     },
     {
@@ -244,6 +248,7 @@
         "uninitialized": false
       },
       "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
         "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkgOverlayPorts"
       }
     }

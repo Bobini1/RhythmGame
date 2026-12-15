@@ -5,6 +5,11 @@ if (BUILD_TESTING)
     add_subdirectory(test)
 endif ()
 
+option(RhythmGame_WARNINGS_AS_ERRORS "Reject warnings in hand-written C++" OFF)
+if (RhythmGame_WARNINGS_AS_ERRORS)
+    include(cmake/warnings.cmake)
+endif ()
+
 add_custom_target(
         run-exe
         COMMAND RhythmGame_exe

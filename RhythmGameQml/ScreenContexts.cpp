@@ -56,13 +56,13 @@ GameplayContext::GameplayContext(QObject* runner,
                 &gameplay::ChartRunner::inputMappingChanged,
                 this,
                 &GameplayContext::inputMappingChanged);
-    } else if (courseRunner) {
-        for (const auto* chart : courseRunner->getChartDatas()) {
+    } else if (auto* activeCourse = courseRunner.data()) {
+        for (const auto* chart : activeCourse->getChartDatas()) {
             chartMetadata.append(chart->clone(this).release());
         }
-        courseDefinition = QVariant::fromValue(courseRunner->getCourse());
-        courseParticipants = { courseRunner->getCoursePlayer1() };
-        if (auto* second = courseRunner->getCoursePlayer2()) {
+        courseDefinition = QVariant::fromValue(activeCourse->getCourse());
+        courseParticipants = { activeCourse->getCoursePlayer1() };
+        if (auto* second = activeCourse->getCoursePlayer2()) {
             courseParticipants.append(second);
         }
         // currentChartIndexChanged precedes the runner/player replacement.
@@ -100,23 +100,26 @@ GameplayContext::GameplayContext(QObject* runner,
 void
 GameplayContext::refreshStage()
 {
-    effectiveKeymode = chartRunner    ? chartRunner->getKeymode()
-                       : courseRunner ? courseRunner->getKeymode()
-                                      : effectiveKeymode;
+    auto* activeChart = chartRunner.data();
+    auto* activeCourse = courseRunner.data();
+    effectiveKeymode = activeChart != nullptr    ? activeChart->getKeymode()
+                       : activeCourse != nullptr ? activeCourse->getKeymode()
+                                                 : effectiveKeymode;
     auto nextPlayers = QList<gameplay::Player*>{};
-    auto* first = chartRunner    ? chartRunner->getPlayer1()
-                  : courseRunner ? courseRunner->getPlayer1()
-                                 : nullptr;
-    auto* second = chartRunner    ? chartRunner->getPlayer2()
-                   : courseRunner ? courseRunner->getPlayer2()
-                                  : nullptr;
+    auto* first = activeChart != nullptr    ? activeChart->getPlayer1()
+                  : activeCourse != nullptr ? activeCourse->getPlayer1()
+                                            : nullptr;
+    auto* second = activeChart != nullptr    ? activeChart->getPlayer2()
+                   : activeCourse != nullptr ? activeCourse->getPlayer2()
+                                             : nullptr;
     if (first != nullptr) {
         nextPlayers.append(first);
     }
     if (second != nullptr) {
         nextPlayers.append(second);
     }
-    const auto index = courseRunner ? courseRunner->getCurrentChartIndex() : 0;
+    const auto index =
+      activeCourse != nullptr ? activeCourse->getCurrentChartIndex() : 0;
     const auto allCharts = charts();
     auto* data =
       index >= 0 && index < allCharts.size() ? allCharts[index] : nullptr;
@@ -142,16 +145,20 @@ GameplayContext::players() const -> QList<gameplay::Player*>
 auto
 GameplayContext::bga() const -> gameplay::BgaContainer*
 {
-    return chartRunner    ? chartRunner->getBga()
-           : courseRunner ? courseRunner->getBga()
-                          : nullptr;
+    auto* activeChart = chartRunner.data();
+    auto* activeCourse = courseRunner.data();
+    return activeChart != nullptr    ? activeChart->getBga()
+           : activeCourse != nullptr ? activeCourse->getBga()
+                                     : nullptr;
 }
 auto
 GameplayContext::status() const -> gameplay::ChartRunner::Status
 {
-    return chartRunner    ? chartRunner->getStatus()
-           : courseRunner ? courseRunner->getStatus()
-                          : gameplay::ChartRunner::Finished;
+    auto* activeChart = chartRunner.data();
+    auto* activeCourse = courseRunner.data();
+    return activeChart != nullptr    ? activeChart->getStatus()
+           : activeCourse != nullptr ? activeCourse->getStatus()
+                                     : gameplay::ChartRunner::Finished;
 }
 auto
 GameplayContext::keymode() const -> charts::ChartData::Keymode
@@ -166,8 +173,9 @@ GameplayContext::isArena() const -> bool
 auto
 GameplayContext::arenaActive() const -> bool
 {
-    return session && session->arenaGameplayActive() && chartRunner &&
-           chartRunner == session->arenaRunner();
+    const auto* arenaSession = session.data();
+    return arenaSession != nullptr && arenaSession->arenaGameplayActive() &&
+           chartRunner && chartRunner == arenaSession->arenaRunner();
 }
 auto
 GameplayContext::course() const -> QVariant
@@ -212,9 +220,11 @@ GameplayContext::qmlCharts() -> QQmlListProperty<charts::ChartData>
 auto
 GameplayContext::inputMapping() const -> QList<int>
 {
-    return chartRunner    ? chartRunner->getInputMapping()
-           : courseRunner ? courseRunner->getInputMapping()
-                          : QList<int>{};
+    auto* activeChart = chartRunner.data();
+    auto* activeCourse = courseRunner.data();
+    return activeChart != nullptr    ? activeChart->getInputMapping()
+           : activeCourse != nullptr ? activeCourse->getInputMapping()
+                                     : QList<int>{};
 }
 void
 GameplayContext::setInputMapping(const QList<int>& mapping)
@@ -241,10 +251,10 @@ GameplayContext::start()
         return false;
     }
     QScopedValueRollback busy(lifecycleBusy, true);
-    if (courseRunner) {
-        courseRunner->start();
-    } else if (chartRunner) {
-        chartRunner->start();
+    if (auto* activeCourse = courseRunner.data()) {
+        activeCourse->start();
+    } else if (auto* activeChart = chartRunner.data()) {
+        activeChart->start();
     }
     return true;
 }
@@ -389,9 +399,10 @@ ResultContext::ResultContext(const QList<scores::BmsScore*>& scores,
 auto
 ResultContext::arenaActive() const -> bool
 {
-    return session && !completedArenaRoundId.isEmpty() &&
-           session->resultPresentationActive() &&
-           session->presentedResult()->roundId() == completedArenaRoundId;
+    auto* arenaSession = session.data();
+    return arenaSession != nullptr && !completedArenaRoundId.isEmpty() &&
+           arenaSession->resultPresentationActive() &&
+           arenaSession->presentedResult()->roundId() == completedArenaRoundId;
 }
 auto
 ResultContext::qmlPlayers() -> QQmlListProperty<ResultPlayer>

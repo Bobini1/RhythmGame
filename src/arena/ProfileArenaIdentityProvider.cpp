@@ -63,10 +63,11 @@ ProfileArenaIdentityProvider::~ProfileArenaIdentityProvider()
 void
 ProfileArenaIdentityProvider::bindActiveProfile()
 {
-    if (!profileListValue) {
+    const auto* profilesList = profileListValue.data();
+    if (profilesList == nullptr) {
         return;
     }
-    profile = profileListValue->getMainProfile();
+    profile = profilesList->getMainProfile();
     if (!profile) {
         return;
     }
@@ -93,17 +94,19 @@ ProfileArenaIdentityProvider::bindActiveProfile()
 auto
 ProfileArenaIdentityProvider::loggedIn() const -> bool
 {
-    return profile &&
-           profile->getLoginState() == profiles::Profile::LoginState::LoggedIn;
+    const auto* current = profile.data();
+    return current != nullptr &&
+           current->getLoginState() == profiles::Profile::LoginState::LoggedIn;
 }
 
 auto
 ProfileArenaIdentityProvider::identity() const -> std::optional<PublicIdentity>
 {
-    if (!profile) {
+    const auto* current = profile.data();
+    if (current == nullptr) {
         return std::nullopt;
     }
-    const auto data = profile->getOnlineUserDataValue();
+    const auto data = current->getOnlineUserDataValue();
     if (!data) {
         return std::nullopt;
     }
@@ -177,8 +180,8 @@ ProfileArenaIdentityProvider::cancelTicketOperations()
     const auto operations = std::exchange(
       ticketOperations, QVector<QPointer<profiles::ArenaTicketOperation>>{});
     for (const auto& operation : operations) {
-        if (operation) {
-            operation->cancel();
+        if (auto* pending = operation.data()) {
+            pending->cancel();
         }
     }
 }

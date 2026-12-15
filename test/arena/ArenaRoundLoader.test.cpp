@@ -221,12 +221,10 @@ TEST_CASE("ArenaRoundLoader rejects invalid selection inputs",
         .error() == ArenaSelectionBuildFailure::InvalidRandomSequence);
     QList<qint64> tooMany;
     tooMany.fill(1, arena::MaxRandomSequenceEntries + 1);
-    CHECK(loader
-            ->buildSelection(makeChart(QString(64, QChar(u'a')),
-                                       QString(32, QChar(u'b')),
-                                       std::move(tooMany))
-                               .get())
-            .error() == ArenaSelectionBuildFailure::InvalidRandomSequence);
+    auto oversized = makeChart(
+      QString(64, QChar(u'a')), QString(32, QChar(u'b')), std::move(tooMany));
+    CHECK(loader->buildSelection(oversized.get()).error() ==
+          ArenaSelectionBuildFailure::InvalidRandomSequence);
 
     auto unsupported =
       testLoader([]() -> std::optional<gameplay::ChartPlayConfig> {

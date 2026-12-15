@@ -69,8 +69,9 @@ Item {
         : String(chartData?.md5 || score?.result?.md5 || "")
     /*! Whether the current selection has a supported ranking provider. */
     readonly property bool available: md5.length > 0
-        && [OnlineRankingModel.RhythmGame, OnlineRankingModel.LR2IR,
-            OnlineRankingModel.Tachi].indexOf(provider) >= 0
+        && (provider === OnlineRankingModel.RhythmGame
+            || provider === OnlineRankingModel.LR2IR
+            || provider === OnlineRankingModel.Tachi)
     /*! Whether ranking data or the previous result position is being loaded. */
     readonly property bool loading: rankingModel.loading
         || (state.queriesMatch && state.queriesLoading)

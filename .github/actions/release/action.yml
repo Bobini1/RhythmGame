@@ -1,0 +1,66 @@
+name: Test and package RhythmGame
+description: Build once and package the tested Release binaries on this runner
+inputs:
+  artifact:
+    description: Name of the binary artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/configure
+      with:
+        preset: ${{ runner.os == 'Windows' && 'ci-windows' || 'ci-ubuntu' }}
+
+    - name: Build
+      shell: bash
+      run: cmake --build build --config Release -j 2
+
+    - name: Install
+      shell: bash
+      run: cmake --install build --config Release --prefix "$PWD/prefix"
+
+    - name: Test
+      working-directory: build
+      shell: bash
+      env:
+        RHYTHMGAME_AUDIO_BACKEND: 'Null'
+      run: |
+        if [[ "$RUNNER_OS" == Linux ]]; then
+          export DISPLAY=:99
+          sudo Xvfb -ac :99 -screen 0 1280x1024x24 -noreset > /dev/null 2>&1 &
+        fi
+        ctest --output-on-failure --no-tests=error -C Release -j 2
+
+    - name: Install NSIS
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        choco install nsis -y --no-progress
+        Add-Content "$env:GITHUB_PATH" "C:\Program Files (x86)\NSIS"
+
+    - name: Package
+      shell: bash
+      working-directory: build
+      run: cpack -C Release -B artifacts --config CPackConfig.cmake
+
+    - name: Check Linux keychain dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        packages=(build/artifacts/*.tar.gz)
+        test "${#packages[@]}" -eq 1
+        package_dir=$(mktemp -d "$RUNNER_TEMP/rhythmgame-package.XXXXXX")
+        tar -xzf "${packages[0]}" -C "$package_dir" --strip-components=1
+        python3 .github/scripts/check-linux-keychain.py "$package_dir"
+
+    - name: Remove CPack folders
+      working-directory: build
+      shell: bash
+      run: rm -rf ./artifacts/_CPack_Packages
+
+    - name: Upload Binary
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ github.workspace }}/build/artifacts/
+        if-no-files-found: error

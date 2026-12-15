@@ -876,6 +876,10 @@ OnlineRankingModel::fetchLR2IR()
 void
 OnlineRankingModel::fetchTachi()
 {
+    if (onlineScores == nullptr) {
+        setLoading(false);
+        return;
+    }
     const auto generation = currentFetchGeneration;
     auto* handle = onlineScores->resolveTachiChartId(currentMd5.toLower());
     handle->setParent(this);

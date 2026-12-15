@@ -119,6 +119,16 @@ add_test(NAME LegacyGameplay COMMAND RhythmGame_flow_test "[LegacyGameplay]")
 add_test(NAME DefaultThemeLayout COMMAND RhythmGame_flow_test "[DefaultTheme]")
 add_test(NAME ArenaOverlay COMMAND RhythmGame_flow_test "[ArenaOverlay]")
 add_test(NAME StandardSelect COMMAND RhythmGame_flow_test "[StandardSelect]")
+
+add_test(NAME GameplayLayoutEditor COMMAND Qt6::qmltestrunner
+        -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_GameplayLayoutEditor.qml")
+set_tests_properties(GameplayLayoutEditor PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=minimal;QT_QUICK_BACKEND=software"
+        TIMEOUT 60)
+set_tests_properties(StandardGameplayFlowStartup LegacyGameplay DefaultThemeLayout
+        GameplayLayoutEditor PROPERTIES LABELS "integration;qml;gameplay")
+set_tests_properties(ArenaOverlay PROPERTIES LABELS "integration;qml;network")
+set_tests_properties(StandardSelect PROPERTIES LABELS "integration;qml")
 if (WIN32)
     add_custom_command(TARGET RhythmGame_flow_test POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RhythmGame_flow_test>/platforms"
@@ -163,6 +173,19 @@ if (WIN32)
 endif ()
 
 catch_discover_tests(RhythmGame_test)
+
+# Catch's verbose listing includes each test's source file, even for untagged
+# cases. Keep domain labels independent of test names and Catch filter syntax.
+set(native_labels "${CMAKE_CURRENT_BINARY_DIR}/native-labels.cmake")
+if(NOT EXISTS "${native_labels}")
+    # CTest can list the other tests before the first native build.
+    file(WRITE "${native_labels}" "")
+endif()
+add_custom_command(TARGET RhythmGame_test POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" "-DEXECUTABLE=$<TARGET_FILE:RhythmGame_test>"
+                "-DOUTPUT=${native_labels}" -P "${CMAKE_CURRENT_SOURCE_DIR}/labels.cmake"
+        VERBATIM)
+set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES "${native_labels}")
 # ---- End-of-file commands ----
 
 add_folders(Test)

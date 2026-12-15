@@ -266,18 +266,18 @@ void
 Lr2BarInterpolatedState::updateState()
 {
     State next = hiddenState();
-    const int stateCount =
-      baseStateResolverValue ? baseStateResolverValue->stateCount() : 0;
+    const auto* resolver = baseStateResolverValue.data();
+    const auto* positions = positionMapValue.data();
+    const int stateCount = resolver != nullptr ? resolver->stateCount() : 0;
     if (enabledValue && rowValue >= 0 && rowValue < stateCount) {
-        const State from =
-          visibleState(baseStateResolverValue->stateValueAt(rowValue));
+        const State from = visibleState(resolver->stateValueAt(rowValue));
         next = from;
 
         const qreal progress =
-          positionMapValue ? positionMapValue->scrollOffset() : 0.0;
+          positions != nullptr ? positions->scrollOffset() : 0.0;
         const State previous =
           progress > 0.001 && rowValue > 0
-            ? visibleState(baseStateResolverValue->stateValueAt(rowValue - 1))
+            ? visibleState(resolver->stateValueAt(rowValue - 1))
             : hiddenState();
         if (progress > 0.001 && rowValue > 0 && previous.valid) {
             next = interpolate(from, previous, progress);

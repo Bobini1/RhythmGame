@@ -199,9 +199,9 @@ Lr2SkinTimerState::setGameplayFrameState(Lr2GameplayFrameState* state)
     gameplayFrameStateValue = state;
     reconnectGameplayFrameState();
     emit gameplayFrameStateChanged();
+    const auto* frame = gameplayFrameStateValue.data();
     setGameplayRhythmTimerSkinTime(
-      gameplayFrameStateValue ? gameplayFrameStateValue->rhythmTimerSkinTime()
-                              : -1);
+      frame != nullptr ? frame->rhythmTimerSkinTime() : -1);
 }
 
 void
@@ -218,14 +218,15 @@ Lr2SkinTimerState::reconnectGameplayFrameState()
     if (!gameplayFrameStateValue) {
         return;
     }
-    gameplayFrameStateConnection =
-      connect(gameplayFrameStateValue,
-              &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
-              this,
-              [this] {
-                  setGameplayRhythmTimerSkinTime(
-                    gameplayFrameStateValue->rhythmTimerSkinTime());
-              });
+    gameplayFrameStateConnection = connect(
+      gameplayFrameStateValue,
+      &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
+      this,
+      [this] {
+          if (const auto* frame = gameplayFrameStateValue.data()) {
+              setGameplayRhythmTimerSkinTime(frame->rhythmTimerSkinTime());
+          }
+      });
     gameplayFrameStateDestroyedConnection =
       connect(gameplayFrameStateValue, &QObject::destroyed, this, [this] {
           gameplayFrameStateValue = nullptr;
@@ -404,8 +405,8 @@ Lr2SkinTimerState::setSelectInfoElapsed(int value)
 void
 Lr2SkinTimerState::syncSelectInfoElapsedFromClock()
 {
-    if (clockValue) {
-        setSelectInfoElapsed(clockValue->selectInfoElapsed());
+    if (const auto* clock = clockValue.data()) {
+        setSelectInfoElapsed(clock->selectInfoElapsed());
     }
 }
 

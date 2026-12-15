@@ -14,7 +14,6 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
-#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -26,7 +25,6 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QThread>
 #include <string_view>
 #include <cmath>
 
@@ -311,13 +309,8 @@ Item {
     REQUIRE(flowItem);
     REQUIRE(flowItem->parentItem() != screenItem);
     CHECK_FALSE(flowItem->isEnabled());
-    QElapsedTimer timeout;
-    timeout.start();
-    while (gameplay->status() == gameplay::ChartRunner::Loading &&
-           timeout.elapsed() < 5000) {
-        QCoreApplication::processEvents();
-        QThread::msleep(1);
-    }
+    REQUIRE(QTest::qWaitFor(
+      [&] { return gameplay->status() != gameplay::ChartRunner::Loading; }));
     REQUIRE(gameplay->status() == gameplay::ChartRunner::Ready);
     QTest::qWait(100);
     CHECK(gameplay->status() == gameplay::ChartRunner::Ready);
@@ -330,7 +323,6 @@ Item {
     CHECK(host->property("returns").toInt() == 0);
     screenItem->setEnabled(true);
     CHECK(flowItem->isEnabled());
-    timeout.restart();
     if (arenaManaged) {
         QTest::qWait(100);
         CHECK_FALSE(chartRunner->startPending());
@@ -346,12 +338,7 @@ Item {
         CHECK_FALSE(chartRunner->startPending());
         CHECK(pending.count() == 0);
         flowItem->parentItem()->setEnabled(true);
-        timeout.restart();
-        while (!chartRunner->startPending() && timeout.elapsed() < 5000) {
-            QCoreApplication::processEvents();
-            QThread::msleep(1);
-        }
-        REQUIRE(chartRunner->startPending());
+        REQUIRE(QTest::qWaitFor([&] { return chartRunner->startPending(); }));
         CHECK(gameplay->status() == gameplay::ChartRunner::Ready);
         CHECK(pending.count() == 1);
         CHECK(activated.count() == 1);
@@ -367,12 +354,8 @@ Item {
         CHECK(warnings.isEmpty());
         return;
     }
-    while (gameplay->status() != gameplay::ChartRunner::Running &&
-           timeout.elapsed() < 5000) {
-        QCoreApplication::processEvents();
-        QThread::msleep(1);
-    }
-    CHECK(gameplay->status() == gameplay::ChartRunner::Running);
+    REQUIRE(QTest::qWaitFor(
+      [&] { return gameplay->status() == gameplay::ChartRunner::Running; }));
     CHECK(activated.count() == 1);
     // The complete flow supplies speed controls without theme-specific wiring.
     {

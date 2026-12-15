@@ -168,9 +168,6 @@ auto
 liveGauge(const QList<gameplay::rules::BmsGauge*>& gauges)
   -> std::expected<GaugeSnapshot, ArenaGameplayCaptureFailure>
 {
-    if (gauges.isEmpty()) {
-        return std::unexpected(ArenaGameplayCaptureFailure::UnsupportedGauge);
-    }
     gameplay::rules::BmsGauge* selected = nullptr;
     for (auto* gauge : gauges) {
         if (gauge == nullptr || !std::isfinite(gauge->getGauge()) ||
@@ -183,6 +180,9 @@ liveGauge(const QList<gameplay::rules::BmsGauge*>& gauges)
              gauge->getGauge() == gauge->getThreshold())) {
             break;
         }
+    }
+    if (selected == nullptr) {
+        return std::unexpected(ArenaGameplayCaptureFailure::UnsupportedGauge);
     }
     return normalizedGauge(
       selected->getName(), selected->getGauge(), selected->getGaugeMax());
@@ -253,16 +253,20 @@ auto
 QtArenaGameplaySource::sample(const quint32 sequence) const
   -> std::expected<TelemetrySnapshot, ArenaGameplayCaptureFailure>
 {
-    if (!onObjectThread(this) || runnerValue.isNull() ||
-        !onObjectThread(runnerValue.data()) ||
-        runnerValue->getPlayer1() == nullptr ||
-        runnerValue->getPlayer1()->getScore() == nullptr) {
+    if (!onObjectThread(this)) {
+        return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
+    }
+    const auto* runner = runnerValue.data();
+    if (!onObjectThread(runner)) {
+        return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
+    }
+    const auto* player = runner->getPlayer1();
+    if (player == nullptr || player->getScore() == nullptr) {
         return std::unexpected(ArenaGameplayCaptureFailure::NoRunner);
     }
     if (sequence == 0) {
         return std::unexpected(ArenaGameplayCaptureFailure::InvalidNumber);
     }
-    const auto* player = runnerValue->getPlayer1();
     const auto* score = player->getScore();
     const auto counters =
       validatedCounters(score->getPoints(),

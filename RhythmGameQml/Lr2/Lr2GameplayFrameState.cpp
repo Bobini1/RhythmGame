@@ -85,8 +85,10 @@ Lr2GameplayFrameState::positionAtRenderTime(int side) const
         // on that same sample instead of combining it with a later position.
         return side == 2 ? position2Value : position1Value;
     }
-    if (chartValue && chartValue->getStatus() == ChartRunner::Running) {
-        return player->positionAt(chartValue->currentOffsetFromStart());
+    if (const auto* activeChart = chartValue.data();
+        activeChart != nullptr &&
+        activeChart->getStatus() == ChartRunner::Running) {
+        return player->positionAt(activeChart->currentOffsetFromStart());
     }
     return player->getPosition();
 }
@@ -138,10 +140,12 @@ Lr2GameplayFrameState::refresh(int frameSkinTime)
     Player* lanePlayer2 = player2
                             ? player2.data()
                             : (useDoublePlayLanes ? player1.data() : nullptr);
-    const bool useLiveSample =
-      chartValue && chartValue->getStatus() == ChartRunner::Running;
-    const auto liveOffset = useLiveSample ? chartValue->currentOffsetFromStart()
-                                          : std::chrono::nanoseconds::zero();
+    const auto* activeChart = chartValue.data();
+    const bool useLiveSample = activeChart != nullptr &&
+                               activeChart->getStatus() == ChartRunner::Running;
+    const auto liveOffset = useLiveSample
+                              ? activeChart->currentOffsetFromStart()
+                              : std::chrono::nanoseconds::zero();
 
     const qreal elapsed =
       (progressPlayer != nullptr)
@@ -240,19 +244,19 @@ Lr2GameplayFrameState::cacheChartObjects()
 {
     chartValue = qobject_cast<ChartRunner*>(chartObject);
     course = nullptr;
-    if (chartValue) {
-        player1 = chartValue->getPlayer1();
-        player2 = chartValue->getPlayer2();
-        useDoublePlayLanes = charts::isDp(chartValue->getKeymode());
+    if (auto* cachedChart = chartValue.data()) {
+        player1 = cachedChart->getPlayer1();
+        player2 = cachedChart->getPlayer2();
+        useDoublePlayLanes = charts::isDp(cachedChart->getKeymode());
         reconnectGaugeSignals();
         return;
     }
 
     course = qobject_cast<CourseRunner*>(chartObject);
-    if (course) {
-        player1 = course->getPlayer1();
-        player2 = course->getPlayer2();
-        useDoublePlayLanes = charts::isDp(course->getKeymode());
+    if (auto* cachedCourse = course.data()) {
+        player1 = cachedCourse->getPlayer1();
+        player2 = cachedCourse->getPlayer2();
+        useDoublePlayLanes = charts::isDp(cachedCourse->getKeymode());
         reconnectGaugeSignals();
         return;
     }

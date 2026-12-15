@@ -697,13 +697,18 @@ QtArenaRoundLoader::observeRunner(quint64 requestId, quint64 serial)
 {
     const auto found = operations.find(requestId);
     if (found == operations.end() || found->serial != serial ||
-        found->runner == nullptr || found->completionReported) {
+        found->completionReported) {
         return;
     }
-    if (found->runner->getStatus() == gameplay::ChartRunner::Ready) {
+    auto* runner = found->runner.data();
+    if (runner == nullptr) {
+        return;
+    }
+    const auto status = runner->getStatus();
+    if (status == gameplay::ChartRunner::Ready) {
         found->completionReported = true;
-        emit loadFinished(requestId, found->runner);
-    } else if (found->runner->getStatus() == gameplay::ChartRunner::Finished) {
+        emit loadFinished(requestId, runner);
+    } else if (status == gameplay::ChartRunner::Finished) {
         failLoad(requestId, serial, ArenaLoadFailure::ResourceFailed);
     }
 }

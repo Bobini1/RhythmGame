@@ -352,6 +352,8 @@ class Cp932Decoder
 #ifndef _WIN32
     static auto invalidConverter() -> iconv_t
     {
+        // iconv_open specifies (iconv_t)-1 as its error sentinel.
+        // NOLINTNEXTLINE(performance-no-int-to-ptr)
         return reinterpret_cast<iconv_t>(-1);
     }
 

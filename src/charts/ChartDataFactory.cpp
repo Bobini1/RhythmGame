@@ -271,7 +271,7 @@ createHistogram(const charts::BmsNotesData& calculatedNotesData,
                           (columnIndex == 7 || columnIndex == 15) ? -3 : -2;
                         // LnEnds should belong to the previous bin if they fall
                         // exactly on a bin boundary
-                        auto prevF = std::nexttoward(position, 0.0);
+                        auto prevF = std::nexttoward(position, 0.0L);
                         positionIndex = static_cast<size_t>(prevF);
                 }
                 // Lns can span multiple buckets

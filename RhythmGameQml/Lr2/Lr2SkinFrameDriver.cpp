@@ -139,7 +139,8 @@ Lr2SkinFrameDriver::setFpsSampleIntervalMs(int value)
 void
 Lr2SkinFrameDriver::tick()
 {
-    if (!clockValue) {
+    auto* frameClock = clockValue.data();
+    if (frameClock == nullptr) {
         return;
     }
 
@@ -147,8 +148,10 @@ Lr2SkinFrameDriver::tick()
     const qreal now = static_cast<qreal>(nowMs);
     if (clockRestartPending) {
         clockRestartPending = false;
-        clockValue->restart(now);
-        clockValue->restartSelectInfoTimer();
+        frameClock->restart(now);
+        if (auto* restarted = clockValue.data()) {
+            restarted->restartSelectInfoTimer();
+        }
     }
 
     if (lastFpsSampleMs <= 0 || nowMs < lastFpsSampleMs) {
@@ -165,18 +168,28 @@ Lr2SkinFrameDriver::tick()
         framesSinceFpsSample = 0;
     }
 
-    if (gameplayScreenValue && gameplayFrameStateValue) {
+    // Restart and FPS notifications can replace or destroy the clock.
+    frameClock = clockValue.data();
+    if (frameClock == nullptr) {
+        return;
+    }
+    if (auto* frame = gameplayFrameStateValue.data();
+        gameplayScreenValue && frame != nullptr) {
         const int frameSkinTime = std::max(
-          0, static_cast<int>(std::floor(now - clockValue->sceneStartMs())));
-        gameplayFrameStateValue->refresh(frameSkinTime);
-    } else if (selectVisualStateValue) {
-        selectVisualStateValue->advanceAnimation(now);
+          0, static_cast<int>(std::floor(now - frameClock->sceneStartMs())));
+        frame->refresh(frameSkinTime);
+    } else if (auto* selection = selectVisualStateValue.data()) {
+        selection->advanceAnimation(now);
     }
 
+    frameClock = clockValue.data();
+    if (frameClock == nullptr) {
+        return;
+    }
     if (gameplayScreenValue) {
-        clockValue->advancePreciseFrame(now);
+        frameClock->advancePreciseFrame(now);
     } else {
-        clockValue->advanceFrame(now);
+        frameClock->advanceFrame(now);
     }
 
     if (gameplayScreenValue && gameplayStartupPendingValue) {

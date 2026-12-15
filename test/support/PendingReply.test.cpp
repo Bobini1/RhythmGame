@@ -105,7 +105,9 @@ TEST_CASE("Owned reply values survive independent QML references",
         REQUIRE(source.succeed(std::move(object)));
         engine.globalObject().setProperty("request", engine.newQObject(reply));
     }
-    CHECK(reply->value().value<QObject*>() == result);
+    auto* settled = reply.data();
+    REQUIRE(settled != nullptr);
+    CHECK(settled->value().value<QObject*>() == result);
     CHECK(engine.evaluate("request.value.objectName").toString() ==
           "retained score");
     engine.collectGarbage();

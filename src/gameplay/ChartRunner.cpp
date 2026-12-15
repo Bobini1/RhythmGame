@@ -525,22 +525,16 @@ Player::update(std::chrono::nanoseconds offsetFromStart, bool lastUpdate)
     setElapsed(offsetFromStart.count());
     if (referee) {
         referee->update(offsetFromStart, lastUpdate);
-        const auto visualOffset =
-          std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::duration<double, std::milli>(
-              profile ? profile->getVars()->getGeneralVars()->getOffset()
-                      : 0.0));
-        const auto bpmChange = referee->getBpm(offsetFromStart + visualOffset);
+        const auto visualTime = offsetFromStart + visualOffset();
+        const auto bpmChange = referee->getBpm(visualTime);
         setBpm(bpmChange.bpm);
         setScroll(bpmChange.scroll);
-        const auto newSpeed =
-          referee->getSpeedMultiplier(offsetFromStart + visualOffset);
+        const auto newSpeed = referee->getSpeedMultiplier(visualTime);
         if (speedMultiplier != newSpeed) {
             speedMultiplier = newSpeed;
             emit speedMultiplierChanged();
         }
-        auto localPosition =
-          referee->getPosition(bpmChange, offsetFromStart + visualOffset);
+        auto localPosition = referee->getPosition(bpmChange, visualTime);
         setPosition(localPosition.position);
         setBeatPosition(localPosition.beatPosition);
         if (lastUpdate) {
@@ -652,6 +646,17 @@ Player::getBeatPosition() const -> double
     return beatPosition;
 }
 auto
+Player::visualOffset() const -> std::chrono::nanoseconds
+{
+    auto* current = profile.data();
+    const double millis = current != nullptr
+                            ? current->getVars()->getGeneralVars()->getOffset()
+                            : 0.0;
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::duration<double, std::milli>(millis));
+}
+
+auto
 Player::positionInfoAt(const std::chrono::nanoseconds offsetFromStart) const
   -> BmsGameReferee::PositionInfo
 {
@@ -659,11 +664,7 @@ Player::positionInfoAt(const std::chrono::nanoseconds offsetFromStart) const
         return { .position = position, .beatPosition = beatPosition };
     }
 
-    const auto visualOffset =
-      std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::duration<double, std::milli>(
-          profile ? profile->getVars()->getGeneralVars()->getOffset() : 0.0));
-    const auto visualOffsetFromStart = offsetFromStart + visualOffset;
+    const auto visualOffsetFromStart = offsetFromStart + visualOffset();
     const auto bpmChange = referee->getBpm(visualOffsetFromStart);
     return BmsGameReferee::getPosition(bpmChange, visualOffsetFromStart);
 }
@@ -674,11 +675,7 @@ Player::speedMultiplierAt(const std::chrono::nanoseconds offsetFromStart) const
     if (!referee) {
         return speedMultiplier;
     }
-    const auto visualOffset =
-      std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::duration<double, std::milli>(
-          profile ? profile->getVars()->getGeneralVars()->getOffset() : 0.0));
-    return referee->getSpeedMultiplier(offsetFromStart + visualOffset);
+    return referee->getSpeedMultiplier(offsetFromStart + visualOffset());
 }
 
 auto

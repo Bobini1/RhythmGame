@@ -239,8 +239,8 @@ Lr2ResolvedTextRegistry::notifyTextListeners(int sourceTextId,
     const QList<QPointer<Lr2ResolvedText>> listeners =
       textListeners.value(sourceTextId);
     for (const QPointer<Lr2ResolvedText>& listener : listeners) {
-        if (listener) {
-            listener->setRegistryFallbackText(text);
+        if (auto* target = listener.data()) {
+            target->setRegistryFallbackText(text);
         }
     }
 }

@@ -440,10 +440,9 @@ Lr2SelectBarModel::connectVisualState()
 void
 Lr2SelectBarModel::syncCurrentIndexFromVisualState()
 {
-    if (!visualStateValue) {
-        return;
+    if (const auto* state = visualStateValue.data()) {
+        setCurrentIndex(state->baseIndex());
     }
-    setCurrentIndex(visualStateValue->baseIndex());
 }
 
 void

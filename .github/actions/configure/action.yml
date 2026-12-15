@@ -1,0 +1,162 @@
+name: Configure RhythmGame
+description: Set up dependencies, restore the vcpkg cache and configure a CI preset
+inputs:
+  preset:
+    description: CMake configure preset
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install Backbeat Rust toolchain
+      shell: bash
+      run: rustup toolchain install 1.96.0 --profile minimal --no-self-update
+
+    - name: Prepare vcpkg cache folders
+      id: cache
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path `
+          ".vcpkg-cache/binary", ".vcpkg-cache/downloads", `
+          ".vcpkg-buildtrees", ".vcpkg-packages" | Out-Null
+        # A hosted image update can change the compiler and vcpkg package ABIs.
+        Add-Content "$env:GITHUB_OUTPUT" "image=$env:ImageVersion"
+
+    - name: Restore vcpkg cache
+      id: vcpkg-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: .vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-${{ steps.cache.outputs.image }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', 'vcpkgTriplets/**', 'vcpkgOverlayPorts*/**') }}-
+          vcpkg-${{ runner.os }}-
+
+    - name: Setup MultiToolTask
+      shell: pwsh
+      if: runner.os == 'Windows'
+      run: |
+        Add-Content "$env:GITHUB_ENV" 'UseMultiToolTask=true'
+        Add-Content "$env:GITHUB_ENV" 'EnforceProcessCountAcrossBuilds=true'
+
+    - name: Install WMF
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: Install-WindowsFeature Server-Media-Foundation
+
+    - name: Free disk space
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: .github/scripts/free-disk-space-windows.ps1
+
+    - name: Install system dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y libtbb-dev libgl-dev libegl1-mesa-dev libdrm-dev libgles2-mesa-dev \
+          libudev-dev nasm autoconf automake autoconf-archive gperf pkg-config python3-jinja2 \
+          '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxrender-dev libxi-dev libwayland-dev \
+          wayland-protocols libxkbcommon-dev libxkbcommon-x11-dev libltdl-dev libxrandr-dev mono-complete
+
+    - name: Free disk space
+      if: runner.os == 'Linux'
+      shell: bash
+      run: bash .github/scripts/free-disk-space-ubuntu.sh
+
+    - name: Set up Python for vcpkg
+      if: runner.os == 'Windows'
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
+    - name: Install Python virtualenv for vcpkg
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        python -m pip install --disable-pip-version-check virtualenv
+        $python = python -c "import sys; print(sys.executable)"
+        Set-Content -Path .vcpkg-ci-python3 -Value $python -NoNewline
+        Add-Content "$env:GITHUB_ENV" "VCPKG_PYTHON3=$python"
+
+    - name: Select vcpkg installation
+      shell: pwsh
+      run: |
+        Add-Content "$env:GITHUB_ENV" "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT"
+        Add-Content "$env:GITHUB_ENV" "VCPKG_EXE=$env:VCPKG_INSTALLATION_ROOT/vcpkg"
+
+    - name: Prepare vcpkg baseline
+      shell: pwsh
+      run: .github/scripts/prepare-vcpkg.ps1
+
+    - name: Add NuGet sources
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      shell: bash
+      if: runner.os == 'Linux'
+      run: |
+        bash .github/scripts/prepare-mono-trust.sh
+        nuget=$("$VCPKG_EXE" fetch nuget | tail -n 1)
+        mono "$nuget" \
+          sources add \
+          -Source "https://nuget.pkg.github.com/Bobini1/index.json" \
+          -StorePasswordInClearText \
+          -Name GitHubPackages \
+          -UserName "Bobini1" \
+          -Password "$GITHUB_TOKEN"
+        mono "$nuget" \
+          setapikey "$GITHUB_TOKEN" \
+          -Source "https://nuget.pkg.github.com/Bobini1/index.json"
+
+    - name: Add NuGet sources
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      shell: pwsh
+      if: runner.os == 'Windows'
+      run: |
+        $nuget = & $env:VCPKG_EXE fetch nuget | Select-Object -Last 1
+        & $nuget `
+        sources add `
+        -Source "https://nuget.pkg.github.com/Bobini1/index.json" `
+        -StorePasswordInClearText `
+        -Name GitHubPackages `
+        -UserName "Bobini1" `
+        -Password "$env:GITHUB_TOKEN"
+        & $nuget `
+        setapikey "$env:GITHUB_TOKEN" `
+        -Source "https://nuget.pkg.github.com/Bobini1/index.json"
+
+    - name: Configure
+      id: configure
+      shell: pwsh
+      env:
+        PRESET: ${{ inputs.preset }}
+      run: |
+        cmake --preset=$env:PRESET 2>&1 | Tee-Object -FilePath configure.log
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Report configure failure
+      if: failure()
+      shell: pwsh
+      run: .github/scripts/report-configure-failure.ps1
+
+    - name: Upload configure logs
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: configure-logs-${{ github.job }}-${{ runner.os }}
+        path: |
+          configure.log
+          build/**/CMakeFiles/CMakeConfigureLog.yaml
+          build/**/CMakeFiles/CMakeError.log
+          build/**/CMakeFiles/CMakeOutput.log
+          build/**/vcpkg-manifest-install.log
+        if-no-files-found: ignore
+
+    - name: Save vcpkg cache
+      if: >-
+        steps.vcpkg-cache.outputs.cache-hit != 'true' &&
+        (inputs.preset == 'ci-ubuntu' || inputs.preset == 'ci-windows')
+      uses: actions/cache/save@v6
+      with:
+        path: .vcpkg-cache
+        key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}

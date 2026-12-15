@@ -179,8 +179,8 @@ Lr2TimelineState::setActiveOptionsState(Lr2SkinElementActiveOptionsState* state)
 QVariant
 Lr2TimelineState::activeOptions() const
 {
-    if (activeOptionsStateValue) {
-        return activeOptionsStateValue->activeOptions();
+    if (const auto* state = activeOptionsStateValue.data()) {
+        return state->activeOptions();
     }
     return currentActiveOptions;
 }
@@ -502,7 +502,8 @@ Lr2TimelineState::canUseStaticState() const
 Lr2TimelineStateValue
 Lr2TimelineState::staticState() const
 {
-    if (activeOptionsStateValue && !activeOptionsStateValue->isActive()) {
+    if (const auto* options = activeOptionsStateValue.data();
+        options != nullptr && !options->isActive()) {
         return {};
     }
     if (!canUseStaticStateValue || currentDsts.isEmpty() ||
@@ -703,8 +704,8 @@ Lr2TimelineState::rebuildAnalysis()
 void
 Lr2TimelineState::rebuildActiveOptionSet()
 {
-    if (activeOptionsStateValue) {
-        activeOptionSetValue = activeOptionsStateValue->activeOptionSet();
+    if (const auto* options = activeOptionsStateValue.data()) {
+        activeOptionSetValue = options->activeOptionSet();
         return;
     }
 
@@ -832,7 +833,8 @@ Lr2TimelineState::updateState()
         assignState(State{});
         return;
     }
-    if (activeOptionsStateValue && !activeOptionsStateValue->isActive()) {
+    if (const auto* options = activeOptionsStateValue.data();
+        options != nullptr && !options->isActive()) {
         assignState(State{});
         return;
     }
@@ -853,23 +855,24 @@ Lr2TimelineState::updateState()
 int
 Lr2TimelineState::clockSkinTime() const
 {
-    if (!skinClockValue) {
+    const auto* activeClock = skinClockValue.data();
+    if (activeClock == nullptr) {
         return requestedSkinTime;
     }
 
     switch (clockModeValue) {
         case RenderClock:
-            return skinClockValue->renderSkinTime();
+            return activeClock->renderSkinTime();
         case SelectSourceClock:
-            return skinClockValue->selectSourceSkinTime();
+            return activeClock->selectSourceSkinTime();
         case BarClock:
-            return skinClockValue->barSkinTime();
+            return activeClock->barSkinTime();
         case GlobalClock:
-            return skinClockValue->globalSkinTime();
+            return activeClock->globalSkinTime();
         case SelectLiveClock:
-            return skinClockValue->selectLiveSkinTime();
+            return activeClock->selectLiveSkinTime();
         case SelectInfoClock:
-            return skinClockValue->selectInfoElapsed();
+            return activeClock->selectInfoElapsed();
         default:
             return requestedSkinTime;
     }

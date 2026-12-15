@@ -75,8 +75,9 @@ Lr2SelectInfoTimerBridge::setActive(bool active)
 void
 Lr2SelectInfoTimerBridge::restartFromFocusChange()
 {
-    if (activeValue && clockValue) {
-        clockValue->restartSelectInfoTimer();
+    if (auto* activeClock = clockValue.data();
+        activeValue && activeClock != nullptr) {
+        activeClock->restartSelectInfoTimer();
     }
 }
 } // namespace qml::lr2

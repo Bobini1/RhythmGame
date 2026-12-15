@@ -188,6 +188,9 @@ profiles::ProfileList::createProfile() -> profiles::Profile*
 void
 profiles::ProfileList::removeProfile(profiles::Profile* profile)
 {
+    if (profile == nullptr) {
+        return;
+    }
     const auto index = profiles.indexOf(profile);
     if (index < 0) {
         return;

@@ -767,10 +767,9 @@ Lr2TimelineFrameState::refreshEffectiveStateOverride()
     bool nextEnabled = false;
     Lr2TimelineStateValue nextValue;
 
-    if (stateOverrideSourceValue) {
-        nextValue = stateOverrideSourceValue->hasState()
-                      ? stateOverrideSourceValue->state()
-                      : Lr2TimelineStateValue{};
+    if (const auto* source = stateOverrideSourceValue.data()) {
+        nextValue =
+          source->hasState() ? source->state() : Lr2TimelineStateValue{};
         nextEnabled = nextValue.valid;
     } else if (directStateOverrideEnabled) {
         nextValue = directStateOverrideValue;
@@ -860,8 +859,9 @@ Lr2TimelineFrameState::updateEffectiveTimerFire()
 int
 Lr2TimelineFrameState::effectiveTimerFire() const
 {
-    return useGameplayRhythmTimerValue && gameplayFrameStateValue
-             ? gameplayFrameStateValue->rhythmTimerSkinTime()
+    const auto* frame = gameplayFrameStateValue.data();
+    return useGameplayRhythmTimerValue && frame != nullptr
+             ? frame->rhythmTimerSkinTime()
              : timerFireValue;
 }
 

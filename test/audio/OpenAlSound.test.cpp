@@ -228,6 +228,17 @@ TEST_CASE("NormalSoundBuffer decodes an encoded sound from memory",
     CHECK(fromMemory.getSamples().size() == fromFile.getSamples().size());
 }
 
+TEST_CASE("AudioPlayer converts QML fade durations to whole milliseconds",
+          "[sounds][AudioPlayer]")
+{
+    audio::AudioPlayer player;
+    REQUIRE(player.setProperty("fadeInMillis", 123.75));
+    CHECK(player.getFadeInMillis() == 123);
+    CHECK(player.property("fadeInMillis").toDouble() == 123.0);
+    REQUIRE(player.setProperty("fadeInMillis", -1.0));
+    CHECK(player.getFadeInMillis() == 123);
+}
+
 TEST_CASE("AudioPlayer distinguishes playback intent from a loaded sound",
           "[sounds][AudioPlayer]")
 {

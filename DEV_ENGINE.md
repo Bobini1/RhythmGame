@@ -229,8 +229,9 @@ runtime types can still produce warnings in a successful lint run.
 #### `format-check` and `format-fix`
 
 These targets run clang-format to check formatting and apply fixes,
-respectively. `FORMAT_PATTERNS` selects the files and `FORMAT_COMMAND` selects
-the formatter. They do not check or format QML.
+respectively. [`cmake/format-patterns.txt`](cmake/format-patterns.txt) lists the
+files shared by CMake and the Git hook. `FORMAT_COMMAND` selects the formatter.
+QML files are outside the scope of clang-format.
 
 To catch formatting errors before committing, put clang-format 20.1.8 on
 your PATH and enable the optional hook once per clone. If you already use
@@ -240,10 +241,10 @@ Git hooks, check your current hooks path before changing it.
 git config --local core.hooksPath .githooks
 ```
 
-The hook checks staged `.cpp` and `.hpp` files under `src/` and `test/`.
-Staging `.clang-format` checks all matching files. The hook leaves your files
-and staging area unchanged. To run the full CI check from the repository
-root, use `cmake -P cmake/lint.cmake`.
+The hook checks staged `.cpp`, `.h` and `.hpp` files under `src/`, `RhythmGameQml/`
+and `test/`. Staging `.clang-format` or `cmake/format-patterns.txt` checks all
+matching files. The hook leaves your files and staging area unchanged. To run
+the full CI check from the repository root, use `cmake -P cmake/lint.cmake`.
 
 #### `run-exe`
 

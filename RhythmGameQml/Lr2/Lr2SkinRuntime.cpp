@@ -514,7 +514,8 @@ Lr2SkinRuntime::rebuildDescriptors()
     numberRefreshIndexMarks.clear();
     numberRefreshMark = 0;
 
-    if (!skinModelValue) {
+    const auto* model = skinModelValue.data();
+    if (model == nullptr) {
         resetElementTimerStates();
         resetElementNumberStates();
         resetElementActiveOptionsStates();
@@ -551,7 +552,7 @@ Lr2SkinRuntime::rebuildDescriptors()
         lineLaneDescriptors.append(std::move(descriptor));
     }
 
-    const int rows = skinModelValue->rowCount();
+    const int rows = model->rowCount();
     descriptors.reserve(rows);
     ensureElementTimerStateCount(rows);
     ensureElementNumberStateCount(rows);
@@ -654,14 +655,15 @@ Lr2SkinRuntime::updateTimerFires()
 void
 Lr2SkinRuntime::updateGameplayTimerFires()
 {
-    if (!timerStateValue) {
+    auto* timers = timerStateValue.data();
+    if (timers == nullptr) {
         updateTimerFires();
         return;
     }
 
     bool fullRefresh = false;
     const QSet<int> changedTimers =
-      timerStateValue->takeCommittedGameplayTimerChanges(&fullRefresh);
+      timers->takeCommittedGameplayTimerChanges(&fullRefresh);
     if (fullRefresh || changedTimers.isEmpty()) {
         updateTimerFires();
         return;
@@ -1030,16 +1032,15 @@ Lr2SkinRuntime::TimerSnapshot
 Lr2SkinRuntime::timerSnapshotFor(const ElementDescriptor& descriptor) const
 {
     TimerSnapshot snapshot;
-    if (!timerStateValue) {
+    auto* timers = timerStateValue.data();
+    if (timers == nullptr) {
         snapshot.dstTimerFire = descriptor.dstTimer == 0 ? 0 : -1;
         snapshot.srcTimerFire = descriptor.srcTimer == 0 ? 0 : -1;
         return snapshot;
     }
 
-    snapshot.dstTimerCanFire =
-      timerStateValue->skinTimerCanFire(descriptor.dstTimer);
-    snapshot.srcTimerCanFire =
-      timerStateValue->skinTimerCanFire(descriptor.srcTimer);
+    snapshot.dstTimerCanFire = timers->skinTimerCanFire(descriptor.dstTimer);
+    snapshot.srcTimerCanFire = timers->skinTimerCanFire(descriptor.srcTimer);
     const bool dstUsesSelectInfoClock =
       descriptor.dstTimer == 11 &&
       (descriptor.elementSkinClockMode == rt::SelectInfoClock ||
@@ -1054,8 +1055,8 @@ Lr2SkinRuntime::timerSnapshotFor(const ElementDescriptor& descriptor) const
     } else {
         snapshot.dstTimerFire =
           snapshot.dstTimerCanFire
-            ? timerStateValue->skinTimerFireTime(descriptor.dstTimer,
-                                                 descriptor.usesLiveDstClock)
+            ? timers->skinTimerFireTime(descriptor.dstTimer,
+                                        descriptor.usesLiveDstClock)
             : -1;
     }
 
@@ -1064,8 +1065,8 @@ Lr2SkinRuntime::timerSnapshotFor(const ElementDescriptor& descriptor) const
     } else {
         snapshot.srcTimerFire =
           snapshot.srcTimerCanFire
-            ? timerStateValue->skinTimerFireTime(descriptor.srcTimer,
-                                                 descriptor.usesLiveSourceClock)
+            ? timers->skinTimerFireTime(descriptor.srcTimer,
+                                        descriptor.usesLiveSourceClock)
             : -1;
     }
     return snapshot;
@@ -1129,10 +1130,11 @@ Lr2SkinRuntime::laneTimerFire(const LaneDescriptor& lane) const
     if (timer == 0) {
         return 0;
     }
-    if (!timerStateValue || !timerStateValue->skinTimerCanFire(timer)) {
+    auto* timers = timerStateValue.data();
+    if (timers == nullptr || !timers->skinTimerCanFire(timer)) {
         return -1;
     }
-    return timerStateValue->skinTimerFireTime(timer, false);
+    return timers->skinTimerFireTime(timer, false);
 }
 
 QVariantList

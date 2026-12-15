@@ -722,6 +722,10 @@ ScoreDb::refreshResults(const QStringList& guids)
         QMap<QString, QList<scores::BmsResult*>> byMd5;
         for (const auto& guid : cache->presentResults) {
             auto* result = cache->results.value(guid);
+            if (result == nullptr) {
+                throw std::logic_error(
+                  "Missing cached result for a stored score");
+            }
             byMd5[result->getMd5().toUpper()].append(result);
         }
         const auto histories = [](auto& groups) {

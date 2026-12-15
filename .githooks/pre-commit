@@ -1,14 +1,19 @@
 #!/bin/sh
 set -eu
 
-# Match cmake/lint.cmake and the clang-format version in .github/workflows/ci.yml.
-set -- 'src/*.cpp' 'src/*.hpp' 'test/*.cpp' 'test/*.hpp'
+# Read the same patterns as CMake, including any staged changes.
+patterns=cmake/format-patterns.txt
 version=20.1.8
 
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
-if git diff --cached --quiet -- .clang-format; then
+git show ":$patterns" > "$tmp/patterns"
+set --
+while IFS= read -r pattern || [ -n "$pattern" ]; do
+    set -- "$@" "$pattern"
+done < "$tmp/patterns"
+if git diff --cached --quiet -- .clang-format "$patterns"; then
     git diff --cached --name-only --diff-filter=ACMR -z -- "$@" > "$tmp/files"
 else
     # A style change can affect files outside the diff.

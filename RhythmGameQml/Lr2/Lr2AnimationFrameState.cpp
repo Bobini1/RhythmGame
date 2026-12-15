@@ -472,23 +472,24 @@ Lr2AnimationFrameState::updateFrameIndex()
 int
 Lr2AnimationFrameState::clockSkinTime() const
 {
-    if (!skinClockValue) {
+    const auto* clock = skinClockValue.data();
+    if (clock == nullptr) {
         return skinTimeValue;
     }
 
     switch (clockModeValue) {
         case RenderClock:
-            return skinClockValue->renderSkinTime();
+            return clock->renderSkinTime();
         case SelectSourceClock:
-            return skinClockValue->selectSourceSkinTime();
+            return clock->selectSourceSkinTime();
         case BarClock:
-            return skinClockValue->barSkinTime();
+            return clock->barSkinTime();
         case GlobalClock:
-            return skinClockValue->globalSkinTime();
+            return clock->globalSkinTime();
         case SelectLiveClock:
-            return skinClockValue->selectLiveSkinTime();
+            return clock->selectLiveSkinTime();
         case SelectInfoClock:
-            return skinClockValue->selectInfoElapsed();
+            return clock->selectInfoElapsed();
         default:
             return skinTimeValue;
     }

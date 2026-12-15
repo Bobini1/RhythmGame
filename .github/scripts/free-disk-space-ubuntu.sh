@@ -9,7 +9,6 @@ sudo rm -rf \
   /usr/local/lib/android \
   /opt/hostedtoolcache \
   /opt/ghc \
-  /usr/local/share/powershell \
   /usr/share/swift \
   /usr/local/.ghcup \
   /usr/lib/jvm || true
@@ -23,7 +22,7 @@ sudo aptitude purge aria2 ansible azure-cli shellcheck rpm xorriso zsync \
   mercurial apt-transport-https libmysqlclient \
   unixodbc-dev yarn chrpath libssl-dev libxft-dev \
   libfreetype6 libfreetype6-dev libfontconfig1 libfontconfig1-dev \
-  snmp pollinate libpq-dev postgresql-client powershell ruby-full \
+  snmp pollinate libpq-dev postgresql-client ruby-full \
   sphinxsearch subversion mongodb-org azure-cli microsoft-edge-stable \
   -y -f >/dev/null 2>&1 || true
 sudo aptitude purge google-cloud-sdk -f -y >/dev/null 2>&1 || true

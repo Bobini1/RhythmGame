@@ -79,14 +79,14 @@ struct std::hash<input::Key>
 {
     std::size_t operator()(const input::Key& s) const noexcept
     {
-        auto gp = s.gamepad.canConvert<input::Gamepad>()
-                    ? std::optional{ s.gamepad.value<input::Gamepad>() }
-                    : std::nullopt;
-        auto midi = s.gamepad.canConvert<input::MidiDevice>()
-                      ? std::optional{ s.gamepad.value<input::MidiDevice>() }
-                      : std::nullopt;
-        return std::hash<std::optional<input::Gamepad>>{}(gp) ^
-               std::hash<std::optional<input::MidiDevice>>{}(midi) ^
+        const auto deviceHash = [&s]<typename T>() {
+            if (s.gamepad.canConvert<T>()) {
+                return std::hash<T>{}(s.gamepad.value<T>());
+            }
+            return std::size_t{};
+        };
+        return deviceHash.operator()<input::Gamepad>() ^
+               deviceHash.operator()<input::MidiDevice>() ^
                std::hash<int>{}(static_cast<int>(s.code)) ^
                std::hash<int>{}(static_cast<int>(s.device)) ^
                std::hash<int>{}(static_cast<int>(s.direction));

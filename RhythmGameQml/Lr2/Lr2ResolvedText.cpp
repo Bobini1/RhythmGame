@@ -143,8 +143,9 @@ Lr2ResolvedText::reconnectRegistry()
 void
 Lr2ResolvedText::syncFallbackText()
 {
-    const QString nextText = registryValue && sourceTextIdValue >= 0
-                               ? registryValue->textFor(sourceTextIdValue)
+    auto* activeRegistry = registryValue.data();
+    const QString nextText = activeRegistry != nullptr && sourceTextIdValue >= 0
+                               ? activeRegistry->textFor(sourceTextIdValue)
                                : QString();
     setRegistryFallbackText(nextText);
 }

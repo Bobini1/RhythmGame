@@ -420,7 +420,13 @@ if (NOT Stb_FOUND)
     message(STATUS "stb include dirs: ${stb_INCLUDE_DIRS}")
     target_link_libraries(RhythmGame_lib PUBLIC PkgConfig::stb)
 else ()
-    target_link_libraries(RhythmGame_lib PUBLIC ${Stb_LIBRARIES})
+    target_include_directories(RhythmGame_lib SYSTEM PUBLIC "${Stb_INCLUDE_DIR}")
+endif ()
+
+# GCC 13 loses miniaudio's node acquisition check during LTO. Compile the
+# third-party implementation separately and retain -Wnull-dereference.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION MATCHES "^13\\.")
+    set_property(SOURCE src/audio/MiniaudioBackend.cpp APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
 endif ()
 target_link_libraries(RhythmGame_lib PUBLIC SDL2::SDL2 libremidi Qt6Keychain::Qt6Keychain Qt6::Quick Qt6::QuickControls2 Qt6::OpenGL Qt6::Concurrent Qt6::Multimedia Qt6::WebSockets Threads::Threads Boost::headers SQLiteCpp spdlog::spdlog_header_only foonathan::lexy magic_enum::magic_enum Iconv::Iconv libzip::zip ZLIB::ZLIB $<IF:$<TARGET_EXISTS:zstd::libzstd_static>,zstd::libzstd_static,zstd::libzstd> LibXml2::LibXml2 zlib-ng::zlib)
 target_include_directories(RhythmGame_lib PUBLIC ${MINIAUDIO_INCLUDE_DIRS})

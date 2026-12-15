@@ -335,10 +335,11 @@ TEST_CASE("Unconsumed full scores are reclaimed with the reply", "[ScoreDb]")
     waitFor(reply);
     auto scoreValue = reply->value();
     INFO(scoreValue.typeName());
-    QPointer<QObject> score = scoreValue.value<QObject*>();
-    REQUIRE(score);
-    QPointer<QObject> result =
-      qobject_cast<scores::BmsScore*>(score.data())->getResult();
+    auto* loaded =
+      qobject_cast<scores::BmsScore*>(scoreValue.value<QObject*>());
+    REQUIRE(loaded != nullptr);
+    QPointer<scores::BmsScore> score = loaded;
+    QPointer<QObject> result = loaded->getResult();
     scoreValue = {};
     if (qml) {
         QPointer<support::PendingReply> replyGuard(reply);
