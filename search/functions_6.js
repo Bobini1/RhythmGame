@@ -68,7 +68,7 @@ var searchData=
   ['getbanner_65',['getBanner',['../classcharts_1_1ChartData.html#ab75efb149f5e9333315200c79cb72011',1,'charts::ChartData']]],
   ['getbannersource_66',['getBannerSource',['../classcharts_1_1ChartData.html#aca3f3d5908591c5e6f8d63a6c57ac7a7',1,'charts::ChartData']]],
   ['getbarlinefilter_67',['getBarLineFilter',['../classgameplay_1_1GameplayState.html#a8800ff41b116c4098cd9680f39d116d5',1,'gameplay::GameplayState']]],
-  ['getbarlines_68',['getbarlines',['../classcharts_1_1BmsNotes.html#a3f0a71700318d3feeed1b2d5927ee322',1,'charts::BmsNotes::getBarLines()'],['../classgameplay_1_1BarLinesState.html#a9ebb2136581ab672c62d02748887b4ce',1,'gameplay::BarLinesState::getBarlines()']]],
+  ['getbarlines_68',['getbarlines',['../classgameplay_1_1BarLinesState.html#a9ebb2136581ab672c62d02748887b4ce',1,'gameplay::BarLinesState::getBarlines()'],['../classcharts_1_1BmsNotes.html#a3f0a71700318d3feeed1b2d5927ee322',1,'charts::BmsNotes::getBarLines()']]],
   ['getbarlinesstate_69',['getBarLinesState',['../classgameplay_1_1GameplayState.html#a2a66686804fa0f2ca7c3369ffc224141',1,'gameplay::GameplayState']]],
   ['getbattleactive_70',['getBattleActive',['../classprofiles_1_1ProfileList.html#a106d8fa7783cf2eff91190ea2acc31c0',1,'profiles::ProfileList']]],
   ['getbattleallowed_71',['getBattleAllowed',['../classprofiles_1_1ProfileList.html#acf2e9c81dfbe454cfbd35b1d17423aa1',1,'profiles::ProfileList']]],

@@ -94,28 +94,30 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacegameplay_1_1rules.html">gameplay::rules</a> {</div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">auto</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><a class="code hl_function" href="namespacegameplay_1_1rules.html#a939ec0098a56f98e179821622953a570">selectGauges</a>(</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile,</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  std::vector&lt;std::unique_ptr&lt;gameplay::rules::BmsGauge&gt;&gt; gauges)</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="foldopen" id="foldopen00019" data-start="{" data-end="};">
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classgameplay_1_1rules_1_1GaugeFactory.html">   19</a></span><span class="keyword">class </span><a class="code hl_class" href="classgameplay_1_1rules_1_1GaugeFactory.html">GaugeFactory</a></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>{</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classgameplay_1_1rules_1_1GaugeFactory.html#acaa4695ea6750e858f2b4b3f7df56f6d">getStandardGauges</a>(<a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile, <span class="keywordtype">double</span> total, <span class="keywordtype">int</span> noteCount) <span class="keyword">const</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>      -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classgameplay_1_1rules_1_1GaugeFactory.html#a5c633aac21b9136d270da27f3496eee1">getCourseGauges</a>(<a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile, <span class="keyword">const</span> QHash&lt;QString, double&gt;&amp; initialValues) <span class="keyword">const</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>      -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>};</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><a class="code hl_function" href="namespacegameplay_1_1rules.html#a939ec0098a56f98e179821622953a570">selectGauges</a>(<a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile,</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>             std::vector&lt;std::unique_ptr&lt;gameplay::rules::BmsGauge&gt;&gt; gauges)</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classgameplay_1_1rules_1_1GaugeFactory.html">   18</a></span><span class="keyword">class </span><a class="code hl_class" href="classgameplay_1_1rules_1_1GaugeFactory.html">GaugeFactory</a></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classgameplay_1_1rules_1_1GaugeFactory.html#acaa4695ea6750e858f2b4b3f7df56f6d">getStandardGauges</a>(<a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile,</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>                           <span class="keywordtype">double</span> total,</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>                           <span class="keywordtype">int</span> noteCount) <span class="keyword">const</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>      -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">auto</span> <a class="code hl_function" href="classgameplay_1_1rules_1_1GaugeFactory.html#a5c633aac21b9136d270da27f3496eee1">getCourseGauges</a>(<a class="code hl_class" href="classprofiles_1_1Profile.html">profiles::Profile</a>* profile,</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>                         <span class="keyword">const</span> QHash&lt;QString, double&gt;&amp; initialValues) <span class="keyword">const</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>      -&gt; QList&lt;gameplay::rules::BmsGauge*&gt;;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>};</div>
 </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>} <span class="comment">// namespace gameplay::rules</span></div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#endif </span><span class="comment">// GAUGEFACTORY_H</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>} <span class="comment">// namespace gameplay::rules</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#endif </span><span class="comment">// GAUGEFACTORY_H</span></div>
 <div class="ttc" id="aBmsGauge_8h_html"><div class="ttname"><a href="BmsGauge_8h.html">BmsGauge.h</a></div></div>
 <div class="ttc" id="aProfile_8h_html"><div class="ttname"><a href="Profile_8h.html">Profile.h</a></div></div>
-<div class="ttc" id="aclassgameplay_1_1rules_1_1GaugeFactory_html"><div class="ttname"><a href="classgameplay_1_1rules_1_1GaugeFactory.html">gameplay::rules::GaugeFactory</a></div><div class="ttdef"><b>Definition</b> GaugeFactory.h:20</div></div>
+<div class="ttc" id="aclassgameplay_1_1rules_1_1GaugeFactory_html"><div class="ttname"><a href="classgameplay_1_1rules_1_1GaugeFactory.html">gameplay::rules::GaugeFactory</a></div><div class="ttdef"><b>Definition</b> GaugeFactory.h:19</div></div>
 <div class="ttc" id="aclassgameplay_1_1rules_1_1GaugeFactory_html_a5c633aac21b9136d270da27f3496eee1"><div class="ttname"><a href="classgameplay_1_1rules_1_1GaugeFactory.html#a5c633aac21b9136d270da27f3496eee1">gameplay::rules::GaugeFactory::getCourseGauges</a></div><div class="ttdeci">auto getCourseGauges(profiles::Profile *profile, const QHash&lt; QString, double &gt; &amp;initialValues) const -&gt; QList&lt; gameplay::rules::BmsGauge * &gt;</div><div class="ttdef"><b>Definition</b> GaugeFactory.cpp:73</div></div>
 <div class="ttc" id="aclassgameplay_1_1rules_1_1GaugeFactory_html_acaa4695ea6750e858f2b4b3f7df56f6d"><div class="ttname"><a href="classgameplay_1_1rules_1_1GaugeFactory.html#acaa4695ea6750e858f2b4b3f7df56f6d">gameplay::rules::GaugeFactory::getStandardGauges</a></div><div class="ttdeci">auto getStandardGauges(profiles::Profile *profile, double total, int noteCount) const -&gt; QList&lt; gameplay::rules::BmsGauge * &gt;</div><div class="ttdef"><b>Definition</b> GaugeFactory.cpp:64</div></div>
 <div class="ttc" id="aclassprofiles_1_1Profile_html"><div class="ttname"><a href="classprofiles_1_1Profile.html">profiles::Profile</a></div><div class="ttdef"><b>Definition</b> Profile.h:93</div></div>

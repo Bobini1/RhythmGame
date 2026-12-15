@@ -26,5 +26,5 @@ var searchData=
   ['errored_23',['errored',['../classscores_1_1importers_1_1ReplayImportOperation.html#ac6670d740931bc977efaa1951f6b2424',1,'scores::importers::ReplayImportOperation']]],
   ['errormessagekey_24',['errorMessageKey',['../classarena_1_1ArenaSession.html#ae797c4bfd509ebfa62e4dba317d8477f',1,'arena::ArenaSession']]],
   ['exhard_25',['exhard',['../classqml_1_1lr2_1_1Lr2SelectScoreCounts.html#a9911582cd5a659c1f74a68dae08a1be3',1,'qml::lr2::Lr2SelectScoreCounts']]],
-  ['exscore_26',['exscore',['../classqml_1_1lr2_1_1Lr2SelectScoreStats.html#a2fc91f228371e2d68e7a29963c72d717',1,'qml::lr2::Lr2SelectScoreStats::exscore'],['../classarena_1_1ArenaOpponentTarget.html#aec8d7949e2d1d5128032c8bbd212dd1e',1,'arena::ArenaOpponentTarget::exScore']]]
+  ['exscore_26',['exscore',['../classarena_1_1ArenaOpponentTarget.html#aec8d7949e2d1d5128032c8bbd212dd1e',1,'arena::ArenaOpponentTarget::exScore'],['../classqml_1_1lr2_1_1Lr2SelectScoreStats.html#a2fc91f228371e2d68e7a29963c72d717',1,'qml::lr2::Lr2SelectScoreStats::exscore']]]
 ];

@@ -25,7 +25,7 @@ var searchData=
   ['onlinerankingmodel_2ecpp_22',['OnlineRankingModel.cpp',['../OnlineRankingModel_8cpp.html',1,'']]],
   ['onlinerankingmodel_2eh_23',['OnlineRankingModel.h',['../OnlineRankingModel_8h.html',1,'']]],
   ['onlinerankingmodelforeign_24',['OnlineRankingModelForeign',['../structqml_1_1OnlineRankingModelForeign.html',1,'qml']]],
-  ['onlinescores_25',['onlinescores',['../classonline_1_1OnlineScores.html#a6c14f3d814ce53a7628bb785c5bec65b',1,'online::OnlineScores::OnlineScores()'],['../classonline_1_1OnlineRankingModel.html#a59462e81c115aeb9912ac332dca534e7',1,'online::OnlineRankingModel::onlineScores'],['../classqml_1_1Rg.html#a0195ceac85f934eaa37e331f52194311',1,'qml::Rg::onlineScores'],['../classonline_1_1OnlineScores.html',1,'online::OnlineScores']]],
+  ['onlinescores_25',['onlinescores',['../classonline_1_1OnlineRankingModel.html#a59462e81c115aeb9912ac332dca534e7',1,'online::OnlineRankingModel::onlineScores'],['../classqml_1_1Rg.html#a0195ceac85f934eaa37e331f52194311',1,'qml::Rg::onlineScores'],['../classonline_1_1OnlineScores.html#a6c14f3d814ce53a7628bb785c5bec65b',1,'online::OnlineScores::OnlineScores()'],['../classonline_1_1OnlineScores.html',1,'online::OnlineScores']]],
   ['onlinescores_2ecpp_26',['OnlineScores.cpp',['../OnlineScores_8cpp.html',1,'']]],
   ['onlinescores_2eh_27',['OnlineScores.h',['../OnlineScores_8h.html',1,'']]],
   ['onlinescoresforeign_28',['OnlineScoresForeign',['../structqml_1_1OnlineScoresForeign.html',1,'qml']]],

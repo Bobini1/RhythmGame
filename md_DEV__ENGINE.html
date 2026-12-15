@@ -221,10 +221,10 @@ QML lint</h3>
 </div><!-- fragment --><p>Run these targets separately from test builds because they generate some of the same QML metadata. Read the warnings as well as the exit status; unresolved runtime types can still produce warnings in a successful lint run.</p>
 <h3><a class="anchor" id="autotoc_md23"></a>
 &lt;tt&gt;format-check&lt;/tt&gt; and &lt;tt&gt;format-fix&lt;/tt&gt;</h3>
-<p>These targets run clang-format to check formatting and apply fixes, respectively. <code>FORMAT_PATTERNS</code> selects the files and <code>FORMAT_COMMAND</code> selects the formatter. They do not check or format QML.</p>
+<p>These targets run clang-format to check formatting and apply fixes, respectively. <a href="cmake/format-patterns.txt"><code>cmake/format-patterns.txt</code></a> lists the files shared by CMake and the Git hook. <code>FORMAT_COMMAND</code> selects the formatter. QML files are outside the scope of clang-format.</p>
 <p>To catch formatting errors before committing, put clang-format 20.1.8 on your PATH and enable the optional hook once per clone. If you already use Git hooks, check your current hooks path before changing it.</p>
 <div class="fragment"><div class="line">git config --local core.hooksPath .githooks</div>
-</div><!-- fragment --><p>The hook checks staged <code>.cpp</code> and <code>.hpp</code> files under <code>src/</code> and <code>test/</code>. Staging <code>.clang-format</code> checks all matching files. The hook leaves your files and staging area unchanged. To run the full CI check from the repository root, use <code>cmake -P cmake/lint.cmake</code>.</p>
+</div><!-- fragment --><p>The hook checks staged <code>.cpp</code>, <code>.h</code> and <code>.hpp</code> files under <code>src/</code>, <code>RhythmGameQml/</code> and <code>test/</code>. Staging <code>.clang-format</code> or <code>cmake/format-patterns.txt</code> checks all matching files. The hook leaves your files and staging area unchanged. To run the full CI check from the repository root, use <code>cmake -P cmake/lint.cmake</code>.</p>
 <h3><a class="anchor" id="autotoc_md24"></a>
 &lt;tt&gt;run-exe&lt;/tt&gt;</h3>
 <p>Runs the executable target <code>RhythmGame_exe</code>.</p>
