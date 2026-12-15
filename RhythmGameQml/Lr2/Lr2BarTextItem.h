@@ -15,17 +15,22 @@
 namespace qml::lr2 {
 class Lr2SelectBarCell;
 
-class Lr2BarTextItem : public QQuickItem {
+class Lr2BarTextItem : public QQuickItem
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QVariantList dsts READ dsts WRITE setDsts NOTIFY dstsChanged)
-    Q_PROPERTY(QVariant srcData READ srcData WRITE setSrcData NOTIFY srcDataChanged)
-    Q_PROPERTY(QVariantList barCells READ barCells WRITE setBarCells NOTIFY barCellsChanged)
-    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* barPositionMap READ barPositionMap WRITE setBarPositionMap NOTIFY barPositionMapChanged)
-    Q_PROPERTY(qreal scaleOverride READ scaleOverride WRITE setScaleOverride NOTIFY scaleOverrideChanged)
+    Q_PROPERTY(
+      QVariant srcData READ srcData WRITE setSrcData NOTIFY srcDataChanged)
+    Q_PROPERTY(QVariantList barCells READ barCells WRITE setBarCells NOTIFY
+                 barCellsChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* barPositionMap READ barPositionMap
+                 WRITE setBarPositionMap NOTIFY barPositionMapChanged)
+    Q_PROPERTY(qreal scaleOverride READ scaleOverride WRITE setScaleOverride
+                 NOTIFY scaleOverrideChanged)
     Q_PROPERTY(bool supported READ isSupported NOTIFY supportedChanged)
 
-public:
+  public:
     explicit Lr2BarTextItem(QQuickItem* parent = nullptr);
     ~Lr2BarTextItem() override;
 
@@ -46,7 +51,7 @@ public:
 
     bool isSupported() const;
 
-signals:
+  signals:
     void dstsChanged();
     void srcDataChanged();
     void barCellsChanged();
@@ -54,11 +59,13 @@ signals:
     void scaleOverrideChanged();
     void supportedChanged();
 
-protected:
-    QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data) override;
+  protected:
+    QSGNode* updatePaintNode(QSGNode* oldNode,
+                             UpdatePaintNodeData* data) override;
 
-private:
-    struct Source {
+  private:
+    struct Source
+    {
         int titleType = -1;
         int align = 0;
         int fontSize = 0;
@@ -70,7 +77,8 @@ private:
         bool isLr2Font = false;
     };
 
-    struct TextImage {
+    struct TextImage
+    {
         QImage image;
         QSizeF naturalSize;
     };
@@ -81,7 +89,10 @@ private:
     void reconnectPositionMap();
     void updateSupported();
     void requestSceneUpdate();
-    TextImage textImageFor(const QString& text, const QColor& color, qreal boxHeight, bool hasEdge);
+    TextImage textImageFor(const QString& text,
+                           const QColor& color,
+                           qreal boxHeight,
+                           bool hasEdge);
     QImage scaledLr2TextImageFor(const QString& text,
                                  const QColor& color,
                                  const QSize& targetSize,

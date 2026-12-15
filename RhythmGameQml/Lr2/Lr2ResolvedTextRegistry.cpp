@@ -6,25 +6,39 @@
 #include <utility>
 
 namespace qml::lr2 {
-Lr2ResolvedTextRegistry::Lr2ResolvedTextRegistry(QObject* parent) : QObject(parent) {}
+Lr2ResolvedTextRegistry::Lr2ResolvedTextRegistry(QObject* parent)
+  : QObject(parent)
+{
+}
 
-QList<int> Lr2ResolvedTextRegistry::activeTextIds() const {
+QList<int>
+Lr2ResolvedTextRegistry::activeTextIds() const
+{
     return currentActiveTextIds;
 }
 
-int Lr2ResolvedTextRegistry::activeTextIdCount() const {
+int
+Lr2ResolvedTextRegistry::activeTextIdCount() const
+{
     return static_cast<int>(currentActiveTextIds.size());
 }
 
-int Lr2ResolvedTextRegistry::activeTextIdRevision() const {
+int
+Lr2ResolvedTextRegistry::activeTextIdRevision() const
+{
     return activeTextIdRevisionValue;
 }
 
-QString Lr2ResolvedTextRegistry::textFor(int sourceTextId) const {
+QString
+Lr2ResolvedTextRegistry::textFor(int sourceTextId) const
+{
     return texts.value(sourceTextId);
 }
 
-void Lr2ResolvedTextRegistry::retainTextId(int sourceTextId, Lr2ResolvedText* listener) {
+void
+Lr2ResolvedTextRegistry::retainTextId(int sourceTextId,
+                                      Lr2ResolvedText* listener)
+{
     if (sourceTextId < 0) {
         return;
     }
@@ -37,7 +51,10 @@ void Lr2ResolvedTextRegistry::retainTextId(int sourceTextId, Lr2ResolvedText* li
     }
 }
 
-void Lr2ResolvedTextRegistry::releaseTextId(int sourceTextId, Lr2ResolvedText* listener) {
+void
+Lr2ResolvedTextRegistry::releaseTextId(int sourceTextId,
+                                       Lr2ResolvedText* listener)
+{
     if (sourceTextId < 0) {
         return;
     }
@@ -53,7 +70,9 @@ void Lr2ResolvedTextRegistry::releaseTextId(int sourceTextId, Lr2ResolvedText* l
     refCounts.insert(sourceTextId, previousCount - 1);
 }
 
-void Lr2ResolvedTextRegistry::setText(int sourceTextId, const QString& text) {
+void
+Lr2ResolvedTextRegistry::setText(int sourceTextId, const QString& text)
+{
     if (sourceTextId < 0) {
         return;
     }
@@ -67,22 +86,30 @@ void Lr2ResolvedTextRegistry::setText(int sourceTextId, const QString& text) {
     notifyTextListeners(sourceTextId, text);
 }
 
-int Lr2ResolvedTextRegistry::activeTextIdAt(int index) const {
+int
+Lr2ResolvedTextRegistry::activeTextIdAt(int index) const
+{
     return index >= 0 && index < currentActiveTextIds.size()
-        ? currentActiveTextIds.at(index)
-        : -1;
+             ? currentActiveTextIds.at(index)
+             : -1;
 }
 
-bool Lr2ResolvedTextRegistry::isTextIdActive(int sourceTextId) const {
+bool
+Lr2ResolvedTextRegistry::isTextIdActive(int sourceTextId) const
+{
     return sourceTextId >= 0 && refCounts.value(sourceTextId, 0) > 0;
 }
 
-void Lr2ResolvedTextRegistry::queueAllTextRefresh() {
+void
+Lr2ResolvedTextRegistry::queueAllTextRefresh()
+{
     queuedTextRefreshAll = true;
     queuedTextRefreshIds.clear();
 }
 
-void Lr2ResolvedTextRegistry::queueTextRefreshIds(const QList<int>& sourceTextIds) {
+void
+Lr2ResolvedTextRegistry::queueTextRefreshIds(const QList<int>& sourceTextIds)
+{
     if (queuedTextRefreshAll) {
         return;
     }
@@ -94,7 +121,9 @@ void Lr2ResolvedTextRegistry::queueTextRefreshIds(const QList<int>& sourceTextId
     }
 }
 
-bool Lr2ResolvedTextRegistry::refreshQueuedTexts(const QJSValue& resolveText) {
+bool
+Lr2ResolvedTextRegistry::refreshQueuedTexts(const QJSValue& resolveText)
+{
     if (!resolveText.isCallable()) {
         return false;
     }
@@ -119,15 +148,19 @@ bool Lr2ResolvedTextRegistry::refreshQueuedTexts(const QJSValue& resolveText) {
     return refreshed;
 }
 
-void Lr2ResolvedTextRegistry::appendActiveTextId(int sourceTextId) {
+void
+Lr2ResolvedTextRegistry::appendActiveTextId(int sourceTextId)
+{
     const auto insertIt =
-        std::ranges::lower_bound(currentActiveTextIds, sourceTextId);
+      std::ranges::lower_bound(currentActiveTextIds, sourceTextId);
     currentActiveTextIds.insert(insertIt, sourceTextId);
     ++activeTextIdRevisionValue;
     emit activeTextIdsChanged();
 }
 
-void Lr2ResolvedTextRegistry::removeActiveTextId(int sourceTextId) {
+void
+Lr2ResolvedTextRegistry::removeActiveTextId(int sourceTextId)
+{
     if (!currentActiveTextIds.removeOne(sourceTextId)) {
         return;
     }
@@ -136,7 +169,9 @@ void Lr2ResolvedTextRegistry::removeActiveTextId(int sourceTextId) {
     emit activeTextIdsChanged();
 }
 
-QList<int> Lr2ResolvedTextRegistry::takeQueuedTextRefreshIds() {
+QList<int>
+Lr2ResolvedTextRegistry::takeQueuedTextRefreshIds()
+{
     if (queuedTextRefreshAll) {
         queuedTextRefreshAll = false;
         queuedTextRefreshIds.clear();
@@ -155,7 +190,10 @@ QList<int> Lr2ResolvedTextRegistry::takeQueuedTextRefreshIds() {
     return ids;
 }
 
-void Lr2ResolvedTextRegistry::addTextListener(int sourceTextId, Lr2ResolvedText* listener) {
+void
+Lr2ResolvedTextRegistry::addTextListener(int sourceTextId,
+                                         Lr2ResolvedText* listener)
+{
     if (listener == nullptr) {
         return;
     }
@@ -169,7 +207,10 @@ void Lr2ResolvedTextRegistry::addTextListener(int sourceTextId, Lr2ResolvedText*
     listeners.append(listener);
 }
 
-void Lr2ResolvedTextRegistry::removeTextListener(int sourceTextId, Lr2ResolvedText* listener) {
+void
+Lr2ResolvedTextRegistry::removeTextListener(int sourceTextId,
+                                            Lr2ResolvedText* listener)
+{
     if (listener == nullptr) {
         return;
     }
@@ -179,10 +220,11 @@ void Lr2ResolvedTextRegistry::removeTextListener(int sourceTextId, Lr2ResolvedTe
         return;
     }
     auto& listeners = it.value();
-    listeners.erase(std::ranges::remove_if(listeners,
-                                   [listener](const QPointer<Lr2ResolvedText>& existing) {
-                                       return existing.isNull() || existing == listener;
-                                   })
+    listeners.erase(std::ranges::remove_if(
+                      listeners,
+                      [listener](const QPointer<Lr2ResolvedText>& existing) {
+                          return existing.isNull() || existing == listener;
+                      })
                       .begin(),
                     listeners.end());
     if (it->isEmpty()) {
@@ -190,8 +232,12 @@ void Lr2ResolvedTextRegistry::removeTextListener(int sourceTextId, Lr2ResolvedTe
     }
 }
 
-void Lr2ResolvedTextRegistry::notifyTextListeners(int sourceTextId, const QString& text) {
-    const QList<QPointer<Lr2ResolvedText>> listeners = textListeners.value(sourceTextId);
+void
+Lr2ResolvedTextRegistry::notifyTextListeners(int sourceTextId,
+                                             const QString& text)
+{
+    const QList<QPointer<Lr2ResolvedText>> listeners =
+      textListeners.value(sourceTextId);
     for (const QPointer<Lr2ResolvedText>& listener : listeners) {
         if (listener) {
             listener->setRegistryFallbackText(text);

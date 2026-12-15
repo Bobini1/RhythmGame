@@ -15,28 +15,47 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2TimelineState : public QObject {
+class Lr2TimelineState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2SkinClock* skinClock READ skinClock WRITE setSkinClock NOTIFY skinClockChanged)
-    Q_PROPERTY(int clockMode READ clockMode WRITE setClockMode NOTIFY clockModeChanged)
-    Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* skinClock READ skinClock WRITE
+                 setSkinClock NOTIFY skinClockChanged)
+    Q_PROPERTY(
+      int clockMode READ clockMode WRITE setClockMode NOTIFY clockModeChanged)
+    Q_PROPERTY(
+      bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(QVariantList dsts READ dsts WRITE setDsts NOTIFY dstsChanged)
-    Q_PROPERTY(int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
+    Q_PROPERTY(
+      int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
     Q_PROPERTY(QVariant timers READ timers WRITE setTimers NOTIFY timersChanged)
-    Q_PROPERTY(int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinElementActiveOptionsState* activeOptionsState READ activeOptionsState WRITE setActiveOptionsState NOTIFY activeOptionsStateChanged)
-    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions NOTIFY activeOptionsChanged)
-    Q_PROPERTY(bool sliderTranslationEnabled READ sliderTranslationEnabled WRITE setSliderTranslationEnabled NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(qreal sliderPosition READ sliderPosition WRITE setSliderPosition NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(int sliderRange READ sliderRange WRITE setSliderRange NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(int sliderDirection READ sliderDirection WRITE setSliderDirection NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(bool dstOffsetsEnabled READ dstOffsetsEnabled WRITE setDstOffsetsEnabled NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetLiftY READ dstOffsetLiftY WRITE setDstOffsetLiftY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetLaneCoverY READ dstOffsetLaneCoverY WRITE setDstOffsetLaneCoverY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetHiddenY READ dstOffsetHiddenY WRITE setDstOffsetHiddenY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetHiddenA READ dstOffsetHiddenA WRITE setDstOffsetHiddenA NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue state READ state NOTIFY stateChanged)
+    Q_PROPERTY(
+      int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinElementActiveOptionsState* activeOptionsState
+                 READ activeOptionsState WRITE setActiveOptionsState NOTIFY
+                   activeOptionsStateChanged)
+    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions
+                 NOTIFY activeOptionsChanged)
+    Q_PROPERTY(bool sliderTranslationEnabled READ sliderTranslationEnabled WRITE
+                 setSliderTranslationEnabled NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(qreal sliderPosition READ sliderPosition WRITE setSliderPosition
+                 NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(int sliderRange READ sliderRange WRITE setSliderRange NOTIFY
+                 sliderTranslationChanged)
+    Q_PROPERTY(int sliderDirection READ sliderDirection WRITE setSliderDirection
+                 NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(bool dstOffsetsEnabled READ dstOffsetsEnabled WRITE
+                 setDstOffsetsEnabled NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetLiftY READ dstOffsetLiftY WRITE setDstOffsetLiftY
+                 NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetLaneCoverY READ dstOffsetLaneCoverY WRITE
+                 setDstOffsetLaneCoverY NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetHiddenY READ dstOffsetHiddenY WRITE
+                 setDstOffsetHiddenY NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetHiddenA READ dstOffsetHiddenA WRITE
+                 setDstOffsetHiddenA NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(
+      qml::lr2::Lr2TimelineStateValue state READ state NOTIFY stateChanged)
     Q_PROPERTY(bool hasState READ hasState NOTIFY hasStateChanged)
     Q_PROPERTY(qreal stateX READ stateX NOTIFY stateChanged)
     Q_PROPERTY(qreal stateY READ stateY NOTIFY stateChanged)
@@ -55,17 +74,24 @@ class Lr2TimelineState : public QObject {
     Q_PROPERTY(int stateOp2 READ stateOp2 NOTIFY stateChanged)
     Q_PROPERTY(int stateOp3 READ stateOp3 NOTIFY stateChanged)
     Q_PROPERTY(int stateOp4 READ stateOp4 NOTIFY stateChanged)
-    Q_PROPERTY(bool canUseStaticState READ canUseStaticState NOTIFY analysisChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue staticState READ staticState NOTIFY analysisChanged)
-    Q_PROPERTY(bool usesActiveOptions READ usesActiveOptions NOTIFY analysisChanged)
-    Q_PROPERTY(bool usesDynamicTimer READ usesDynamicTimer NOTIFY analysisChanged)
-    Q_PROPERTY(bool loopsContinuously READ loopsContinuously NOTIFY analysisChanged)
-    Q_PROPERTY(int scratchRotationSide READ scratchRotationSide NOTIFY analysisChanged)
+    Q_PROPERTY(
+      bool canUseStaticState READ canUseStaticState NOTIFY analysisChanged)
+    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue staticState READ staticState
+                 NOTIFY analysisChanged)
+    Q_PROPERTY(
+      bool usesActiveOptions READ usesActiveOptions NOTIFY analysisChanged)
+    Q_PROPERTY(
+      bool usesDynamicTimer READ usesDynamicTimer NOTIFY analysisChanged)
+    Q_PROPERTY(
+      bool loopsContinuously READ loopsContinuously NOTIFY analysisChanged)
+    Q_PROPERTY(
+      int scratchRotationSide READ scratchRotationSide NOTIFY analysisChanged)
     Q_PROPERTY(int firstTimer READ firstTimer NOTIFY analysisChanged)
     Q_PROPERTY(int firstSortId READ firstSortId NOTIFY analysisChanged)
 
-public:
-    enum ClockMode {
+  public:
+    enum ClockMode
+    {
         ManualClock = 0,
         RenderClock = 1,
         SelectSourceClock = 2,
@@ -160,15 +186,18 @@ public:
     int firstTimer() const;
     int firstSortId() const;
 
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateFor(const QVariantList& dsts,
-                                               int skinTime,
-                                               const QVariant& timers,
-                                               const QVariant& activeOptions) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateFromTimerFire(const QVariantList& dsts,
-                                                         int skinTime,
-                                                         int timerFire,
-                                                         const QVariant& activeOptions) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue staticStateFor(const QVariantList& dsts) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateFor(
+      const QVariantList& dsts,
+      int skinTime,
+      const QVariant& timers,
+      const QVariant& activeOptions) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateFromTimerFire(
+      const QVariantList& dsts,
+      int skinTime,
+      int timerFire,
+      const QVariant& activeOptions) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue staticStateFor(
+      const QVariantList& dsts) const;
     Q_INVOKABLE bool canUseStaticStateFor(const QVariantList& dsts) const;
     Q_INVOKABLE bool usesActiveOptionsFor(const QVariantList& dsts) const;
     Q_INVOKABLE bool usesDynamicTimerFor(const QVariantList& dsts) const;
@@ -181,7 +210,7 @@ public:
     Q_INVOKABLE bool sourceUsesDynamicTimer(const QVariant& src) const;
     Q_INVOKABLE bool sourceCyclesContinuously(const QVariant& src) const;
 
-signals:
+  signals:
     void skinClockChanged();
     void clockModeChanged();
     void enabledChanged();
@@ -197,7 +226,7 @@ signals:
     void hasStateChanged();
     void analysisChanged();
 
-private:
+  private:
     using State = Lr2TimelineStateValue;
     using Dst = qml::lr2::runtime::Dst;
 

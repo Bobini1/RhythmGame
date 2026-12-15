@@ -21,24 +21,39 @@
 namespace qml::lr2 {
 class Lr2SkinElementTimerState;
 
-class Lr2SkinRuntime : public QObject {
+class Lr2SkinRuntime : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QObject* skinModel READ skinModel WRITE setSkinModel NOTIFY skinModelChanged)
-    Q_PROPERTY(QList<int> runtimeActiveOptions READ runtimeActiveOptions WRITE setRuntimeActiveOptions NOTIFY runtimeActiveOptionsChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinTimerState* timerState READ timerState WRITE setTimerState NOTIFY timerStateChanged)
-    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY screenKeyChanged)
-    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
-    Q_PROPERTY(qreal selectBarElementSortBase READ selectBarElementSortBase WRITE setSelectBarElementSortBase NOTIFY selectBarElementSortBaseChanged)
-    Q_PROPERTY(QVariantList elementDescriptors READ elementDescriptors NOTIFY elementDescriptorsChanged)
-    Q_PROPERTY(int descriptorRevision READ descriptorRevision NOTIFY elementDescriptorsChanged)
-    Q_PROPERTY(QVariantList elementTimerStates READ elementTimerStates NOTIFY elementTimerStatesChanged)
-    Q_PROPERTY(QVariantList noteDstTimerFires READ noteDstTimerFires NOTIFY noteDstTimerFiresChanged)
-    Q_PROPERTY(QVariantList lineDstTimerFires READ lineDstTimerFires NOTIFY lineDstTimerFiresChanged)
-    Q_PROPERTY(bool noteFieldUsesActiveOptions READ noteFieldUsesActiveOptions NOTIFY noteFieldUsesActiveOptionsChanged)
-    Q_PROPERTY(bool usesGameplayHitEvents READ usesGameplayHitEvents NOTIFY usesGameplayHitEventsChanged)
+    Q_PROPERTY(QObject* skinModel READ skinModel WRITE setSkinModel NOTIFY
+                 skinModelChanged)
+    Q_PROPERTY(QList<int> runtimeActiveOptions READ runtimeActiveOptions WRITE
+                 setRuntimeActiveOptions NOTIFY runtimeActiveOptionsChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinTimerState* timerState READ timerState WRITE
+                 setTimerState NOTIFY timerStateChanged)
+    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY
+                 screenKeyChanged)
+    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen
+                 NOTIFY gameplayScreenChanged)
+    Q_PROPERTY(
+      qreal selectBarElementSortBase READ selectBarElementSortBase WRITE
+        setSelectBarElementSortBase NOTIFY selectBarElementSortBaseChanged)
+    Q_PROPERTY(QVariantList elementDescriptors READ elementDescriptors NOTIFY
+                 elementDescriptorsChanged)
+    Q_PROPERTY(int descriptorRevision READ descriptorRevision NOTIFY
+                 elementDescriptorsChanged)
+    Q_PROPERTY(QVariantList elementTimerStates READ elementTimerStates NOTIFY
+                 elementTimerStatesChanged)
+    Q_PROPERTY(QVariantList noteDstTimerFires READ noteDstTimerFires NOTIFY
+                 noteDstTimerFiresChanged)
+    Q_PROPERTY(QVariantList lineDstTimerFires READ lineDstTimerFires NOTIFY
+                 lineDstTimerFiresChanged)
+    Q_PROPERTY(bool noteFieldUsesActiveOptions READ noteFieldUsesActiveOptions
+                 NOTIFY noteFieldUsesActiveOptionsChanged)
+    Q_PROPERTY(bool usesGameplayHitEvents READ usesGameplayHitEvents NOTIFY
+                 usesGameplayHitEventsChanged)
 
-public:
+  public:
     explicit Lr2SkinRuntime(QObject* parent = nullptr);
 
     QObject* skinModel() const;
@@ -65,16 +80,29 @@ public:
     QVariantList noteDstTimerFires() const;
     QVariantList lineDstTimerFires() const;
 
-    Q_INVOKABLE qml::lr2::Lr2SkinElementDescriptorValue descriptor(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementDescriptorValue descriptor(
+      int index) const;
     Q_INVOKABLE QVariantList elementActiveOptionsForElement(int index) const;
-    Q_INVOKABLE qml::lr2::Lr2SkinElementActiveOptionsState* elementActiveOptionsState(int index) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue staticStateForElement(int index) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateForElement(int index, int skinTime) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue sliderTrackStateForElement(int index, int skinTime) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue noteDstState(int index, int skinTime) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue lineDstState(int index, int skinTime) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue noteDstStateForTimerFire(int index, int skinTime, int timerFire) const;
-    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue lineDstStateForTimerFire(int index, int skinTime, int timerFire) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementActiveOptionsState*
+    elementActiveOptionsState(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue staticStateForElement(
+      int index) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue stateForElement(
+      int index,
+      int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue sliderTrackStateForElement(
+      int index,
+      int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue noteDstState(
+      int index,
+      int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue lineDstState(
+      int index,
+      int skinTime) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue
+    noteDstStateForTimerFire(int index, int skinTime, int timerFire) const;
+    Q_INVOKABLE qml::lr2::Lr2TimelineStateValue
+    lineDstStateForTimerFire(int index, int skinTime, int timerFire) const;
     Q_INVOKABLE bool noteDstStateUsesSkinTime(int index) const;
     Q_INVOKABLE bool lineDstStateUsesSkinTime(int index) const;
     Q_INVOKABLE int dstTimerFire(int index) const;
@@ -82,12 +110,13 @@ public:
     Q_INVOKABLE bool dstTimerCanFire(int index) const;
     Q_INVOKABLE bool srcTimerCanFire(int index) const;
     Q_INVOKABLE QObject* elementTimerState(int index) const;
-    Q_INVOKABLE qml::lr2::Lr2SkinElementNumberState* elementNumberState(int index) const;
+    Q_INVOKABLE qml::lr2::Lr2SkinElementNumberState* elementNumberState(
+      int index) const;
     Q_INVOKABLE void refreshGameplayNumbers(int dirtyMask);
     bool noteFieldUsesActiveOptions() const;
     bool usesGameplayHitEvents() const;
 
-signals:
+  signals:
     void skinModelChanged();
     void runtimeActiveOptionsChanged();
     void timerStateChanged();
@@ -101,21 +130,23 @@ signals:
     void noteFieldUsesActiveOptionsChanged();
     void usesGameplayHitEventsChanged();
 
-private slots:
+  private slots:
     void rebuildDescriptors();
     void updateTimerFires();
     void updateGameplayTimerFires();
     void updateSelectInfoTimerFires();
 
-private:
-    struct TimerSnapshot {
+  private:
+    struct TimerSnapshot
+    {
         bool dstTimerCanFire = false;
         bool srcTimerCanFire = false;
         int dstTimerFire = -1;
         int srcTimerFire = -1;
     };
 
-    struct ElementDescriptor : public Lr2SkinElementDescriptorValue {
+    struct ElementDescriptor : public Lr2SkinElementDescriptorValue
+    {
         qml::lr2::runtime::Source source;
         QVector<qml::lr2::runtime::Dst> dsts;
         qml::lr2::runtime::DstAnalysis dstAnalysis;
@@ -125,7 +156,8 @@ private:
         TimerSnapshot timers;
     };
 
-    struct LaneDescriptor {
+    struct LaneDescriptor
+    {
         QVector<qml::lr2::runtime::Dst> dsts;
         qml::lr2::runtime::DstAnalysis analysis;
         Lr2TimelineStateValue staticState;
@@ -144,11 +176,13 @@ private:
                                        const QVariantList& timerFires,
                                        int index,
                                        int skinTime) const;
-    Lr2TimelineStateValue stateForLaneWithTimerFire(const QVector<LaneDescriptor>& lanes,
-                                                    int index,
-                                                    int skinTime,
-                                                    int timerFire) const;
-    bool laneStateUsesSkinTime(const QVector<LaneDescriptor>& lanes, int index) const;
+    Lr2TimelineStateValue stateForLaneWithTimerFire(
+      const QVector<LaneDescriptor>& lanes,
+      int index,
+      int skinTime,
+      int timerFire) const;
+    bool laneStateUsesSkinTime(const QVector<LaneDescriptor>& lanes,
+                               int index) const;
     int laneTimerFire(const LaneDescriptor& lane) const;
     QVariantList timerFiresForLanes(const QVector<LaneDescriptor>& lanes) const;
     void updateNoteFieldTimerFires();
@@ -158,7 +192,9 @@ private:
     void ensureElementNumberStateCount(int count);
     void ensureElementActiveOptionsStateCount(int count);
     void updateElementTimerState(int index, const TimerSnapshot& snapshot);
-    bool updateElementActiveOptionsState(int index, const QVariantList& activeOptions, bool active);
+    bool updateElementActiveOptionsState(int index,
+                                         const QVariantList& activeOptions,
+                                         bool active);
     void updateSelectBarElementSortZ();
     void resetElementTimerStates();
     void resetElementNumberStates();

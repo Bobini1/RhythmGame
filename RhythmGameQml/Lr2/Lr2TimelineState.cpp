@@ -9,13 +9,20 @@
 namespace qml::lr2 {
 namespace rt = qml::lr2::runtime;
 
-Lr2TimelineState::Lr2TimelineState(QObject* parent) : QObject(parent) {}
+Lr2TimelineState::Lr2TimelineState(QObject* parent)
+  : QObject(parent)
+{
+}
 
-Lr2SkinClock* Lr2TimelineState::skinClock() const {
+Lr2SkinClock*
+Lr2TimelineState::skinClock() const
+{
     return skinClockValue;
 }
 
-void Lr2TimelineState::setSkinClock(Lr2SkinClock* clock) {
+void
+Lr2TimelineState::setSkinClock(Lr2SkinClock* clock)
+{
     if (skinClockValue == clock) {
         return;
     }
@@ -25,12 +32,17 @@ void Lr2TimelineState::setSkinClock(Lr2SkinClock* clock) {
     emit skinClockChanged();
 }
 
-int Lr2TimelineState::clockMode() const {
+int
+Lr2TimelineState::clockMode() const
+{
     return clockModeValue;
 }
 
-void Lr2TimelineState::setClockMode(int mode) {
-    mode = std::clamp(mode, static_cast<int>(ManualClock), static_cast<int>(SelectInfoClock));
+void
+Lr2TimelineState::setClockMode(int mode)
+{
+    mode = std::clamp(
+      mode, static_cast<int>(ManualClock), static_cast<int>(SelectInfoClock));
     if (clockModeValue == mode) {
         return;
     }
@@ -40,11 +52,15 @@ void Lr2TimelineState::setClockMode(int mode) {
     emit clockModeChanged();
 }
 
-bool Lr2TimelineState::isEnabled() const {
+bool
+Lr2TimelineState::isEnabled() const
+{
     return enabledValue;
 }
 
-void Lr2TimelineState::setEnabled(bool enabled) {
+void
+Lr2TimelineState::setEnabled(bool enabled)
+{
     if (enabledValue == enabled) {
         return;
     }
@@ -55,11 +71,15 @@ void Lr2TimelineState::setEnabled(bool enabled) {
     updateState();
 }
 
-QVariantList Lr2TimelineState::dsts() const {
+QVariantList
+Lr2TimelineState::dsts() const
+{
     return dstsValue;
 }
 
-void Lr2TimelineState::setDsts(const QVariantList& dsts) {
+void
+Lr2TimelineState::setDsts(const QVariantList& dsts)
+{
     if (dstsValue == dsts) {
         return;
     }
@@ -72,11 +92,15 @@ void Lr2TimelineState::setDsts(const QVariantList& dsts) {
     updateState();
 }
 
-int Lr2TimelineState::skinTime() const {
+int
+Lr2TimelineState::skinTime() const
+{
     return requestedSkinTime;
 }
 
-void Lr2TimelineState::setSkinTime(int time) {
+void
+Lr2TimelineState::setSkinTime(int time)
+{
     time = std::max(0, time);
     const int nextEffective = effectiveSkinTime(time);
     const bool requestedChanged = requestedSkinTime != time;
@@ -97,11 +121,15 @@ void Lr2TimelineState::setSkinTime(int time) {
     }
 }
 
-QVariant Lr2TimelineState::timers() const {
+QVariant
+Lr2TimelineState::timers() const
+{
     return currentTimers;
 }
 
-void Lr2TimelineState::setTimers(const QVariant& timers) {
+void
+Lr2TimelineState::setTimers(const QVariant& timers)
+{
     if (currentTimers == timers) {
         return;
     }
@@ -111,11 +139,15 @@ void Lr2TimelineState::setTimers(const QVariant& timers) {
     updateState();
 }
 
-int Lr2TimelineState::timerFire() const {
+int
+Lr2TimelineState::timerFire() const
+{
     return timerFireValue;
 }
 
-void Lr2TimelineState::setTimerFire(int timerFire) {
+void
+Lr2TimelineState::setTimerFire(int timerFire)
+{
     if (timerFireValue == timerFire) {
         return;
     }
@@ -125,11 +157,15 @@ void Lr2TimelineState::setTimerFire(int timerFire) {
     updateState();
 }
 
-Lr2SkinElementActiveOptionsState* Lr2TimelineState::activeOptionsState() const {
+Lr2SkinElementActiveOptionsState*
+Lr2TimelineState::activeOptionsState() const
+{
     return activeOptionsStateValue;
 }
 
-void Lr2TimelineState::setActiveOptionsState(Lr2SkinElementActiveOptionsState* state) {
+void
+Lr2TimelineState::setActiveOptionsState(Lr2SkinElementActiveOptionsState* state)
+{
     if (activeOptionsStateValue == state) {
         return;
     }
@@ -140,14 +176,18 @@ void Lr2TimelineState::setActiveOptionsState(Lr2SkinElementActiveOptionsState* s
     activeOptionsStateDidChange();
 }
 
-QVariant Lr2TimelineState::activeOptions() const {
+QVariant
+Lr2TimelineState::activeOptions() const
+{
     if (activeOptionsStateValue) {
         return activeOptionsStateValue->activeOptions();
     }
     return currentActiveOptions;
 }
 
-void Lr2TimelineState::setActiveOptions(const QVariant& options) {
+void
+Lr2TimelineState::setActiveOptions(const QVariant& options)
+{
     if (currentActiveOptions == options) {
         return;
     }
@@ -161,11 +201,15 @@ void Lr2TimelineState::setActiveOptions(const QVariant& options) {
     }
 }
 
-bool Lr2TimelineState::sliderTranslationEnabled() const {
+bool
+Lr2TimelineState::sliderTranslationEnabled() const
+{
     return sliderTranslationEnabledValue;
 }
 
-void Lr2TimelineState::setSliderTranslationEnabled(bool enabled) {
+void
+Lr2TimelineState::setSliderTranslationEnabled(bool enabled)
+{
     if (sliderTranslationEnabledValue == enabled) {
         return;
     }
@@ -175,11 +219,15 @@ void Lr2TimelineState::setSliderTranslationEnabled(bool enabled) {
     updateState();
 }
 
-qreal Lr2TimelineState::sliderPosition() const {
+qreal
+Lr2TimelineState::sliderPosition() const
+{
     return sliderPositionValue;
 }
 
-void Lr2TimelineState::setSliderPosition(qreal position) {
+void
+Lr2TimelineState::setSliderPosition(qreal position)
+{
     if (!std::isfinite(position)) {
         position = 0.0;
     }
@@ -192,11 +240,15 @@ void Lr2TimelineState::setSliderPosition(qreal position) {
     updateState();
 }
 
-int Lr2TimelineState::sliderRange() const {
+int
+Lr2TimelineState::sliderRange() const
+{
     return sliderRangeValue;
 }
 
-void Lr2TimelineState::setSliderRange(int range) {
+void
+Lr2TimelineState::setSliderRange(int range)
+{
     range = std::max(0, range);
     if (sliderRangeValue == range) {
         return;
@@ -207,11 +259,15 @@ void Lr2TimelineState::setSliderRange(int range) {
     updateState();
 }
 
-int Lr2TimelineState::sliderDirection() const {
+int
+Lr2TimelineState::sliderDirection() const
+{
     return sliderDirectionValue;
 }
 
-void Lr2TimelineState::setSliderDirection(int direction) {
+void
+Lr2TimelineState::setSliderDirection(int direction)
+{
     if (sliderDirectionValue == direction) {
         return;
     }
@@ -221,11 +277,15 @@ void Lr2TimelineState::setSliderDirection(int direction) {
     updateState();
 }
 
-bool Lr2TimelineState::dstOffsetsEnabled() const {
+bool
+Lr2TimelineState::dstOffsetsEnabled() const
+{
     return dstOffsetsEnabledValue;
 }
 
-void Lr2TimelineState::setDstOffsetsEnabled(bool enabled) {
+void
+Lr2TimelineState::setDstOffsetsEnabled(bool enabled)
+{
     if (dstOffsetsEnabledValue == enabled) {
         return;
     }
@@ -235,11 +295,15 @@ void Lr2TimelineState::setDstOffsetsEnabled(bool enabled) {
     updateState();
 }
 
-qreal Lr2TimelineState::dstOffsetLiftY() const {
+qreal
+Lr2TimelineState::dstOffsetLiftY() const
+{
     return dstOffsetLiftYValue;
 }
 
-void Lr2TimelineState::setDstOffsetLiftY(qreal value) {
+void
+Lr2TimelineState::setDstOffsetLiftY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -252,11 +316,15 @@ void Lr2TimelineState::setDstOffsetLiftY(qreal value) {
     updateState();
 }
 
-qreal Lr2TimelineState::dstOffsetLaneCoverY() const {
+qreal
+Lr2TimelineState::dstOffsetLaneCoverY() const
+{
     return dstOffsetLaneCoverYValue;
 }
 
-void Lr2TimelineState::setDstOffsetLaneCoverY(qreal value) {
+void
+Lr2TimelineState::setDstOffsetLaneCoverY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -269,11 +337,15 @@ void Lr2TimelineState::setDstOffsetLaneCoverY(qreal value) {
     updateState();
 }
 
-qreal Lr2TimelineState::dstOffsetHiddenY() const {
+qreal
+Lr2TimelineState::dstOffsetHiddenY() const
+{
     return dstOffsetHiddenYValue;
 }
 
-void Lr2TimelineState::setDstOffsetHiddenY(qreal value) {
+void
+Lr2TimelineState::setDstOffsetHiddenY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -286,11 +358,15 @@ void Lr2TimelineState::setDstOffsetHiddenY(qreal value) {
     updateState();
 }
 
-qreal Lr2TimelineState::dstOffsetHiddenA() const {
+qreal
+Lr2TimelineState::dstOffsetHiddenA() const
+{
     return dstOffsetHiddenAValue;
 }
 
-void Lr2TimelineState::setDstOffsetHiddenA(qreal value) {
+void
+Lr2TimelineState::setDstOffsetHiddenA(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -303,124 +379,181 @@ void Lr2TimelineState::setDstOffsetHiddenA(qreal value) {
     updateState();
 }
 
-Lr2TimelineStateValue Lr2TimelineState::state() const {
+Lr2TimelineStateValue
+Lr2TimelineState::state() const
+{
     return stateValue;
 }
 
-bool Lr2TimelineState::hasState() const {
+bool
+Lr2TimelineState::hasState() const
+{
     return stateValue.valid;
 }
 
-qreal Lr2TimelineState::stateX() const {
+qreal
+Lr2TimelineState::stateX() const
+{
     return stateValue.x;
 }
 
-qreal Lr2TimelineState::stateY() const {
+qreal
+Lr2TimelineState::stateY() const
+{
     return stateValue.y;
 }
 
-qreal Lr2TimelineState::stateW() const {
+qreal
+Lr2TimelineState::stateW() const
+{
     return stateValue.w;
 }
 
-qreal Lr2TimelineState::stateH() const {
+qreal
+Lr2TimelineState::stateH() const
+{
     return stateValue.h;
 }
 
-qreal Lr2TimelineState::stateA() const {
+qreal
+Lr2TimelineState::stateA() const
+{
     return stateValue.a;
 }
 
-qreal Lr2TimelineState::stateR() const {
+qreal
+Lr2TimelineState::stateR() const
+{
     return stateValue.r;
 }
 
-qreal Lr2TimelineState::stateG() const {
+qreal
+Lr2TimelineState::stateG() const
+{
     return stateValue.g;
 }
 
-qreal Lr2TimelineState::stateB() const {
+qreal
+Lr2TimelineState::stateB() const
+{
     return stateValue.b;
 }
 
-qreal Lr2TimelineState::stateAngle() const {
+qreal
+Lr2TimelineState::stateAngle() const
+{
     return stateValue.angle;
 }
 
-int Lr2TimelineState::stateCenter() const {
+int
+Lr2TimelineState::stateCenter() const
+{
     return stateValue.center;
 }
 
-qreal Lr2TimelineState::stateSortId() const {
+qreal
+Lr2TimelineState::stateSortId() const
+{
     return stateValue.sortId;
 }
 
-int Lr2TimelineState::stateBlend() const {
+int
+Lr2TimelineState::stateBlend() const
+{
     return stateValue.blend;
 }
 
-int Lr2TimelineState::stateFilter() const {
+int
+Lr2TimelineState::stateFilter() const
+{
     return stateValue.filter;
 }
 
-int Lr2TimelineState::stateOp1() const {
+int
+Lr2TimelineState::stateOp1() const
+{
     return stateValue.op1;
 }
 
-int Lr2TimelineState::stateOp2() const {
+int
+Lr2TimelineState::stateOp2() const
+{
     return stateValue.op2;
 }
 
-int Lr2TimelineState::stateOp3() const {
+int
+Lr2TimelineState::stateOp3() const
+{
     return stateValue.op3;
 }
 
-int Lr2TimelineState::stateOp4() const {
+int
+Lr2TimelineState::stateOp4() const
+{
     return stateValue.op4;
 }
 
-bool Lr2TimelineState::canUseStaticState() const {
+bool
+Lr2TimelineState::canUseStaticState() const
+{
     return canUseStaticStateValue;
 }
 
-Lr2TimelineStateValue Lr2TimelineState::staticState() const {
+Lr2TimelineStateValue
+Lr2TimelineState::staticState() const
+{
     if (activeOptionsStateValue && !activeOptionsStateValue->isActive()) {
         return {};
     }
-    if (!canUseStaticStateValue || currentDsts.isEmpty() || !rt::allOpsMatch(currentDsts.front(), activeOptionSetValue)) {
+    if (!canUseStaticStateValue || currentDsts.isEmpty() ||
+        !rt::allOpsMatch(currentDsts.front(), activeOptionSetValue)) {
         return {};
     }
     return rt::copyDstAsState(currentDsts.front(), currentDsts.front());
 }
 
-bool Lr2TimelineState::usesActiveOptions() const {
+bool
+Lr2TimelineState::usesActiveOptions() const
+{
     return currentUsesActiveOptions;
 }
 
-bool Lr2TimelineState::usesDynamicTimer() const {
+bool
+Lr2TimelineState::usesDynamicTimer() const
+{
     return usesDynamicTimerValue;
 }
 
-bool Lr2TimelineState::loopsContinuously() const {
+bool
+Lr2TimelineState::loopsContinuously() const
+{
     return loopsContinuouslyValue;
 }
 
-int Lr2TimelineState::scratchRotationSide() const {
+int
+Lr2TimelineState::scratchRotationSide() const
+{
     return scratchRotationSideValue;
 }
 
-int Lr2TimelineState::firstTimer() const {
+int
+Lr2TimelineState::firstTimer() const
+{
     return firstTimerValue;
 }
 
-int Lr2TimelineState::firstSortId() const {
+int
+Lr2TimelineState::firstSortId() const
+{
     return firstSortIdValue;
 }
 
-Lr2TimelineStateValue Lr2TimelineState::stateFor(const QVariantList& dsts,
-                                                 int skinTime,
-                                                 const QVariant& timers,
-                                                 const QVariant& activeOptions) const {
+Lr2TimelineStateValue
+Lr2TimelineState::stateFor(const QVariantList& dsts,
+                           int skinTime,
+                           const QVariant& timers,
+                           const QVariant& activeOptions) const
+{
     const QVector<Dst> parsed = rt::readDsts(dsts);
     if (parsed.isEmpty()) {
         return {};
@@ -436,10 +569,12 @@ Lr2TimelineStateValue Lr2TimelineState::stateFor(const QVariantList& dsts,
                             cache.activeOptionSetValue);
 }
 
-Lr2TimelineStateValue Lr2TimelineState::stateFromTimerFire(const QVariantList& dsts,
-                                                           int skinTime,
-                                                           int timerFire,
-                                                           const QVariant& activeOptions) const {
+Lr2TimelineStateValue
+Lr2TimelineState::stateFromTimerFire(const QVariantList& dsts,
+                                     int skinTime,
+                                     int timerFire,
+                                     const QVariant& activeOptions) const
+{
     const QVector<Dst> parsed = rt::readDsts(dsts);
     if (parsed.isEmpty()) {
         return {};
@@ -448,10 +583,13 @@ Lr2TimelineStateValue Lr2TimelineState::stateFromTimerFire(const QVariantList& d
     Lr2TimelineState cache;
     cache.currentActiveOptions = activeOptions;
     cache.rebuildActiveOptionSet();
-    return rt::currentState(parsed, skinTime, timerFire, cache.activeOptionSetValue);
+    return rt::currentState(
+      parsed, skinTime, timerFire, cache.activeOptionSetValue);
 }
 
-Lr2TimelineStateValue Lr2TimelineState::staticStateFor(const QVariantList& dsts) const {
+Lr2TimelineStateValue
+Lr2TimelineState::staticStateFor(const QVariantList& dsts) const
+{
     const QVector<Dst> parsed = rt::readDsts(dsts);
     const rt::DstAnalysis analysis = rt::analyzeDsts(parsed);
     if (!analysis.canUseStaticState || parsed.isEmpty()) {
@@ -460,69 +598,95 @@ Lr2TimelineStateValue Lr2TimelineState::staticStateFor(const QVariantList& dsts)
     return rt::copyDstAsState(parsed.front(), parsed.front());
 }
 
-bool Lr2TimelineState::canUseStaticStateFor(const QVariantList& dsts) const {
+bool
+Lr2TimelineState::canUseStaticStateFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).canUseStaticState;
 }
 
-bool Lr2TimelineState::usesActiveOptionsFor(const QVariantList& dsts) const {
+bool
+Lr2TimelineState::usesActiveOptionsFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).usesActiveOptions;
 }
 
-bool Lr2TimelineState::usesDynamicTimerFor(const QVariantList& dsts) const {
+bool
+Lr2TimelineState::usesDynamicTimerFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).usesDynamicTimer;
 }
 
-bool Lr2TimelineState::loopsContinuouslyFor(const QVariantList& dsts) const {
+bool
+Lr2TimelineState::loopsContinuouslyFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).loopsContinuously;
 }
 
-int Lr2TimelineState::scratchRotationSideFor(const QVariantList& dsts) const {
+int
+Lr2TimelineState::scratchRotationSideFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).scratchRotationSide;
 }
 
-int Lr2TimelineState::firstTimerFor(const QVariantList& dsts) const {
+int
+Lr2TimelineState::firstTimerFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).firstTimer;
 }
 
-int Lr2TimelineState::firstSortIdFor(const QVariantList& dsts) const {
+int
+Lr2TimelineState::firstSortIdFor(const QVariantList& dsts) const
+{
     return rt::analyzeDsts(rt::readDsts(dsts)).firstSortId;
 }
 
-int Lr2TimelineState::timerFireFor(const QVariant& timers, int timerIdx) const {
+int
+Lr2TimelineState::timerFireFor(const QVariant& timers, int timerIdx) const
+{
     Lr2TimelineState cache;
     cache.currentTimers = timers;
     return static_cast<int>(std::floor(cache.timerValue(timerIdx)));
 }
 
-int Lr2TimelineState::sourceTimerFor(const QVariant& src) const {
+int
+Lr2TimelineState::sourceTimerFor(const QVariant& src) const
+{
     rt::Source source;
     return rt::readSource(src, source) ? source.timer : 0;
 }
 
-bool Lr2TimelineState::sourceUsesDynamicTimer(const QVariant& src) const {
+bool
+Lr2TimelineState::sourceUsesDynamicTimer(const QVariant& src) const
+{
     rt::Source source;
     return rt::readSource(src, source) && rt::sourceUsesDynamicTimer(source);
 }
 
-bool Lr2TimelineState::sourceCyclesContinuously(const QVariant& src) const {
+bool
+Lr2TimelineState::sourceCyclesContinuously(const QVariant& src) const
+{
     rt::Source source;
     return rt::readSource(src, source) && rt::sourceCyclesContinuously(source);
 }
 
-void Lr2TimelineState::rebuildDsts() {
+void
+Lr2TimelineState::rebuildDsts()
+{
     currentDsts = rt::readDsts(dstsValue);
 }
 
-void Lr2TimelineState::rebuildAnalysis() {
+void
+Lr2TimelineState::rebuildAnalysis()
+{
     const rt::DstAnalysis analysis = rt::analyzeDsts(currentDsts);
 
-    if (canUseStaticStateValue == analysis.canUseStaticState
-            && currentUsesActiveOptions == analysis.usesActiveOptions
-            && usesDynamicTimerValue == analysis.usesDynamicTimer
-            && loopsContinuouslyValue == analysis.loopsContinuously
-            && scratchRotationSideValue == analysis.scratchRotationSide
-            && firstTimerValue == analysis.firstTimer
-            && firstSortIdValue == analysis.firstSortId) {
+    if (canUseStaticStateValue == analysis.canUseStaticState &&
+        currentUsesActiveOptions == analysis.usesActiveOptions &&
+        usesDynamicTimerValue == analysis.usesDynamicTimer &&
+        loopsContinuouslyValue == analysis.loopsContinuously &&
+        scratchRotationSideValue == analysis.scratchRotationSide &&
+        firstTimerValue == analysis.firstTimer &&
+        firstSortIdValue == analysis.firstSortId) {
         return;
     }
 
@@ -536,7 +700,9 @@ void Lr2TimelineState::rebuildAnalysis() {
     emit analysisChanged();
 }
 
-void Lr2TimelineState::rebuildActiveOptionSet() {
+void
+Lr2TimelineState::rebuildActiveOptionSet()
+{
     if (activeOptionsStateValue) {
         activeOptionSetValue = activeOptionsStateValue->activeOptionSet();
         return;
@@ -545,7 +711,9 @@ void Lr2TimelineState::rebuildActiveOptionSet() {
     activeOptionSetValue = rt::activeOptionSet(currentActiveOptions);
 }
 
-void Lr2TimelineState::reconnectActiveOptionsState() {
+void
+Lr2TimelineState::reconnectActiveOptionsState()
+{
     if (activeOptionsStateConnection != nullptr) {
         QObject::disconnect(activeOptionsStateConnection);
         activeOptionsStateConnection = {};
@@ -553,14 +721,16 @@ void Lr2TimelineState::reconnectActiveOptionsState() {
 
     if (activeOptionsStateValue) {
         activeOptionsStateConnection = QObject::connect(
-            activeOptionsStateValue,
-            &Lr2SkinElementActiveOptionsState::activeOptionsChanged,
-            this,
-            &Lr2TimelineState::activeOptionsStateDidChange);
+          activeOptionsStateValue,
+          &Lr2SkinElementActiveOptionsState::activeOptionsChanged,
+          this,
+          &Lr2TimelineState::activeOptionsStateDidChange);
     }
 }
 
-void Lr2TimelineState::activeOptionsStateDidChange() {
+void
+Lr2TimelineState::activeOptionsStateDidChange()
+{
     const bool staticStateMayChange = canUseStaticStateValue;
     rebuildActiveOptionSet();
     emit activeOptionsChanged();
@@ -570,7 +740,9 @@ void Lr2TimelineState::activeOptionsStateDidChange() {
     updateState();
 }
 
-void Lr2TimelineState::reconnectClock() {
+void
+Lr2TimelineState::reconnectClock()
+{
     if (clockConnection != nullptr) {
         QObject::disconnect(clockConnection);
         clockConnection = {};
@@ -581,56 +753,58 @@ void Lr2TimelineState::reconnectClock() {
     }
 
     switch (clockModeValue) {
-    case RenderClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::renderSkinTimeChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    case SelectSourceClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::selectSourceSkinTimeChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    case BarClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::barSkinTimeChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    case GlobalClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::globalSkinTimeChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    case SelectLiveClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::selectLiveSkinTimeChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    case SelectInfoClock:
-        clockConnection = QObject::connect(
-            skinClockValue,
-            &Lr2SkinClock::selectInfoElapsedChanged,
-            this,
-            &Lr2TimelineState::updateSkinTimeFromClock);
-        break;
-    default:
-        break;
+        case RenderClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::renderSkinTimeChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        case SelectSourceClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::selectSourceSkinTimeChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        case BarClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::barSkinTimeChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        case GlobalClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::globalSkinTimeChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        case SelectLiveClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::selectLiveSkinTimeChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        case SelectInfoClock:
+            clockConnection =
+              QObject::connect(skinClockValue,
+                               &Lr2SkinClock::selectInfoElapsedChanged,
+                               this,
+                               &Lr2TimelineState::updateSkinTimeFromClock);
+            break;
+        default:
+            break;
     }
 
     updateSkinTimeFromClock();
 }
 
-void Lr2TimelineState::updateSkinTimeFromClock() {
+void
+Lr2TimelineState::updateSkinTimeFromClock()
+{
     if (!skinClockValue || clockModeValue == ManualClock) {
         return;
     }
@@ -638,7 +812,9 @@ void Lr2TimelineState::updateSkinTimeFromClock() {
     setSkinTime(clockSkinTime());
 }
 
-void Lr2TimelineState::updateAnimationLimit() {
+void
+Lr2TimelineState::updateAnimationLimit()
+{
     const int nextLimit = rt::animationLimitFor(currentDsts);
     if (animationLimit == nextLimit) {
         effectiveSkinTimeValue = effectiveSkinTime(requestedSkinTime);
@@ -649,13 +825,15 @@ void Lr2TimelineState::updateAnimationLimit() {
     effectiveSkinTimeValue = effectiveSkinTime(requestedSkinTime);
 }
 
-void Lr2TimelineState::updateState() {
+void
+Lr2TimelineState::updateState()
+{
     if (!enabledValue) {
-        assignState(State {});
+        assignState(State{});
         return;
     }
     if (activeOptionsStateValue && !activeOptionsStateValue->isActive()) {
-        assignState(State {});
+        assignState(State{});
         return;
     }
 
@@ -672,34 +850,41 @@ void Lr2TimelineState::updateState() {
     assignState(state);
 }
 
-int Lr2TimelineState::clockSkinTime() const {
+int
+Lr2TimelineState::clockSkinTime() const
+{
     if (!skinClockValue) {
         return requestedSkinTime;
     }
 
     switch (clockModeValue) {
-    case RenderClock:
-        return skinClockValue->renderSkinTime();
-    case SelectSourceClock:
-        return skinClockValue->selectSourceSkinTime();
-    case BarClock:
-        return skinClockValue->barSkinTime();
-    case GlobalClock:
-        return skinClockValue->globalSkinTime();
-    case SelectLiveClock:
-        return skinClockValue->selectLiveSkinTime();
-    case SelectInfoClock:
-        return skinClockValue->selectInfoElapsed();
-    default:
-        return requestedSkinTime;
+        case RenderClock:
+            return skinClockValue->renderSkinTime();
+        case SelectSourceClock:
+            return skinClockValue->selectSourceSkinTime();
+        case BarClock:
+            return skinClockValue->barSkinTime();
+        case GlobalClock:
+            return skinClockValue->globalSkinTime();
+        case SelectLiveClock:
+            return skinClockValue->selectLiveSkinTime();
+        case SelectInfoClock:
+            return skinClockValue->selectInfoElapsed();
+        default:
+            return requestedSkinTime;
     }
 }
 
-int Lr2TimelineState::effectiveSkinTime(int requestedTime) const {
-    return animationLimit < 0 ? requestedTime : std::min(requestedTime, animationLimit);
+int
+Lr2TimelineState::effectiveSkinTime(int requestedTime) const
+{
+    return animationLimit < 0 ? requestedTime
+                              : std::min(requestedTime, animationLimit);
 }
 
-qreal Lr2TimelineState::effectiveTimerFire() const {
+qreal
+Lr2TimelineState::effectiveTimerFire() const
+{
     if (timerFireValue > -2147483648) {
         return timerFireValue;
     }
@@ -709,41 +894,51 @@ qreal Lr2TimelineState::effectiveTimerFire() const {
     return timerValue(currentDsts.front().timer);
 }
 
-qreal Lr2TimelineState::timerValue(int timerIdx) const {
+qreal
+Lr2TimelineState::timerValue(int timerIdx) const
+{
     return rt::timerValue(currentTimers, timerIdx);
 }
 
-Lr2TimelineState::State Lr2TimelineState::translatedSliderState(State state) const {
-    return rt::translatedSliderState(state, sliderPositionValue, sliderRangeValue, sliderDirectionValue);
+Lr2TimelineState::State
+Lr2TimelineState::translatedSliderState(State state) const
+{
+    return rt::translatedSliderState(
+      state, sliderPositionValue, sliderRangeValue, sliderDirectionValue);
 }
 
-Lr2TimelineState::State Lr2TimelineState::offsetDstState(State state) const {
-    if (!state.valid || currentDsts.isEmpty() || currentDsts.front().offsets.isEmpty()) {
+Lr2TimelineState::State
+Lr2TimelineState::offsetDstState(State state) const
+{
+    if (!state.valid || currentDsts.isEmpty() ||
+        currentDsts.front().offsets.isEmpty()) {
         return state;
     }
 
     for (int offset : currentDsts.front().offsets) {
         switch (offset) {
-        case 3:
-        case 50:
-            state.y += dstOffsetLiftYValue;
-            break;
-        case 4:
-        case 51:
-            state.y += dstOffsetLaneCoverYValue;
-            break;
-        case 5:
-            state.y += dstOffsetHiddenYValue;
-            state.a += dstOffsetHiddenAValue;
-            break;
-        default:
-            break;
+            case 3:
+            case 50:
+                state.y += dstOffsetLiftYValue;
+                break;
+            case 4:
+            case 51:
+                state.y += dstOffsetLaneCoverYValue;
+                break;
+            case 5:
+                state.y += dstOffsetHiddenYValue;
+                state.a += dstOffsetHiddenAValue;
+                break;
+            default:
+                break;
         }
     }
     return state;
 }
 
-void Lr2TimelineState::assignState(const State& state) {
+void
+Lr2TimelineState::assignState(const State& state)
+{
     const bool hadState = stateValue.valid;
     if (rt::sameState(stateValue, state)) {
         return;

@@ -16,42 +16,78 @@ class Lr2SkinClock;
 class Lr2SkinElementActiveOptionsState;
 class Lr2GameplayFrameState;
 
-class Lr2TimelineFrameState : public QObject {
+class Lr2TimelineFrameState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QVariantList dsts READ dsts WRITE setDsts NOTIFY dstsChanged)
-    Q_PROPERTY(int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinClock* skinClock READ skinClock WRITE setSkinClock NOTIFY skinClockChanged)
-    Q_PROPERTY(int skinClockMode READ skinClockMode WRITE setSkinClockMode NOTIFY skinClockModeChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinElementActiveOptionsState* activeOptionsState READ activeOptionsState WRITE setActiveOptionsState NOTIFY activeOptionsStateChanged)
-    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions NOTIFY activeOptionsChanged)
+    Q_PROPERTY(
+      int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* skinClock READ skinClock WRITE
+                 setSkinClock NOTIFY skinClockChanged)
+    Q_PROPERTY(int skinClockMode READ skinClockMode WRITE setSkinClockMode
+                 NOTIFY skinClockModeChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinElementActiveOptionsState* activeOptionsState
+                 READ activeOptionsState WRITE setActiveOptionsState NOTIFY
+                   activeOptionsStateChanged)
+    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions
+                 NOTIFY activeOptionsChanged)
     Q_PROPERTY(QVariant timers READ timers WRITE setTimers NOTIFY timersChanged)
-    Q_PROPERTY(int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
-    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
-    Q_PROPERTY(bool useGameplayRhythmTimer READ useGameplayRhythmTimer WRITE setUseGameplayRhythmTimer NOTIFY useGameplayRhythmTimerChanged)
-    Q_PROPERTY(QVariant stateOverride READ stateOverride WRITE setStateOverride NOTIFY stateOverrideChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineState* stateOverrideSource READ stateOverrideSource WRITE setStateOverrideSource NOTIFY stateOverrideSourceChanged)
-    Q_PROPERTY(bool stateOverrideEnabled READ stateOverrideEnabled WRITE setStateOverrideEnabled NOTIFY stateOverrideChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue stateOverrideValue READ stateOverrideValue WRITE setStateOverrideValue NOTIFY stateOverrideChanged)
-    Q_PROPERTY(bool forceHidden READ forceHidden WRITE setForceHidden NOTIFY forceHiddenChanged)
-    Q_PROPERTY(bool sliderTranslationEnabled READ sliderTranslationEnabled WRITE setSliderTranslationEnabled NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(qreal sliderPosition READ sliderPosition WRITE setSliderPosition NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(int sliderRange READ sliderRange WRITE setSliderRange NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(int sliderDirection READ sliderDirection WRITE setSliderDirection NOTIFY sliderTranslationChanged)
-    Q_PROPERTY(bool dstOffsetsEnabled READ dstOffsetsEnabled WRITE setDstOffsetsEnabled NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetLiftY READ dstOffsetLiftY WRITE setDstOffsetLiftY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetLaneCoverY READ dstOffsetLaneCoverY WRITE setDstOffsetLaneCoverY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetHiddenY READ dstOffsetHiddenY WRITE setDstOffsetHiddenY NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(qreal dstOffsetHiddenA READ dstOffsetHiddenA WRITE setDstOffsetHiddenA NOTIFY dstOffsetsChanged)
-    Q_PROPERTY(bool colorKeyEnabled READ colorKeyEnabled WRITE setColorKeyEnabled NOTIFY colorKeyEnabledChanged)
-    Q_PROPERTY(bool supportsInvertedBlend READ supportsInvertedBlend WRITE setSupportsInvertedBlend NOTIFY supportsInvertedBlendChanged)
-    Q_PROPERTY(bool canUseStaticState READ canUseStaticState NOTIFY staticStateChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue staticState READ staticState NOTIFY staticStateChanged)
-    Q_PROPERTY(QVariant timelineTimers READ timelineTimers NOTIFY timelineTimersChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue directState READ directState NOTIFY directStateChanged)
-    Q_PROPERTY(bool hasDirectState READ hasDirectState NOTIFY directStateChanged)
-    Q_PROPERTY(bool hasTimelineState READ hasTimelineState NOTIFY hasTimelineStateChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue state READ state NOTIFY directStateChanged)
+    Q_PROPERTY(
+      int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ
+                 gameplayFrameState WRITE setGameplayFrameState NOTIFY
+                   gameplayFrameStateChanged)
+    Q_PROPERTY(bool useGameplayRhythmTimer READ useGameplayRhythmTimer WRITE
+                 setUseGameplayRhythmTimer NOTIFY useGameplayRhythmTimerChanged)
+    Q_PROPERTY(QVariant stateOverride READ stateOverride WRITE setStateOverride
+                 NOTIFY stateOverrideChanged)
+    Q_PROPERTY(
+      qml::lr2::Lr2TimelineState* stateOverrideSource READ stateOverrideSource
+        WRITE setStateOverrideSource NOTIFY stateOverrideSourceChanged)
+    Q_PROPERTY(bool stateOverrideEnabled READ stateOverrideEnabled WRITE
+                 setStateOverrideEnabled NOTIFY stateOverrideChanged)
+    Q_PROPERTY(
+      qml::lr2::Lr2TimelineStateValue stateOverrideValue READ stateOverrideValue
+        WRITE setStateOverrideValue NOTIFY stateOverrideChanged)
+    Q_PROPERTY(bool forceHidden READ forceHidden WRITE setForceHidden NOTIFY
+                 forceHiddenChanged)
+    Q_PROPERTY(bool sliderTranslationEnabled READ sliderTranslationEnabled WRITE
+                 setSliderTranslationEnabled NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(qreal sliderPosition READ sliderPosition WRITE setSliderPosition
+                 NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(int sliderRange READ sliderRange WRITE setSliderRange NOTIFY
+                 sliderTranslationChanged)
+    Q_PROPERTY(int sliderDirection READ sliderDirection WRITE setSliderDirection
+                 NOTIFY sliderTranslationChanged)
+    Q_PROPERTY(bool dstOffsetsEnabled READ dstOffsetsEnabled WRITE
+                 setDstOffsetsEnabled NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetLiftY READ dstOffsetLiftY WRITE setDstOffsetLiftY
+                 NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetLaneCoverY READ dstOffsetLaneCoverY WRITE
+                 setDstOffsetLaneCoverY NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetHiddenY READ dstOffsetHiddenY WRITE
+                 setDstOffsetHiddenY NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(qreal dstOffsetHiddenA READ dstOffsetHiddenA WRITE
+                 setDstOffsetHiddenA NOTIFY dstOffsetsChanged)
+    Q_PROPERTY(bool colorKeyEnabled READ colorKeyEnabled WRITE
+                 setColorKeyEnabled NOTIFY colorKeyEnabledChanged)
+    Q_PROPERTY(bool supportsInvertedBlend READ supportsInvertedBlend WRITE
+                 setSupportsInvertedBlend NOTIFY supportsInvertedBlendChanged)
+    Q_PROPERTY(
+      bool canUseStaticState READ canUseStaticState NOTIFY staticStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue staticState READ staticState
+                 NOTIFY staticStateChanged)
+    Q_PROPERTY(
+      QVariant timelineTimers READ timelineTimers NOTIFY timelineTimersChanged)
+    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue directState READ directState
+                 NOTIFY directStateChanged)
+    Q_PROPERTY(
+      bool hasDirectState READ hasDirectState NOTIFY directStateChanged)
+    Q_PROPERTY(bool hasTimelineState READ hasTimelineState NOTIFY
+                 hasTimelineStateChanged)
+    Q_PROPERTY(qml::lr2::Lr2TimelineStateValue state READ state NOTIFY
+                 directStateChanged)
     Q_PROPERTY(bool hasState READ hasState NOTIFY hasStateChanged)
     Q_PROPERTY(bool renderable READ isRenderable NOTIFY renderableChanged)
     Q_PROPERTY(qreal x READ x NOTIFY geometryChanged)
@@ -75,9 +111,10 @@ class Lr2TimelineFrameState : public QObject {
     Q_PROPERTY(bool hasColorTint READ hasColorTint NOTIFY colorChanged)
     Q_PROPERTY(QColor tintColor READ tintColor NOTIFY colorChanged)
     Q_PROPERTY(qreal opacity READ opacity NOTIFY alphaChanged)
-    Q_PROPERTY(qml::lr2::Lr2TimelineState* timelineState READ timelineState CONSTANT)
+    Q_PROPERTY(
+      qml::lr2::Lr2TimelineState* timelineState READ timelineState CONSTANT)
 
-public:
+  public:
     explicit Lr2TimelineFrameState(QObject* parent = nullptr);
 
     QVariantList dsts() const;
@@ -89,7 +126,8 @@ public:
     int skinClockMode() const;
     void setSkinClockMode(int skinClockMode);
     Lr2SkinElementActiveOptionsState* activeOptionsState() const;
-    void setActiveOptionsState(Lr2SkinElementActiveOptionsState* activeOptionsState);
+    void setActiveOptionsState(
+      Lr2SkinElementActiveOptionsState* activeOptionsState);
     QVariant activeOptions() const;
     void setActiveOptions(const QVariant& activeOptions);
     QVariant timers() const;
@@ -165,7 +203,7 @@ public:
     qreal opacity() const;
     Lr2TimelineState* timelineState();
 
-signals:
+  signals:
     void dstsChanged();
     void skinTimeChanged();
     void skinClockChanged();
@@ -196,8 +234,9 @@ signals:
     void filterChanged();
     void op4Changed();
 
-private:
-    struct StateFields {
+  private:
+    struct StateFields
+    {
         qreal x = 0.0;
         qreal y = 0.0;
         qreal w = 0.0;
@@ -214,7 +253,8 @@ private:
     };
 
     static bool sameReal(qreal left, qreal right);
-    static bool sameStateValue(const Lr2TimelineStateValue& left, const Lr2TimelineStateValue& right);
+    static bool sameStateValue(const Lr2TimelineStateValue& left,
+                               const Lr2TimelineStateValue& right);
     static StateFields fieldsFromState(const Lr2TimelineStateValue& state);
     static qreal clampedTint(qreal value);
 
@@ -226,18 +266,18 @@ private:
     int effectiveTimerFire() const;
     int normalizedBlendMode(int rawBlendMode) const;
 
-private slots:
+  private slots:
     void updateFrame();
 
-private:
+  private:
     Lr2TimelineState timeline;
     QVariantList currentDsts;
     int skinTimeValue = 0;
     Lr2SkinClock* skinClockValue = nullptr;
     int skinClockModeValue = 0;
     Lr2SkinElementActiveOptionsState* activeOptionsStateValue = nullptr;
-    QVariant currentActiveOptions = QVariantList {};
-    QVariant currentTimers = QVariantMap { { QStringLiteral("0"), 0 } };
+    QVariant currentActiveOptions = QVariantList{};
+    QVariant currentTimers = QVariantMap{ { QStringLiteral("0"), 0 } };
     int timerFireValue = -2147483648;
     QPointer<Lr2GameplayFrameState> gameplayFrameStateValue;
     QMetaObject::Connection gameplayFrameStateConnection;

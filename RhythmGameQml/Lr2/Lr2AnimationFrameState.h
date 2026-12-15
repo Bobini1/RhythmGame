@@ -14,37 +14,51 @@
 namespace qml::lr2 {
 class Lr2SkinClock;
 
-class Lr2AnimationFrameState : public QObject {
+class Lr2AnimationFrameState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QObject* skinClock READ skinClock WRITE setSkinClock NOTIFY skinClockChanged)
-    Q_PROPERTY(int clockMode READ clockMode WRITE setClockMode NOTIFY clockModeChanged)
-    Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
-    Q_PROPERTY(QVariant sourceData READ sourceData WRITE setSourceData NOTIFY sourceDataChanged)
-    Q_PROPERTY(int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
+    Q_PROPERTY(QObject* skinClock READ skinClock WRITE setSkinClock NOTIFY
+                 skinClockChanged)
+    Q_PROPERTY(
+      int clockMode READ clockMode WRITE setClockMode NOTIFY clockModeChanged)
+    Q_PROPERTY(
+      bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(QVariant sourceData READ sourceData WRITE setSourceData NOTIFY
+                 sourceDataChanged)
+    Q_PROPERTY(
+      int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
     Q_PROPERTY(QVariant timers READ timers WRITE setTimers NOTIFY timersChanged)
-    Q_PROPERTY(int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
-    Q_PROPERTY(int sourceTimeOffset READ sourceTimeOffset WRITE setSourceTimeOffset NOTIFY sourceTimeOffsetChanged)
-    Q_PROPERTY(int frameOverride READ frameOverride WRITE setFrameOverride NOTIFY frameOverrideChanged)
-    Q_PROPERTY(int frameGroupSize READ frameGroupSize WRITE setFrameGroupSize NOTIFY frameGroupSizeChanged)
-    Q_PROPERTY(int textureWidth READ textureWidth WRITE setTextureWidth NOTIFY textureWidthChanged)
-    Q_PROPERTY(int textureHeight READ textureHeight WRITE setTextureHeight NOTIFY textureHeightChanged)
+    Q_PROPERTY(
+      int timerFire READ timerFire WRITE setTimerFire NOTIFY timerFireChanged)
+    Q_PROPERTY(int sourceTimeOffset READ sourceTimeOffset WRITE
+                 setSourceTimeOffset NOTIFY sourceTimeOffsetChanged)
+    Q_PROPERTY(int frameOverride READ frameOverride WRITE setFrameOverride
+                 NOTIFY frameOverrideChanged)
+    Q_PROPERTY(int frameGroupSize READ frameGroupSize WRITE setFrameGroupSize
+                 NOTIFY frameGroupSizeChanged)
+    Q_PROPERTY(int textureWidth READ textureWidth WRITE setTextureWidth NOTIFY
+                 textureWidthChanged)
+    Q_PROPERTY(int textureHeight READ textureHeight WRITE setTextureHeight
+                 NOTIFY textureHeightChanged)
     Q_PROPERTY(QVector2D textureSize READ textureSize NOTIFY textureSizeChanged)
     Q_PROPERTY(qreal sourceHeightRatio READ sourceHeightRatio WRITE
                  setSourceHeightRatio NOTIFY sourceHeightRatioChanged)
     Q_PROPERTY(int frameIndex READ frameIndex NOTIFY frameIndexChanged)
     Q_PROPERTY(QVector4D sourceRect READ sourceRect NOTIFY sourceRectChanged)
-    Q_PROPERTY(QRectF sourceClipRect READ sourceClipRect NOTIFY sourceClipRectChanged)
+    Q_PROPERTY(
+      QRectF sourceClipRect READ sourceClipRect NOTIFY sourceClipRectChanged)
     Q_PROPERTY(QVector4D effectiveSourceRect READ effectiveSourceRect NOTIFY
                  effectiveSourceRectChanged)
-    Q_PROPERTY(QRectF effectiveSourceClipRect READ effectiveSourceClipRect NOTIFY
-                 effectiveSourceClipRectChanged)
+    Q_PROPERTY(QRectF effectiveSourceClipRect READ effectiveSourceClipRect
+                 NOTIFY effectiveSourceClipRectChanged)
     Q_PROPERTY(bool sourceRegionExceedsTextureBounds READ
                  sourceRegionExceedsTextureBounds NOTIFY
                    sourceRegionExceedsTextureBoundsChanged)
 
-public:
-    enum ClockMode {
+  public:
+    enum ClockMode
+    {
         ManualClock = 0,
         RenderClock = 1,
         SelectSourceClock = 2,
@@ -104,7 +118,7 @@ public:
     QRectF effectiveSourceClipRect() const;
     bool sourceRegionExceedsTextureBounds() const;
 
-signals:
+  signals:
     void skinClockChanged();
     void clockModeChanged();
     void enabledChanged();
@@ -126,7 +140,7 @@ signals:
     void effectiveSourceClipRectChanged();
     void sourceRegionExceedsTextureBoundsChanged();
 
-private:
+  private:
     using Source = qml::lr2::runtime::Source;
 
     void rebuildSource();
@@ -138,7 +152,10 @@ private:
     int clockSkinTime() const;
     qreal effectiveTimerFire() const;
     static int frameCount(const Source& source);
-    static QVector4D sourceRectFor(const Source& source, int frameIndex, int textureWidth, int textureHeight);
+    static QVector4D sourceRectFor(const Source& source,
+                                   int frameIndex,
+                                   int textureWidth,
+                                   int textureHeight);
     static QRectF sourceClipRectFor(const Source& source, int frameIndex);
 
     bool enabledValue = true;

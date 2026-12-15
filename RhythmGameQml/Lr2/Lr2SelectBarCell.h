@@ -6,29 +6,41 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SelectBarCell : public QObject {
+class Lr2SelectBarCell : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(int row READ row WRITE setRow NOTIFY rowChanged)
     Q_PROPERTY(QVariant entry READ entry WRITE setEntry NOTIFY entryChanged)
     Q_PROPERTY(bool valid READ isValid WRITE setValid NOTIFY validChanged)
     Q_PROPERTY(QString text READ text WRITE setText NOTIFY textChanged)
-    Q_PROPERTY(int titleType READ titleType WRITE setTitleType NOTIFY titleTypeChanged)
-    Q_PROPERTY(int bodyType READ bodyType WRITE setBodyType NOTIFY bodyTypeChanged)
-    Q_PROPERTY(int playLevel READ playLevel WRITE setPlayLevel NOTIFY playLevelChanged)
-    Q_PROPERTY(int difficulty READ difficulty WRITE setDifficulty NOTIFY difficultyChanged)
+    Q_PROPERTY(
+      int titleType READ titleType WRITE setTitleType NOTIFY titleTypeChanged)
+    Q_PROPERTY(
+      int bodyType READ bodyType WRITE setBodyType NOTIFY bodyTypeChanged)
+    Q_PROPERTY(
+      int playLevel READ playLevel WRITE setPlayLevel NOTIFY playLevelChanged)
+    Q_PROPERTY(int difficulty READ difficulty WRITE setDifficulty NOTIFY
+                 difficultyChanged)
     Q_PROPERTY(int keymode READ keymode WRITE setKeymode NOTIFY keymodeChanged)
-    Q_PROPERTY(bool ranking READ isRanking WRITE setRanking NOTIFY rankingChanged)
-    Q_PROPERTY(bool chartLike READ isChartLike WRITE setChartLike NOTIFY chartLikeChanged)
-    Q_PROPERTY(bool entryLike READ isEntryLike WRITE setEntryLike NOTIFY entryLikeChanged)
-    Q_PROPERTY(bool folderLike READ isFolderLike WRITE setFolderLike NOTIFY folderLikeChanged)
+    Q_PROPERTY(
+      bool ranking READ isRanking WRITE setRanking NOTIFY rankingChanged)
+    Q_PROPERTY(bool chartLike READ isChartLike WRITE setChartLike NOTIFY
+                 chartLikeChanged)
+    Q_PROPERTY(bool entryLike READ isEntryLike WRITE setEntryLike NOTIFY
+                 entryLikeChanged)
+    Q_PROPERTY(bool folderLike READ isFolderLike WRITE setFolderLike NOTIFY
+                 folderLikeChanged)
     Q_PROPERTY(int lamp READ lamp WRITE setLamp NOTIFY lampChanged)
     Q_PROPERTY(int rank READ rank WRITE setRank NOTIFY rankChanged)
-    Q_PROPERTY(int labelMask READ labelMask WRITE setLabelMask NOTIFY labelMaskChanged)
-    Q_PROPERTY(QVariantList graphLamps READ graphLamps WRITE setGraphLamps NOTIFY graphLampsChanged)
-    Q_PROPERTY(QVariantList graphRanks READ graphRanks WRITE setGraphRanks NOTIFY graphRanksChanged)
+    Q_PROPERTY(
+      int labelMask READ labelMask WRITE setLabelMask NOTIFY labelMaskChanged)
+    Q_PROPERTY(QVariantList graphLamps READ graphLamps WRITE setGraphLamps
+                 NOTIFY graphLampsChanged)
+    Q_PROPERTY(QVariantList graphRanks READ graphRanks WRITE setGraphRanks
+                 NOTIFY graphRanksChanged)
 
-public:
+  public:
     explicit Lr2SelectBarCell(QObject* parent = nullptr);
 
     int row() const;
@@ -86,7 +98,8 @@ public:
     void setGraphRanks(const QVariantList& value);
 
     Q_INVOKABLE int bodyTypeValue() const;
-    Q_INVOKABLE QVariant bodySource(const QVariant& sources, const QVariant& fallback) const;
+    Q_INVOKABLE QVariant bodySource(const QVariant& sources,
+                                    const QVariant& fallback) const;
     Q_INVOKABLE bool textVisible(int titleType) const;
     Q_INVOKABLE QString textForTitleType(int titleType) const;
     Q_INVOKABLE bool numberVisible(int variant) const;
@@ -118,7 +131,7 @@ public:
                              const QVariantList& graphLamps,
                              const QVariantList& graphRanks);
 
-signals:
+  signals:
     void coreChanged();
     void rowChanged();
     void entryChanged();
@@ -139,7 +152,7 @@ signals:
     void graphLampsChanged();
     void graphRanksChanged();
 
-private:
+  private:
     int rowValue = -1;
     QVariant entryValue;
     bool validValue = false;

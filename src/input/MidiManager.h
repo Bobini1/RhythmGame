@@ -26,8 +26,7 @@ class MidiDevice
 
     auto operator<=>(const MidiDevice& device) const
     {
-        return std::tie(name, index) <=>
-               std::tie(device.name, device.index);
+        return std::tie(name, index) <=> std::tie(device.name, device.index);
     }
 
     auto operator==(const MidiDevice& device) const -> bool;

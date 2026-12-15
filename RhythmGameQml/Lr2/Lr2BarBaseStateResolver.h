@@ -11,23 +11,32 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2BarBaseStateResolver : public QObject {
+class Lr2BarBaseStateResolver : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QVariantList barRows READ barRows WRITE setBarRows NOTIFY barRowsChanged)
-    Q_PROPERTY(int selectedRow READ selectedRow WRITE setSelectedRow NOTIFY selectedRowChanged)
-    Q_PROPERTY(int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
+    Q_PROPERTY(
+      QVariantList barRows READ barRows WRITE setBarRows NOTIFY barRowsChanged)
+    Q_PROPERTY(int selectedRow READ selectedRow WRITE setSelectedRow NOTIFY
+                 selectedRowChanged)
+    Q_PROPERTY(
+      int skinTime READ skinTime WRITE setSkinTime NOTIFY skinTimeChanged)
     Q_PROPERTY(QVariant timers READ timers WRITE setTimers NOTIFY timersChanged)
-    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions NOTIFY activeOptionsChanged)
+    Q_PROPERTY(QVariant activeOptions READ activeOptions WRITE setActiveOptions
+                 NOTIFY activeOptionsChanged)
     Q_PROPERTY(QVariantList baseStates READ baseStates NOTIFY baseStatesChanged)
-    Q_PROPERTY(QVariantList positionlessBaseStates READ positionlessBaseStates NOTIFY baseStatesChanged)
-    Q_PROPERTY(QVariantList interpolationNeededByRow READ interpolationNeededByRow NOTIFY baseStatesChanged)
-    Q_PROPERTY(int animationLimit READ animationLimit NOTIFY animationLimitChanged)
-    Q_PROPERTY(bool fastScrollActive READ fastScrollActive NOTIFY baseStatesChanged)
+    Q_PROPERTY(QVariantList positionlessBaseStates READ positionlessBaseStates
+                 NOTIFY baseStatesChanged)
+    Q_PROPERTY(QVariantList interpolationNeededByRow READ
+                 interpolationNeededByRow NOTIFY baseStatesChanged)
+    Q_PROPERTY(
+      int animationLimit READ animationLimit NOTIFY animationLimitChanged)
+    Q_PROPERTY(
+      bool fastScrollActive READ fastScrollActive NOTIFY baseStatesChanged)
     Q_PROPERTY(qreal fastScrollDx READ fastScrollDx NOTIFY baseStatesChanged)
     Q_PROPERTY(qreal fastScrollDy READ fastScrollDy NOTIFY baseStatesChanged)
 
-public:
+  public:
     explicit Lr2BarBaseStateResolver(QObject* parent = nullptr);
 
     QVariantList barRows() const;
@@ -61,7 +70,7 @@ public:
     Q_INVOKABLE qreal stateXAt(int row) const;
     Q_INVOKABLE qreal stateYAt(int row) const;
 
-signals:
+  signals:
     void barRowsChanged();
     void selectedRowChanged();
     void skinTimeChanged();
@@ -70,11 +79,12 @@ signals:
     void baseStatesChanged();
     void animationLimitChanged();
 
-private:
+  private:
     using Dst = qml::lr2::runtime::Dst;
     using State = Lr2TimelineStateValue;
 
-    struct Row {
+    struct Row
+    {
         QVector<Dst> offDsts;
         QVector<Dst> onDsts;
     };
@@ -88,7 +98,8 @@ private:
     qreal timerFire(int timerIdx) const;
 
     static QVariant rowField(const QVariant& row, const QString& name);
-    static bool statesEqual(const QVector<State>& lhs, const QVector<State>& rhs);
+    static bool statesEqual(const QVector<State>& lhs,
+                            const QVector<State>& rhs);
 
     QVariantList currentBarRows;
     QVector<Row> currentRows;

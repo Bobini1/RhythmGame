@@ -5,25 +5,40 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SkinClock : public QObject {
+class Lr2SkinClock : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(qreal nowMs READ nowMs WRITE setNowMs NOTIFY nowMsChanged)
-    Q_PROPERTY(qreal sceneStartMs READ sceneStartMs WRITE setSceneStartMs NOTIFY sceneStartMsChanged)
-    Q_PROPERTY(int resolutionMs READ resolutionMs WRITE setResolutionMs NOTIFY resolutionMsChanged)
-    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY screenKeyChanged)
-    Q_PROPERTY(int selectAnimationLimit READ selectAnimationLimit WRITE setSelectAnimationLimit NOTIFY selectAnimationLimitChanged)
-    Q_PROPERTY(int barAnimationLimit READ barAnimationLimit WRITE setBarAnimationLimit NOTIFY barAnimationLimitChanged)
-    Q_PROPERTY(int selectInfoAnimationLimit READ selectInfoAnimationLimit WRITE setSelectInfoAnimationLimit NOTIFY selectInfoAnimationLimitChanged)
-    Q_PROPERTY(int selectInfoStartSkinTime READ selectInfoStartSkinTime WRITE setSelectInfoStartSkinTime NOTIFY selectInfoStartSkinTimeChanged)
-    Q_PROPERTY(int globalSkinTime READ globalSkinTime NOTIFY globalSkinTimeChanged)
-    Q_PROPERTY(int selectLiveSkinTime READ selectLiveSkinTime NOTIFY selectLiveSkinTimeChanged)
-    Q_PROPERTY(int selectSourceSkinTime READ selectSourceSkinTime NOTIFY selectSourceSkinTimeChanged)
-    Q_PROPERTY(int selectInfoElapsed READ selectInfoElapsed NOTIFY selectInfoElapsedChanged)
-    Q_PROPERTY(int renderSkinTime READ renderSkinTime NOTIFY renderSkinTimeChanged)
+    Q_PROPERTY(qreal sceneStartMs READ sceneStartMs WRITE setSceneStartMs NOTIFY
+                 sceneStartMsChanged)
+    Q_PROPERTY(int resolutionMs READ resolutionMs WRITE setResolutionMs NOTIFY
+                 resolutionMsChanged)
+    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY
+                 screenKeyChanged)
+    Q_PROPERTY(int selectAnimationLimit READ selectAnimationLimit WRITE
+                 setSelectAnimationLimit NOTIFY selectAnimationLimitChanged)
+    Q_PROPERTY(int barAnimationLimit READ barAnimationLimit WRITE
+                 setBarAnimationLimit NOTIFY barAnimationLimitChanged)
+    Q_PROPERTY(
+      int selectInfoAnimationLimit READ selectInfoAnimationLimit WRITE
+        setSelectInfoAnimationLimit NOTIFY selectInfoAnimationLimitChanged)
+    Q_PROPERTY(
+      int selectInfoStartSkinTime READ selectInfoStartSkinTime WRITE
+        setSelectInfoStartSkinTime NOTIFY selectInfoStartSkinTimeChanged)
+    Q_PROPERTY(
+      int globalSkinTime READ globalSkinTime NOTIFY globalSkinTimeChanged)
+    Q_PROPERTY(int selectLiveSkinTime READ selectLiveSkinTime NOTIFY
+                 selectLiveSkinTimeChanged)
+    Q_PROPERTY(int selectSourceSkinTime READ selectSourceSkinTime NOTIFY
+                 selectSourceSkinTimeChanged)
+    Q_PROPERTY(int selectInfoElapsed READ selectInfoElapsed NOTIFY
+                 selectInfoElapsedChanged)
+    Q_PROPERTY(
+      int renderSkinTime READ renderSkinTime NOTIFY renderSkinTimeChanged)
     Q_PROPERTY(int barSkinTime READ barSkinTime NOTIFY barSkinTimeChanged)
 
-public:
+  public:
     explicit Lr2SkinClock(QObject* parent = nullptr);
 
     qreal nowMs() const;
@@ -64,7 +79,7 @@ public:
     Q_INVOKABLE void restart(qreal now);
     Q_INVOKABLE void restartSelectInfoTimer();
 
-signals:
+  signals:
     void nowMsChanged();
     void sceneStartMsChanged();
     void resolutionMsChanged();
@@ -80,7 +95,7 @@ signals:
     void renderSkinTimeChanged();
     void barSkinTimeChanged();
 
-private:
+  private:
     void recompute();
     void advanceTo(qreal now, bool notifyNow);
     static bool sameReal(qreal lhs, qreal rhs);

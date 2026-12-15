@@ -14,42 +14,92 @@
 #include "themes/lr2/Lr2SkinModel.h"
 
 namespace qml::lr2 {
-class Lr2SelectUpdateController : public QObject {
+class Lr2SelectUpdateController : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(themes::lr2::Lr2SkinModel* skinModel READ skinModel WRITE setSkinModel NOTIFY skinModelChanged)
-    Q_PROPERTY(qml::lr2::Lr2SkinRuntime* skinRuntime READ skinRuntime WRITE setSkinRuntime NOTIFY skinRuntimeChanged)
-    Q_PROPERTY(bool screenUpdatesActive READ screenUpdatesActive WRITE setScreenUpdatesActive NOTIFY screenUpdatesActiveChanged)
-    Q_PROPERTY(QString effectiveScreenKey READ effectiveScreenKey WRITE setEffectiveScreenKey NOTIFY effectiveScreenKeyChanged)
-    Q_PROPERTY(bool componentReady READ componentReady WRITE setComponentReady NOTIFY componentReadyChanged)
-    Q_PROPERTY(bool rankingMode READ rankingMode WRITE setRankingMode NOTIFY rankingModeChanged)
-    Q_PROPERTY(int selectPanel READ selectPanel WRITE setSelectPanel NOTIFY selectPanelChanged)
-    Q_PROPERTY(QList<int> parseActiveOptions READ parseActiveOptions WRITE setParseActiveOptions NOTIFY parseActiveOptionsChanged)
-    Q_PROPERTY(QList<int> runtimeActiveOptions READ runtimeActiveOptions WRITE setRuntimeActiveOptions NOTIFY runtimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> barActiveOptions READ barActiveOptions WRITE setBarActiveOptions NOTIFY barActiveOptionsChanged)
-    Q_PROPERTY(QList<int> baseActiveOptions READ baseActiveOptions WRITE setBaseActiveOptions NOTIFY baseActiveOptionsChanged)
-    Q_PROPERTY(QList<int> selectCommonActiveOptions READ selectCommonActiveOptions WRITE setSelectCommonActiveOptions NOTIFY selectCommonActiveOptionsChanged)
-    Q_PROPERTY(bool selectCommonActiveOptionsReady READ selectCommonActiveOptionsReady WRITE setSelectCommonActiveOptionsReady NOTIFY selectCommonActiveOptionsReadyChanged)
-    Q_PROPERTY(QList<int> selectRuntimeActiveOptions READ selectRuntimeActiveOptions WRITE setSelectRuntimeActiveOptions NOTIFY selectRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> gameplayRuntimeActiveOptions READ gameplayRuntimeActiveOptions WRITE setGameplayRuntimeActiveOptions NOTIFY gameplayRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> barRuntimeActiveOptions READ barRuntimeActiveOptions WRITE setBarRuntimeActiveOptions NOTIFY barRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> baseRuntimeActiveOptions READ baseRuntimeActiveOptions WRITE setBaseRuntimeActiveOptions NOTIFY baseRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> selectCommonRuntimeActiveOptions READ selectCommonRuntimeActiveOptions WRITE setSelectCommonRuntimeActiveOptions NOTIFY selectCommonRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> selectRequiredRuntimeActiveOptions READ selectRequiredRuntimeActiveOptions WRITE setSelectRequiredRuntimeActiveOptions NOTIFY selectRequiredRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> selectRuntimeGeneratedActiveOptions READ selectRuntimeGeneratedActiveOptions WRITE setSelectRuntimeGeneratedActiveOptions NOTIFY selectRuntimeGeneratedActiveOptionsChanged)
-    Q_PROPERTY(QList<int> selectDetailRuntimeActiveOptions READ selectDetailRuntimeActiveOptions WRITE setSelectDetailRuntimeActiveOptions NOTIFY selectDetailRuntimeActiveOptionsChanged)
-    Q_PROPERTY(QList<int> screenRuntimeActiveOptions READ screenRuntimeActiveOptions WRITE setScreenRuntimeActiveOptions NOTIFY screenRuntimeActiveOptionsChanged)
-    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
-    Q_PROPERTY(bool selectReplayOptionsUsed READ selectReplayOptionsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectScoreOptionIdsUsed READ selectScoreOptionIdsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectEntryStatusOptionsUsed READ selectEntryStatusOptionsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectDifficultyBarOptionsUsed READ selectDifficultyBarOptionsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectDifficultyLampOptionsUsed READ selectDifficultyLampOptionsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectDifficultyStateUsed READ selectDifficultyStateUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectCourseDetailOptionsUsed READ selectCourseDetailOptionsUsed NOTIFY selectOptionUsageChanged)
-    Q_PROPERTY(bool selectRankingStatusOptionsUsed READ selectRankingStatusOptionsUsed NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(themes::lr2::Lr2SkinModel* skinModel READ skinModel WRITE
+                 setSkinModel NOTIFY skinModelChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinRuntime* skinRuntime READ skinRuntime WRITE
+                 setSkinRuntime NOTIFY skinRuntimeChanged)
+    Q_PROPERTY(bool screenUpdatesActive READ screenUpdatesActive WRITE
+                 setScreenUpdatesActive NOTIFY screenUpdatesActiveChanged)
+    Q_PROPERTY(QString effectiveScreenKey READ effectiveScreenKey WRITE
+                 setEffectiveScreenKey NOTIFY effectiveScreenKeyChanged)
+    Q_PROPERTY(bool componentReady READ componentReady WRITE setComponentReady
+                 NOTIFY componentReadyChanged)
+    Q_PROPERTY(bool rankingMode READ rankingMode WRITE setRankingMode NOTIFY
+                 rankingModeChanged)
+    Q_PROPERTY(int selectPanel READ selectPanel WRITE setSelectPanel NOTIFY
+                 selectPanelChanged)
+    Q_PROPERTY(QList<int> parseActiveOptions READ parseActiveOptions WRITE
+                 setParseActiveOptions NOTIFY parseActiveOptionsChanged)
+    Q_PROPERTY(QList<int> runtimeActiveOptions READ runtimeActiveOptions WRITE
+                 setRuntimeActiveOptions NOTIFY runtimeActiveOptionsChanged)
+    Q_PROPERTY(QList<int> barActiveOptions READ barActiveOptions WRITE
+                 setBarActiveOptions NOTIFY barActiveOptionsChanged)
+    Q_PROPERTY(QList<int> baseActiveOptions READ baseActiveOptions WRITE
+                 setBaseActiveOptions NOTIFY baseActiveOptionsChanged)
+    Q_PROPERTY(
+      QList<int> selectCommonActiveOptions READ selectCommonActiveOptions WRITE
+        setSelectCommonActiveOptions NOTIFY selectCommonActiveOptionsChanged)
+    Q_PROPERTY(
+      bool selectCommonActiveOptionsReady READ selectCommonActiveOptionsReady
+        WRITE setSelectCommonActiveOptionsReady NOTIFY
+          selectCommonActiveOptionsReadyChanged)
+    Q_PROPERTY(QList<int> selectRuntimeActiveOptions READ
+                 selectRuntimeActiveOptions WRITE setSelectRuntimeActiveOptions
+                   NOTIFY selectRuntimeActiveOptionsChanged)
+    Q_PROPERTY(
+      QList<int> gameplayRuntimeActiveOptions READ gameplayRuntimeActiveOptions
+        WRITE setGameplayRuntimeActiveOptions NOTIFY
+          gameplayRuntimeActiveOptionsChanged)
+    Q_PROPERTY(
+      QList<int> barRuntimeActiveOptions READ barRuntimeActiveOptions WRITE
+        setBarRuntimeActiveOptions NOTIFY barRuntimeActiveOptionsChanged)
+    Q_PROPERTY(
+      QList<int> baseRuntimeActiveOptions READ baseRuntimeActiveOptions WRITE
+        setBaseRuntimeActiveOptions NOTIFY baseRuntimeActiveOptionsChanged)
+    Q_PROPERTY(QList<int> selectCommonRuntimeActiveOptions READ
+                 selectCommonRuntimeActiveOptions WRITE
+                   setSelectCommonRuntimeActiveOptions NOTIFY
+                     selectCommonRuntimeActiveOptionsChanged)
+    Q_PROPERTY(QList<int> selectRequiredRuntimeActiveOptions READ
+                 selectRequiredRuntimeActiveOptions WRITE
+                   setSelectRequiredRuntimeActiveOptions NOTIFY
+                     selectRequiredRuntimeActiveOptionsChanged)
+    Q_PROPERTY(QList<int> selectRuntimeGeneratedActiveOptions READ
+                 selectRuntimeGeneratedActiveOptions WRITE
+                   setSelectRuntimeGeneratedActiveOptions NOTIFY
+                     selectRuntimeGeneratedActiveOptionsChanged)
+    Q_PROPERTY(QList<int> selectDetailRuntimeActiveOptions READ
+                 selectDetailRuntimeActiveOptions WRITE
+                   setSelectDetailRuntimeActiveOptions NOTIFY
+                     selectDetailRuntimeActiveOptionsChanged)
+    Q_PROPERTY(QList<int> screenRuntimeActiveOptions READ
+                 screenRuntimeActiveOptions WRITE setScreenRuntimeActiveOptions
+                   NOTIFY screenRuntimeActiveOptionsChanged)
+    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen
+                 NOTIFY gameplayScreenChanged)
+    Q_PROPERTY(bool selectReplayOptionsUsed READ selectReplayOptionsUsed NOTIFY
+                 selectOptionUsageChanged)
+    Q_PROPERTY(bool selectScoreOptionIdsUsed READ selectScoreOptionIdsUsed
+                 NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(bool selectEntryStatusOptionsUsed READ
+                 selectEntryStatusOptionsUsed NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(bool selectDifficultyBarOptionsUsed READ
+                 selectDifficultyBarOptionsUsed NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(
+      bool selectDifficultyLampOptionsUsed READ selectDifficultyLampOptionsUsed
+        NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(bool selectDifficultyStateUsed READ selectDifficultyStateUsed
+                 NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(bool selectCourseDetailOptionsUsed READ
+                 selectCourseDetailOptionsUsed NOTIFY selectOptionUsageChanged)
+    Q_PROPERTY(bool selectRankingStatusOptionsUsed READ
+                 selectRankingStatusOptionsUsed NOTIFY selectOptionUsageChanged)
 
-public:
+  public:
     explicit Lr2SelectUpdateController(QObject* parent = nullptr);
 
     themes::lr2::Lr2SkinModel* skinModel() const;
@@ -133,10 +183,12 @@ public:
     Q_INVOKABLE bool refreshBaseActiveOptions();
     Q_INVOKABLE bool refreshSelectRuntimeActiveOptions();
     Q_INVOKABLE bool refreshGameplayRuntimeActiveOptions();
-    Q_INVOKABLE bool updateSelectRuntimeGeneratedActiveOptions(const QList<int>& options);
-    Q_INVOKABLE bool updateSelectDetailRuntimeActiveOptions(const QList<int>& options);
+    Q_INVOKABLE bool updateSelectRuntimeGeneratedActiveOptions(
+      const QList<int>& options);
+    Q_INVOKABLE bool updateSelectDetailRuntimeActiveOptions(
+      const QList<int>& options);
 
-signals:
+  signals:
     void skinModelChanged();
     void skinRuntimeChanged();
     void screenUpdatesActiveChanged();
@@ -162,23 +214,28 @@ signals:
     void gameplayScreenChanged();
     void selectOptionUsageChanged();
 
-private slots:
+  private slots:
     void refreshSkinOptionUsage();
 
-private:
+  private:
     void applyRuntimeActiveOptions(const QList<int>& value);
     void applyChangedRuntimeActiveOptions(const QList<int>& value);
     void refreshCurrentRuntimeActiveOptions();
-    QList<int> mergedNumberArray(const QList<int>& first, const QList<int>& second) const;
-    QList<int> selectStaticOptions(bool includeRankingOption, bool includePanelOption) const;
+    QList<int> mergedNumberArray(const QList<int>& first,
+                                 const QList<int>& second) const;
+    QList<int> selectStaticOptions(bool includeRankingOption,
+                                   bool includePanelOption) const;
     bool skinUsesOption(int option) const;
     bool skinUsesAnyOption(std::initializer_list<int> options) const;
     bool skinUsesOptionRange(int first, int last) const;
-    bool skinUsesAnySelectElementOption(std::initializer_list<int> options) const;
+    bool skinUsesAnySelectElementOption(
+      std::initializer_list<int> options) const;
     bool skinUsesSelectElementOptionRange(int first, int last) const;
     void appendUniqueOption(QList<int>& options, int option) const;
     void appendUniqueSkinOption(QList<int>& options, int option) const;
-    void appendDefaultOptionIfMissing(QList<int>& options, const QList<int>& choices, int fallback) const;
+    void appendDefaultOptionIfMissing(QList<int>& options,
+                                      const QList<int>& choices,
+                                      int fallback) const;
     QList<int> intList(const QVariantList& values) const;
 
     QPointer<themes::lr2::Lr2SkinModel> skinModelValue;

@@ -30,58 +30,77 @@ constexpr int GameplayNumberStaticDependency = 1 << 5;
 constexpr int GameplayNumberScoresDependency = 1 << 6;
 constexpr int GameplayNumberClockDependency = 1 << 7;
 
-int mapInt(const QVariantMap& map, const QString& name, int fallback) {
+int
+mapInt(const QVariantMap& map, const QString& name, int fallback)
+{
     const auto it = map.constFind(name);
-    return it == map.constEnd() || !it->isValid() || it->isNull()
-        ? fallback
-        : it->toInt();
+    return it == map.constEnd() || !it->isValid() || it->isNull() ? fallback
+                                                                  : it->toInt();
 }
 
-qreal mapReal(const QVariantMap& map, const QString& name, qreal fallback) {
+qreal
+mapReal(const QVariantMap& map, const QString& name, qreal fallback)
+{
     const auto it = map.constFind(name);
     return it == map.constEnd() || !it->isValid() || it->isNull()
-        ? fallback
-        : it->toDouble();
+             ? fallback
+             : it->toDouble();
 }
 
-bool mapBool(const QVariantMap& map, const QString& name, bool fallback) {
+bool
+mapBool(const QVariantMap& map, const QString& name, bool fallback)
+{
     const auto it = map.constFind(name);
     return it == map.constEnd() || !it->isValid() || it->isNull()
-        ? fallback
-        : it->toBool();
+             ? fallback
+             : it->toBool();
 }
 
-bool mapHas(const QVariantMap& map, const QString& name) {
+bool
+mapHas(const QVariantMap& map, const QString& name)
+{
     const auto it = map.constFind(name);
     return it != map.constEnd() && it->isValid() && !it->isNull();
 }
 
-qreal jsReal(const QJSValue& value, const QString& name, qreal fallback) {
+qreal
+jsReal(const QJSValue& value, const QString& name, qreal fallback)
+{
     const QJSValue field = value.property(name);
     return field.isUndefined() || field.isNull() ? fallback : field.toNumber();
 }
 
-int jsInt(const QJSValue& value, const QString& name, int fallback) {
+int
+jsInt(const QJSValue& value, const QString& name, int fallback)
+{
     const QJSValue field = value.property(name);
     return field.isUndefined() || field.isNull() ? fallback : field.toInt();
 }
 
-bool jsBool(const QJSValue& value, const QString& name, bool fallback) {
+bool
+jsBool(const QJSValue& value, const QString& name, bool fallback)
+{
     const QJSValue field = value.property(name);
     return field.isUndefined() || field.isNull() ? fallback : field.toBool();
 }
 
-QString jsString(const QJSValue& value, const QString& name) {
+QString
+jsString(const QJSValue& value, const QString& name)
+{
     const QJSValue field = value.property(name);
-    return field.isUndefined() || field.isNull() ? QString {} : field.toString();
+    return field.isUndefined() || field.isNull() ? QString{} : field.toString();
 }
 
-bool jsHas(const QJSValue& value, const QString& name) {
+bool
+jsHas(const QJSValue& value, const QString& name)
+{
     const QJSValue field = value.property(name);
     return !field.isUndefined() && !field.isNull();
 }
 
-bool objectHas(QObject* object, const char* name) {
+bool
+objectHas(QObject* object, const char* name)
+{
     if (object == nullptr) {
         return false;
     }
@@ -89,7 +108,9 @@ bool objectHas(QObject* object, const char* name) {
     return field.isValid() && !field.isNull();
 }
 
-qreal objectReal(QObject* object, const char* name, qreal fallback) {
+qreal
+objectReal(QObject* object, const char* name, qreal fallback)
+{
     if (object == nullptr) {
         return fallback;
     }
@@ -97,7 +118,9 @@ qreal objectReal(QObject* object, const char* name, qreal fallback) {
     return !field.isValid() || field.isNull() ? fallback : field.toDouble();
 }
 
-int objectInt(QObject* object, const char* name, int fallback) {
+int
+objectInt(QObject* object, const char* name, int fallback)
+{
     if (object == nullptr) {
         return fallback;
     }
@@ -105,15 +128,17 @@ int objectInt(QObject* object, const char* name, int fallback) {
     return !field.isValid() || field.isNull() ? fallback : field.toInt();
 }
 
-bool readStateMap(const QVariantMap& map, qml::lr2::runtime::State& state) {
-    if (mapHas(map, QStringLiteral("valid"))
-            && !mapBool(map, QStringLiteral("valid"), true)) {
+bool
+readStateMap(const QVariantMap& map, qml::lr2::runtime::State& state)
+{
+    if (mapHas(map, QStringLiteral("valid")) &&
+        !mapBool(map, QStringLiteral("valid"), true)) {
         return false;
     }
-    if (!mapHas(map, QStringLiteral("x"))
-            && !mapHas(map, QStringLiteral("y"))
-            && !mapHas(map, QStringLiteral("w"))
-            && !mapHas(map, QStringLiteral("h"))) {
+    if (!mapHas(map, QStringLiteral("x")) &&
+        !mapHas(map, QStringLiteral("y")) &&
+        !mapHas(map, QStringLiteral("w")) &&
+        !mapHas(map, QStringLiteral("h"))) {
         return false;
     }
 
@@ -138,18 +163,20 @@ bool readStateMap(const QVariantMap& map, qml::lr2::runtime::State& state) {
     return true;
 }
 
-bool readStateJsValue(const QJSValue& value, qml::lr2::runtime::State& state) {
+bool
+readStateJsValue(const QJSValue& value, qml::lr2::runtime::State& state)
+{
     if (!value.isObject()) {
         return false;
     }
-    if (jsHas(value, QStringLiteral("valid"))
-            && !jsBool(value, QStringLiteral("valid"), true)) {
+    if (jsHas(value, QStringLiteral("valid")) &&
+        !jsBool(value, QStringLiteral("valid"), true)) {
         return false;
     }
-    if (!jsHas(value, QStringLiteral("x"))
-            && !jsHas(value, QStringLiteral("y"))
-            && !jsHas(value, QStringLiteral("w"))
-            && !jsHas(value, QStringLiteral("h"))) {
+    if (!jsHas(value, QStringLiteral("x")) &&
+        !jsHas(value, QStringLiteral("y")) &&
+        !jsHas(value, QStringLiteral("w")) &&
+        !jsHas(value, QStringLiteral("h"))) {
         return false;
     }
 
@@ -174,17 +201,17 @@ bool readStateJsValue(const QJSValue& value, qml::lr2::runtime::State& state) {
     return true;
 }
 
-bool readStateObject(QObject* object, qml::lr2::runtime::State& state) {
+bool
+readStateObject(QObject* object, qml::lr2::runtime::State& state)
+{
     if (object == nullptr) {
         return false;
     }
     if (objectHas(object, "valid") && !object->property("valid").toBool()) {
         return false;
     }
-    if (!objectHas(object, "x")
-            && !objectHas(object, "y")
-            && !objectHas(object, "w")
-            && !objectHas(object, "h")) {
+    if (!objectHas(object, "x") && !objectHas(object, "y") &&
+        !objectHas(object, "w") && !objectHas(object, "h")) {
         return false;
     }
 
@@ -209,7 +236,9 @@ bool readStateObject(QObject* object, qml::lr2::runtime::State& state) {
     return true;
 }
 
-bool activeOptionPresent(int option, const QVariant& activeOptions) {
+bool
+activeOptionPresent(int option, const QVariant& activeOptions)
+{
     if (activeOptions.canConvert<QList<int>>()) {
         const QList<int> list = activeOptions.value<QList<int>>();
         for (int entry : list) {
@@ -259,9 +288,14 @@ bool activeOptionPresent(int option, const QVariant& activeOptions) {
 
 using SourcePredicate = bool (*)(const qml::lr2::runtime::Source&);
 
-bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth);
+bool
+sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth);
 
-bool sourceListTreeHas(const QVariantList& values, SourcePredicate predicate, int depth) {
+bool
+sourceListTreeHas(const QVariantList& values,
+                  SourcePredicate predicate,
+                  int depth)
+{
     for (const QVariant& child : values) {
         if (sourceTreeHas(child, predicate, depth + 1)) {
             return true;
@@ -270,28 +304,39 @@ bool sourceListTreeHas(const QVariantList& values, SourcePredicate predicate, in
     return false;
 }
 
-bool sourceMapTreeHas(const QVariantMap& value, SourcePredicate predicate, int depth) {
-    return sourceTreeHas(value.value(QStringLiteral("source")), predicate, depth + 1)
-        || sourceTreeHas(value.value(QStringLiteral("sources")), predicate, depth + 1);
+bool
+sourceMapTreeHas(const QVariantMap& value, SourcePredicate predicate, int depth)
+{
+    return sourceTreeHas(
+             value.value(QStringLiteral("source")), predicate, depth + 1) ||
+           sourceTreeHas(
+             value.value(QStringLiteral("sources")), predicate, depth + 1);
 }
 
-bool sourceJsChildTreeHas(const QJSValue& value,
-                          const QString& propertyName,
-                          SourcePredicate predicate,
-                          int depth) {
+bool
+sourceJsChildTreeHas(const QJSValue& value,
+                     const QString& propertyName,
+                     SourcePredicate predicate,
+                     int depth)
+{
     const QJSValue child = value.property(propertyName);
-    return !child.isUndefined()
-        && !child.isNull()
-        && sourceTreeHas(child.toVariant(), predicate, depth + 1);
+    return !child.isUndefined() && !child.isNull() &&
+           sourceTreeHas(child.toVariant(), predicate, depth + 1);
 }
 
-bool sourceJsTreeHas(const QJSValue& value, SourcePredicate predicate, int depth) {
-    return value.isObject()
-        && (sourceJsChildTreeHas(value, QStringLiteral("source"), predicate, depth)
-            || sourceJsChildTreeHas(value, QStringLiteral("sources"), predicate, depth));
+bool
+sourceJsTreeHas(const QJSValue& value, SourcePredicate predicate, int depth)
+{
+    return value.isObject() &&
+           (sourceJsChildTreeHas(
+              value, QStringLiteral("source"), predicate, depth) ||
+            sourceJsChildTreeHas(
+              value, QStringLiteral("sources"), predicate, depth));
 }
 
-bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) {
+bool
+sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth)
+{
     if (!value.isValid() || value.isNull() || depth > 4) {
         return false;
     }
@@ -303,11 +348,13 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
 
     if (value.canConvert<Lr2SrcBarImage>()) {
         const Lr2SrcBarImage barImage = value.value<Lr2SrcBarImage>();
-        return sourceTreeHas(barImage.source, predicate, depth + 1)
-            || sourceTreeHas(QVariant::fromValue(barImage.sources), predicate, depth + 1);
+        return sourceTreeHas(barImage.source, predicate, depth + 1) ||
+               sourceTreeHas(
+                 QVariant::fromValue(barImage.sources), predicate, depth + 1);
     }
     if (value.canConvert<Lr2SrcBarNumber>()) {
-        return sourceTreeHas(value.value<Lr2SrcBarNumber>().source, predicate, depth + 1);
+        return sourceTreeHas(
+          value.value<Lr2SrcBarNumber>().source, predicate, depth + 1);
     }
 
     const QVariantList values = qml::lr2::runtime::readVariantList(value);
@@ -315,19 +362,22 @@ bool sourceTreeHas(const QVariant& value, SourcePredicate predicate, int depth) 
         return true;
     }
 
-    if (value.canConvert<QVariantMap>() && sourceMapTreeHas(value.toMap(), predicate, depth)) {
+    if (value.canConvert<QVariantMap>() &&
+        sourceMapTreeHas(value.toMap(), predicate, depth)) {
         return true;
     }
 
-    return value.canConvert<QJSValue>()
-        && sourceJsTreeHas(value.value<QJSValue>(), predicate, depth);
+    return value.canConvert<QJSValue>() &&
+           sourceJsTreeHas(value.value<QJSValue>(), predicate, depth);
 }
 
 } // namespace
 
 namespace runtime {
 
-QVariantList readVariantList(const QVariant& value) {
+QVariantList
+readVariantList(const QVariant& value)
+{
     QVariantList list = value.toList();
     if (!list.isEmpty()) {
         return list;
@@ -351,7 +401,9 @@ QVariantList readVariantList(const QVariant& value) {
     return result;
 }
 
-QVector<int> readOffsets(const QVariant& value) {
+QVector<int>
+readOffsets(const QVariant& value)
+{
     QVector<int> offsets;
 
     const QVariantList list = value.toList();
@@ -387,7 +439,9 @@ QVector<int> readOffsets(const QVariant& value) {
     return offsets;
 }
 
-bool readDst(const QVariant& value, Dst& dst) {
+bool
+readDst(const QVariant& value, Dst& dst)
+{
     if (value.canConvert<Lr2TimelineStateValue>()) {
         const auto state = value.value<Lr2TimelineStateValue>();
         dst.valid = state.valid;
@@ -501,11 +555,14 @@ bool readDst(const QVariant& value, Dst& dst) {
     dst.op2 = jsInt(jsValue, QStringLiteral("op2"), 0);
     dst.op3 = jsInt(jsValue, QStringLiteral("op3"), 0);
     dst.op4 = jsInt(jsValue, QStringLiteral("op4"), 0);
-    dst.offsets = readOffsets(QVariant::fromValue(jsValue.property(QStringLiteral("offsets"))));
+    dst.offsets = readOffsets(
+      QVariant::fromValue(jsValue.property(QStringLiteral("offsets"))));
     return true;
 }
 
-QVector<Dst> readDsts(const QVariantList& dsts) {
+QVector<Dst>
+readDsts(const QVariantList& dsts)
+{
     QVector<Dst> result;
     result.reserve(dsts.size());
     for (const QVariant& entry : dsts) {
@@ -517,11 +574,15 @@ QVector<Dst> readDsts(const QVariantList& dsts) {
     return result;
 }
 
-QVector<Dst> readDsts(const QVariant& dsts) {
+QVector<Dst>
+readDsts(const QVariant& dsts)
+{
     return readDsts(readVariantList(dsts));
 }
 
-bool readSource(const QVariant& value, Source& source) {
+bool
+readSource(const QVariant& value, Source& source)
+{
     if (!value.isValid() || value.isNull()) {
         return false;
     }
@@ -665,17 +726,21 @@ bool readSource(const QVariant& value, Source& source) {
         source.divY = std::max(1, mapInt(map, QStringLiteral("div_y"), 1));
         source.cycle = mapInt(map, QStringLiteral("cycle"), 0);
         source.timer = mapInt(map, QStringLiteral("timer"), 0);
-        source.resultChartType = mapInt(map, QStringLiteral("resultChartType"), 0);
+        source.resultChartType =
+          mapInt(map, QStringLiteral("resultChartType"), 0);
         source.button = mapBool(map, QStringLiteral("button"), false);
         source.buttonId = mapInt(map, QStringLiteral("buttonId"), 0);
         source.onMouse = mapBool(map, QStringLiteral("onMouse"), false);
         source.mouseCursor = mapBool(map, QStringLiteral("mouseCursor"), false);
         source.slider = mapBool(map, QStringLiteral("slider"), false);
-        source.sliderDirection = mapInt(map, QStringLiteral("sliderDirection"), 0);
+        source.sliderDirection =
+          mapInt(map, QStringLiteral("sliderDirection"), 0);
         source.sliderRange = mapInt(map, QStringLiteral("sliderRange"), 0);
         source.sliderType = mapInt(map, QStringLiteral("sliderType"), 0);
-        source.sliderDisabled = mapInt(map, QStringLiteral("sliderDisabled"), 0);
-        source.sliderRefNumber = mapBool(map, QStringLiteral("sliderRefNumber"), false);
+        source.sliderDisabled =
+          mapInt(map, QStringLiteral("sliderDisabled"), 0);
+        source.sliderRefNumber =
+          mapBool(map, QStringLiteral("sliderRefNumber"), false);
         source.imageSet = mapBool(map, QStringLiteral("imageSet"), false);
         source.side = mapInt(map, QStringLiteral("side"), 0);
         source.nowCombo = mapBool(map, QStringLiteral("nowCombo"), false);
@@ -695,7 +760,8 @@ bool readSource(const QVariant& value, Source& source) {
         source.bitmapFont = mapBool(map, QStringLiteral("bitmapFont"), false);
         source.readme = mapBool(map, QStringLiteral("readme"), false);
         source.readmeId = mapInt(map, QStringLiteral("readmeId"), 0);
-        source.readmeLineSpacing = mapInt(map, QStringLiteral("readmeLineSpacing"), 18);
+        source.readmeLineSpacing =
+          mapInt(map, QStringLiteral("readmeLineSpacing"), 18);
         source.specialType = mapInt(map, QStringLiteral("specialType"), 0);
         source.debugLabel = map.value(QStringLiteral("debugLabel")).toString();
         source.path = map.value(QStringLiteral("source")).toString();
@@ -722,17 +788,20 @@ bool readSource(const QVariant& value, Source& source) {
     source.divY = std::max(1, jsInt(jsValue, QStringLiteral("div_y"), 1));
     source.cycle = jsInt(jsValue, QStringLiteral("cycle"), 0);
     source.timer = jsInt(jsValue, QStringLiteral("timer"), 0);
-    source.resultChartType = jsInt(jsValue, QStringLiteral("resultChartType"), 0);
+    source.resultChartType =
+      jsInt(jsValue, QStringLiteral("resultChartType"), 0);
     source.button = jsBool(jsValue, QStringLiteral("button"), false);
     source.buttonId = jsInt(jsValue, QStringLiteral("buttonId"), 0);
     source.onMouse = jsBool(jsValue, QStringLiteral("onMouse"), false);
     source.mouseCursor = jsBool(jsValue, QStringLiteral("mouseCursor"), false);
     source.slider = jsBool(jsValue, QStringLiteral("slider"), false);
-    source.sliderDirection = jsInt(jsValue, QStringLiteral("sliderDirection"), 0);
+    source.sliderDirection =
+      jsInt(jsValue, QStringLiteral("sliderDirection"), 0);
     source.sliderRange = jsInt(jsValue, QStringLiteral("sliderRange"), 0);
     source.sliderType = jsInt(jsValue, QStringLiteral("sliderType"), 0);
     source.sliderDisabled = jsInt(jsValue, QStringLiteral("sliderDisabled"), 0);
-    source.sliderRefNumber = jsBool(jsValue, QStringLiteral("sliderRefNumber"), false);
+    source.sliderRefNumber =
+      jsBool(jsValue, QStringLiteral("sliderRefNumber"), false);
     source.imageSet = jsBool(jsValue, QStringLiteral("imageSet"), false);
     source.side = jsInt(jsValue, QStringLiteral("side"), 0);
     source.nowCombo = jsBool(jsValue, QStringLiteral("nowCombo"), false);
@@ -752,17 +821,20 @@ bool readSource(const QVariant& value, Source& source) {
     source.bitmapFont = jsBool(jsValue, QStringLiteral("bitmapFont"), false);
     source.readme = jsBool(jsValue, QStringLiteral("readme"), false);
     source.readmeId = jsInt(jsValue, QStringLiteral("readmeId"), 0);
-    source.readmeLineSpacing = jsInt(jsValue, QStringLiteral("readmeLineSpacing"), 18);
+    source.readmeLineSpacing =
+      jsInt(jsValue, QStringLiteral("readmeLineSpacing"), 18);
     source.specialType = jsInt(jsValue, QStringLiteral("specialType"), 0);
     source.debugLabel = jsString(jsValue, QStringLiteral("debugLabel"));
     const QJSValue sourcePath = jsValue.property(QStringLiteral("source"));
     source.path = sourcePath.isUndefined() || sourcePath.isNull()
-        ? QString {}
-        : sourcePath.toString();
+                    ? QString{}
+                    : sourcePath.toString();
     return true;
 }
 
-bool readState(const QVariant& value, State& state) {
+bool
+readState(const QVariant& value, State& state)
+{
     if (!value.isValid() || value.isNull()) {
         return false;
     }
@@ -792,7 +864,9 @@ bool readState(const QVariant& value, State& state) {
     return false;
 }
 
-DstAnalysis analyzeDsts(const QVector<Dst>& dsts) {
+DstAnalysis
+analyzeDsts(const QVector<Dst>& dsts)
+{
     DstAnalysis analysis;
     if (dsts.isEmpty() || !dsts.front().valid) {
         return analysis;
@@ -802,14 +876,13 @@ DstAnalysis analyzeDsts(const QVector<Dst>& dsts) {
     analysis.firstTimer = first.timer;
     analysis.firstSortId = first.sortId;
     analysis.usesDynamicTimer = first.timer != 0;
-    analysis.usesActiveOptions = first.op1 != 0 || first.op2 != 0 || first.op3 != 0;
-    analysis.scratchRotationSide = first.op4 == 1 || first.op4 == 2 ? first.op4 : 0;
-    analysis.canUseStaticState = dsts.size() == 1
-        && first.time <= 0
-        && first.timer == 0
-        && first.op1 == 0
-        && first.op2 == 0
-        && first.op3 == 0;
+    analysis.usesActiveOptions =
+      first.op1 != 0 || first.op2 != 0 || first.op3 != 0;
+    analysis.scratchRotationSide =
+      first.op4 == 1 || first.op4 == 2 ? first.op4 : 0;
+    analysis.canUseStaticState = dsts.size() == 1 && first.time <= 0 &&
+                                 first.timer == 0 && first.op1 == 0 &&
+                                 first.op2 == 0 && first.op3 == 0;
 
     if (dsts.size() >= 2) {
         const Dst& last = dsts.back();
@@ -818,7 +891,9 @@ DstAnalysis analyzeDsts(const QVector<Dst>& dsts) {
     return analysis;
 }
 
-int animationLimitFor(const QVector<Dst>& dsts) {
+int
+animationLimitFor(const QVector<Dst>& dsts)
+{
     if (dsts.isEmpty() || !dsts.front().valid) {
         return 0;
     }
@@ -842,7 +917,9 @@ int animationLimitFor(const QVector<Dst>& dsts) {
     return -1;
 }
 
-QSet<int> activeOptionSet(const QVariant& activeOptions) {
+QSet<int>
+activeOptionSet(const QVariant& activeOptions)
+{
     QSet<int> result;
 
     if (activeOptions.canConvert<QList<int>>()) {
@@ -893,7 +970,9 @@ QSet<int> activeOptionSet(const QVariant& activeOptions) {
     return result;
 }
 
-QSet<int> activeOptionSet(const QList<int>& activeOptions) {
+QSet<int>
+activeOptionSet(const QList<int>& activeOptions)
+{
     QSet<int> result;
     result.reserve(activeOptions.size());
     for (int option : activeOptions) {
@@ -902,10 +981,12 @@ QSet<int> activeOptionSet(const QList<int>& activeOptions) {
     return result;
 }
 
-QVariantList activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOptions) {
-    int ids[3] = {0, 0, 0};
+QVariantList
+activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOptions)
+{
+    int ids[3] = { 0, 0, 0 };
     int count = 0;
-    const int ops[3] = {firstDst.op1, firstDst.op2, firstDst.op3};
+    const int ops[3] = { firstDst.op1, firstDst.op2, firstDst.op3 };
     for (int op : ops) {
         if (op == 0) {
             continue;
@@ -942,7 +1023,9 @@ QVariantList activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOpt
     return result;
 }
 
-bool allOpsMatch(const Dst& dst, const QSet<int>& activeOptions) {
+bool
+allOpsMatch(const Dst& dst, const QSet<int>& activeOptions)
+{
     const auto check = [&activeOptions](int op) {
         if (op == 0) {
             return true;
@@ -954,7 +1037,9 @@ bool allOpsMatch(const Dst& dst, const QSet<int>& activeOptions) {
     return check(dst.op1) && check(dst.op2) && check(dst.op3);
 }
 
-qreal timerValue(const QVariant& timers, int timerIdx) {
+qreal
+timerValue(const QVariant& timers, int timerIdx)
+{
     if (!timers.isValid() || timers.isNull()) {
         return timerIdx == 0 ? 0.0 : -1.0;
     }
@@ -964,8 +1049,8 @@ qreal timerValue(const QVariant& timers, int timerIdx) {
         const QVariantMap map = timers.toMap();
         const auto it = map.constFind(key);
         return it == map.constEnd() || !it->isValid() || it->isNull()
-            ? (timerIdx == 0 ? 0.0 : -1.0)
-            : it->toDouble();
+                 ? (timerIdx == 0 ? 0.0 : -1.0)
+                 : it->toDouble();
     }
 
     if (timers.canConvert<QJSValue>()) {
@@ -975,17 +1060,19 @@ qreal timerValue(const QVariant& timers, int timerIdx) {
         }
         const QJSValue field = value.property(key);
         return field.isUndefined() || field.isNull()
-            ? (timerIdx == 0 ? 0.0 : -1.0)
-            : field.toNumber();
+                 ? (timerIdx == 0 ? 0.0 : -1.0)
+                 : field.toNumber();
     }
 
     return timerIdx == 0 ? 0.0 : -1.0;
 }
 
-State currentState(const QVector<Dst>& dsts,
-                   int globalTime,
-                   qreal timerFire,
-                   const QSet<int>& activeOptions) {
+State
+currentState(const QVector<Dst>& dsts,
+             int globalTime,
+             qreal timerFire,
+             const QSet<int>& activeOptions)
+{
     if (dsts.isEmpty() || !dsts.front().valid) {
         return {};
     }
@@ -1047,7 +1134,8 @@ State currentState(const QVector<Dst>& dsts,
         return copyDstAsState(*d1, first);
     }
 
-    const qreal progress = applyAccel(static_cast<qreal>(time - d1->time) / segment, d1->acc);
+    const qreal progress =
+      applyAccel(static_cast<qreal>(time - d1->time) / segment, d1->acc);
     const auto mix = [progress](qreal a, qreal b) {
         return a + (b - a) * progress;
     };
@@ -1074,7 +1162,9 @@ State currentState(const QVector<Dst>& dsts,
     return state;
 }
 
-State copyDstAsState(const Dst& dst, const Dst& controlDst) {
+State
+copyDstAsState(const Dst& dst, const Dst& controlDst)
+{
     State state;
     state.valid = true;
     state.x = dst.x;
@@ -1097,32 +1187,27 @@ State copyDstAsState(const Dst& dst, const Dst& controlDst) {
     return state;
 }
 
-bool sameState(const State& lhs, const State& rhs) {
+bool
+sameState(const State& lhs, const State& rhs)
+{
     const auto sameReal = [](qreal a, qreal b) {
         return std::abs(a - b) <= 0.0001;
     };
 
-    return lhs.valid == rhs.valid
-        && sameReal(lhs.x, rhs.x)
-        && sameReal(lhs.y, rhs.y)
-        && sameReal(lhs.w, rhs.w)
-        && sameReal(lhs.h, rhs.h)
-        && sameReal(lhs.a, rhs.a)
-        && sameReal(lhs.r, rhs.r)
-        && sameReal(lhs.g, rhs.g)
-        && sameReal(lhs.b, rhs.b)
-        && sameReal(lhs.angle, rhs.angle)
-        && lhs.center == rhs.center
-        && sameReal(lhs.sortId, rhs.sortId)
-        && lhs.blend == rhs.blend
-        && lhs.filter == rhs.filter
-        && lhs.op1 == rhs.op1
-        && lhs.op2 == rhs.op2
-        && lhs.op3 == rhs.op3
-        && lhs.op4 == rhs.op4;
+    return lhs.valid == rhs.valid && sameReal(lhs.x, rhs.x) &&
+           sameReal(lhs.y, rhs.y) && sameReal(lhs.w, rhs.w) &&
+           sameReal(lhs.h, rhs.h) && sameReal(lhs.a, rhs.a) &&
+           sameReal(lhs.r, rhs.r) && sameReal(lhs.g, rhs.g) &&
+           sameReal(lhs.b, rhs.b) && sameReal(lhs.angle, rhs.angle) &&
+           lhs.center == rhs.center && sameReal(lhs.sortId, rhs.sortId) &&
+           lhs.blend == rhs.blend && lhs.filter == rhs.filter &&
+           lhs.op1 == rhs.op1 && lhs.op2 == rhs.op2 && lhs.op3 == rhs.op3 &&
+           lhs.op4 == rhs.op4;
 }
 
-qreal applyAccel(qreal progress, int accType) {
+qreal
+applyAccel(qreal progress, int accType)
+{
     if (accType == 1) {
         return progress * progress;
     }
@@ -1136,101 +1221,116 @@ qreal applyAccel(qreal progress, int accType) {
     return progress;
 }
 
-bool sourceCyclesContinuously(const Source& source) {
-    return source.valid
-        && source.cycle > 0
-        && std::max(1, source.divX) * std::max(1, source.divY) > 1;
+bool
+sourceCyclesContinuously(const Source& source)
+{
+    return source.valid && source.cycle > 0 &&
+           std::max(1, source.divX) * std::max(1, source.divY) > 1;
 }
 
-bool sourceUsesChartAsset(const Source& source) {
+bool
+sourceUsesChartAsset(const Source& source)
+{
     return source.valid && chartAssetSourceType(source) != 0;
 }
 
-bool sourceTreeCyclesContinuously(const QVariant& value) {
+bool
+sourceTreeCyclesContinuously(const QVariant& value)
+{
     return sourceTreeHas(value, sourceCyclesContinuously, 0);
 }
 
-bool sourceTreeUsesChartAsset(const QVariant& value) {
+bool
+sourceTreeUsesChartAsset(const QVariant& value)
+{
     return sourceTreeHas(value, sourceUsesChartAsset, 0);
 }
 
-int chartAssetSourceType(const Source& source) {
+int
+chartAssetSourceType(const Source& source)
+{
     switch (source.specialType) {
-    case Lr2SrcImage::StageFile:
-    case Lr2SrcImage::BackBmp:
-    case Lr2SrcImage::Banner:
-        return source.specialType;
-    default:
-        return 0;
+        case Lr2SrcImage::StageFile:
+        case Lr2SrcImage::BackBmp:
+        case Lr2SrcImage::Banner:
+            return source.specialType;
+        default:
+            return 0;
     }
 }
 
-bool sourceUsesDynamicTimer(const Source& source) {
+bool
+sourceUsesDynamicTimer(const Source& source)
+{
     return source.valid && source.timer != 0 && source.cycle > 0;
 }
 
-int gameplayNumberDependencyMask(const Source& source) {
+int
+gameplayNumberDependencyMask(const Source& source)
+{
     if (source.nowCombo) {
-        return (source.side != 0 ? source.side : (source.timer == 47 ? 2 : 1)) == 2
-            ? GameplayNumberJudge2Dependency
-            : GameplayNumberJudge1Dependency;
+        return (source.side != 0 ? source.side
+                                 : (source.timer == 47 ? 2 : 1)) == 2
+                 ? GameplayNumberJudge2Dependency
+                 : GameplayNumberJudge1Dependency;
     }
 
     const int num = source.num;
     if (num == 20 || (num >= 160 && num <= 164)) {
         return GameplayNumberClockDependency;
     }
-    if (num == 11 || num == 15 || num == 211 || num == 213
-        || (num >= 120 && num <= 136) || num == 526 || num == 521
-        || (num >= 510 && num <= 519) || (num >= 1610 && num <= 1699)) {
+    if (num == 11 || num == 15 || num == 211 || num == 213 ||
+        (num >= 120 && num <= 136) || num == 526 || num == 521 ||
+        (num >= 510 && num <= 519) || (num >= 1610 && num <= 1699)) {
         return GameplayNumberScore2Dependency | GameplayNumberJudge2Dependency;
     }
     if (num == 430) {
-        return GameplayNumberScore1Dependency | GameplayNumberScore2Dependency
-            | GameplayNumberJudge1Dependency | GameplayNumberJudge2Dependency;
+        return GameplayNumberScore1Dependency | GameplayNumberScore2Dependency |
+               GameplayNumberJudge1Dependency | GameplayNumberJudge2Dependency;
     }
     if (num >= 423 && num <= 428) {
-        return GameplayNumberScore1Dependency | GameplayNumberJudge1Dependency
-            | GameplayNumberClockDependency;
+        return GameplayNumberScore1Dependency | GameplayNumberJudge1Dependency |
+               GameplayNumberClockDependency;
     }
-    if (num == 10 || num == 12 || num == 13 || num == 14
-        || num == 201 || num == 210 || num == 212
-        || (num >= 214 && num <= 218) || num == 295 || num == 301
-        || (num >= 296 && num <= 299)
-        || (num >= 310 && num <= 315)
-        || (num >= 100 && num <= 116) || num == 407
-        || (num >= 400 && num <= 429)
-        || (num >= 500 && num <= 509) || num == 520 || num == 522
-        || num == 525 || num == 527 || (num >= 360 && num <= 366)
-        || (num >= 1510 && num <= 1599)) {
+    if (num == 10 || num == 12 || num == 13 || num == 14 || num == 201 ||
+        num == 210 || num == 212 || (num >= 214 && num <= 218) || num == 295 ||
+        num == 301 || (num >= 296 && num <= 299) ||
+        (num >= 310 && num <= 315) || (num >= 100 && num <= 116) ||
+        num == 407 || (num >= 400 && num <= 429) ||
+        (num >= 500 && num <= 509) || num == 520 || num == 522 || num == 525 ||
+        num == 527 || (num >= 360 && num <= 366) ||
+        (num >= 1510 && num <= 1599)) {
         return GameplayNumberScore1Dependency | GameplayNumberJudge1Dependency;
     }
     if (num >= 370 && num <= 376) {
         return GameplayNumberScore2Dependency | GameplayNumberJudge2Dependency;
     }
-    if (num == 42 || num == 90 || num == 91 || num == 92
-        || num == 106 || num == 126 || num == 165
-        || num == 290 || num == 291
-        || (num >= 350 && num <= 365) || num == 368
-        || num == 1163 || num == 1164) {
+    if (num == 42 || num == 90 || num == 91 || num == 92 || num == 106 ||
+        num == 126 || num == 165 || num == 290 || num == 291 ||
+        (num >= 350 && num <= 365) || num == 368 || num == 1163 ||
+        num == 1164) {
         return GameplayNumberStaticDependency;
     }
-    return GameplayNumberScore1Dependency | GameplayNumberScore2Dependency
-        | GameplayNumberScoresDependency;
+    return GameplayNumberScore1Dependency | GameplayNumberScore2Dependency |
+           GameplayNumberScoresDependency;
 }
 
-bool elementTypeUsesGameplayHitEvents(int type) {
+bool
+elementTypeUsesGameplayHitEvents(int type)
+{
     return type == 10 || type == 11 || type == 14 || type == 15;
 }
 
-bool isSelectBarElement(int type, const Source& source) {
-    return type == 4
-        || type == 5
-        || type == 13
-        || (type == 3 && source.hasKind);
+bool
+isSelectBarElement(int type, const Source& source)
+{
+    return type == 4 || type == 5 || type == 13 ||
+           (type == 3 && source.hasKind);
 }
 
-qreal selectBarElementLayer(int type, const Source& source) {
+qreal
+selectBarElementLayer(int type, const Source& source)
+{
     if (type == 13) {
         return 0.20;
     }
@@ -1245,26 +1345,28 @@ qreal selectBarElementLayer(int type, const Source& source) {
     }
 
     switch (source.kind) {
-    case 0:
-    case 1:
-        return 0.0;
-    case 2:
-        return 0.10;
-    case 3:
-    case 4:
-    case 5:
-        return 0.50;
-    case 6:
-    case 7:
-        return 0.65;
-    case 8:
-        return 0.70;
-    default:
-        return 0.40;
+        case 0:
+        case 1:
+            return 0.0;
+        case 2:
+            return 0.10;
+        case 3:
+        case 4:
+        case 5:
+            return 0.50;
+        case 6:
+        case 7:
+            return 0.65;
+        case 8:
+            return 0.70;
+        default:
+            return 0.40;
     }
 }
 
-int staticNoteElementSortId(const QVariantList& noteDsts) {
+int
+staticNoteElementSortId(const QVariantList& noteDsts)
+{
     int result = -1;
     for (const QVariant& laneDsts : noteDsts) {
         const QVariantList laneDstList = readVariantList(laneDsts);
@@ -1277,7 +1379,9 @@ int staticNoteElementSortId(const QVariantList& noteDsts) {
     return result >= 0 ? result : 0;
 }
 
-int firstSortId(const QVariantList& dsts) {
+int
+firstSortId(const QVariantList& dsts)
+{
     if (dsts.isEmpty()) {
         return 0;
     }
@@ -1285,13 +1389,17 @@ int firstSortId(const QVariantList& dsts) {
     return readDst(dsts.first(), dst) ? dst.sortId : 0;
 }
 
-int firstSortId(const QVariant& dsts) {
+int
+firstSortId(const QVariant& dsts)
+{
     return firstSortId(readVariantList(dsts));
 }
 
-SpriteStateOverrideKind spriteStateOverrideKind(const QString& screenKey,
-                                                bool gameplayScreen,
-                                                const Source& source) {
+SpriteStateOverrideKind
+spriteStateOverrideKind(const QString& screenKey,
+                        bool gameplayScreen,
+                        const Source& source)
+{
     if (!source.valid || !source.slider || source.sliderRange <= 0) {
         return NoSpriteStateOverride;
     }
@@ -1315,33 +1423,37 @@ SpriteStateOverrideKind spriteStateOverrideKind(const QString& screenKey,
     return NoSpriteStateOverride;
 }
 
-State translatedSliderState(State state, qreal position, int range, int direction) {
+State
+translatedSliderState(State state, qreal position, int range, int direction)
+{
     if (!state.valid) {
         return state;
     }
 
     const qreal offset = position * std::max(1, range);
     switch (direction) {
-    case 0:
-        state.y -= offset;
-        break;
-    case 1:
-        state.x += offset;
-        break;
-    case 2:
-        state.y += offset;
-        break;
-    case 3:
-        state.x -= offset;
-        break;
-    default:
-        state.valid = false;
-        break;
+        case 0:
+            state.y -= offset;
+            break;
+        case 1:
+            state.x += offset;
+            break;
+        case 2:
+            state.y += offset;
+            break;
+        case 3:
+            state.x -= offset;
+            break;
+        default:
+            state.valid = false;
+            break;
     }
     return state;
 }
 
-State sliderTrackState(const Source& source, const State& baseState) {
+State
+sliderTrackState(const Source& source, const State& baseState)
+{
     if (!source.valid || !source.slider || !baseState.valid) {
         return {};
     }
@@ -1349,31 +1461,33 @@ State sliderTrackState(const Source& source, const State& baseState) {
     State track = baseState;
     const qreal range = std::max(1, source.sliderRange);
     switch (source.sliderDirection) {
-    case 0:
-        track.y -= range;
-        track.h += range;
-        break;
-    case 1:
-        track.w += range;
-        break;
-    case 2:
-        track.h += range;
-        break;
-    case 3:
-        track.x -= range;
-        track.w += range;
-        break;
-    default:
-        return {};
+        case 0:
+            track.y -= range;
+            track.h += range;
+            break;
+        case 1:
+            track.w += range;
+            break;
+        case 2:
+            track.h += range;
+            break;
+        case 3:
+            track.x -= range;
+            track.w += range;
+            break;
+        default:
+            return {};
     }
 
     return track;
 }
 
-qreal sliderPositionFromPointer(const Source& source,
-                                const State& track,
-                                qreal pointerX,
-                                qreal pointerY) {
+qreal
+sliderPositionFromPointer(const Source& source,
+                          const State& track,
+                          qreal pointerX,
+                          qreal pointerY)
+{
     State state = track;
     if (!source.valid || !source.slider || !state.valid) {
         return 0.0;
@@ -1385,38 +1499,40 @@ qreal sliderPositionFromPointer(const Source& source,
     qreal position = 0.0;
 
     switch (source.sliderDirection) {
-    case 0: {
-        const qreal start = state.y + moveY;
-        const qreal end = state.y + state.h - moveY;
-        position = end != start ? (end - pointerY) / (end - start) : 0.0;
-        break;
-    }
-    case 1: {
-        const qreal start = state.x + moveX;
-        const qreal end = state.x + state.w - moveX;
-        position = end != start ? (pointerX - start) / (end - start) : 0.0;
-        break;
-    }
-    case 2: {
-        const qreal start = state.y + moveY;
-        const qreal end = state.y + state.h - moveY;
-        position = end != start ? (pointerY - start) / (end - start) : 0.0;
-        break;
-    }
-    case 3: {
-        const qreal start = state.x + moveX;
-        const qreal end = state.x + state.w - moveX;
-        position = end != start ? (end - pointerX) / (end - start) : 0.0;
-        break;
-    }
-    default:
-        return 0.0;
+        case 0: {
+            const qreal start = state.y + moveY;
+            const qreal end = state.y + state.h - moveY;
+            position = end != start ? (end - pointerY) / (end - start) : 0.0;
+            break;
+        }
+        case 1: {
+            const qreal start = state.x + moveX;
+            const qreal end = state.x + state.w - moveX;
+            position = end != start ? (pointerX - start) / (end - start) : 0.0;
+            break;
+        }
+        case 2: {
+            const qreal start = state.y + moveY;
+            const qreal end = state.y + state.h - moveY;
+            position = end != start ? (pointerY - start) / (end - start) : 0.0;
+            break;
+        }
+        case 3: {
+            const qreal start = state.x + moveX;
+            const qreal end = state.x + state.w - moveX;
+            position = end != start ? (end - pointerX) / (end - start) : 0.0;
+            break;
+        }
+        default:
+            return 0.0;
     }
 
     return std::clamp(position, 0.0, 1.0);
 }
 
-bool rectContains(const QVariant& state, qreal skinX, qreal skinY) {
+bool
+rectContains(const QVariant& state, qreal skinX, qreal skinY)
+{
     State value;
     if (!readState(state, value)) {
         return false;

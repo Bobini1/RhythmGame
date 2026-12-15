@@ -12,7 +12,7 @@ findTestAssetsFolder() -> std::filesystem::path
 {
     static const auto assetsFolder = []() -> std::filesystem::path {
         const auto current = std::filesystem::current_path();
-        const std::array candidates {
+        const std::array candidates{
             current / "testOnlyAssets",
             current.parent_path() / "testOnlyAssets",
             std::filesystem::path(__FILE__).parent_path().parent_path() /

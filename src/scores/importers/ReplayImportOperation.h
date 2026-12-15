@@ -62,10 +62,12 @@ class ReplayImportOperation final : public QAbstractListModel
     /** Called on the main thread after discovering the work to import. */
     void setTotal(int total);
 
-    /** Called on the main thread after the worker has committed all its saves. */
+    /** Called on the main thread after the worker has committed all its saves.
+     */
     void finish();
 
-    /** Reports a fatal worker failure and finishes the operation (main thread). */
+    /** Reports a fatal worker failure and finishes the operation (main thread).
+     */
     void fail(const QString& message);
 
     /** Called on the main thread when a replay was successfully saved. */

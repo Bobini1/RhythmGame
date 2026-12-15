@@ -3,13 +3,20 @@
 #include <QtMath>
 
 namespace qml::lr2 {
-Lr2BarPositionedItem::Lr2BarPositionedItem(QQuickItem* parent) : QQuickItem(parent) {}
+Lr2BarPositionedItem::Lr2BarPositionedItem(QQuickItem* parent)
+  : QQuickItem(parent)
+{
+}
 
-Lr2BarPositionMap* Lr2BarPositionedItem::positionMap() const {
+Lr2BarPositionMap*
+Lr2BarPositionedItem::positionMap() const
+{
     return positionMapValue;
 }
 
-void Lr2BarPositionedItem::setPositionMap(Lr2BarPositionMap* map) {
+void
+Lr2BarPositionedItem::setPositionMap(Lr2BarPositionMap* map)
+{
     if (positionMapValue == map) {
         return;
     }
@@ -26,29 +33,26 @@ void Lr2BarPositionedItem::setPositionMap(Lr2BarPositionMap* map) {
 
     positionMapValue = map;
     if (positionMapValue) {
-        coordinatesConnection = connect(
-            positionMapValue,
-            &Lr2BarPositionMap::coordinatesChanged,
-            this,
-            &Lr2BarPositionedItem::updatePosition);
-        slotOffsetConnection = connect(
-            positionMapValue,
-            &Lr2BarPositionMap::slotOffsetChanged,
-            this,
-            [this]() {
-                if (useSlotRowValue) {
-                    updatePosition();
-                }
-            });
-        slotCountConnection = connect(
-            positionMapValue,
-            &Lr2BarPositionMap::slotCountChanged,
-            this,
-            [this]() {
-                if (useSlotRowValue) {
-                    updatePosition();
-                }
-            });
+        coordinatesConnection = connect(positionMapValue,
+                                        &Lr2BarPositionMap::coordinatesChanged,
+                                        this,
+                                        &Lr2BarPositionedItem::updatePosition);
+        slotOffsetConnection = connect(positionMapValue,
+                                       &Lr2BarPositionMap::slotOffsetChanged,
+                                       this,
+                                       [this]() {
+                                           if (useSlotRowValue) {
+                                               updatePosition();
+                                           }
+                                       });
+        slotCountConnection = connect(positionMapValue,
+                                      &Lr2BarPositionMap::slotCountChanged,
+                                      this,
+                                      [this]() {
+                                          if (useSlotRowValue) {
+                                              updatePosition();
+                                          }
+                                      });
     } else {
         coordinatesConnection = {};
         slotOffsetConnection = {};
@@ -59,11 +63,15 @@ void Lr2BarPositionedItem::setPositionMap(Lr2BarPositionMap* map) {
     updatePosition();
 }
 
-int Lr2BarPositionedItem::row() const {
+int
+Lr2BarPositionedItem::row() const
+{
     return rowValue;
 }
 
-void Lr2BarPositionedItem::setRow(int row) {
+void
+Lr2BarPositionedItem::setRow(int row)
+{
     if (rowValue == row) {
         return;
     }
@@ -72,11 +80,15 @@ void Lr2BarPositionedItem::setRow(int row) {
     updatePosition();
 }
 
-bool Lr2BarPositionedItem::useSlotRow() const {
+bool
+Lr2BarPositionedItem::useSlotRow() const
+{
     return useSlotRowValue;
 }
 
-void Lr2BarPositionedItem::setUseSlotRow(bool useSlotRow) {
+void
+Lr2BarPositionedItem::setUseSlotRow(bool useSlotRow)
+{
     if (useSlotRowValue == useSlotRow) {
         return;
     }
@@ -85,11 +97,15 @@ void Lr2BarPositionedItem::setUseSlotRow(bool useSlotRow) {
     updatePosition();
 }
 
-int Lr2BarPositionedItem::slot() const {
+int
+Lr2BarPositionedItem::slot() const
+{
     return slotValue;
 }
 
-void Lr2BarPositionedItem::setSlot(int slot) {
+void
+Lr2BarPositionedItem::setSlot(int slot)
+{
     if (slotValue == slot) {
         return;
     }
@@ -98,19 +114,27 @@ void Lr2BarPositionedItem::setSlot(int slot) {
     updatePosition();
 }
 
-int Lr2BarPositionedItem::effectiveRow() const {
+int
+Lr2BarPositionedItem::effectiveRow() const
+{
     return effectiveRowValue;
 }
 
-bool Lr2BarPositionedItem::rowVisible() const {
+bool
+Lr2BarPositionedItem::rowVisible() const
+{
     return rowVisibleValue;
 }
 
-qreal Lr2BarPositionedItem::scaleOverride() const {
+qreal
+Lr2BarPositionedItem::scaleOverride() const
+{
     return scaleOverrideValue;
 }
 
-void Lr2BarPositionedItem::setScaleOverride(qreal scale) {
+void
+Lr2BarPositionedItem::setScaleOverride(qreal scale)
+{
     if (sameReal(scaleOverrideValue, scale)) {
         return;
     }
@@ -119,11 +143,15 @@ void Lr2BarPositionedItem::setScaleOverride(qreal scale) {
     updatePosition();
 }
 
-bool Lr2BarPositionedItem::usePositionMap() const {
+bool
+Lr2BarPositionedItem::usePositionMap() const
+{
     return usePositionMapValue;
 }
 
-void Lr2BarPositionedItem::setUsePositionMap(bool useMap) {
+void
+Lr2BarPositionedItem::setUsePositionMap(bool useMap)
+{
     if (usePositionMapValue == useMap) {
         return;
     }
@@ -132,11 +160,15 @@ void Lr2BarPositionedItem::setUsePositionMap(bool useMap) {
     updatePosition();
 }
 
-bool Lr2BarPositionedItem::hasOverride() const {
+bool
+Lr2BarPositionedItem::hasOverride() const
+{
     return hasOverrideValue;
 }
 
-void Lr2BarPositionedItem::setHasOverride(bool hasOverride) {
+void
+Lr2BarPositionedItem::setHasOverride(bool hasOverride)
+{
     if (hasOverrideValue == hasOverride) {
         return;
     }
@@ -145,11 +177,15 @@ void Lr2BarPositionedItem::setHasOverride(bool hasOverride) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::overrideX() const {
+qreal
+Lr2BarPositionedItem::overrideX() const
+{
     return overrideXValue;
 }
 
-void Lr2BarPositionedItem::setOverrideX(qreal value) {
+void
+Lr2BarPositionedItem::setOverrideX(qreal value)
+{
     if (sameReal(overrideXValue, value)) {
         return;
     }
@@ -158,11 +194,15 @@ void Lr2BarPositionedItem::setOverrideX(qreal value) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::overrideY() const {
+qreal
+Lr2BarPositionedItem::overrideY() const
+{
     return overrideYValue;
 }
 
-void Lr2BarPositionedItem::setOverrideY(qreal value) {
+void
+Lr2BarPositionedItem::setOverrideY(qreal value)
+{
     if (sameReal(overrideYValue, value)) {
         return;
     }
@@ -171,11 +211,15 @@ void Lr2BarPositionedItem::setOverrideY(qreal value) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::adjustX() const {
+qreal
+Lr2BarPositionedItem::adjustX() const
+{
     return adjustXValue;
 }
 
-void Lr2BarPositionedItem::setAdjustX(qreal value) {
+void
+Lr2BarPositionedItem::setAdjustX(qreal value)
+{
     if (sameReal(adjustXValue, value)) {
         return;
     }
@@ -184,11 +228,15 @@ void Lr2BarPositionedItem::setAdjustX(qreal value) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::adjustY() const {
+qreal
+Lr2BarPositionedItem::adjustY() const
+{
     return adjustYValue;
 }
 
-void Lr2BarPositionedItem::setAdjustY(qreal value) {
+void
+Lr2BarPositionedItem::setAdjustY(qreal value)
+{
     if (sameReal(adjustYValue, value)) {
         return;
     }
@@ -197,11 +245,15 @@ void Lr2BarPositionedItem::setAdjustY(qreal value) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::fallbackX() const {
+qreal
+Lr2BarPositionedItem::fallbackX() const
+{
     return fallbackXValue;
 }
 
-void Lr2BarPositionedItem::setFallbackX(qreal value) {
+void
+Lr2BarPositionedItem::setFallbackX(qreal value)
+{
     if (sameReal(fallbackXValue, value)) {
         return;
     }
@@ -210,11 +262,15 @@ void Lr2BarPositionedItem::setFallbackX(qreal value) {
     updatePosition();
 }
 
-qreal Lr2BarPositionedItem::fallbackY() const {
+qreal
+Lr2BarPositionedItem::fallbackY() const
+{
     return fallbackYValue;
 }
 
-void Lr2BarPositionedItem::setFallbackY(qreal value) {
+void
+Lr2BarPositionedItem::setFallbackY(qreal value)
+{
     if (sameReal(fallbackYValue, value)) {
         return;
     }
@@ -223,27 +279,33 @@ void Lr2BarPositionedItem::setFallbackY(qreal value) {
     updatePosition();
 }
 
-bool Lr2BarPositionedItem::sameReal(qreal lhs, qreal rhs) {
+bool
+Lr2BarPositionedItem::sameReal(qreal lhs, qreal rhs)
+{
     return qAbs(lhs - rhs) <= 0.000001;
 }
 
-int Lr2BarPositionedItem::resolvedRow() const {
+int
+Lr2BarPositionedItem::resolvedRow() const
+{
     if (useSlotRowValue && positionMapValue) {
         return positionMapValue->rowForSlot(slotValue);
     }
     return rowValue;
 }
 
-void Lr2BarPositionedItem::updatePosition() {
+void
+Lr2BarPositionedItem::updatePosition()
+{
     const int row = resolvedRow();
     if (effectiveRowValue != row) {
         effectiveRowValue = row;
         emit effectiveRowChanged();
     }
 
-    const bool rowVisible = row > 0
-        && (!positionMapValue
-            || (row < positionMapValue->count() && positionMapValue->validAt(row)));
+    const bool rowVisible =
+      row > 0 && (!positionMapValue || (row < positionMapValue->count() &&
+                                        positionMapValue->validAt(row)));
     if (rowVisibleValue != rowVisible) {
         rowVisibleValue = rowVisible;
         emit rowVisibleChanged();
@@ -255,8 +317,9 @@ void Lr2BarPositionedItem::updatePosition() {
     if (hasOverrideValue) {
         nextX = overrideXValue;
         nextY = overrideYValue;
-    } else if (usePositionMapValue && positionMapValue && row >= 0
-               && row < positionMapValue->count() && positionMapValue->validAt(row)) {
+    } else if (usePositionMapValue && positionMapValue && row >= 0 &&
+               row < positionMapValue->count() &&
+               positionMapValue->validAt(row)) {
         nextX = positionMapValue->xAt(row);
         nextY = positionMapValue->yAt(row);
     }

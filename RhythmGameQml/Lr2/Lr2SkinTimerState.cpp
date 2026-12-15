@@ -11,7 +11,9 @@
 
 namespace qml::lr2 {
 namespace {
-int toInt(const QVariant& value, int fallback = 0) {
+int
+toInt(const QVariant& value, int fallback = 0)
+{
     if (!value.isValid() || value.isNull()) {
         return fallback;
     }
@@ -20,7 +22,9 @@ int toInt(const QVariant& value, int fallback = 0) {
     return ok ? result : fallback;
 }
 
-QHash<int, int> timerHashFromVariant(const QVariant& source) {
+QHash<int, int>
+timerHashFromVariant(const QVariant& source)
+{
     QHash<int, int> result;
     if (!source.isValid() || source.isNull()) {
         return result;
@@ -37,7 +41,9 @@ QHash<int, int> timerHashFromVariant(const QVariant& source) {
     return result;
 }
 
-QVariantMap variantMapFromTimerHash(const QHash<int, int>& values) {
+QVariantMap
+variantMapFromTimerHash(const QHash<int, int>& values)
+{
     QVariantMap result;
     for (auto it = values.constBegin(); it != values.constEnd(); ++it) {
         result.insert(QString::number(it.key()), it.value());
@@ -46,13 +52,21 @@ QVariantMap variantMapFromTimerHash(const QHash<int, int>& values) {
 }
 }
 
-Lr2SkinTimerState::Lr2SkinTimerState(QObject* parent) : QObject(parent) {
+Lr2SkinTimerState::Lr2SkinTimerState(QObject* parent)
+  : QObject(parent)
+{
     cacheValues.fill(-1);
     cacheValid.fill(false);
 }
 
-Lr2SkinClock* Lr2SkinTimerState::clock() const { return clockValue; }
-void Lr2SkinTimerState::setClock(Lr2SkinClock* clock) {
+Lr2SkinClock*
+Lr2SkinTimerState::clock() const
+{
+    return clockValue;
+}
+void
+Lr2SkinTimerState::setClock(Lr2SkinClock* clock)
+{
     if (clockValue == clock) {
         return;
     }
@@ -62,11 +76,11 @@ void Lr2SkinTimerState::setClock(Lr2SkinClock* clock) {
 
     clockValue = clock;
     if (clockValue) {
-        clockSelectInfoConnection = connect(
-            clockValue,
-            &Lr2SkinClock::selectInfoElapsedChanged,
-            this,
-            &Lr2SkinTimerState::syncSelectInfoElapsedFromClock);
+        clockSelectInfoConnection =
+          connect(clockValue,
+                  &Lr2SkinClock::selectInfoElapsedChanged,
+                  this,
+                  &Lr2SkinTimerState::syncSelectInfoElapsedFromClock);
         syncSelectInfoElapsedFromClock();
     } else {
         clockSelectInfoConnection = {};
@@ -74,8 +88,14 @@ void Lr2SkinTimerState::setClock(Lr2SkinClock* clock) {
     emit clockChanged();
 }
 
-bool Lr2SkinTimerState::selectVisualMoveActive() const { return selectVisualMoveActiveValue; }
-void Lr2SkinTimerState::setSelectVisualMoveActive(bool active) {
+bool
+Lr2SkinTimerState::selectVisualMoveActive() const
+{
+    return selectVisualMoveActiveValue;
+}
+void
+Lr2SkinTimerState::setSelectVisualMoveActive(bool active)
+{
     if (selectVisualMoveActiveValue == active) {
         return;
     }
@@ -84,8 +104,14 @@ void Lr2SkinTimerState::setSelectVisualMoveActive(bool active) {
     clearSelectTimerFireCache();
 }
 
-bool Lr2SkinTimerState::selectScrollFixedPointDragging() const { return selectScrollFixedPointDraggingValue; }
-void Lr2SkinTimerState::setSelectScrollFixedPointDragging(bool dragging) {
+bool
+Lr2SkinTimerState::selectScrollFixedPointDragging() const
+{
+    return selectScrollFixedPointDraggingValue;
+}
+void
+Lr2SkinTimerState::setSelectScrollFixedPointDragging(bool dragging)
+{
     if (selectScrollFixedPointDraggingValue == dragging) {
         return;
     }
@@ -94,8 +120,14 @@ void Lr2SkinTimerState::setSelectScrollFixedPointDragging(bool dragging) {
     clearSelectTimerFireCache();
 }
 
-int Lr2SkinTimerState::selectScrollDirection() const { return selectScrollDirectionValue; }
-void Lr2SkinTimerState::setSelectScrollDirection(int direction) {
+int
+Lr2SkinTimerState::selectScrollDirection() const
+{
+    return selectScrollDirectionValue;
+}
+void
+Lr2SkinTimerState::setSelectScrollDirection(int direction)
+{
     if (selectScrollDirectionValue == direction) {
         return;
     }
@@ -104,8 +136,14 @@ void Lr2SkinTimerState::setSelectScrollDirection(int direction) {
     clearSelectTimerFireCache();
 }
 
-int Lr2SkinTimerState::selectScrollUp() const { return selectScrollUpValue; }
-void Lr2SkinTimerState::setSelectScrollUp(int value) {
+int
+Lr2SkinTimerState::selectScrollUp() const
+{
+    return selectScrollUpValue;
+}
+void
+Lr2SkinTimerState::setSelectScrollUp(int value)
+{
     if (selectScrollUpValue == value) {
         return;
     }
@@ -114,8 +152,14 @@ void Lr2SkinTimerState::setSelectScrollUp(int value) {
     clearSelectTimerFireCache();
 }
 
-int Lr2SkinTimerState::selectScrollDown() const { return selectScrollDownValue; }
-void Lr2SkinTimerState::setSelectScrollDown(int value) {
+int
+Lr2SkinTimerState::selectScrollDown() const
+{
+    return selectScrollDownValue;
+}
+void
+Lr2SkinTimerState::setSelectScrollDown(int value)
+{
     if (selectScrollDownValue == value) {
         return;
     }
@@ -124,8 +168,14 @@ void Lr2SkinTimerState::setSelectScrollDown(int value) {
     clearSelectTimerFireCache();
 }
 
-int Lr2SkinTimerState::gameplayRhythmTimerSkinTime() const { return gameplayRhythmTimerSkinTimeValue; }
-void Lr2SkinTimerState::setGameplayRhythmTimerSkinTime(int skinTime) {
+int
+Lr2SkinTimerState::gameplayRhythmTimerSkinTime() const
+{
+    return gameplayRhythmTimerSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setGameplayRhythmTimerSkinTime(int skinTime)
+{
     if (gameplayRhythmTimerSkinTimeValue == skinTime) {
         return;
     }
@@ -134,11 +184,15 @@ void Lr2SkinTimerState::setGameplayRhythmTimerSkinTime(int skinTime) {
     notifyTimerFireTimesChanged();
 }
 
-Lr2GameplayFrameState* Lr2SkinTimerState::gameplayFrameState() const {
+Lr2GameplayFrameState*
+Lr2SkinTimerState::gameplayFrameState() const
+{
     return gameplayFrameStateValue;
 }
 
-void Lr2SkinTimerState::setGameplayFrameState(Lr2GameplayFrameState* state) {
+void
+Lr2SkinTimerState::setGameplayFrameState(Lr2GameplayFrameState* state)
+{
     if (gameplayFrameStateValue == state) {
         return;
     }
@@ -146,10 +200,13 @@ void Lr2SkinTimerState::setGameplayFrameState(Lr2GameplayFrameState* state) {
     reconnectGameplayFrameState();
     emit gameplayFrameStateChanged();
     setGameplayRhythmTimerSkinTime(
-        gameplayFrameStateValue ? gameplayFrameStateValue->rhythmTimerSkinTime() : -1);
+      gameplayFrameStateValue ? gameplayFrameStateValue->rhythmTimerSkinTime()
+                              : -1);
 }
 
-void Lr2SkinTimerState::reconnectGameplayFrameState() {
+void
+Lr2SkinTimerState::reconnectGameplayFrameState()
+{
     if (gameplayFrameStateConnection != nullptr) {
         disconnect(gameplayFrameStateConnection);
         gameplayFrameStateConnection = {};
@@ -161,30 +218,32 @@ void Lr2SkinTimerState::reconnectGameplayFrameState() {
     if (!gameplayFrameStateValue) {
         return;
     }
-    gameplayFrameStateConnection = connect(
-        gameplayFrameStateValue,
-        &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
-        this,
-        [this] {
-            setGameplayRhythmTimerSkinTime(gameplayFrameStateValue->rhythmTimerSkinTime());
-        });
-    gameplayFrameStateDestroyedConnection = connect(
-        gameplayFrameStateValue,
-        &QObject::destroyed,
-        this,
-        [this] {
-            gameplayFrameStateValue = nullptr;
-            gameplayFrameStateConnection = {};
-            gameplayFrameStateDestroyedConnection = {};
-            emit gameplayFrameStateChanged();
-            setGameplayRhythmTimerSkinTime(-1);
-        });
+    gameplayFrameStateConnection =
+      connect(gameplayFrameStateValue,
+              &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
+              this,
+              [this] {
+                  setGameplayRhythmTimerSkinTime(
+                    gameplayFrameStateValue->rhythmTimerSkinTime());
+              });
+    gameplayFrameStateDestroyedConnection =
+      connect(gameplayFrameStateValue, &QObject::destroyed, this, [this] {
+          gameplayFrameStateValue = nullptr;
+          gameplayFrameStateConnection = {};
+          gameplayFrameStateDestroyedConnection = {};
+          emit gameplayFrameStateChanged();
+          setGameplayRhythmTimerSkinTime(-1);
+      });
 }
 
-QVariant Lr2SkinTimerState::selectHeldButtonTimerStarts() const {
+QVariant
+Lr2SkinTimerState::selectHeldButtonTimerStarts() const
+{
     return variantMapFromTimerHash(currentSelectHeldButtonTimerStarts);
 }
-void Lr2SkinTimerState::setSelectHeldButtonTimerStarts(const QVariant& values) {
+void
+Lr2SkinTimerState::setSelectHeldButtonTimerStarts(const QVariant& values)
+{
     const QHash<int, int> next = timerHashFromVariant(values);
     if (currentSelectHeldButtonTimerStarts == next) {
         return;
@@ -194,8 +253,14 @@ void Lr2SkinTimerState::setSelectHeldButtonTimerStarts(const QVariant& values) {
     clearSelectTimerFireCache();
 }
 
-QString Lr2SkinTimerState::screenKey() const { return screenKeyValue; }
-void Lr2SkinTimerState::setScreenKey(const QString& value) {
+QString
+Lr2SkinTimerState::screenKey() const
+{
+    return screenKeyValue;
+}
+void
+Lr2SkinTimerState::setScreenKey(const QString& value)
+{
     if (screenKeyValue == value) {
         return;
     }
@@ -204,8 +269,14 @@ void Lr2SkinTimerState::setScreenKey(const QString& value) {
     clearSelectTimerFireCache();
 }
 
-bool Lr2SkinTimerState::isGameplayScreen() const { return gameplayScreen; }
-void Lr2SkinTimerState::setGameplayScreen(bool value) {
+bool
+Lr2SkinTimerState::isGameplayScreen() const
+{
+    return gameplayScreen;
+}
+void
+Lr2SkinTimerState::setGameplayScreen(bool value)
+{
     if (gameplayScreen == value) {
         return;
     }
@@ -214,8 +285,14 @@ void Lr2SkinTimerState::setGameplayScreen(bool value) {
     notifyTimerFireTimesChanged();
 }
 
-bool Lr2SkinTimerState::isResultScreen() const { return resultScreen; }
-void Lr2SkinTimerState::setResultScreen(bool value) {
+bool
+Lr2SkinTimerState::isResultScreen() const
+{
+    return resultScreen;
+}
+void
+Lr2SkinTimerState::setResultScreen(bool value)
+{
     if (resultScreen == value) {
         return;
     }
@@ -224,8 +301,14 @@ void Lr2SkinTimerState::setResultScreen(bool value) {
     notifyTimerFireTimesChanged();
 }
 
-bool Lr2SkinTimerState::acceptsInput() const { return acceptsInputValue; }
-void Lr2SkinTimerState::setAcceptsInput(bool value) {
+bool
+Lr2SkinTimerState::acceptsInput() const
+{
+    return acceptsInputValue;
+}
+void
+Lr2SkinTimerState::setAcceptsInput(bool value)
+{
     if (acceptsInputValue == value) {
         return;
     }
@@ -234,23 +317,41 @@ void Lr2SkinTimerState::setAcceptsInput(bool value) {
     clearSelectTimerFireCache();
 }
 
-int Lr2SkinTimerState::startInput() const { return startInputValue; }
-void Lr2SkinTimerState::setStartInput(int value) {
+int
+Lr2SkinTimerState::startInput() const
+{
+    return startInputValue;
+}
+void
+Lr2SkinTimerState::setStartInput(int value)
+{
     if (setInt(startInputValue, value)) {
         emit startInputChanged();
         notifyTimerFireTimesChanged();
     }
 }
 
-int Lr2SkinTimerState::globalSkinTime() const { return globalSkinTimeValue; }
-void Lr2SkinTimerState::setGlobalSkinTime(int value) {
+int
+Lr2SkinTimerState::globalSkinTime() const
+{
+    return globalSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setGlobalSkinTime(int value)
+{
     if (setInt(globalSkinTimeValue, value)) {
         emit globalSkinTimeChanged();
     }
 }
 
-int Lr2SkinTimerState::renderSkinTime() const { return renderSkinTimeValue; }
-void Lr2SkinTimerState::setRenderSkinTime(int value) {
+int
+Lr2SkinTimerState::renderSkinTime() const
+{
+    return renderSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setRenderSkinTime(int value)
+{
     if (setInt(renderSkinTimeValue, value)) {
         emit renderSkinTimeChanged();
         if (resultScreen || screenKeyValue == QStringLiteral("select")) {
@@ -259,22 +360,40 @@ void Lr2SkinTimerState::setRenderSkinTime(int value) {
     }
 }
 
-int Lr2SkinTimerState::selectSourceSkinTime() const { return selectSourceSkinTimeValue; }
-void Lr2SkinTimerState::setSelectSourceSkinTime(int value) {
+int
+Lr2SkinTimerState::selectSourceSkinTime() const
+{
+    return selectSourceSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectSourceSkinTime(int value)
+{
     if (setInt(selectSourceSkinTimeValue, value)) {
         emit selectSourceSkinTimeChanged();
     }
 }
 
-int Lr2SkinTimerState::selectLiveSkinTime() const { return selectLiveSkinTimeValue; }
-void Lr2SkinTimerState::setSelectLiveSkinTime(int value) {
+int
+Lr2SkinTimerState::selectLiveSkinTime() const
+{
+    return selectLiveSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectLiveSkinTime(int value)
+{
     if (setInt(selectLiveSkinTimeValue, value)) {
         emit selectLiveSkinTimeChanged();
     }
 }
 
-int Lr2SkinTimerState::selectInfoElapsed() const { return selectInfoElapsedValue; }
-void Lr2SkinTimerState::setSelectInfoElapsed(int value) {
+int
+Lr2SkinTimerState::selectInfoElapsed() const
+{
+    return selectInfoElapsedValue;
+}
+void
+Lr2SkinTimerState::setSelectInfoElapsed(int value)
+{
     if (setInt(selectInfoElapsedValue, value)) {
         emit selectInfoElapsedChanged();
         ++cacheEpoch;
@@ -282,141 +401,241 @@ void Lr2SkinTimerState::setSelectInfoElapsed(int value) {
     }
 }
 
-void Lr2SkinTimerState::syncSelectInfoElapsedFromClock() {
+void
+Lr2SkinTimerState::syncSelectInfoElapsedFromClock()
+{
     if (clockValue) {
         setSelectInfoElapsed(clockValue->selectInfoElapsed());
     }
 }
 
-int Lr2SkinTimerState::selectScrollStartSkinTime() const { return selectScrollStartSkinTimeValue; }
-void Lr2SkinTimerState::setSelectScrollStartSkinTime(int value) {
+int
+Lr2SkinTimerState::selectScrollStartSkinTime() const
+{
+    return selectScrollStartSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectScrollStartSkinTime(int value)
+{
     if (setInt(selectScrollStartSkinTimeValue, value)) {
         emit selectScrollStartSkinTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectNoScrollStartSkinTime() const { return selectNoScrollStartSkinTimeValue; }
-void Lr2SkinTimerState::setSelectNoScrollStartSkinTime(int value) {
+int
+Lr2SkinTimerState::selectNoScrollStartSkinTime() const
+{
+    return selectNoScrollStartSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectNoScrollStartSkinTime(int value)
+{
     if (setInt(selectNoScrollStartSkinTimeValue, value)) {
         emit selectNoScrollStartSkinTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectDatabaseLoadedSkinTime() const { return selectDatabaseLoadedSkinTimeValue; }
-void Lr2SkinTimerState::setSelectDatabaseLoadedSkinTime(int value) {
+int
+Lr2SkinTimerState::selectDatabaseLoadedSkinTime() const
+{
+    return selectDatabaseLoadedSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectDatabaseLoadedSkinTime(int value)
+{
     if (setInt(selectDatabaseLoadedSkinTimeValue, value)) {
         emit selectDatabaseLoadedSkinTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectPanel() const { return selectPanelValue; }
-void Lr2SkinTimerState::setSelectPanel(int value) {
+int
+Lr2SkinTimerState::selectPanel() const
+{
+    return selectPanelValue;
+}
+void
+Lr2SkinTimerState::setSelectPanel(int value)
+{
     if (setInt(selectPanelValue, value)) {
         emit selectPanelChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectPanelStartSkinTime() const { return selectPanelStartSkinTimeValue; }
-void Lr2SkinTimerState::setSelectPanelStartSkinTime(int value) {
+int
+Lr2SkinTimerState::selectPanelStartSkinTime() const
+{
+    return selectPanelStartSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectPanelStartSkinTime(int value)
+{
     if (setInt(selectPanelStartSkinTimeValue, value)) {
         emit selectPanelStartSkinTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectPanelClosing() const { return selectPanelClosingValue; }
-void Lr2SkinTimerState::setSelectPanelClosing(int value) {
+int
+Lr2SkinTimerState::selectPanelClosing() const
+{
+    return selectPanelClosingValue;
+}
+void
+Lr2SkinTimerState::setSelectPanelClosing(int value)
+{
     if (setInt(selectPanelClosingValue, value)) {
         emit selectPanelClosingChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectPanelCloseStartSkinTime() const { return selectPanelCloseStartSkinTimeValue; }
-void Lr2SkinTimerState::setSelectPanelCloseStartSkinTime(int value) {
+int
+Lr2SkinTimerState::selectPanelCloseStartSkinTime() const
+{
+    return selectPanelCloseStartSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectPanelCloseStartSkinTime(int value)
+{
     if (setInt(selectPanelCloseStartSkinTimeValue, value)) {
         emit selectPanelCloseStartSkinTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::selectPanelHoldTime() const { return selectPanelHoldTimeValue; }
-void Lr2SkinTimerState::setSelectPanelHoldTime(int value) {
+int
+Lr2SkinTimerState::selectPanelHoldTime() const
+{
+    return selectPanelHoldTimeValue;
+}
+void
+Lr2SkinTimerState::setSelectPanelHoldTime(int value)
+{
     if (setInt(selectPanelHoldTimeValue, value)) {
         emit selectPanelHoldTimeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::lr2ReadmeMode() const { return lr2ReadmeModeValue; }
-void Lr2SkinTimerState::setLr2ReadmeMode(int value) {
+int
+Lr2SkinTimerState::lr2ReadmeMode() const
+{
+    return lr2ReadmeModeValue;
+}
+void
+Lr2SkinTimerState::setLr2ReadmeMode(int value)
+{
     if (setInt(lr2ReadmeModeValue, value)) {
         emit lr2ReadmeModeChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::lr2ReadmeElapsed() const { return lr2ReadmeElapsedValue; }
-void Lr2SkinTimerState::setLr2ReadmeElapsed(int value) {
+int
+Lr2SkinTimerState::lr2ReadmeElapsed() const
+{
+    return lr2ReadmeElapsedValue;
+}
+void
+Lr2SkinTimerState::setLr2ReadmeElapsed(int value)
+{
     if (setInt(lr2ReadmeElapsedValue, value)) {
         emit lr2ReadmeElapsedChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::lr2RankingTransitionPhase() const { return lr2RankingTransitionPhaseValue; }
-void Lr2SkinTimerState::setLr2RankingTransitionPhase(int value) {
+int
+Lr2SkinTimerState::lr2RankingTransitionPhase() const
+{
+    return lr2RankingTransitionPhaseValue;
+}
+void
+Lr2SkinTimerState::setLr2RankingTransitionPhase(int value)
+{
     if (setInt(lr2RankingTransitionPhaseValue, value)) {
         emit lr2RankingTransitionPhaseChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::lr2RankingTransitionElapsed() const { return lr2RankingTransitionElapsedValue; }
-void Lr2SkinTimerState::setLr2RankingTransitionElapsed(int value) {
+int
+Lr2SkinTimerState::lr2RankingTransitionElapsed() const
+{
+    return lr2RankingTransitionElapsedValue;
+}
+void
+Lr2SkinTimerState::setLr2RankingTransitionElapsed(int value)
+{
     if (setInt(lr2RankingTransitionElapsedValue, value)) {
         emit lr2RankingTransitionElapsedChanged();
         clearSelectTimerFireCache();
     }
 }
 
-int Lr2SkinTimerState::resultTimer151SkinTime() const { return resultTimer151SkinTimeValue; }
-void Lr2SkinTimerState::setResultTimer151SkinTime(int value) {
+int
+Lr2SkinTimerState::resultTimer151SkinTime() const
+{
+    return resultTimer151SkinTimeValue;
+}
+void
+Lr2SkinTimerState::setResultTimer151SkinTime(int value)
+{
     if (setInt(resultTimer151SkinTimeValue, value)) {
         emit resultTimer151SkinTimeChanged();
         notifyTimerFireTimesChanged();
     }
 }
 
-int Lr2SkinTimerState::resultTimer152SkinTime() const { return resultTimer152SkinTimeValue; }
-void Lr2SkinTimerState::setResultTimer152SkinTime(int value) {
+int
+Lr2SkinTimerState::resultTimer152SkinTime() const
+{
+    return resultTimer152SkinTimeValue;
+}
+void
+Lr2SkinTimerState::setResultTimer152SkinTime(int value)
+{
     if (setInt(resultTimer152SkinTimeValue, value)) {
         emit resultTimer152SkinTimeChanged();
         notifyTimerFireTimesChanged();
     }
 }
 
-int Lr2SkinTimerState::resultGraphStartSkinTime() const { return resultGraphStartSkinTimeValue; }
-void Lr2SkinTimerState::setResultGraphStartSkinTime(int value) {
+int
+Lr2SkinTimerState::resultGraphStartSkinTime() const
+{
+    return resultGraphStartSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setResultGraphStartSkinTime(int value)
+{
     if (setInt(resultGraphStartSkinTimeValue, value)) {
         emit resultGraphStartSkinTimeChanged();
         notifyTimerFireTimesChanged();
     }
 }
 
-int Lr2SkinTimerState::resultGraphEndSkinTime() const { return resultGraphEndSkinTimeValue; }
-void Lr2SkinTimerState::setResultGraphEndSkinTime(int value) {
+int
+Lr2SkinTimerState::resultGraphEndSkinTime() const
+{
+    return resultGraphEndSkinTimeValue;
+}
+void
+Lr2SkinTimerState::setResultGraphEndSkinTime(int value)
+{
     if (setInt(resultGraphEndSkinTimeValue, value)) {
         emit resultGraphEndSkinTimeChanged();
         notifyTimerFireTimesChanged();
     }
 }
 
-int Lr2SkinTimerState::gameplayTimerFireTime(int timer) const {
+int
+Lr2SkinTimerState::gameplayTimerFireTime(int timer) const
+{
     if (timer == 1) {
         return startInputTimerFireTime();
     }
@@ -426,7 +645,9 @@ int Lr2SkinTimerState::gameplayTimerFireTime(int timer) const {
     return gameplayTimerValue(timer);
 }
 
-int Lr2SkinTimerState::resultTimerFireTime(int timer) const {
+int
+Lr2SkinTimerState::resultTimerFireTime(int timer) const
+{
     if (timer == 0) {
         return 0;
     }
@@ -434,21 +655,28 @@ int Lr2SkinTimerState::resultTimerFireTime(int timer) const {
         return startInputTimerFireTime();
     }
     if (timer == 150) {
-        return renderSkinTimeValue >= resultGraphStartSkinTimeValue ? resultGraphStartSkinTimeValue : -1;
+        return renderSkinTimeValue >= resultGraphStartSkinTimeValue
+                 ? resultGraphStartSkinTimeValue
+                 : -1;
     }
     if (timer == 151) {
         if (resultTimer151SkinTimeValue >= 0) {
             return resultTimer151SkinTimeValue;
         }
-        return renderSkinTimeValue >= resultGraphEndSkinTimeValue ? resultGraphEndSkinTimeValue : -1;
+        return renderSkinTimeValue >= resultGraphEndSkinTimeValue
+                 ? resultGraphEndSkinTimeValue
+                 : -1;
     }
     if (timer == 152) {
-        return resultTimer152SkinTimeValue >= 0 ? resultTimer152SkinTimeValue : -1;
+        return resultTimer152SkinTimeValue >= 0 ? resultTimer152SkinTimeValue
+                                                : -1;
     }
     return -1;
 }
 
-int Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const {
+int
+Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const
+{
     const int baseTime = selectTimerBaseTime(liveClock);
     if (timer == 0) {
         return 0;
@@ -473,7 +701,8 @@ int Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const {
         if (timer == 12 && selectScrollDirectionValue == selectScrollUpValue) {
             return selectScrollStartSkinTimeValue;
         }
-        if (timer == 13 && selectScrollDirectionValue == selectScrollDownValue) {
+        if (timer == 13 &&
+            selectScrollDirectionValue == selectScrollDownValue) {
             return selectScrollStartSkinTimeValue;
         }
     }
@@ -481,15 +710,17 @@ int Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const {
     if (timer >= 21 && timer <= 29) {
         const int panel = timer - 20;
         return selectPanelValue == panel
-            ? baseTime - selectElapsedSince(selectPanelStartSkinTimeValue)
-            : -1;
+                 ? baseTime - selectElapsedSince(selectPanelStartSkinTimeValue)
+                 : -1;
     }
     if (timer >= 31 && timer <= 39) {
         const int panel = timer - 30;
-        const int elapsed = selectElapsedSince(selectPanelCloseStartSkinTimeValue);
-        return selectPanelClosingValue == panel && elapsed < selectPanelHoldTimeValue
-            ? baseTime - elapsed
-            : -1;
+        const int elapsed =
+          selectElapsedSince(selectPanelCloseStartSkinTimeValue);
+        return selectPanelClosingValue == panel &&
+                   elapsed < selectPanelHoldTimeValue
+                 ? baseTime - elapsed
+                 : -1;
     }
     if (timer == 15 && lr2ReadmeModeValue == 1) {
         return baseTime - lr2ReadmeElapsedValue;
@@ -497,7 +728,8 @@ int Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const {
     if (timer == 16 && lr2ReadmeModeValue == 2) {
         return baseTime - lr2ReadmeElapsedValue;
     }
-    if (lr2RankingTransitionPhaseValue != 0 && timer == lr2RankingTransitionPhaseValue) {
+    if (lr2RankingTransitionPhaseValue != 0 &&
+        timer == lr2RankingTransitionPhaseValue) {
         return baseTime - lr2RankingTransitionElapsedValue;
     }
     if (!isSelectHeldButtonTimerId(timer)) {
@@ -508,16 +740,17 @@ int Lr2SkinTimerState::selectTimerFireTime(int timer, bool liveClock) const {
         return -1;
     }
     const int liveStart = it.value();
-    return liveClock
-        ? liveStart
-        : renderSkinTimeValue - std::max(0, selectLiveSkinTimeValue - liveStart);
+    return liveClock ? liveStart
+                     : renderSkinTimeValue -
+                         std::max(0, selectLiveSkinTimeValue - liveStart);
 }
 
-bool Lr2SkinTimerState::selectTimerCanFire(int timer) const {
-    if (timer == 0 || timer == 1 || timer == 10 || timer == 11
-            || timer == 12 || timer == 13 || timer == 14
-            || timer == 15 || timer == 16 || timer == 171
-            || timer == 175 || timer == 176) {
+bool
+Lr2SkinTimerState::selectTimerCanFire(int timer) const
+{
+    if (timer == 0 || timer == 1 || timer == 10 || timer == 11 || timer == 12 ||
+        timer == 13 || timer == 14 || timer == 15 || timer == 16 ||
+        timer == 171 || timer == 175 || timer == 176) {
         return true;
     }
     if (timer >= 21 && timer <= 29) {
@@ -529,7 +762,9 @@ bool Lr2SkinTimerState::selectTimerCanFire(int timer) const {
     return isSelectHeldButtonTimerId(timer);
 }
 
-bool Lr2SkinTimerState::skinTimerCanFire(int timer) const {
+bool
+Lr2SkinTimerState::skinTimerCanFire(int timer) const
+{
     if (timer == 0) {
         return true;
     }
@@ -548,7 +783,9 @@ bool Lr2SkinTimerState::skinTimerCanFire(int timer) const {
     return false;
 }
 
-int Lr2SkinTimerState::skinTimerFireTime(int timer, bool liveClock) {
+int
+Lr2SkinTimerState::skinTimerFireTime(int timer, bool liveClock)
+{
     if (timer == 0) {
         return 0;
     }
@@ -563,17 +800,21 @@ int Lr2SkinTimerState::skinTimerFireTime(int timer, bool liveClock) {
     }
     if (screenKeyValue == QStringLiteral("select")) {
         return canCacheSelectTimerFire(timer)
-            ? cachedSelectTimerFireTime(timer, liveClock)
-            : selectTimerFireTime(timer, liveClock);
+                 ? cachedSelectTimerFireTime(timer, liveClock)
+                 : selectTimerFireTime(timer, liveClock);
     }
     return -1;
 }
 
-bool Lr2SkinTimerState::isSelectHeldButtonTimer(int timer) const {
+bool
+Lr2SkinTimerState::isSelectHeldButtonTimer(int timer) const
+{
     return isSelectHeldButtonTimerId(timer);
 }
 
-bool Lr2SkinTimerState::setGameplayTimerValue(int timer, int skinTime) {
+bool
+Lr2SkinTimerState::setGameplayTimerValue(int timer, int skinTime)
+{
     if (timer == 0 || skinTime < 0) {
         return false;
     }
@@ -587,7 +828,9 @@ bool Lr2SkinTimerState::setGameplayTimerValue(int timer, int skinTime) {
     return true;
 }
 
-bool Lr2SkinTimerState::clearGameplayTimerValue(int timer) {
+bool
+Lr2SkinTimerState::clearGameplayTimerValue(int timer)
+{
     if (timer == 0 || !gameplayTimerValues.contains(timer)) {
         return false;
     }
@@ -597,7 +840,9 @@ bool Lr2SkinTimerState::clearGameplayTimerValue(int timer) {
     return true;
 }
 
-bool Lr2SkinTimerState::resetGameplayTimerValues() {
+bool
+Lr2SkinTimerState::resetGameplayTimerValues()
+{
     const QHash<int, int> next = initialGameplayTimerValues();
     if (gameplayTimerValues == next) {
         return false;
@@ -609,7 +854,9 @@ bool Lr2SkinTimerState::resetGameplayTimerValues() {
     return commitGameplayTimerChanges();
 }
 
-bool Lr2SkinTimerState::commitGameplayTimerChanges() {
+bool
+Lr2SkinTimerState::commitGameplayTimerChanges()
+{
     if (!gameplayTimerValuesDirty) {
         return false;
     }
@@ -622,7 +869,9 @@ bool Lr2SkinTimerState::commitGameplayTimerChanges() {
     return true;
 }
 
-QSet<int> Lr2SkinTimerState::takeCommittedGameplayTimerChanges(bool* fullRefresh) {
+QSet<int>
+Lr2SkinTimerState::takeCommittedGameplayTimerChanges(bool* fullRefresh)
+{
     if (fullRefresh != nullptr) {
         *fullRefresh = committedGameplayTimerFullRefresh;
     }
@@ -632,28 +881,42 @@ QSet<int> Lr2SkinTimerState::takeCommittedGameplayTimerChanges(bool* fullRefresh
     return result;
 }
 
-void Lr2SkinTimerState::clearSelectTimerFireCache() {
+void
+Lr2SkinTimerState::clearSelectTimerFireCache()
+{
     ++cacheEpoch;
     notifyTimerFireTimesChanged();
 }
 
-int Lr2SkinTimerState::selectTimerBaseTime(bool liveClock) const {
+int
+Lr2SkinTimerState::selectTimerBaseTime(bool liveClock) const
+{
     return liveClock ? selectSourceSkinTimeValue : renderSkinTimeValue;
 }
 
-int Lr2SkinTimerState::startInputTimerFireTime() const {
-    return acceptsInputValue ? std::min(renderSkinTimeValue, startInputValue) : -1;
+int
+Lr2SkinTimerState::startInputTimerFireTime() const
+{
+    return acceptsInputValue ? std::min(renderSkinTimeValue, startInputValue)
+                             : -1;
 }
 
-int Lr2SkinTimerState::selectElapsedSince(int startSkinTime) const {
+int
+Lr2SkinTimerState::selectElapsedSince(int startSkinTime) const
+{
     return std::max(0, selectLiveSkinTimeValue - startSkinTime);
 }
 
-bool Lr2SkinTimerState::canCacheSelectTimerFire(int timer) const {
-    return timer == 10 || timer == 11 || timer == 12 || timer == 13 || timer == 171;
+bool
+Lr2SkinTimerState::canCacheSelectTimerFire(int timer) const
+{
+    return timer == 10 || timer == 11 || timer == 12 || timer == 13 ||
+           timer == 171;
 }
 
-int Lr2SkinTimerState::cachedSelectTimerFireTime(int timer, bool liveClock) {
+int
+Lr2SkinTimerState::cachedSelectTimerFireTime(int timer, bool liveClock)
+{
     const int cacheFrame = selectTimerCacheFrame(liveClock);
     if (cacheFrameValue != cacheFrame || cacheEpochSnapshot != cacheEpoch) {
         resetFrameCache(cacheFrame);
@@ -672,16 +935,22 @@ int Lr2SkinTimerState::cachedSelectTimerFireTime(int timer, bool liveClock) {
     return value;
 }
 
-bool Lr2SkinTimerState::isSelectHeldButtonTimerId(int timer) const {
+bool
+Lr2SkinTimerState::isSelectHeldButtonTimerId(int timer) const
+{
     return (timer >= 101 && timer <= 107) || (timer >= 111 && timer <= 117);
 }
 
-int Lr2SkinTimerState::gameplayTimerValue(int timer) const {
+int
+Lr2SkinTimerState::gameplayTimerValue(int timer) const
+{
     const auto it = gameplayTimerValues.constFind(timer);
     return it == gameplayTimerValues.constEnd() ? -1 : it.value();
 }
 
-QHash<int, int> Lr2SkinTimerState::initialGameplayTimerValues() const {
+QHash<int, int>
+Lr2SkinTimerState::initialGameplayTimerValues() const
+{
     QHash<int, int> result;
     result.insert(0, 0);
     for (int timer = 120; timer <= 129; ++timer) {
@@ -693,49 +962,61 @@ QHash<int, int> Lr2SkinTimerState::initialGameplayTimerValues() const {
     return result;
 }
 
-int Lr2SkinTimerState::selectTimerCacheFrame(bool liveClock) const {
+int
+Lr2SkinTimerState::selectTimerCacheFrame(bool liveClock) const
+{
     return liveClock ? selectSourceSkinTimeValue : renderSkinTimeValue;
 }
 
-int Lr2SkinTimerState::cacheIndexForTimer(int timer, bool liveClock) const {
+int
+Lr2SkinTimerState::cacheIndexForTimer(int timer, bool liveClock) const
+{
     int timerOffset = -1;
     switch (timer) {
-    case 10:
-        timerOffset = 0;
-        break;
-    case 11:
-        timerOffset = 1;
-        break;
-    case 12:
-        timerOffset = 2;
-        break;
-    case 13:
-        timerOffset = 3;
-        break;
-    case 171:
-        timerOffset = 4;
-        break;
-    default:
-        return -1;
+        case 10:
+            timerOffset = 0;
+            break;
+        case 11:
+            timerOffset = 1;
+            break;
+        case 12:
+            timerOffset = 2;
+            break;
+        case 13:
+            timerOffset = 3;
+            break;
+        case 171:
+            timerOffset = 4;
+            break;
+        default:
+            return -1;
     }
     return (liveClock ? 5 : 0) + timerOffset;
 }
 
-void Lr2SkinTimerState::resetFrameCache(int cacheFrame) const {
+void
+Lr2SkinTimerState::resetFrameCache(int cacheFrame) const
+{
     cacheFrameValue = cacheFrame;
     cacheEpochSnapshot = cacheEpoch;
     cacheValid.fill(false);
 }
 
-void Lr2SkinTimerState::notifyTimerFireTimesChanged() {
+void
+Lr2SkinTimerState::notifyTimerFireTimesChanged()
+{
     emit timerFireTimesChanged();
 }
 
-void Lr2SkinTimerState::notifySelectInfoTimerFireTimesChanged() {
+void
+Lr2SkinTimerState::notifySelectInfoTimerFireTimesChanged()
+{
     emit selectInfoTimerFireTimesChanged();
 }
 
-bool Lr2SkinTimerState::setInt(int& field, int value) {
+bool
+Lr2SkinTimerState::setInt(int& field, int value)
+{
     if (field == value) {
         return false;
     }

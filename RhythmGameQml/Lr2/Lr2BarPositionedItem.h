@@ -8,26 +8,38 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2BarPositionedItem : public QQuickItem {
+class Lr2BarPositionedItem : public QQuickItem
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE setPositionMap NOTIFY positionMapChanged)
+    Q_PROPERTY(qml::lr2::Lr2BarPositionMap* positionMap READ positionMap WRITE
+                 setPositionMap NOTIFY positionMapChanged)
     Q_PROPERTY(int row READ row WRITE setRow NOTIFY rowChanged)
-    Q_PROPERTY(bool useSlotRow READ useSlotRow WRITE setUseSlotRow NOTIFY useSlotRowChanged)
+    Q_PROPERTY(bool useSlotRow READ useSlotRow WRITE setUseSlotRow NOTIFY
+                 useSlotRowChanged)
     Q_PROPERTY(int slot READ slot WRITE setSlot NOTIFY slotChanged)
     Q_PROPERTY(int effectiveRow READ effectiveRow NOTIFY effectiveRowChanged)
     Q_PROPERTY(bool rowVisible READ rowVisible NOTIFY rowVisibleChanged)
-    Q_PROPERTY(qreal scaleOverride READ scaleOverride WRITE setScaleOverride NOTIFY scaleOverrideChanged)
-    Q_PROPERTY(bool usePositionMap READ usePositionMap WRITE setUsePositionMap NOTIFY usePositionMapChanged)
-    Q_PROPERTY(bool hasOverride READ hasOverride WRITE setHasOverride NOTIFY hasOverrideChanged)
-    Q_PROPERTY(qreal overrideX READ overrideX WRITE setOverrideX NOTIFY overrideXChanged)
-    Q_PROPERTY(qreal overrideY READ overrideY WRITE setOverrideY NOTIFY overrideYChanged)
-    Q_PROPERTY(qreal adjustX READ adjustX WRITE setAdjustX NOTIFY adjustXChanged)
-    Q_PROPERTY(qreal adjustY READ adjustY WRITE setAdjustY NOTIFY adjustYChanged)
-    Q_PROPERTY(qreal fallbackX READ fallbackX WRITE setFallbackX NOTIFY fallbackXChanged)
-    Q_PROPERTY(qreal fallbackY READ fallbackY WRITE setFallbackY NOTIFY fallbackYChanged)
+    Q_PROPERTY(qreal scaleOverride READ scaleOverride WRITE setScaleOverride
+                 NOTIFY scaleOverrideChanged)
+    Q_PROPERTY(bool usePositionMap READ usePositionMap WRITE setUsePositionMap
+                 NOTIFY usePositionMapChanged)
+    Q_PROPERTY(bool hasOverride READ hasOverride WRITE setHasOverride NOTIFY
+                 hasOverrideChanged)
+    Q_PROPERTY(
+      qreal overrideX READ overrideX WRITE setOverrideX NOTIFY overrideXChanged)
+    Q_PROPERTY(
+      qreal overrideY READ overrideY WRITE setOverrideY NOTIFY overrideYChanged)
+    Q_PROPERTY(
+      qreal adjustX READ adjustX WRITE setAdjustX NOTIFY adjustXChanged)
+    Q_PROPERTY(
+      qreal adjustY READ adjustY WRITE setAdjustY NOTIFY adjustYChanged)
+    Q_PROPERTY(
+      qreal fallbackX READ fallbackX WRITE setFallbackX NOTIFY fallbackXChanged)
+    Q_PROPERTY(
+      qreal fallbackY READ fallbackY WRITE setFallbackY NOTIFY fallbackYChanged)
 
-public:
+  public:
     explicit Lr2BarPositionedItem(QQuickItem* parent = nullptr);
 
     Lr2BarPositionMap* positionMap() const;
@@ -72,7 +84,7 @@ public:
     qreal fallbackY() const;
     void setFallbackY(qreal value);
 
-signals:
+  signals:
     void positionMapChanged();
     void rowChanged();
     void useSlotRowChanged();
@@ -89,7 +101,7 @@ signals:
     void fallbackXChanged();
     void fallbackYChanged();
 
-private:
+  private:
     static bool sameReal(qreal lhs, qreal rhs);
     void updatePosition();
     int resolvedRow() const;

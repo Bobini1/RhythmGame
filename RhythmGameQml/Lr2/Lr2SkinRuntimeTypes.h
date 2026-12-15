@@ -11,7 +11,8 @@
 
 namespace qml::lr2::runtime {
 
-enum ClockMode {
+enum ClockMode
+{
     ManualClock = 0,
     RenderClock = 1,
     SelectSourceClock = 2,
@@ -21,7 +22,8 @@ enum ClockMode {
     SelectInfoClock = 6,
 };
 
-enum SpriteStateOverrideKind {
+enum SpriteStateOverrideKind
+{
     NoSpriteStateOverride = 0,
     SelectScrollSpriteStateOverride = 1,
     GameplayProgressSpriteStateOverride = 2,
@@ -30,7 +32,8 @@ enum SpriteStateOverrideKind {
     GenericSliderSpriteStateOverride = 5,
 };
 
-struct Dst {
+struct Dst
+{
     bool valid = false;
     int time = 0;
     int x = 0;
@@ -56,7 +59,8 @@ struct Dst {
     QVector<int> offsets;
 };
 
-struct Source {
+struct Source
+{
     bool valid = false;
     int num = 0;
     int st = 0;
@@ -110,7 +114,8 @@ struct Source {
 
 using State = qml::lr2::Lr2TimelineStateValue;
 
-struct DstAnalysis {
+struct DstAnalysis
+{
     bool canUseStaticState = false;
     bool usesActiveOptions = false;
     bool usesDynamicTimer = false;
@@ -120,53 +125,89 @@ struct DstAnalysis {
     int firstSortId = 0;
 };
 
-QVariantList readVariantList(const QVariant& value);
-QVector<int> readOffsets(const QVariant& value);
-bool readDst(const QVariant& value, Dst& dst);
-QVector<Dst> readDsts(const QVariantList& dsts);
-QVector<Dst> readDsts(const QVariant& dsts);
-bool readSource(const QVariant& value, Source& source);
-bool readState(const QVariant& value, State& state);
+QVariantList
+readVariantList(const QVariant& value);
+QVector<int>
+readOffsets(const QVariant& value);
+bool
+readDst(const QVariant& value, Dst& dst);
+QVector<Dst>
+readDsts(const QVariantList& dsts);
+QVector<Dst>
+readDsts(const QVariant& dsts);
+bool
+readSource(const QVariant& value, Source& source);
+bool
+readState(const QVariant& value, State& state);
 
-DstAnalysis analyzeDsts(const QVector<Dst>& dsts);
-int animationLimitFor(const QVector<Dst>& dsts);
-QSet<int> activeOptionSet(const QVariant& activeOptions);
-QSet<int> activeOptionSet(const QList<int>& activeOptions);
-QVariantList activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOptions);
-bool allOpsMatch(const Dst& dst, const QSet<int>& activeOptions);
-qreal timerValue(const QVariant& timers, int timerIdx);
+DstAnalysis
+analyzeDsts(const QVector<Dst>& dsts);
+int
+animationLimitFor(const QVector<Dst>& dsts);
+QSet<int>
+activeOptionSet(const QVariant& activeOptions);
+QSet<int>
+activeOptionSet(const QList<int>& activeOptions);
+QVariantList
+activeOptionsForDsts(const Dst& firstDst, const QVariant& activeOptions);
+bool
+allOpsMatch(const Dst& dst, const QSet<int>& activeOptions);
+qreal
+timerValue(const QVariant& timers, int timerIdx);
 
-State currentState(const QVector<Dst>& dsts,
-                   int globalTime,
-                   qreal timerFire,
-                   const QSet<int>& activeOptions);
-State copyDstAsState(const Dst& dst, const Dst& controlDst);
-bool sameState(const State& lhs, const State& rhs);
-qreal applyAccel(qreal progress, int accType);
+State
+currentState(const QVector<Dst>& dsts,
+             int globalTime,
+             qreal timerFire,
+             const QSet<int>& activeOptions);
+State
+copyDstAsState(const Dst& dst, const Dst& controlDst);
+bool
+sameState(const State& lhs, const State& rhs);
+qreal
+applyAccel(qreal progress, int accType);
 
-bool sourceCyclesContinuously(const Source& source);
-bool sourceUsesChartAsset(const Source& source);
-bool sourceTreeCyclesContinuously(const QVariant& value);
-bool sourceTreeUsesChartAsset(const QVariant& value);
-int chartAssetSourceType(const Source& source);
-bool sourceUsesDynamicTimer(const Source& source);
-int gameplayNumberDependencyMask(const Source& source);
-bool elementTypeUsesGameplayHitEvents(int type);
-bool isSelectBarElement(int type, const Source& source);
-qreal selectBarElementLayer(int type, const Source& source);
-int staticNoteElementSortId(const QVariantList& noteDsts);
-int firstSortId(const QVariantList& dsts);
-int firstSortId(const QVariant& dsts);
-SpriteStateOverrideKind spriteStateOverrideKind(const QString& screenKey,
-                                                bool gameplayScreen,
-                                                const Source& source);
+bool
+sourceCyclesContinuously(const Source& source);
+bool
+sourceUsesChartAsset(const Source& source);
+bool
+sourceTreeCyclesContinuously(const QVariant& value);
+bool
+sourceTreeUsesChartAsset(const QVariant& value);
+int
+chartAssetSourceType(const Source& source);
+bool
+sourceUsesDynamicTimer(const Source& source);
+int
+gameplayNumberDependencyMask(const Source& source);
+bool
+elementTypeUsesGameplayHitEvents(int type);
+bool
+isSelectBarElement(int type, const Source& source);
+qreal
+selectBarElementLayer(int type, const Source& source);
+int
+staticNoteElementSortId(const QVariantList& noteDsts);
+int
+firstSortId(const QVariantList& dsts);
+int
+firstSortId(const QVariant& dsts);
+SpriteStateOverrideKind
+spriteStateOverrideKind(const QString& screenKey,
+                        bool gameplayScreen,
+                        const Source& source);
 
-State translatedSliderState(State state, qreal position, int range, int direction);
-State sliderTrackState(const Source& source, const State& baseState);
-qreal sliderPositionFromPointer(const Source& source,
-                                const State& track,
-                                qreal pointerX,
-                                qreal pointerY);
-bool rectContains(const QVariant& state, qreal skinX, qreal skinY);
+State
+translatedSliderState(State state, qreal position, int range, int direction);
+State
+sliderTrackState(const Source& source, const State& baseState);
+qreal
+sliderPositionFromPointer(const Source& source,
+                          const State& track,
+                          qreal pointerX,
+                          qreal pointerY);
+bool
+rectContains(const QVariant& state, qreal skinX, qreal skinY);
 
 } // namespace qml::lr2::runtime

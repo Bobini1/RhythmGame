@@ -15,46 +15,98 @@
 namespace qml::lr2 {
 class Lr2GameplayFrameState;
 
-class Lr2SkinTimerState : public QObject {
+class Lr2SkinTimerState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
-    Q_PROPERTY(bool selectVisualMoveActive READ selectVisualMoveActive WRITE setSelectVisualMoveActive NOTIFY selectVisualMoveActiveChanged)
-    Q_PROPERTY(bool selectScrollFixedPointDragging READ selectScrollFixedPointDragging WRITE setSelectScrollFixedPointDragging NOTIFY selectScrollFixedPointDraggingChanged)
-    Q_PROPERTY(int selectScrollDirection READ selectScrollDirection WRITE setSelectScrollDirection NOTIFY selectScrollDirectionChanged)
-    Q_PROPERTY(int selectScrollUp READ selectScrollUp WRITE setSelectScrollUp NOTIFY selectScrollUpChanged)
-    Q_PROPERTY(int selectScrollDown READ selectScrollDown WRITE setSelectScrollDown NOTIFY selectScrollDownChanged)
-    Q_PROPERTY(int gameplayRhythmTimerSkinTime READ gameplayRhythmTimerSkinTime WRITE setGameplayRhythmTimerSkinTime NOTIFY gameplayRhythmTimerSkinTimeChanged)
-    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
-    Q_PROPERTY(QVariant selectHeldButtonTimerStarts READ selectHeldButtonTimerStarts WRITE setSelectHeldButtonTimerStarts NOTIFY selectHeldButtonTimerStartsChanged)
-    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY screenKeyChanged)
-    Q_PROPERTY(bool gameplayScreen READ isGameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
-    Q_PROPERTY(bool resultScreen READ isResultScreen WRITE setResultScreen NOTIFY resultScreenChanged)
-    Q_PROPERTY(bool acceptsInput READ acceptsInput WRITE setAcceptsInput NOTIFY acceptsInputChanged)
-    Q_PROPERTY(int startInput READ startInput WRITE setStartInput NOTIFY startInputChanged)
-    Q_PROPERTY(int globalSkinTime READ globalSkinTime WRITE setGlobalSkinTime NOTIFY globalSkinTimeChanged)
-    Q_PROPERTY(int renderSkinTime READ renderSkinTime WRITE setRenderSkinTime NOTIFY renderSkinTimeChanged)
-    Q_PROPERTY(int selectSourceSkinTime READ selectSourceSkinTime WRITE setSelectSourceSkinTime NOTIFY selectSourceSkinTimeChanged)
-    Q_PROPERTY(int selectLiveSkinTime READ selectLiveSkinTime WRITE setSelectLiveSkinTime NOTIFY selectLiveSkinTimeChanged)
-    Q_PROPERTY(int selectInfoElapsed READ selectInfoElapsed WRITE setSelectInfoElapsed NOTIFY selectInfoElapsedChanged)
-    Q_PROPERTY(int selectScrollStartSkinTime READ selectScrollStartSkinTime WRITE setSelectScrollStartSkinTime NOTIFY selectScrollStartSkinTimeChanged)
-    Q_PROPERTY(int selectNoScrollStartSkinTime READ selectNoScrollStartSkinTime WRITE setSelectNoScrollStartSkinTime NOTIFY selectNoScrollStartSkinTimeChanged)
-    Q_PROPERTY(int selectDatabaseLoadedSkinTime READ selectDatabaseLoadedSkinTime WRITE setSelectDatabaseLoadedSkinTime NOTIFY selectDatabaseLoadedSkinTimeChanged)
-    Q_PROPERTY(int selectPanel READ selectPanel WRITE setSelectPanel NOTIFY selectPanelChanged)
-    Q_PROPERTY(int selectPanelStartSkinTime READ selectPanelStartSkinTime WRITE setSelectPanelStartSkinTime NOTIFY selectPanelStartSkinTimeChanged)
-    Q_PROPERTY(int selectPanelClosing READ selectPanelClosing WRITE setSelectPanelClosing NOTIFY selectPanelClosingChanged)
-    Q_PROPERTY(int selectPanelCloseStartSkinTime READ selectPanelCloseStartSkinTime WRITE setSelectPanelCloseStartSkinTime NOTIFY selectPanelCloseStartSkinTimeChanged)
-    Q_PROPERTY(int selectPanelHoldTime READ selectPanelHoldTime WRITE setSelectPanelHoldTime NOTIFY selectPanelHoldTimeChanged)
-    Q_PROPERTY(int lr2ReadmeMode READ lr2ReadmeMode WRITE setLr2ReadmeMode NOTIFY lr2ReadmeModeChanged)
-    Q_PROPERTY(int lr2ReadmeElapsed READ lr2ReadmeElapsed WRITE setLr2ReadmeElapsed NOTIFY lr2ReadmeElapsedChanged)
-    Q_PROPERTY(int lr2RankingTransitionPhase READ lr2RankingTransitionPhase WRITE setLr2RankingTransitionPhase NOTIFY lr2RankingTransitionPhaseChanged)
-    Q_PROPERTY(int lr2RankingTransitionElapsed READ lr2RankingTransitionElapsed WRITE setLr2RankingTransitionElapsed NOTIFY lr2RankingTransitionElapsedChanged)
-    Q_PROPERTY(int resultTimer151SkinTime READ resultTimer151SkinTime WRITE setResultTimer151SkinTime NOTIFY resultTimer151SkinTimeChanged)
-    Q_PROPERTY(int resultTimer152SkinTime READ resultTimer152SkinTime WRITE setResultTimer152SkinTime NOTIFY resultTimer152SkinTimeChanged)
-    Q_PROPERTY(int resultGraphStartSkinTime READ resultGraphStartSkinTime WRITE setResultGraphStartSkinTime NOTIFY resultGraphStartSkinTimeChanged)
-    Q_PROPERTY(int resultGraphEndSkinTime READ resultGraphEndSkinTime WRITE setResultGraphEndSkinTime NOTIFY resultGraphEndSkinTimeChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY
+                 clockChanged)
+    Q_PROPERTY(bool selectVisualMoveActive READ selectVisualMoveActive WRITE
+                 setSelectVisualMoveActive NOTIFY selectVisualMoveActiveChanged)
+    Q_PROPERTY(
+      bool selectScrollFixedPointDragging READ selectScrollFixedPointDragging
+        WRITE setSelectScrollFixedPointDragging NOTIFY
+          selectScrollFixedPointDraggingChanged)
+    Q_PROPERTY(int selectScrollDirection READ selectScrollDirection WRITE
+                 setSelectScrollDirection NOTIFY selectScrollDirectionChanged)
+    Q_PROPERTY(int selectScrollUp READ selectScrollUp WRITE setSelectScrollUp
+                 NOTIFY selectScrollUpChanged)
+    Q_PROPERTY(int selectScrollDown READ selectScrollDown WRITE
+                 setSelectScrollDown NOTIFY selectScrollDownChanged)
+    Q_PROPERTY(int gameplayRhythmTimerSkinTime READ gameplayRhythmTimerSkinTime
+                 WRITE setGameplayRhythmTimerSkinTime NOTIFY
+                   gameplayRhythmTimerSkinTimeChanged)
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ
+                 gameplayFrameState WRITE setGameplayFrameState NOTIFY
+                   gameplayFrameStateChanged)
+    Q_PROPERTY(
+      QVariant selectHeldButtonTimerStarts READ selectHeldButtonTimerStarts
+        WRITE setSelectHeldButtonTimerStarts NOTIFY
+          selectHeldButtonTimerStartsChanged)
+    Q_PROPERTY(QString screenKey READ screenKey WRITE setScreenKey NOTIFY
+                 screenKeyChanged)
+    Q_PROPERTY(bool gameplayScreen READ isGameplayScreen WRITE setGameplayScreen
+                 NOTIFY gameplayScreenChanged)
+    Q_PROPERTY(bool resultScreen READ isResultScreen WRITE setResultScreen
+                 NOTIFY resultScreenChanged)
+    Q_PROPERTY(bool acceptsInput READ acceptsInput WRITE setAcceptsInput NOTIFY
+                 acceptsInputChanged)
+    Q_PROPERTY(int startInput READ startInput WRITE setStartInput NOTIFY
+                 startInputChanged)
+    Q_PROPERTY(int globalSkinTime READ globalSkinTime WRITE setGlobalSkinTime
+                 NOTIFY globalSkinTimeChanged)
+    Q_PROPERTY(int renderSkinTime READ renderSkinTime WRITE setRenderSkinTime
+                 NOTIFY renderSkinTimeChanged)
+    Q_PROPERTY(int selectSourceSkinTime READ selectSourceSkinTime WRITE
+                 setSelectSourceSkinTime NOTIFY selectSourceSkinTimeChanged)
+    Q_PROPERTY(int selectLiveSkinTime READ selectLiveSkinTime WRITE
+                 setSelectLiveSkinTime NOTIFY selectLiveSkinTimeChanged)
+    Q_PROPERTY(int selectInfoElapsed READ selectInfoElapsed WRITE
+                 setSelectInfoElapsed NOTIFY selectInfoElapsedChanged)
+    Q_PROPERTY(
+      int selectScrollStartSkinTime READ selectScrollStartSkinTime WRITE
+        setSelectScrollStartSkinTime NOTIFY selectScrollStartSkinTimeChanged)
+    Q_PROPERTY(int selectNoScrollStartSkinTime READ selectNoScrollStartSkinTime
+                 WRITE setSelectNoScrollStartSkinTime NOTIFY
+                   selectNoScrollStartSkinTimeChanged)
+    Q_PROPERTY(
+      int selectDatabaseLoadedSkinTime READ selectDatabaseLoadedSkinTime WRITE
+        setSelectDatabaseLoadedSkinTime NOTIFY
+          selectDatabaseLoadedSkinTimeChanged)
+    Q_PROPERTY(int selectPanel READ selectPanel WRITE setSelectPanel NOTIFY
+                 selectPanelChanged)
+    Q_PROPERTY(
+      int selectPanelStartSkinTime READ selectPanelStartSkinTime WRITE
+        setSelectPanelStartSkinTime NOTIFY selectPanelStartSkinTimeChanged)
+    Q_PROPERTY(int selectPanelClosing READ selectPanelClosing WRITE
+                 setSelectPanelClosing NOTIFY selectPanelClosingChanged)
+    Q_PROPERTY(
+      int selectPanelCloseStartSkinTime READ selectPanelCloseStartSkinTime WRITE
+        setSelectPanelCloseStartSkinTime NOTIFY
+          selectPanelCloseStartSkinTimeChanged)
+    Q_PROPERTY(int selectPanelHoldTime READ selectPanelHoldTime WRITE
+                 setSelectPanelHoldTime NOTIFY selectPanelHoldTimeChanged)
+    Q_PROPERTY(int lr2ReadmeMode READ lr2ReadmeMode WRITE setLr2ReadmeMode
+                 NOTIFY lr2ReadmeModeChanged)
+    Q_PROPERTY(int lr2ReadmeElapsed READ lr2ReadmeElapsed WRITE
+                 setLr2ReadmeElapsed NOTIFY lr2ReadmeElapsedChanged)
+    Q_PROPERTY(
+      int lr2RankingTransitionPhase READ lr2RankingTransitionPhase WRITE
+        setLr2RankingTransitionPhase NOTIFY lr2RankingTransitionPhaseChanged)
+    Q_PROPERTY(int lr2RankingTransitionElapsed READ lr2RankingTransitionElapsed
+                 WRITE setLr2RankingTransitionElapsed NOTIFY
+                   lr2RankingTransitionElapsedChanged)
+    Q_PROPERTY(int resultTimer151SkinTime READ resultTimer151SkinTime WRITE
+                 setResultTimer151SkinTime NOTIFY resultTimer151SkinTimeChanged)
+    Q_PROPERTY(int resultTimer152SkinTime READ resultTimer152SkinTime WRITE
+                 setResultTimer152SkinTime NOTIFY resultTimer152SkinTimeChanged)
+    Q_PROPERTY(
+      int resultGraphStartSkinTime READ resultGraphStartSkinTime WRITE
+        setResultGraphStartSkinTime NOTIFY resultGraphStartSkinTimeChanged)
+    Q_PROPERTY(int resultGraphEndSkinTime READ resultGraphEndSkinTime WRITE
+                 setResultGraphEndSkinTime NOTIFY resultGraphEndSkinTimeChanged)
 
-public:
+  public:
     explicit Lr2SkinTimerState(QObject* parent = nullptr);
 
     Lr2SkinClock* clock() const;
@@ -163,7 +215,8 @@ public:
 
     Q_INVOKABLE int gameplayTimerFireTime(int timer) const;
     Q_INVOKABLE int resultTimerFireTime(int timer) const;
-    Q_INVOKABLE int selectTimerFireTime(int timer, bool liveClock = false) const;
+    Q_INVOKABLE int selectTimerFireTime(int timer,
+                                        bool liveClock = false) const;
     Q_INVOKABLE bool selectTimerCanFire(int timer) const;
     Q_INVOKABLE bool skinTimerCanFire(int timer) const;
     Q_INVOKABLE int skinTimerFireTime(int timer, bool liveClock = false);
@@ -174,11 +227,11 @@ public:
     Q_INVOKABLE bool commitGameplayTimerChanges();
     QSet<int> takeCommittedGameplayTimerChanges(bool* fullRefresh = nullptr);
 
-public slots:
+  public slots:
     void clearSelectTimerFireCache();
     void syncSelectInfoElapsedFromClock();
 
-signals:
+  signals:
     void clockChanged();
     void selectVisualMoveActiveChanged();
     void selectScrollFixedPointDraggingChanged();
@@ -218,7 +271,7 @@ signals:
     void timerFireTimesChanged();
     void selectInfoTimerFireTimesChanged();
 
-private:
+  private:
     int selectTimerBaseTime(bool liveClock) const;
     int startInputTimerFireTime() const;
     int selectElapsedSince(int startSkinTime) const;

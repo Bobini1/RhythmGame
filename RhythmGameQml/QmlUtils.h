@@ -31,8 +31,7 @@ class QmlUtilsAttached : public QObject
     Q_PROPERTY(QString fileName READ fileName CONSTANT)
 
   public:
-    inline static std::function<QString(const QUrl&)>
-      getThemeNameForRootFile;
+    inline static std::function<QString(const QUrl&)> getThemeNameForRootFile;
     static auto qmlAttachedProperties(QObject* object) -> QmlUtilsAttached*;
     explicit QmlUtilsAttached(QObject* parent = nullptr);
     auto themeName() const -> QString;

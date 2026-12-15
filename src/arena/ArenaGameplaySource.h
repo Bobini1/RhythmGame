@@ -38,8 +38,8 @@ class ArenaGameplaySource : public QObject
     virtual void detach() = 0;
     [[nodiscard]] virtual auto sample(quint32 sequence) const
       -> std::expected<TelemetrySnapshot, ArenaGameplayCaptureFailure> = 0;
-    [[nodiscard]] virtual auto captureFinal(scores::BmsScore* score)
-      const -> std::expected<FinalResult, ArenaGameplayCaptureFailure> = 0;
+    [[nodiscard]] virtual auto captureFinal(scores::BmsScore* score) const
+      -> std::expected<FinalResult, ArenaGameplayCaptureFailure> = 0;
 };
 
 } // namespace arena

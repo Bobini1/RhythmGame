@@ -7,7 +7,8 @@
 namespace qml::lr2 {
 namespace {
 
-struct ChartSnapshotData {
+struct ChartSnapshotData
+{
     QString md5;
     qint64 length = 0;
     int normalNoteCount = 0;
@@ -20,12 +21,15 @@ struct ChartSnapshotData {
     int normalDensityMax = 20;
 };
 
-struct NormalDensityData {
+struct NormalDensityData
+{
     QVariantList buckets;
     int maxDensity = 20;
 };
 
-QVariantList numberListFromSeries(const QList<qint64>& series) {
+QVariantList
+numberListFromSeries(const QList<qint64>& series)
+{
     QVariantList result;
     result.reserve(series.size());
     for (const qint64 value : series) {
@@ -34,7 +38,9 @@ QVariantList numberListFromSeries(const QList<qint64>& series) {
     return result;
 }
 
-QVariantList histogramListFromSeries(const QList<QList<qint64>>& histogram) {
+QVariantList
+histogramListFromSeries(const QList<QList<qint64>>& histogram)
+{
     QVariantList result;
     result.reserve(histogram.size());
     for (const auto& series : histogram) {
@@ -43,16 +49,24 @@ QVariantList histogramListFromSeries(const QList<QList<qint64>>& histogram) {
     return result;
 }
 
-const QList<qint64>& histogramSeries(const QList<QList<qint64>>& histogram, int index) {
+const QList<qint64>&
+histogramSeries(const QList<QList<qint64>>& histogram, int index)
+{
     static const QList<qint64> empty;
     return index >= 0 && index < histogram.size() ? histogram.at(index) : empty;
 }
 
-qint64 seriesValueAt(const QList<qint64>& series, qsizetype index) {
-    return index >= 0 && index < series.size() ? std::max<qint64>(0, series.at(index)) : 0;
+qint64
+seriesValueAt(const QList<qint64>& series, qsizetype index)
+{
+    return index >= 0 && index < series.size()
+             ? std::max<qint64>(0, series.at(index))
+             : 0;
 }
 
-int densityMax(const QVariantList& buckets) {
+int
+densityMax(const QVariantList& buckets)
+{
     int maxValue = 20;
     for (const QVariant& bucketValue : buckets) {
         const QVariantList bucket = bucketValue.toList();
@@ -61,19 +75,23 @@ int densityMax(const QVariantList& buckets) {
             total += std::max<qint64>(0, value.toLongLong());
         }
         if (maxValue < total) {
-            maxValue = std::min<int>(static_cast<int>(total / 10) * 10 + 10, 100);
+            maxValue =
+              std::min<int>(static_cast<int>(total / 10) * 10 + 10, 100);
         }
     }
     return maxValue;
 }
 
-NormalDensityData normalDensityDataFromHistogram(const QList<QList<qint64>>& histogram) {
+NormalDensityData
+normalDensityDataFromHistogram(const QList<QList<qint64>>& histogram)
+{
     const QList<qint64>& normal = histogramSeries(histogram, 0);
     const QList<qint64>& scratch = histogramSeries(histogram, 1);
     const QList<qint64>& ln = histogramSeries(histogram, 2);
     const QList<qint64>& bss = histogramSeries(histogram, 3);
     const QList<qint64>& mine = histogramSeries(histogram, 4);
-    const qsizetype count = std::max({normal.size(), scratch.size(), ln.size(), bss.size(), mine.size()});
+    const qsizetype count = std::max(
+      { normal.size(), scratch.size(), ln.size(), bss.size(), mine.size() });
     QVariantList buckets;
     buckets.reserve(count);
     for (qsizetype i = 0; i < count; ++i) {
@@ -94,12 +112,16 @@ NormalDensityData normalDensityDataFromHistogram(const QList<QList<qint64>>& his
     };
 }
 
-QHash<QObject*, NormalDensityData>& normalDensityCache() {
+QHash<QObject*, NormalDensityData>&
+normalDensityCache()
+{
     static QHash<QObject*, NormalDensityData> cache;
     return cache;
 }
 
-const NormalDensityData& cachedNormalDensityData(charts::ChartData* chartData) {
+const NormalDensityData&
+cachedNormalDensityData(charts::ChartData* chartData)
+{
     static const NormalDensityData empty;
     if (chartData == nullptr) {
         return empty;
@@ -114,11 +136,14 @@ const NormalDensityData& cachedNormalDensityData(charts::ChartData* chartData) {
     QObject::connect(chartData, &QObject::destroyed, [](QObject* object) {
         normalDensityCache().remove(object);
     });
-    it = cache.insert(chartData, normalDensityDataFromHistogram(chartData->getHistogramData()));
+    it = cache.insert(
+      chartData, normalDensityDataFromHistogram(chartData->getHistogramData()));
     return it.value();
 }
 
-bool histogramHasData(const QVariantList& histogram) {
+bool
+histogramHasData(const QVariantList& histogram)
+{
     for (const QVariant& seriesValue : histogram) {
         if (!seriesValue.toList().isEmpty()) {
             return true;
@@ -127,11 +152,15 @@ bool histogramHasData(const QVariantList& histogram) {
     return false;
 }
 
-charts::ChartData* chartDataObject(QObject* object) {
+charts::ChartData*
+chartDataObject(QObject* object)
+{
     return qobject_cast<charts::ChartData*>(object);
 }
 
-ChartSnapshotData chartSnapshotData(charts::ChartData* chartData) {
+ChartSnapshotData
+chartSnapshotData(charts::ChartData* chartData)
+{
     if (chartData == nullptr) {
         return {};
     }
@@ -154,13 +183,19 @@ ChartSnapshotData chartSnapshotData(charts::ChartData* chartData) {
 } // namespace
 
 Lr2ChartDataSnapshot::Lr2ChartDataSnapshot(QObject* parent)
-    : QObject(parent) {}
+  : QObject(parent)
+{
+}
 
-QVariant Lr2ChartDataSnapshot::chart() const {
+QVariant
+Lr2ChartDataSnapshot::chart() const
+{
     return QVariant::fromValue(static_cast<QObject*>(chartValue.data()));
 }
 
-void Lr2ChartDataSnapshot::setChart(QObject* value) {
+void
+Lr2ChartDataSnapshot::setChart(QObject* value)
+{
     if (chartValue == value) {
         return;
     }
@@ -169,24 +204,73 @@ void Lr2ChartDataSnapshot::setChart(QObject* value) {
     emit chartChanged();
 }
 
-void Lr2ChartDataSnapshot::setChart(const QVariant& value) {
+void
+Lr2ChartDataSnapshot::setChart(const QVariant& value)
+{
     setChart(value.value<QObject*>());
 }
 
-bool Lr2ChartDataSnapshot::hasHistogram() const { return hasHistogramValue; }
-QString Lr2ChartDataSnapshot::md5() const { return md5Value; }
-qint64 Lr2ChartDataSnapshot::length() const { return lengthValue; }
-int Lr2ChartDataSnapshot::normalNoteCount() const { return normalNoteCountValue; }
-int Lr2ChartDataSnapshot::scratchCount() const { return scratchCountValue; }
-int Lr2ChartDataSnapshot::lnCount() const { return lnCountValue; }
-int Lr2ChartDataSnapshot::bssCount() const { return bssCountValue; }
-int Lr2ChartDataSnapshot::mineCount() const { return mineCountValue; }
-QVariantList Lr2ChartDataSnapshot::histogramData() const { return histogramDataValue; }
-QVariantList Lr2ChartDataSnapshot::normalDensityData() const { return normalDensityDataValue; }
-int Lr2ChartDataSnapshot::normalDensityMax() const { return normalDensityMaxValue; }
+bool
+Lr2ChartDataSnapshot::hasHistogram() const
+{
+    return hasHistogramValue;
+}
+QString
+Lr2ChartDataSnapshot::md5() const
+{
+    return md5Value;
+}
+qint64
+Lr2ChartDataSnapshot::length() const
+{
+    return lengthValue;
+}
+int
+Lr2ChartDataSnapshot::normalNoteCount() const
+{
+    return normalNoteCountValue;
+}
+int
+Lr2ChartDataSnapshot::scratchCount() const
+{
+    return scratchCountValue;
+}
+int
+Lr2ChartDataSnapshot::lnCount() const
+{
+    return lnCountValue;
+}
+int
+Lr2ChartDataSnapshot::bssCount() const
+{
+    return bssCountValue;
+}
+int
+Lr2ChartDataSnapshot::mineCount() const
+{
+    return mineCountValue;
+}
+QVariantList
+Lr2ChartDataSnapshot::histogramData() const
+{
+    return histogramDataValue;
+}
+QVariantList
+Lr2ChartDataSnapshot::normalDensityData() const
+{
+    return normalDensityDataValue;
+}
+int
+Lr2ChartDataSnapshot::normalDensityMax() const
+{
+    return normalDensityMaxValue;
+}
 
-void Lr2ChartDataSnapshot::refresh() {
-    const ChartSnapshotData next = chartSnapshotData(chartDataObject(chartValue.data()));
+void
+Lr2ChartDataSnapshot::refresh()
+{
+    const ChartSnapshotData next =
+      chartSnapshotData(chartDataObject(chartValue.data()));
     const QString& nextMd5 = next.md5;
     const qint64 nextLength = next.length;
     const int nextNormal = next.normalNoteCount;
@@ -199,17 +283,13 @@ void Lr2ChartDataSnapshot::refresh() {
     const int nextNormalDensityMax = next.normalDensityMax;
     const bool nextHasHistogram = histogramHasData(nextHistogram);
 
-    if (hasHistogramValue == nextHasHistogram
-            && md5Value == nextMd5
-            && lengthValue == nextLength
-            && normalNoteCountValue == nextNormal
-            && scratchCountValue == nextScratch
-            && lnCountValue == nextLn
-            && bssCountValue == nextBss
-            && mineCountValue == nextMine
-            && histogramDataValue == nextHistogram
-            && normalDensityDataValue == nextNormalDensity
-            && normalDensityMaxValue == nextNormalDensityMax) {
+    if (hasHistogramValue == nextHasHistogram && md5Value == nextMd5 &&
+        lengthValue == nextLength && normalNoteCountValue == nextNormal &&
+        scratchCountValue == nextScratch && lnCountValue == nextLn &&
+        bssCountValue == nextBss && mineCountValue == nextMine &&
+        histogramDataValue == nextHistogram &&
+        normalDensityDataValue == nextNormalDensity &&
+        normalDensityMaxValue == nextNormalDensityMax) {
         return;
     }
 

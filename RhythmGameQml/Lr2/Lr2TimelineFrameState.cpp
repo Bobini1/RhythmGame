@@ -13,9 +13,13 @@ namespace {
 }
 
 Lr2TimelineFrameState::Lr2TimelineFrameState(QObject* parent)
-    : QObject(parent)
-    , timeline(this) {
-    connect(&timeline, &Lr2TimelineState::stateChanged, this, &Lr2TimelineFrameState::updateFrame);
+  : QObject(parent)
+  , timeline(this)
+{
+    connect(&timeline,
+            &Lr2TimelineState::stateChanged,
+            this,
+            &Lr2TimelineFrameState::updateFrame);
     connect(&timeline, &Lr2TimelineState::analysisChanged, this, [this] {
         updateTimelineConfiguration();
         updateTimelineTimers();
@@ -25,11 +29,15 @@ Lr2TimelineFrameState::Lr2TimelineFrameState(QObject* parent)
     updateFrame();
 }
 
-QVariantList Lr2TimelineFrameState::dsts() const {
+QVariantList
+Lr2TimelineFrameState::dsts() const
+{
     return currentDsts;
 }
 
-void Lr2TimelineFrameState::setDsts(const QVariantList& dsts) {
+void
+Lr2TimelineFrameState::setDsts(const QVariantList& dsts)
+{
     if (currentDsts == dsts) {
         return;
     }
@@ -41,11 +49,15 @@ void Lr2TimelineFrameState::setDsts(const QVariantList& dsts) {
     updateFrame();
 }
 
-int Lr2TimelineFrameState::skinTime() const {
+int
+Lr2TimelineFrameState::skinTime() const
+{
     return skinTimeValue;
 }
 
-void Lr2TimelineFrameState::setSkinTime(int skinTime) {
+void
+Lr2TimelineFrameState::setSkinTime(int skinTime)
+{
     skinTime = std::max(0, skinTime);
     if (skinTimeValue == skinTime) {
         return;
@@ -55,11 +67,15 @@ void Lr2TimelineFrameState::setSkinTime(int skinTime) {
     emit skinTimeChanged();
 }
 
-Lr2SkinClock* Lr2TimelineFrameState::skinClock() const {
+Lr2SkinClock*
+Lr2TimelineFrameState::skinClock() const
+{
     return skinClockValue;
 }
 
-void Lr2TimelineFrameState::setSkinClock(Lr2SkinClock* skinClock) {
+void
+Lr2TimelineFrameState::setSkinClock(Lr2SkinClock* skinClock)
+{
     if (skinClockValue == skinClock) {
         return;
     }
@@ -68,11 +84,15 @@ void Lr2TimelineFrameState::setSkinClock(Lr2SkinClock* skinClock) {
     emit skinClockChanged();
 }
 
-int Lr2TimelineFrameState::skinClockMode() const {
+int
+Lr2TimelineFrameState::skinClockMode() const
+{
     return skinClockModeValue;
 }
 
-void Lr2TimelineFrameState::setSkinClockMode(int skinClockMode) {
+void
+Lr2TimelineFrameState::setSkinClockMode(int skinClockMode)
+{
     if (skinClockModeValue == skinClockMode) {
         return;
     }
@@ -81,11 +101,16 @@ void Lr2TimelineFrameState::setSkinClockMode(int skinClockMode) {
     emit skinClockModeChanged();
 }
 
-Lr2SkinElementActiveOptionsState* Lr2TimelineFrameState::activeOptionsState() const {
+Lr2SkinElementActiveOptionsState*
+Lr2TimelineFrameState::activeOptionsState() const
+{
     return activeOptionsStateValue;
 }
 
-void Lr2TimelineFrameState::setActiveOptionsState(Lr2SkinElementActiveOptionsState* activeOptionsState) {
+void
+Lr2TimelineFrameState::setActiveOptionsState(
+  Lr2SkinElementActiveOptionsState* activeOptionsState)
+{
     if (activeOptionsStateValue == activeOptionsState) {
         return;
     }
@@ -96,11 +121,15 @@ void Lr2TimelineFrameState::setActiveOptionsState(Lr2SkinElementActiveOptionsSta
     updateFrame();
 }
 
-QVariant Lr2TimelineFrameState::activeOptions() const {
+QVariant
+Lr2TimelineFrameState::activeOptions() const
+{
     return currentActiveOptions;
 }
 
-void Lr2TimelineFrameState::setActiveOptions(const QVariant& activeOptions) {
+void
+Lr2TimelineFrameState::setActiveOptions(const QVariant& activeOptions)
+{
     if (currentActiveOptions == activeOptions) {
         return;
     }
@@ -111,11 +140,15 @@ void Lr2TimelineFrameState::setActiveOptions(const QVariant& activeOptions) {
     updateFrame();
 }
 
-QVariant Lr2TimelineFrameState::timers() const {
+QVariant
+Lr2TimelineFrameState::timers() const
+{
     return currentTimers;
 }
 
-void Lr2TimelineFrameState::setTimers(const QVariant& timers) {
+void
+Lr2TimelineFrameState::setTimers(const QVariant& timers)
+{
     if (currentTimers == timers) {
         return;
     }
@@ -124,11 +157,15 @@ void Lr2TimelineFrameState::setTimers(const QVariant& timers) {
     updateTimelineTimers();
 }
 
-int Lr2TimelineFrameState::timerFire() const {
+int
+Lr2TimelineFrameState::timerFire() const
+{
     return timerFireValue;
 }
 
-void Lr2TimelineFrameState::setTimerFire(int timerFire) {
+void
+Lr2TimelineFrameState::setTimerFire(int timerFire)
+{
     if (timerFireValue == timerFire) {
         return;
     }
@@ -137,11 +174,15 @@ void Lr2TimelineFrameState::setTimerFire(int timerFire) {
     emit timerFireChanged();
 }
 
-Lr2GameplayFrameState* Lr2TimelineFrameState::gameplayFrameState() const {
+Lr2GameplayFrameState*
+Lr2TimelineFrameState::gameplayFrameState() const
+{
     return gameplayFrameStateValue;
 }
 
-void Lr2TimelineFrameState::setGameplayFrameState(Lr2GameplayFrameState* state) {
+void
+Lr2TimelineFrameState::setGameplayFrameState(Lr2GameplayFrameState* state)
+{
     if (gameplayFrameStateValue == state) {
         return;
     }
@@ -151,11 +192,15 @@ void Lr2TimelineFrameState::setGameplayFrameState(Lr2GameplayFrameState* state) 
     updateEffectiveTimerFire();
 }
 
-bool Lr2TimelineFrameState::useGameplayRhythmTimer() const {
+bool
+Lr2TimelineFrameState::useGameplayRhythmTimer() const
+{
     return useGameplayRhythmTimerValue;
 }
 
-void Lr2TimelineFrameState::setUseGameplayRhythmTimer(bool enabled) {
+void
+Lr2TimelineFrameState::setUseGameplayRhythmTimer(bool enabled)
+{
     if (useGameplayRhythmTimerValue == enabled) {
         return;
     }
@@ -165,31 +210,41 @@ void Lr2TimelineFrameState::setUseGameplayRhythmTimer(bool enabled) {
     updateEffectiveTimerFire();
 }
 
-QVariant Lr2TimelineFrameState::stateOverride() const {
+QVariant
+Lr2TimelineFrameState::stateOverride() const
+{
     return stateOverrideEnabledValue
-        ? QVariant::fromValue(currentStateOverrideValue)
-        : QVariant {};
+             ? QVariant::fromValue(currentStateOverrideValue)
+             : QVariant{};
 }
 
-void Lr2TimelineFrameState::setStateOverride(const QVariant& stateOverride) {
+void
+Lr2TimelineFrameState::setStateOverride(const QVariant& stateOverride)
+{
     Lr2TimelineStateValue nextValue;
     const bool nextEnabled = rt::readState(stateOverride, nextValue);
     const bool enabledChanged = directStateOverrideEnabled != nextEnabled;
-    const bool valueChanged = !sameStateValue(directStateOverrideValue, nextValue);
+    const bool valueChanged =
+      !sameStateValue(directStateOverrideValue, nextValue);
     if (!enabledChanged && !valueChanged) {
         return;
     }
 
     directStateOverrideEnabled = nextEnabled;
-    directStateOverrideValue = nextEnabled ? nextValue : Lr2TimelineStateValue {};
+    directStateOverrideValue =
+      nextEnabled ? nextValue : Lr2TimelineStateValue{};
     refreshEffectiveStateOverride();
 }
 
-Lr2TimelineState* Lr2TimelineFrameState::stateOverrideSource() const {
+Lr2TimelineState*
+Lr2TimelineFrameState::stateOverrideSource() const
+{
     return stateOverrideSourceValue;
 }
 
-void Lr2TimelineFrameState::setStateOverrideSource(Lr2TimelineState* source) {
+void
+Lr2TimelineFrameState::setStateOverrideSource(Lr2TimelineState* source)
+{
     if (stateOverrideSourceValue == source) {
         return;
     }
@@ -201,22 +256,26 @@ void Lr2TimelineFrameState::setStateOverrideSource(Lr2TimelineState* source) {
 
     stateOverrideSourceValue = source;
     if (stateOverrideSourceValue) {
-        stateOverrideSourceConnection = connect(
-            stateOverrideSourceValue,
-            &Lr2TimelineState::stateChanged,
-            this,
-            &Lr2TimelineFrameState::refreshEffectiveStateOverride);
+        stateOverrideSourceConnection =
+          connect(stateOverrideSourceValue,
+                  &Lr2TimelineState::stateChanged,
+                  this,
+                  &Lr2TimelineFrameState::refreshEffectiveStateOverride);
     }
 
     emit stateOverrideSourceChanged();
     refreshEffectiveStateOverride();
 }
 
-bool Lr2TimelineFrameState::stateOverrideEnabled() const {
+bool
+Lr2TimelineFrameState::stateOverrideEnabled() const
+{
     return stateOverrideEnabledValue;
 }
 
-void Lr2TimelineFrameState::setStateOverrideEnabled(bool enabled) {
+void
+Lr2TimelineFrameState::setStateOverrideEnabled(bool enabled)
+{
     if (directStateOverrideEnabled == enabled) {
         return;
     }
@@ -227,11 +286,16 @@ void Lr2TimelineFrameState::setStateOverrideEnabled(bool enabled) {
     refreshEffectiveStateOverride();
 }
 
-Lr2TimelineStateValue Lr2TimelineFrameState::stateOverrideValue() const {
+Lr2TimelineStateValue
+Lr2TimelineFrameState::stateOverrideValue() const
+{
     return currentStateOverrideValue;
 }
 
-void Lr2TimelineFrameState::setStateOverrideValue(const Lr2TimelineStateValue& stateOverride) {
+void
+Lr2TimelineFrameState::setStateOverrideValue(
+  const Lr2TimelineStateValue& stateOverride)
+{
     if (sameStateValue(directStateOverrideValue, stateOverride)) {
         return;
     }
@@ -239,11 +303,15 @@ void Lr2TimelineFrameState::setStateOverrideValue(const Lr2TimelineStateValue& s
     refreshEffectiveStateOverride();
 }
 
-bool Lr2TimelineFrameState::forceHidden() const {
+bool
+Lr2TimelineFrameState::forceHidden() const
+{
     return forceHiddenValue;
 }
 
-void Lr2TimelineFrameState::setForceHidden(bool forceHidden) {
+void
+Lr2TimelineFrameState::setForceHidden(bool forceHidden)
+{
     if (forceHiddenValue == forceHidden) {
         return;
     }
@@ -253,11 +321,15 @@ void Lr2TimelineFrameState::setForceHidden(bool forceHidden) {
     updateFrame();
 }
 
-bool Lr2TimelineFrameState::sliderTranslationEnabled() const {
+bool
+Lr2TimelineFrameState::sliderTranslationEnabled() const
+{
     return sliderTranslationEnabledValue;
 }
 
-void Lr2TimelineFrameState::setSliderTranslationEnabled(bool enabled) {
+void
+Lr2TimelineFrameState::setSliderTranslationEnabled(bool enabled)
+{
     if (sliderTranslationEnabledValue == enabled) {
         return;
     }
@@ -268,11 +340,15 @@ void Lr2TimelineFrameState::setSliderTranslationEnabled(bool enabled) {
     updateFrame();
 }
 
-qreal Lr2TimelineFrameState::sliderPosition() const {
+qreal
+Lr2TimelineFrameState::sliderPosition() const
+{
     return sliderPositionValue;
 }
 
-void Lr2TimelineFrameState::setSliderPosition(qreal position) {
+void
+Lr2TimelineFrameState::setSliderPosition(qreal position)
+{
     if (!std::isfinite(position)) {
         position = 0.0;
     }
@@ -284,11 +360,15 @@ void Lr2TimelineFrameState::setSliderPosition(qreal position) {
     emit sliderTranslationChanged();
 }
 
-int Lr2TimelineFrameState::sliderRange() const {
+int
+Lr2TimelineFrameState::sliderRange() const
+{
     return sliderRangeValue;
 }
 
-void Lr2TimelineFrameState::setSliderRange(int range) {
+void
+Lr2TimelineFrameState::setSliderRange(int range)
+{
     range = std::max(0, range);
     if (sliderRangeValue == range) {
         return;
@@ -298,11 +378,15 @@ void Lr2TimelineFrameState::setSliderRange(int range) {
     emit sliderTranslationChanged();
 }
 
-int Lr2TimelineFrameState::sliderDirection() const {
+int
+Lr2TimelineFrameState::sliderDirection() const
+{
     return sliderDirectionValue;
 }
 
-void Lr2TimelineFrameState::setSliderDirection(int direction) {
+void
+Lr2TimelineFrameState::setSliderDirection(int direction)
+{
     if (sliderDirectionValue == direction) {
         return;
     }
@@ -311,11 +395,15 @@ void Lr2TimelineFrameState::setSliderDirection(int direction) {
     emit sliderTranslationChanged();
 }
 
-bool Lr2TimelineFrameState::dstOffsetsEnabled() const {
+bool
+Lr2TimelineFrameState::dstOffsetsEnabled() const
+{
     return dstOffsetsEnabledValue;
 }
 
-void Lr2TimelineFrameState::setDstOffsetsEnabled(bool enabled) {
+void
+Lr2TimelineFrameState::setDstOffsetsEnabled(bool enabled)
+{
     if (dstOffsetsEnabledValue == enabled) {
         return;
     }
@@ -326,11 +414,15 @@ void Lr2TimelineFrameState::setDstOffsetsEnabled(bool enabled) {
     updateFrame();
 }
 
-qreal Lr2TimelineFrameState::dstOffsetLiftY() const {
+qreal
+Lr2TimelineFrameState::dstOffsetLiftY() const
+{
     return dstOffsetLiftYValue;
 }
 
-void Lr2TimelineFrameState::setDstOffsetLiftY(qreal value) {
+void
+Lr2TimelineFrameState::setDstOffsetLiftY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -342,11 +434,15 @@ void Lr2TimelineFrameState::setDstOffsetLiftY(qreal value) {
     emit dstOffsetsChanged();
 }
 
-qreal Lr2TimelineFrameState::dstOffsetLaneCoverY() const {
+qreal
+Lr2TimelineFrameState::dstOffsetLaneCoverY() const
+{
     return dstOffsetLaneCoverYValue;
 }
 
-void Lr2TimelineFrameState::setDstOffsetLaneCoverY(qreal value) {
+void
+Lr2TimelineFrameState::setDstOffsetLaneCoverY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -358,11 +454,15 @@ void Lr2TimelineFrameState::setDstOffsetLaneCoverY(qreal value) {
     emit dstOffsetsChanged();
 }
 
-qreal Lr2TimelineFrameState::dstOffsetHiddenY() const {
+qreal
+Lr2TimelineFrameState::dstOffsetHiddenY() const
+{
     return dstOffsetHiddenYValue;
 }
 
-void Lr2TimelineFrameState::setDstOffsetHiddenY(qreal value) {
+void
+Lr2TimelineFrameState::setDstOffsetHiddenY(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -374,11 +474,15 @@ void Lr2TimelineFrameState::setDstOffsetHiddenY(qreal value) {
     emit dstOffsetsChanged();
 }
 
-qreal Lr2TimelineFrameState::dstOffsetHiddenA() const {
+qreal
+Lr2TimelineFrameState::dstOffsetHiddenA() const
+{
     return dstOffsetHiddenAValue;
 }
 
-void Lr2TimelineFrameState::setDstOffsetHiddenA(qreal value) {
+void
+Lr2TimelineFrameState::setDstOffsetHiddenA(qreal value)
+{
     if (!std::isfinite(value)) {
         value = 0.0;
     }
@@ -390,11 +494,15 @@ void Lr2TimelineFrameState::setDstOffsetHiddenA(qreal value) {
     emit dstOffsetsChanged();
 }
 
-bool Lr2TimelineFrameState::colorKeyEnabled() const {
+bool
+Lr2TimelineFrameState::colorKeyEnabled() const
+{
     return colorKeyEnabledValue;
 }
 
-void Lr2TimelineFrameState::setColorKeyEnabled(bool enabled) {
+void
+Lr2TimelineFrameState::setColorKeyEnabled(bool enabled)
+{
     if (colorKeyEnabledValue == enabled) {
         return;
     }
@@ -403,11 +511,15 @@ void Lr2TimelineFrameState::setColorKeyEnabled(bool enabled) {
     updateFrame();
 }
 
-bool Lr2TimelineFrameState::supportsInvertedBlend() const {
+bool
+Lr2TimelineFrameState::supportsInvertedBlend() const
+{
     return supportsInvertedBlendValue;
 }
 
-void Lr2TimelineFrameState::setSupportsInvertedBlend(bool supported) {
+void
+Lr2TimelineFrameState::setSupportsInvertedBlend(bool supported)
+{
     if (supportsInvertedBlendValue == supported) {
         return;
     }
@@ -416,157 +528,216 @@ void Lr2TimelineFrameState::setSupportsInvertedBlend(bool supported) {
     updateFrame();
 }
 
-bool Lr2TimelineFrameState::canUseStaticState() const {
+bool
+Lr2TimelineFrameState::canUseStaticState() const
+{
     return canUseStaticStateValue;
 }
 
-Lr2TimelineStateValue Lr2TimelineFrameState::staticState() const {
-    return staticStateValid ? staticStateValue : Lr2TimelineStateValue {};
+Lr2TimelineStateValue
+Lr2TimelineFrameState::staticState() const
+{
+    return staticStateValid ? staticStateValue : Lr2TimelineStateValue{};
 }
 
-QVariant Lr2TimelineFrameState::timelineTimers() const {
+QVariant
+Lr2TimelineFrameState::timelineTimers() const
+{
     return currentTimelineTimers;
 }
 
-Lr2TimelineStateValue Lr2TimelineFrameState::directState() const {
+Lr2TimelineStateValue
+Lr2TimelineFrameState::directState() const
+{
     return directStateValue;
 }
 
-bool Lr2TimelineFrameState::hasDirectState() const {
+bool
+Lr2TimelineFrameState::hasDirectState() const
+{
     return hasDirectStateValue;
 }
 
-bool Lr2TimelineFrameState::hasTimelineState() const {
+bool
+Lr2TimelineFrameState::hasTimelineState() const
+{
     return hasTimelineStateValue;
 }
 
-Lr2TimelineStateValue Lr2TimelineFrameState::state() const {
+Lr2TimelineStateValue
+Lr2TimelineFrameState::state() const
+{
     return directStateValue;
 }
 
-bool Lr2TimelineFrameState::hasState() const {
+bool
+Lr2TimelineFrameState::hasState() const
+{
     return hasStateValue;
 }
 
-bool Lr2TimelineFrameState::isRenderable() const {
+bool
+Lr2TimelineFrameState::isRenderable() const
+{
     return renderable;
 }
 
-qreal Lr2TimelineFrameState::x() const {
+qreal
+Lr2TimelineFrameState::x() const
+{
     return currentFields.x;
 }
 
-qreal Lr2TimelineFrameState::y() const {
+qreal
+Lr2TimelineFrameState::y() const
+{
     return currentFields.y;
 }
 
-qreal Lr2TimelineFrameState::w() const {
+qreal
+Lr2TimelineFrameState::w() const
+{
     return currentFields.w;
 }
 
-qreal Lr2TimelineFrameState::h() const {
+qreal
+Lr2TimelineFrameState::h() const
+{
     return currentFields.h;
 }
 
-qreal Lr2TimelineFrameState::a() const {
+qreal
+Lr2TimelineFrameState::a() const
+{
     return hasStateValue ? currentFields.a : 0.0;
 }
 
-qreal Lr2TimelineFrameState::r() const {
+qreal
+Lr2TimelineFrameState::r() const
+{
     return currentFields.r;
 }
 
-qreal Lr2TimelineFrameState::g() const {
+qreal
+Lr2TimelineFrameState::g() const
+{
     return currentFields.g;
 }
 
-qreal Lr2TimelineFrameState::b() const {
+qreal
+Lr2TimelineFrameState::b() const
+{
     return currentFields.b;
 }
 
-qreal Lr2TimelineFrameState::angle() const {
+qreal
+Lr2TimelineFrameState::angle() const
+{
     return currentFields.angle;
 }
 
-int Lr2TimelineFrameState::center() const {
+int
+Lr2TimelineFrameState::center() const
+{
     return currentFields.center;
 }
 
-int Lr2TimelineFrameState::blend() const {
+int
+Lr2TimelineFrameState::blend() const
+{
     return currentFields.blend;
 }
 
-int Lr2TimelineFrameState::filter() const {
+int
+Lr2TimelineFrameState::filter() const
+{
     return currentFields.filter;
 }
 
-int Lr2TimelineFrameState::op4() const {
+int
+Lr2TimelineFrameState::op4() const
+{
     return currentFields.op4;
 }
 
-int Lr2TimelineFrameState::rawBlendMode() const {
+int
+Lr2TimelineFrameState::rawBlendMode() const
+{
     return rawBlendModeValue;
 }
 
-int Lr2TimelineFrameState::blendMode() const {
+int
+Lr2TimelineFrameState::blendMode() const
+{
     return blendModeValue;
 }
 
-qreal Lr2TimelineFrameState::tintR() const {
+qreal
+Lr2TimelineFrameState::tintR() const
+{
     return tintRValue;
 }
 
-qreal Lr2TimelineFrameState::tintG() const {
+qreal
+Lr2TimelineFrameState::tintG() const
+{
     return tintGValue;
 }
 
-qreal Lr2TimelineFrameState::tintB() const {
+qreal
+Lr2TimelineFrameState::tintB() const
+{
     return tintBValue;
 }
 
-bool Lr2TimelineFrameState::hasColorTint() const {
+bool
+Lr2TimelineFrameState::hasColorTint() const
+{
     return hasColorTintValue;
 }
 
-QColor Lr2TimelineFrameState::tintColor() const {
+QColor
+Lr2TimelineFrameState::tintColor() const
+{
     return tintColorValue;
 }
 
-qreal Lr2TimelineFrameState::opacity() const {
+qreal
+Lr2TimelineFrameState::opacity() const
+{
     return opacityValue;
 }
 
-Lr2TimelineState* Lr2TimelineFrameState::timelineState() {
+Lr2TimelineState*
+Lr2TimelineFrameState::timelineState()
+{
     return &timeline;
 }
 
-bool Lr2TimelineFrameState::sameReal(qreal left, qreal right) {
+bool
+Lr2TimelineFrameState::sameReal(qreal left, qreal right)
+{
     return std::abs(left - right) <= 0.0001;
 }
 
-bool Lr2TimelineFrameState::sameStateValue(const Lr2TimelineStateValue& left,
-                                           const Lr2TimelineStateValue& right) {
-    return left.valid == right.valid
-        && sameReal(left.x, right.x)
-        && sameReal(left.y, right.y)
-        && sameReal(left.w, right.w)
-        && sameReal(left.h, right.h)
-        && sameReal(left.a, right.a)
-        && sameReal(left.r, right.r)
-        && sameReal(left.g, right.g)
-        && sameReal(left.b, right.b)
-        && sameReal(left.angle, right.angle)
-        && left.center == right.center
-        && sameReal(left.sortId, right.sortId)
-        && left.blend == right.blend
-        && left.filter == right.filter
-        && left.op1 == right.op1
-        && left.op2 == right.op2
-        && left.op3 == right.op3
-        && left.op4 == right.op4;
+bool
+Lr2TimelineFrameState::sameStateValue(const Lr2TimelineStateValue& left,
+                                      const Lr2TimelineStateValue& right)
+{
+    return left.valid == right.valid && sameReal(left.x, right.x) &&
+           sameReal(left.y, right.y) && sameReal(left.w, right.w) &&
+           sameReal(left.h, right.h) && sameReal(left.a, right.a) &&
+           sameReal(left.r, right.r) && sameReal(left.g, right.g) &&
+           sameReal(left.b, right.b) && sameReal(left.angle, right.angle) &&
+           left.center == right.center && sameReal(left.sortId, right.sortId) &&
+           left.blend == right.blend && left.filter == right.filter &&
+           left.op1 == right.op1 && left.op2 == right.op2 &&
+           left.op3 == right.op3 && left.op4 == right.op4;
 }
 
-Lr2TimelineFrameState::StateFields Lr2TimelineFrameState::fieldsFromState(const Lr2TimelineStateValue& state) {
+Lr2TimelineFrameState::StateFields
+Lr2TimelineFrameState::fieldsFromState(const Lr2TimelineStateValue& state)
+{
     StateFields fields;
     fields.x = state.x;
     fields.y = state.y;
@@ -584,18 +755,22 @@ Lr2TimelineFrameState::StateFields Lr2TimelineFrameState::fieldsFromState(const 
     return fields;
 }
 
-qreal Lr2TimelineFrameState::clampedTint(qreal value) {
+qreal
+Lr2TimelineFrameState::clampedTint(qreal value)
+{
     return std::clamp(value, 0.0, 255.0) / 255.0;
 }
 
-void Lr2TimelineFrameState::refreshEffectiveStateOverride() {
+void
+Lr2TimelineFrameState::refreshEffectiveStateOverride()
+{
     bool nextEnabled = false;
     Lr2TimelineStateValue nextValue;
 
     if (stateOverrideSourceValue) {
         nextValue = stateOverrideSourceValue->hasState()
-            ? stateOverrideSourceValue->state()
-            : Lr2TimelineStateValue {};
+                      ? stateOverrideSourceValue->state()
+                      : Lr2TimelineStateValue{};
         nextEnabled = nextValue.valid;
     } else if (directStateOverrideEnabled) {
         nextValue = directStateOverrideValue;
@@ -607,7 +782,8 @@ void Lr2TimelineFrameState::refreshEffectiveStateOverride() {
     }
 
     const bool enabledChanged = stateOverrideEnabledValue != nextEnabled;
-    const bool valueChanged = !sameStateValue(currentStateOverrideValue, nextValue);
+    const bool valueChanged =
+      !sameStateValue(currentStateOverrideValue, nextValue);
     if (!enabledChanged && !valueChanged) {
         return;
     }
@@ -621,18 +797,23 @@ void Lr2TimelineFrameState::refreshEffectiveStateOverride() {
     updateFrame();
 }
 
-void Lr2TimelineFrameState::updateTimelineConfiguration() {
-    const bool nextCanUseStaticState = !stateOverrideEnabledValue
-        && !sliderTranslationEnabledValue
-        && !dstOffsetsEnabledValue
-        && !forceHiddenValue
-        && timeline.canUseStaticState();
-    const bool nextEnabled = !stateOverrideEnabledValue && !forceHiddenValue && !nextCanUseStaticState;
+void
+Lr2TimelineFrameState::updateTimelineConfiguration()
+{
+    const bool nextCanUseStaticState =
+      !stateOverrideEnabledValue && !sliderTranslationEnabledValue &&
+      !dstOffsetsEnabledValue && !forceHiddenValue &&
+      timeline.canUseStaticState();
+    const bool nextEnabled =
+      !stateOverrideEnabledValue && !forceHiddenValue && !nextCanUseStaticState;
     timeline.setEnabled(nextEnabled);
 }
 
-void Lr2TimelineFrameState::updateTimelineTimers() {
-    const QVariant nextTimelineTimers = timeline.usesDynamicTimer() ? currentTimers : QVariant {};
+void
+Lr2TimelineFrameState::updateTimelineTimers()
+{
+    const QVariant nextTimelineTimers =
+      timeline.usesDynamicTimer() ? currentTimers : QVariant{};
     if (currentTimelineTimers == nextTimelineTimers) {
         return;
     }
@@ -641,7 +822,9 @@ void Lr2TimelineFrameState::updateTimelineTimers() {
     emit timelineTimersChanged();
 }
 
-void Lr2TimelineFrameState::reconnectGameplayFrameState() {
+void
+Lr2TimelineFrameState::reconnectGameplayFrameState()
+{
     if (gameplayFrameStateConnection != nullptr) {
         disconnect(gameplayFrameStateConnection);
         gameplayFrameStateConnection = {};
@@ -653,35 +836,38 @@ void Lr2TimelineFrameState::reconnectGameplayFrameState() {
     if (!useGameplayRhythmTimerValue || !gameplayFrameStateValue) {
         return;
     }
-    gameplayFrameStateConnection = connect(
-        gameplayFrameStateValue,
-        &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
-        this,
-        &Lr2TimelineFrameState::updateEffectiveTimerFire);
-    gameplayFrameStateDestroyedConnection = connect(
-        gameplayFrameStateValue,
-        &QObject::destroyed,
-        this,
-        [this] {
-            gameplayFrameStateValue = nullptr;
-            gameplayFrameStateConnection = {};
-            gameplayFrameStateDestroyedConnection = {};
-            emit gameplayFrameStateChanged();
-            updateEffectiveTimerFire();
-        });
+    gameplayFrameStateConnection =
+      connect(gameplayFrameStateValue,
+              &Lr2GameplayFrameState::rhythmTimerSkinTimeChanged,
+              this,
+              &Lr2TimelineFrameState::updateEffectiveTimerFire);
+    gameplayFrameStateDestroyedConnection =
+      connect(gameplayFrameStateValue, &QObject::destroyed, this, [this] {
+          gameplayFrameStateValue = nullptr;
+          gameplayFrameStateConnection = {};
+          gameplayFrameStateDestroyedConnection = {};
+          emit gameplayFrameStateChanged();
+          updateEffectiveTimerFire();
+      });
 }
 
-void Lr2TimelineFrameState::updateEffectiveTimerFire() {
+void
+Lr2TimelineFrameState::updateEffectiveTimerFire()
+{
     timeline.setTimerFire(effectiveTimerFire());
 }
 
-int Lr2TimelineFrameState::effectiveTimerFire() const {
+int
+Lr2TimelineFrameState::effectiveTimerFire() const
+{
     return useGameplayRhythmTimerValue && gameplayFrameStateValue
-        ? gameplayFrameStateValue->rhythmTimerSkinTime()
-        : timerFireValue;
+             ? gameplayFrameStateValue->rhythmTimerSkinTime()
+             : timerFireValue;
 }
 
-void Lr2TimelineFrameState::updateFrame() {
+void
+Lr2TimelineFrameState::updateFrame()
+{
     const bool previousCanUseStaticState = canUseStaticStateValue;
     const bool previousStaticStateValid = staticStateValid;
     const Lr2TimelineStateValue previousStaticState = staticStateValue;
@@ -700,17 +886,18 @@ void Lr2TimelineFrameState::updateFrame() {
     const QColor previousTintColor = tintColorValue;
     const qreal previousOpacity = opacityValue;
 
-    canUseStaticStateValue = !stateOverrideEnabledValue
-        && !sliderTranslationEnabledValue
-        && !dstOffsetsEnabledValue
-        && !forceHiddenValue
-        && timeline.canUseStaticState();
-    staticStateValue = canUseStaticStateValue ? timeline.staticState() : Lr2TimelineStateValue {};
+    canUseStaticStateValue = !stateOverrideEnabledValue &&
+                             !sliderTranslationEnabledValue &&
+                             !dstOffsetsEnabledValue && !forceHiddenValue &&
+                             timeline.canUseStaticState();
+    staticStateValue =
+      canUseStaticStateValue ? timeline.staticState() : Lr2TimelineStateValue{};
     staticStateValid = canUseStaticStateValue && staticStateValue.valid;
 
-    const bool hasValidOverride = stateOverrideEnabledValue && currentStateOverrideValue.valid;
+    const bool hasValidOverride =
+      stateOverrideEnabledValue && currentStateOverrideValue.valid;
 
-    if (!forceHiddenValue &&hasValidOverride) {
+    if (!forceHiddenValue && hasValidOverride) {
         directStateValue = currentStateOverrideValue;
     } else if (!forceHiddenValue && staticStateValid) {
         directStateValue = staticStateValue;
@@ -718,8 +905,10 @@ void Lr2TimelineFrameState::updateFrame() {
         directStateValue = {};
     }
 
-    hasDirectStateValue = !forceHiddenValue && (hasValidOverride || staticStateValid);
-    hasTimelineStateValue = !forceHiddenValue && !hasDirectStateValue && timeline.hasState();
+    hasDirectStateValue =
+      !forceHiddenValue && (hasValidOverride || staticStateValid);
+    hasTimelineStateValue =
+      !forceHiddenValue && !hasDirectStateValue && timeline.hasState();
     hasStateValue = hasDirectStateValue || hasTimelineStateValue;
 
     if (hasDirectStateValue) {
@@ -733,27 +922,30 @@ void Lr2TimelineFrameState::updateFrame() {
 
     rawBlendModeValue = hasStateValue ? currentFields.blend : 1;
     blendModeValue = normalizedBlendMode(rawBlendModeValue);
-    renderable = hasStateValue
-        && (currentFields.blend == 0 || currentFields.a > 0.0)
-        && currentFields.w != 0.0
-        && currentFields.h != 0.0;
+    renderable = hasStateValue &&
+                 (currentFields.blend == 0 || currentFields.a > 0.0) &&
+                 currentFields.w != 0.0 && currentFields.h != 0.0;
     tintRValue = hasStateValue ? clampedTint(currentFields.r) : 1.0;
     tintGValue = hasStateValue ? clampedTint(currentFields.g) : 1.0;
     tintBValue = hasStateValue ? clampedTint(currentFields.b) : 1.0;
-    hasColorTintValue = std::abs(tintRValue - 1.0) > 0.001
-        || std::abs(tintGValue - 1.0) > 0.001
-        || std::abs(tintBValue - 1.0) > 0.001;
+    hasColorTintValue = std::abs(tintRValue - 1.0) > 0.001 ||
+                        std::abs(tintGValue - 1.0) > 0.001 ||
+                        std::abs(tintBValue - 1.0) > 0.001;
     tintColorValue = QColor::fromRgbF(static_cast<float>(tintRValue),
                                       static_cast<float>(tintGValue),
-                                      static_cast<float>(tintBValue), 1.0);
-    opacityValue = hasStateValue ? (currentFields.blend == 0 ? 1.0 : currentFields.a / 255.0) : 0.0;
+                                      static_cast<float>(tintBValue),
+                                      1.0);
+    opacityValue =
+      hasStateValue ? (currentFields.blend == 0 ? 1.0 : currentFields.a / 255.0)
+                    : 0.0;
 
-    if (previousCanUseStaticState != canUseStaticStateValue
-            || previousStaticStateValid != staticStateValid
-            || !sameStateValue(previousStaticState, staticStateValue)) {
+    if (previousCanUseStaticState != canUseStaticStateValue ||
+        previousStaticStateValid != staticStateValid ||
+        !sameStateValue(previousStaticState, staticStateValue)) {
         emit staticStateChanged();
     }
-    if (previousHasDirectState != hasDirectStateValue || !sameStateValue(previousDirectState, directStateValue)) {
+    if (previousHasDirectState != hasDirectStateValue ||
+        !sameStateValue(previousDirectState, directStateValue)) {
         emit directStateChanged();
     }
     if (previousHasTimelineState != hasTimelineStateValue) {
@@ -765,30 +957,31 @@ void Lr2TimelineFrameState::updateFrame() {
     if (previousRenderable != renderable) {
         emit renderableChanged();
     }
-    if (!sameReal(previousFields.x, currentFields.x)
-            || !sameReal(previousFields.y, currentFields.y)
-            || !sameReal(previousFields.w, currentFields.w)
-            || !sameReal(previousFields.h, currentFields.h)
-            || !sameReal(previousFields.angle, currentFields.angle)
-            || previousFields.center != currentFields.center) {
+    if (!sameReal(previousFields.x, currentFields.x) ||
+        !sameReal(previousFields.y, currentFields.y) ||
+        !sameReal(previousFields.w, currentFields.w) ||
+        !sameReal(previousFields.h, currentFields.h) ||
+        !sameReal(previousFields.angle, currentFields.angle) ||
+        previousFields.center != currentFields.center) {
         emit geometryChanged();
     }
-    if (!sameReal(previousFields.a, currentFields.a) || !sameReal(previousOpacity, opacityValue)) {
+    if (!sameReal(previousFields.a, currentFields.a) ||
+        !sameReal(previousOpacity, opacityValue)) {
         emit alphaChanged();
     }
-    if (!sameReal(previousFields.r, currentFields.r)
-            || !sameReal(previousFields.g, currentFields.g)
-            || !sameReal(previousFields.b, currentFields.b)
-            || !sameReal(previousTintR, tintRValue)
-            || !sameReal(previousTintG, tintGValue)
-            || !sameReal(previousTintB, tintBValue)
-            || previousHasColorTint != hasColorTintValue
-            || previousTintColor != tintColorValue) {
+    if (!sameReal(previousFields.r, currentFields.r) ||
+        !sameReal(previousFields.g, currentFields.g) ||
+        !sameReal(previousFields.b, currentFields.b) ||
+        !sameReal(previousTintR, tintRValue) ||
+        !sameReal(previousTintG, tintGValue) ||
+        !sameReal(previousTintB, tintBValue) ||
+        previousHasColorTint != hasColorTintValue ||
+        previousTintColor != tintColorValue) {
         emit colorChanged();
     }
-    if (previousFields.blend != currentFields.blend
-            || previousRawBlendMode != rawBlendModeValue
-            || previousBlendMode != blendModeValue) {
+    if (previousFields.blend != currentFields.blend ||
+        previousRawBlendMode != rawBlendModeValue ||
+        previousBlendMode != blendModeValue) {
         emit blendChanged();
     }
     if (previousFields.filter != currentFields.filter) {
@@ -799,7 +992,9 @@ void Lr2TimelineFrameState::updateFrame() {
     }
 }
 
-int Lr2TimelineFrameState::normalizedBlendMode(int rawBlendMode) const {
+int
+Lr2TimelineFrameState::normalizedBlendMode(int rawBlendMode) const
+{
     if (rawBlendMode == 0 && !colorKeyEnabledValue) {
         return 1;
     }

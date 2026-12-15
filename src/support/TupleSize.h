@@ -15,27 +15,23 @@ namespace support {
  */
 template<typename T>
     requires requires {
-        {
-            std::tuple_size<T>::value
-        };
+        { std::tuple_size<T>::value };
     } || std::is_aggregate_v<T>
 class TupleSize
 {
-  static constexpr auto tupleSizeImpl() -> std::size_t
+    static constexpr auto tupleSizeImpl() -> std::size_t
     {
         if constexpr (requires {
-                          {
-                              std::tuple_size<T>::value
-                          };
+                          { std::tuple_size<T>::value };
                       }) {
             return std::tuple_size<T>::value;
         } else {
             return boost::pfr::tuple_size<T>::value;
         }
     }
-public:
-    static constexpr auto
-    value = tupleSizeImpl();
+
+  public:
+    static constexpr auto value = tupleSizeImpl();
 };
 
 template<typename T>

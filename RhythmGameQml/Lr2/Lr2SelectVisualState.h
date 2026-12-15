@@ -4,21 +4,28 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SelectVisualState : public QObject {
+class Lr2SelectVisualState : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qreal visualIndex READ visualIndex WRITE setVisualIndex NOTIFY visualIndexChanged)
-    Q_PROPERTY(int logicalCount READ logicalCount WRITE setLogicalCount NOTIFY logicalCountChanged)
-    Q_PROPERTY(int scrollDirection READ scrollDirection WRITE setScrollDirection NOTIFY scrollDirectionChanged)
-    Q_PROPERTY(int scrollDownDirection READ scrollDownDirection WRITE setScrollDownDirection NOTIFY scrollDownDirectionChanged)
+    Q_PROPERTY(qreal visualIndex READ visualIndex WRITE setVisualIndex NOTIFY
+                 visualIndexChanged)
+    Q_PROPERTY(int logicalCount READ logicalCount WRITE setLogicalCount NOTIFY
+                 logicalCountChanged)
+    Q_PROPERTY(int scrollDirection READ scrollDirection WRITE setScrollDirection
+                 NOTIFY scrollDirectionChanged)
+    Q_PROPERTY(int scrollDownDirection READ scrollDownDirection WRITE
+                 setScrollDownDirection NOTIFY scrollDownDirectionChanged)
     Q_PROPERTY(int fixed READ fixed NOTIFY fixedChanged)
     Q_PROPERTY(int rawFixed READ rawFixed NOTIFY rawFixedChanged)
     Q_PROPERTY(int baseIndex READ baseIndex NOTIFY baseIndexChanged)
-    Q_PROPERTY(int cursorBaseIndex READ cursorBaseIndex NOTIFY cursorBaseIndexChanged)
+    Q_PROPERTY(
+      int cursorBaseIndex READ cursorBaseIndex NOTIFY cursorBaseIndexChanged)
     Q_PROPERTY(qreal offset READ offset NOTIFY offsetChanged)
-    Q_PROPERTY(bool animationRunning READ animationRunning NOTIFY animationRunningChanged)
+    Q_PROPERTY(bool animationRunning READ animationRunning NOTIFY
+                 animationRunningChanged)
 
-public:
+  public:
     explicit Lr2SelectVisualState(QObject* parent = nullptr);
 
     qreal visualIndex() const;
@@ -41,11 +48,14 @@ public:
     bool animationRunning() const;
 
     Q_INVOKABLE void jumpTo(qreal value);
-    Q_INVOKABLE void startAnimation(qreal from, qreal to, int durationMs, qreal nowMs);
+    Q_INVOKABLE void startAnimation(qreal from,
+                                    qreal to,
+                                    int durationMs,
+                                    qreal nowMs);
     Q_INVOKABLE bool advanceAnimation(qreal nowMs);
     Q_INVOKABLE void stopAnimation();
 
-signals:
+  signals:
     void visualIndexChanged();
     void logicalCountChanged();
     void scrollDirectionChanged();
@@ -59,7 +69,7 @@ signals:
     void animationRunningChanged();
     void animationFinished();
 
-private:
+  private:
     void setVisualIndexValue(qreal value);
     void recompute();
 

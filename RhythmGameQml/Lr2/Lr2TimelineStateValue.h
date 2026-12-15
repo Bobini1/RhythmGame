@@ -6,7 +6,8 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2TimelineStateValue {
+class Lr2TimelineStateValue
+{
     Q_GADGET
     QML_VALUE_TYPE(lr2TimelineStateValue)
     Q_PROPERTY(bool valid MEMBER valid)
@@ -28,7 +29,7 @@ class Lr2TimelineStateValue {
     Q_PROPERTY(int op3 MEMBER op3)
     Q_PROPERTY(int op4 MEMBER op4)
 
-public:
+  public:
     bool valid = false;
     qreal x = 0.0;
     qreal y = 0.0;

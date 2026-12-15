@@ -11,17 +11,19 @@
 namespace gameplay::rules {
 
 auto
-selectGauges(
-  profiles::Profile* profile,
-  std::vector<std::unique_ptr<gameplay::rules::BmsGauge>> gauges)
+selectGauges(profiles::Profile* profile,
+             std::vector<std::unique_ptr<gameplay::rules::BmsGauge>> gauges)
   -> QList<gameplay::rules::BmsGauge*>;
 
 class GaugeFactory
 {
   public:
-    auto getStandardGauges(profiles::Profile* profile, double total, int noteCount) const
+    auto getStandardGauges(profiles::Profile* profile,
+                           double total,
+                           int noteCount) const
       -> QList<gameplay::rules::BmsGauge*>;
-    auto getCourseGauges(profiles::Profile* profile, const QHash<QString, double>& initialValues) const
+    auto getCourseGauges(profiles::Profile* profile,
+                         const QHash<QString, double>& initialValues) const
       -> QList<gameplay::rules::BmsGauge*>;
 };
 

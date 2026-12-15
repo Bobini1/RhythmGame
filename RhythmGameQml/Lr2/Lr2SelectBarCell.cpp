@@ -5,7 +5,9 @@
 namespace qml::lr2 {
 namespace {
 
-qreal toReal(const QVariant& value, qreal fallback = 0.0) {
+qreal
+toReal(const QVariant& value, qreal fallback = 0.0)
+{
     if (!value.isValid() || value.isNull()) {
         return fallback;
     }
@@ -14,25 +16,36 @@ qreal toReal(const QVariant& value, qreal fallback = 0.0) {
     return ok ? result : fallback;
 }
 
-QVariant listValueAt(const QVariant& values, int index) {
+QVariant
+listValueAt(const QVariant& values, int index)
+{
     if (index < 0) {
         return {};
     }
 
     const QVariantList list = values.toList();
     if (!list.isEmpty()) {
-        return index < list.size() ? list.at(index) : QVariant {};
+        return index < list.size() ? list.at(index) : QVariant{};
     }
 
-	return {};
+    return {};
 }
 
 } // namespace
 
-Lr2SelectBarCell::Lr2SelectBarCell(QObject* parent) : QObject(parent) {}
+Lr2SelectBarCell::Lr2SelectBarCell(QObject* parent)
+  : QObject(parent)
+{
+}
 
-int Lr2SelectBarCell::row() const { return rowValue; }
-void Lr2SelectBarCell::setRow(int value) {
+int
+Lr2SelectBarCell::row() const
+{
+    return rowValue;
+}
+void
+Lr2SelectBarCell::setRow(int value)
+{
     if (rowValue == value) {
         return;
     }
@@ -40,8 +53,14 @@ void Lr2SelectBarCell::setRow(int value) {
     emit rowChanged();
 }
 
-QVariant Lr2SelectBarCell::entry() const { return entryValue; }
-void Lr2SelectBarCell::setEntry(const QVariant& value) {
+QVariant
+Lr2SelectBarCell::entry() const
+{
+    return entryValue;
+}
+void
+Lr2SelectBarCell::setEntry(const QVariant& value)
+{
     if (entryValue == value) {
         return;
     }
@@ -49,8 +68,14 @@ void Lr2SelectBarCell::setEntry(const QVariant& value) {
     emit entryChanged();
 }
 
-bool Lr2SelectBarCell::isValid() const { return validValue; }
-void Lr2SelectBarCell::setValid(bool value) {
+bool
+Lr2SelectBarCell::isValid() const
+{
+    return validValue;
+}
+void
+Lr2SelectBarCell::setValid(bool value)
+{
     if (validValue == value) {
         return;
     }
@@ -58,8 +83,14 @@ void Lr2SelectBarCell::setValid(bool value) {
     emit validChanged();
 }
 
-QString Lr2SelectBarCell::text() const { return textValue; }
-void Lr2SelectBarCell::setText(const QString& value) {
+QString
+Lr2SelectBarCell::text() const
+{
+    return textValue;
+}
+void
+Lr2SelectBarCell::setText(const QString& value)
+{
     if (textValue == value) {
         return;
     }
@@ -67,8 +98,14 @@ void Lr2SelectBarCell::setText(const QString& value) {
     emit textChanged();
 }
 
-int Lr2SelectBarCell::titleType() const { return titleTypeValue; }
-void Lr2SelectBarCell::setTitleType(int value) {
+int
+Lr2SelectBarCell::titleType() const
+{
+    return titleTypeValue;
+}
+void
+Lr2SelectBarCell::setTitleType(int value)
+{
     if (titleTypeValue == value) {
         return;
     }
@@ -76,8 +113,14 @@ void Lr2SelectBarCell::setTitleType(int value) {
     emit titleTypeChanged();
 }
 
-int Lr2SelectBarCell::bodyType() const { return currentBodyType; }
-void Lr2SelectBarCell::setBodyType(int value) {
+int
+Lr2SelectBarCell::bodyType() const
+{
+    return currentBodyType;
+}
+void
+Lr2SelectBarCell::setBodyType(int value)
+{
     if (currentBodyType == value) {
         return;
     }
@@ -85,8 +128,14 @@ void Lr2SelectBarCell::setBodyType(int value) {
     emit bodyTypeChanged();
 }
 
-int Lr2SelectBarCell::playLevel() const { return playLevelValue; }
-void Lr2SelectBarCell::setPlayLevel(int value) {
+int
+Lr2SelectBarCell::playLevel() const
+{
+    return playLevelValue;
+}
+void
+Lr2SelectBarCell::setPlayLevel(int value)
+{
     if (playLevelValue == value) {
         return;
     }
@@ -94,8 +143,14 @@ void Lr2SelectBarCell::setPlayLevel(int value) {
     emit playLevelChanged();
 }
 
-int Lr2SelectBarCell::difficulty() const { return difficultyValue; }
-void Lr2SelectBarCell::setDifficulty(int value) {
+int
+Lr2SelectBarCell::difficulty() const
+{
+    return difficultyValue;
+}
+void
+Lr2SelectBarCell::setDifficulty(int value)
+{
     if (difficultyValue == value) {
         return;
     }
@@ -103,8 +158,14 @@ void Lr2SelectBarCell::setDifficulty(int value) {
     emit difficultyChanged();
 }
 
-int Lr2SelectBarCell::keymode() const { return keymodeValue; }
-void Lr2SelectBarCell::setKeymode(int value) {
+int
+Lr2SelectBarCell::keymode() const
+{
+    return keymodeValue;
+}
+void
+Lr2SelectBarCell::setKeymode(int value)
+{
     if (keymodeValue == value) {
         return;
     }
@@ -112,8 +173,14 @@ void Lr2SelectBarCell::setKeymode(int value) {
     emit keymodeChanged();
 }
 
-bool Lr2SelectBarCell::isRanking() const { return rankingValue; }
-void Lr2SelectBarCell::setRanking(bool value) {
+bool
+Lr2SelectBarCell::isRanking() const
+{
+    return rankingValue;
+}
+void
+Lr2SelectBarCell::setRanking(bool value)
+{
     if (rankingValue == value) {
         return;
     }
@@ -121,8 +188,14 @@ void Lr2SelectBarCell::setRanking(bool value) {
     emit rankingChanged();
 }
 
-bool Lr2SelectBarCell::isChartLike() const { return chartLikeValue; }
-void Lr2SelectBarCell::setChartLike(bool value) {
+bool
+Lr2SelectBarCell::isChartLike() const
+{
+    return chartLikeValue;
+}
+void
+Lr2SelectBarCell::setChartLike(bool value)
+{
     if (chartLikeValue == value) {
         return;
     }
@@ -130,8 +203,14 @@ void Lr2SelectBarCell::setChartLike(bool value) {
     emit chartLikeChanged();
 }
 
-bool Lr2SelectBarCell::isEntryLike() const { return entryLikeValue; }
-void Lr2SelectBarCell::setEntryLike(bool value) {
+bool
+Lr2SelectBarCell::isEntryLike() const
+{
+    return entryLikeValue;
+}
+void
+Lr2SelectBarCell::setEntryLike(bool value)
+{
     if (entryLikeValue == value) {
         return;
     }
@@ -139,8 +218,14 @@ void Lr2SelectBarCell::setEntryLike(bool value) {
     emit entryLikeChanged();
 }
 
-bool Lr2SelectBarCell::isFolderLike() const { return folderLikeValue; }
-void Lr2SelectBarCell::setFolderLike(bool value) {
+bool
+Lr2SelectBarCell::isFolderLike() const
+{
+    return folderLikeValue;
+}
+void
+Lr2SelectBarCell::setFolderLike(bool value)
+{
     if (folderLikeValue == value) {
         return;
     }
@@ -148,8 +233,14 @@ void Lr2SelectBarCell::setFolderLike(bool value) {
     emit folderLikeChanged();
 }
 
-int Lr2SelectBarCell::lamp() const { return lampValue; }
-void Lr2SelectBarCell::setLamp(int value) {
+int
+Lr2SelectBarCell::lamp() const
+{
+    return lampValue;
+}
+void
+Lr2SelectBarCell::setLamp(int value)
+{
     if (lampValue == value) {
         return;
     }
@@ -157,8 +248,14 @@ void Lr2SelectBarCell::setLamp(int value) {
     emit lampChanged();
 }
 
-int Lr2SelectBarCell::rank() const { return rankValue; }
-void Lr2SelectBarCell::setRank(int value) {
+int
+Lr2SelectBarCell::rank() const
+{
+    return rankValue;
+}
+void
+Lr2SelectBarCell::setRank(int value)
+{
     if (rankValue == value) {
         return;
     }
@@ -166,8 +263,14 @@ void Lr2SelectBarCell::setRank(int value) {
     emit rankChanged();
 }
 
-int Lr2SelectBarCell::labelMask() const { return labelMaskValue; }
-void Lr2SelectBarCell::setLabelMask(int value) {
+int
+Lr2SelectBarCell::labelMask() const
+{
+    return labelMaskValue;
+}
+void
+Lr2SelectBarCell::setLabelMask(int value)
+{
     if (labelMaskValue == value) {
         return;
     }
@@ -175,8 +278,14 @@ void Lr2SelectBarCell::setLabelMask(int value) {
     emit labelMaskChanged();
 }
 
-QVariantList Lr2SelectBarCell::graphLamps() const { return currentGraphLamps; }
-void Lr2SelectBarCell::setGraphLamps(const QVariantList& value) {
+QVariantList
+Lr2SelectBarCell::graphLamps() const
+{
+    return currentGraphLamps;
+}
+void
+Lr2SelectBarCell::setGraphLamps(const QVariantList& value)
+{
     if (currentGraphLamps == value) {
         return;
     }
@@ -184,8 +293,14 @@ void Lr2SelectBarCell::setGraphLamps(const QVariantList& value) {
     emit graphLampsChanged();
 }
 
-QVariantList Lr2SelectBarCell::graphRanks() const { return currentGraphRanks; }
-void Lr2SelectBarCell::setGraphRanks(const QVariantList& value) {
+QVariantList
+Lr2SelectBarCell::graphRanks() const
+{
+    return currentGraphRanks;
+}
+void
+Lr2SelectBarCell::setGraphRanks(const QVariantList& value)
+{
     if (currentGraphRanks == value) {
         return;
     }
@@ -193,9 +308,16 @@ void Lr2SelectBarCell::setGraphRanks(const QVariantList& value) {
     emit graphRanksChanged();
 }
 
-int Lr2SelectBarCell::bodyTypeValue() const { return currentBodyType; }
+int
+Lr2SelectBarCell::bodyTypeValue() const
+{
+    return currentBodyType;
+}
 
-QVariant Lr2SelectBarCell::bodySource(const QVariant& sources, const QVariant& fallback) const {
+QVariant
+Lr2SelectBarCell::bodySource(const QVariant& sources,
+                             const QVariant& fallback) const
+{
     QVariant source = listValueAt(sources, currentBodyType);
     if (!source.isValid() || source.isNull()) {
         source = listValueAt(sources, 0);
@@ -203,15 +325,21 @@ QVariant Lr2SelectBarCell::bodySource(const QVariant& sources, const QVariant& f
     return source.isValid() && !source.isNull() ? source : fallback;
 }
 
-bool Lr2SelectBarCell::textVisible(int titleType) const {
+bool
+Lr2SelectBarCell::textVisible(int titleType) const
+{
     return validValue && titleTypeValue == titleType;
 }
 
-QString Lr2SelectBarCell::textForTitleType(int titleType) const {
+QString
+Lr2SelectBarCell::textForTitleType(int titleType) const
+{
     return textVisible(titleType) ? textValue : QString();
 }
 
-bool Lr2SelectBarCell::numberVisible(int variant) const {
+bool
+Lr2SelectBarCell::numberVisible(int variant) const
+{
     if (!validValue) {
         return false;
     }
@@ -227,35 +355,51 @@ bool Lr2SelectBarCell::numberVisible(int variant) const {
     return difficultyValue <= 0 ? variant == 0 : variant == difficultyValue;
 }
 
-int Lr2SelectBarCell::numberValueForVariant(int variant) const {
+int
+Lr2SelectBarCell::numberValueForVariant(int variant) const
+{
     return numberVisible(variant) ? playLevelValue : 0;
 }
 
-int Lr2SelectBarCell::numberValueOrInvisibleForVariant(int variant) const {
+int
+Lr2SelectBarCell::numberValueOrInvisibleForVariant(int variant) const
+{
     return numberVisible(variant) ? playLevelValue : -2147483648;
 }
 
-bool Lr2SelectBarCell::lampVisibleForKind(int kind) const {
+bool
+Lr2SelectBarCell::lampVisibleForKind(int kind) const
+{
     return validValue && kind == 3 && lampValue > 0;
 }
 
-int Lr2SelectBarCell::lampForKind(int kind) const {
+int
+Lr2SelectBarCell::lampForKind(int kind) const
+{
     return kind == 3 ? lampValue : 0;
 }
 
-bool Lr2SelectBarCell::rankingForKind(int kind) const {
+bool
+Lr2SelectBarCell::rankingForKind(int kind) const
+{
     return validValue && kind == 6 && rankingValue;
 }
 
-bool Lr2SelectBarCell::rankVisibleForKind(int kind) const {
+bool
+Lr2SelectBarCell::rankVisibleForKind(int kind) const
+{
     return validValue && kind == 6 && rankingValue && rankValue > 0;
 }
 
-int Lr2SelectBarCell::rankForKind(int kind) const {
+int
+Lr2SelectBarCell::rankForKind(int kind) const
+{
     return kind == 6 && rankingValue ? rankValue : 0;
 }
 
-bool Lr2SelectBarCell::overlayVisibleForKind(int kind, int variant) const {
+bool
+Lr2SelectBarCell::overlayVisibleForKind(int kind, int variant) const
+{
     if (!validValue) {
         return false;
     }
@@ -266,36 +410,44 @@ bool Lr2SelectBarCell::overlayVisibleForKind(int kind, int variant) const {
         return rankingValue && rankValue == variant;
     }
     if (kind == 8) {
-        return variant >= 0 && variant < 31 && (labelMaskValue & (1 << variant)) != 0;
+        return variant >= 0 && variant < 31 &&
+               (labelMaskValue & (1 << variant)) != 0;
     }
     return false;
 }
 
-qreal Lr2SelectBarCell::graphValueForType(int graphType, int segment) const {
+qreal
+Lr2SelectBarCell::graphValueForType(int graphType, int segment) const
+{
     if (segment < 0) {
         return 0.0;
     }
-    const QVariantList& values = graphType == 0 ? currentGraphLamps : currentGraphRanks;
-    return segment < values.size() ? std::max<qreal>(0.0, toReal(values.at(segment))) : 0.0;
+    const QVariantList& values =
+      graphType == 0 ? currentGraphLamps : currentGraphRanks;
+    return segment < values.size()
+             ? std::max<qreal>(0.0, toReal(values.at(segment)))
+             : 0.0;
 }
 
-void Lr2SelectBarCell::setCore(int row,
-                               bool valid,
-                               const QString& text,
-                               int titleType,
-                               int bodyType,
-                               int playLevel,
-                               int difficulty,
-                               int keymode,
-                               bool ranking,
-                               bool chartLike,
-                               bool entryLike,
-                               bool folderLike,
-                               int lamp,
-                               int rank,
-                               int labelMask,
-                               const QVariantList& graphLamps,
-                               const QVariantList& graphRanks) {
+void
+Lr2SelectBarCell::setCore(int row,
+                          bool valid,
+                          const QString& text,
+                          int titleType,
+                          int bodyType,
+                          int playLevel,
+                          int difficulty,
+                          int keymode,
+                          bool ranking,
+                          bool chartLike,
+                          bool entryLike,
+                          bool folderLike,
+                          int lamp,
+                          int rank,
+                          int labelMask,
+                          const QVariantList& graphLamps,
+                          const QVariantList& graphRanks)
+{
     const bool rowDidChange = rowValue != row;
     const bool validDidChange = validValue != valid;
     const bool textDidChange = textValue != text;
@@ -314,23 +466,12 @@ void Lr2SelectBarCell::setCore(int row,
     const bool graphLampsDidChange = currentGraphLamps != graphLamps;
     const bool graphRanksDidChange = currentGraphRanks != graphRanks;
 
-    if (!rowDidChange
-            && !validDidChange
-            && !textDidChange
-            && !titleTypeDidChange
-            && !bodyTypeDidChange
-            && !playLevelDidChange
-            && !difficultyDidChange
-            && !keymodeDidChange
-            && !rankingDidChange
-            && !chartLikeDidChange
-            && !entryLikeDidChange
-            && !folderLikeDidChange
-            && !lampDidChange
-            && !rankDidChange
-            && !labelMaskDidChange
-            && !graphLampsDidChange
-            && !graphRanksDidChange) {
+    if (!rowDidChange && !validDidChange && !textDidChange &&
+        !titleTypeDidChange && !bodyTypeDidChange && !playLevelDidChange &&
+        !difficultyDidChange && !keymodeDidChange && !rankingDidChange &&
+        !chartLikeDidChange && !entryLikeDidChange && !folderLikeDidChange &&
+        !lampDidChange && !rankDidChange && !labelMaskDidChange &&
+        !graphLampsDidChange && !graphRanksDidChange) {
         return;
     }
 

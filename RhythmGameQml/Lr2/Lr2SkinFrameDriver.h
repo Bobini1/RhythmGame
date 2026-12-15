@@ -10,19 +10,29 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SkinFrameDriver : public QObject {
+class Lr2SkinFrameDriver : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY clockChanged)
-    Q_PROPERTY(QObject* frameAnimation READ frameAnimation WRITE setFrameAnimation NOTIFY frameAnimationChanged)
-    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ gameplayFrameState WRITE setGameplayFrameState NOTIFY gameplayFrameStateChanged)
-    Q_PROPERTY(qml::lr2::Lr2SelectVisualState* selectVisualState READ selectVisualState WRITE setSelectVisualState NOTIFY selectVisualStateChanged)
-    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen NOTIFY gameplayScreenChanged)
-    Q_PROPERTY(bool gameplayStartupPending READ gameplayStartupPending WRITE setGameplayStartupPending NOTIFY gameplayStartupPendingChanged)
+    Q_PROPERTY(qml::lr2::Lr2SkinClock* clock READ clock WRITE setClock NOTIFY
+                 clockChanged)
+    Q_PROPERTY(QObject* frameAnimation READ frameAnimation WRITE
+                 setFrameAnimation NOTIFY frameAnimationChanged)
+    Q_PROPERTY(qml::lr2::Lr2GameplayFrameState* gameplayFrameState READ
+                 gameplayFrameState WRITE setGameplayFrameState NOTIFY
+                   gameplayFrameStateChanged)
+    Q_PROPERTY(
+      qml::lr2::Lr2SelectVisualState* selectVisualState READ selectVisualState
+        WRITE setSelectVisualState NOTIFY selectVisualStateChanged)
+    Q_PROPERTY(bool gameplayScreen READ gameplayScreen WRITE setGameplayScreen
+                 NOTIFY gameplayScreenChanged)
+    Q_PROPERTY(bool gameplayStartupPending READ gameplayStartupPending WRITE
+                 setGameplayStartupPending NOTIFY gameplayStartupPendingChanged)
     Q_PROPERTY(int currentFps READ currentFps NOTIFY currentFpsChanged)
-    Q_PROPERTY(int fpsSampleIntervalMs READ fpsSampleIntervalMs WRITE setFpsSampleIntervalMs NOTIFY fpsSampleIntervalMsChanged)
+    Q_PROPERTY(int fpsSampleIntervalMs READ fpsSampleIntervalMs WRITE
+                 setFpsSampleIntervalMs NOTIFY fpsSampleIntervalMsChanged)
 
-public:
+  public:
     explicit Lr2SkinFrameDriver(QObject* parent = nullptr);
 
     Lr2SkinClock* clock() const;
@@ -51,7 +61,7 @@ public:
     Q_INVOKABLE void tick();
     Q_INVOKABLE void requestClockRestart();
 
-signals:
+  signals:
     void clockChanged();
     void frameAnimationChanged();
     void gameplayFrameStateChanged();
@@ -62,10 +72,10 @@ signals:
     void fpsSampleIntervalMsChanged();
     void gameplayStartupTickRequested();
 
-private slots:
+  private slots:
     void tickFrameAnimation();
 
-private:
+  private:
     void setCurrentFps(int value);
     void reconnectFrameAnimation();
 

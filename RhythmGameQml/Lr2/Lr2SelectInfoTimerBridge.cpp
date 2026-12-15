@@ -4,13 +4,21 @@
 #include "Lr2SkinClock.h"
 
 namespace qml::lr2 {
-Lr2SelectInfoTimerBridge::Lr2SelectInfoTimerBridge(QObject* parent) : QObject(parent) {}
+Lr2SelectInfoTimerBridge::Lr2SelectInfoTimerBridge(QObject* parent)
+  : QObject(parent)
+{
+}
 
-Lr2SelectNavigationController* Lr2SelectInfoTimerBridge::navigationController() const {
+Lr2SelectNavigationController*
+Lr2SelectInfoTimerBridge::navigationController() const
+{
     return navigationControllerValue;
 }
 
-void Lr2SelectInfoTimerBridge::setNavigationController(Lr2SelectNavigationController* controller) {
+void
+Lr2SelectInfoTimerBridge::setNavigationController(
+  Lr2SelectNavigationController* controller)
+{
     if (navigationControllerValue == controller) {
         return;
     }
@@ -21,22 +29,26 @@ void Lr2SelectInfoTimerBridge::setNavigationController(Lr2SelectNavigationContro
 
     navigationControllerValue = controller;
     if (navigationControllerValue) {
-        focusedStateConnection = connect(
-            navigationControllerValue,
-            &Lr2SelectNavigationController::focusedStateChanged,
-            this,
-            &Lr2SelectInfoTimerBridge::restartFromFocusChange);
+        focusedStateConnection =
+          connect(navigationControllerValue,
+                  &Lr2SelectNavigationController::focusedStateChanged,
+                  this,
+                  &Lr2SelectInfoTimerBridge::restartFromFocusChange);
     } else {
         focusedStateConnection = {};
     }
     emit navigationControllerChanged();
 }
 
-Lr2SkinClock* Lr2SelectInfoTimerBridge::clock() const {
+Lr2SkinClock*
+Lr2SelectInfoTimerBridge::clock() const
+{
     return clockValue;
 }
 
-void Lr2SelectInfoTimerBridge::setClock(Lr2SkinClock* clock) {
+void
+Lr2SelectInfoTimerBridge::setClock(Lr2SkinClock* clock)
+{
     if (clockValue == clock) {
         return;
     }
@@ -44,11 +56,15 @@ void Lr2SelectInfoTimerBridge::setClock(Lr2SkinClock* clock) {
     emit clockChanged();
 }
 
-bool Lr2SelectInfoTimerBridge::isActive() const {
+bool
+Lr2SelectInfoTimerBridge::isActive() const
+{
     return activeValue;
 }
 
-void Lr2SelectInfoTimerBridge::setActive(bool active) {
+void
+Lr2SelectInfoTimerBridge::setActive(bool active)
+{
     if (activeValue == active) {
         return;
     }
@@ -56,7 +72,9 @@ void Lr2SelectInfoTimerBridge::setActive(bool active) {
     emit activeChanged();
 }
 
-void Lr2SelectInfoTimerBridge::restartFromFocusChange() {
+void
+Lr2SelectInfoTimerBridge::restartFromFocusChange()
+{
     if (activeValue && clockValue) {
         clockValue->restartSelectInfoTimer();
     }

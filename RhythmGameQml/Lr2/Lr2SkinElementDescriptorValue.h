@@ -5,7 +5,8 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qml::lr2 {
-class Lr2SkinElementDescriptorValue {
+class Lr2SkinElementDescriptorValue
+{
     Q_GADGET
     QML_VALUE_TYPE(lr2SkinElementDescriptor)
     Q_PROPERTY(bool valid MEMBER valid)
@@ -17,13 +18,16 @@ class Lr2SkinElementDescriptorValue {
     Q_PROPERTY(bool usesSkinTime MEMBER usesSkinTime)
     Q_PROPERTY(bool usesElementSkinTime MEMBER usesElementSkinTime)
     Q_PROPERTY(bool useDirectElementSkinClock MEMBER useDirectElementSkinClock)
-    Q_PROPERTY(bool needsManualElementSkinTime MEMBER needsManualElementSkinTime)
+    Q_PROPERTY(
+      bool needsManualElementSkinTime MEMBER needsManualElementSkinTime)
     Q_PROPERTY(int elementSkinClockMode MEMBER elementSkinClockMode)
     Q_PROPERTY(bool sourceHasFrameAnimation MEMBER sourceHasFrameAnimation)
-    Q_PROPERTY(bool sourceTreeHasFrameAnimation MEMBER sourceTreeHasFrameAnimation)
+    Q_PROPERTY(
+      bool sourceTreeHasFrameAnimation MEMBER sourceTreeHasFrameAnimation)
     Q_PROPERTY(bool sourceTreeUsesChartAsset MEMBER sourceTreeUsesChartAsset)
     Q_PROPERTY(int directChartAssetSourceType MEMBER directChartAssetSourceType)
-    Q_PROPERTY(bool barDistributionGraphSourceHasFrameAnimation MEMBER barDistributionGraphSourceHasFrameAnimation)
+    Q_PROPERTY(bool barDistributionGraphSourceHasFrameAnimation MEMBER
+                 barDistributionGraphSourceHasFrameAnimation)
     Q_PROPERTY(bool usesSelectHeldButtonTimer MEMBER usesSelectHeldButtonTimer)
     Q_PROPERTY(bool usesLiveDstClock MEMBER usesLiveDstClock)
     Q_PROPERTY(bool usesLiveSourceClock MEMBER usesLiveSourceClock)
@@ -50,9 +54,10 @@ class Lr2SkinElementDescriptorValue {
     Q_PROPERTY(bool gameplayLaneCoverSlider MEMBER gameplayLaneCoverSlider)
     Q_PROPERTY(bool numberRefSlider MEMBER numberRefSlider)
     Q_PROPERTY(int buttonId MEMBER buttonId)
-    Q_PROPERTY(bool numberUsesFocusedSelectState MEMBER numberUsesFocusedSelectState)
+    Q_PROPERTY(
+      bool numberUsesFocusedSelectState MEMBER numberUsesFocusedSelectState)
 
-public:
+  public:
     bool valid = false;
     int index = -1;
     int type = -1;
