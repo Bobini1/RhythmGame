@@ -3,8 +3,11 @@
 #include <OpenImageIO/imageio.h>
 
 #include <QByteArray>
+#include <QCache>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QIODevice>
 #include <QTemporaryFile>
@@ -12,6 +15,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <mutex>
 #include <vector>
 
 namespace {
@@ -62,10 +66,27 @@ readOiioImage(const QString& path, QImage* image) -> bool
     const auto height = static_cast<int>(spec.height);
     const auto channels = static_cast<int>(spec.nchannels);
     const auto pixelCount = static_cast<qint64>(width) * height;
-    if (pixelCount <= 0 || pixelCount * 4 > MaxImageBytes ||
+    if (pixelCount <= 0 || pixelCount > MaxImageBytes / 4 ||
         pixelCount > std::numeric_limits<qsizetype>::max() / channels) {
         closeInput();
         return false;
+    }
+
+    QImage result(width, height, QImage::Format_RGBA8888);
+    if (result.isNull()) {
+        closeInput();
+        return false;
+    }
+
+    // RGBA scanlines are already tightly packed in the decoder's output format.
+    if (channels == 4) {
+        const bool ok = input->read_image(
+          0, 0, 0, channels, OIIO::TypeDesc::UINT8, result.bits());
+        closeInput();
+        if (ok) {
+            *image = std::move(result);
+        }
+        return ok;
     }
 
     std::vector<unsigned char> pixels(static_cast<std::size_t>(pixelCount) *
@@ -74,11 +95,6 @@ readOiioImage(const QString& path, QImage* image) -> bool
       0, 0, 0, channels, OIIO::TypeDesc::UINT8, pixels.data());
     closeInput();
     if (!readOk) {
-        return false;
-    }
-
-    QImage result(width, height, QImage::Format_RGBA8888);
-    if (result.isNull()) {
         return false;
     }
 
@@ -108,6 +124,43 @@ readOiioImage(const QString& path, QImage* image) -> bool
     }
 
     *image = result;
+    return true;
+}
+
+auto
+readFileImage(const QString& path, QImage* image) -> bool
+{
+    // Qt caches individual clips. Keep the underlying sheet across different
+    // clip requests and screen lifetimes, without holding the lock during I/O.
+    struct Sheet
+    {
+        QDateTime modified;
+        qint64 size;
+        QImage pixels;
+    };
+    static QCache<QString, Sheet> sheets(192 * 1024 * 1024);
+    static std::mutex mutex;
+    const QFileInfo file(path);
+    const auto key = file.absoluteFilePath();
+    const auto modified = file.lastModified();
+    const auto size = file.size();
+    if (!modified.isValid() || size <= 0) {
+        return readOiioImage(path, image);
+    }
+    {
+        const std::lock_guard lock(mutex);
+        if (const auto* sheet = sheets.object(key);
+            sheet && sheet->modified == modified && sheet->size == size) {
+            *image = sheet->pixels;
+            return true;
+        }
+    }
+    if (!readOiioImage(path, image)) {
+        return false;
+    }
+    const std::lock_guard lock(mutex);
+    sheets.insert(
+      key, new Sheet{ modified, size, *image }, image->sizeInBytes());
     return true;
 }
 
@@ -160,7 +213,7 @@ DdsHandler::read(QImage* image)
     QImage result;
     const auto fileName = deviceFileName(device());
     const bool readDirectly =
-      !fileName.isEmpty() && readOiioImage(fileName, &result);
+      !fileName.isEmpty() && readFileImage(fileName, &result);
     if (!readDirectly && !readDeviceWithTemporaryFile(device(), &result)) {
         return false;
     }

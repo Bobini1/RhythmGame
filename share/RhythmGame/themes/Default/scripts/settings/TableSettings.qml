@@ -712,6 +712,10 @@ Item {
 
                             ToolButton {
                                 text: "⚙"
+                                Binding on font.family {
+                                    when: Qt.platform.os === "windows"
+                                    value: "Segoe UI Symbol"
+                                }
                                 checkable: true
                                 checked: tableSettings.showUrlEditor
                                 onToggled: tableSettings.showUrlEditor = checked

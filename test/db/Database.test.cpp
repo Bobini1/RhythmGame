@@ -1,6 +1,8 @@
 #include "db/SqliteCppDb.h"
 #include "charts/ChartData.h"
+#include "library/ChartFolderModel.h"
 #include "library/RootSongFoldersConfig.h"
+#include "library/SongDirectoryFilePathFetcher.h"
 #include "library/SongFolderFactory.h"
 #include "charts/ChartDataFactory.h"
 #include "db/DefineDb.h"
@@ -16,9 +18,11 @@
 #include <QTemporaryDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QScopeGuard>
 #include <QThread>
 #include <QThreadPool>
+#include <QTest>
 #include <future>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -61,6 +65,89 @@ deleteCharts(const QVariantList& charts)
             delete chart.value<charts::ChartData*>();
         }
     }
+}
+
+TEST_CASE("Asynchronous search cancels stale work and returns usable charts on "
+          "the application thread",
+          "[Database][search]")
+{
+    Catalog catalog;
+    catalog.database.execute(
+      "INSERT INTO parent_dir(id,parent_dir,dir) VALUES (1,NULL,'C:/songs/')");
+    catalog.save("C:/songs/one.bms", 1);
+    library::SongFolderFactory folders(&catalog.database);
+    std::unique_ptr<support::PendingReply> cancelled(
+      folders.searchAsync("Test"));
+    cancelled->cancel();
+    std::unique_ptr<support::PendingReply> reply(folders.searchAsync("Test"));
+    REQUIRE(QTest::qWaitFor([&] { return reply->isResultAvailable(); }, 5000));
+    CHECK(cancelled->isResultAvailable());
+    CHECK_FALSE(cancelled->isSuccessful());
+    CHECK_FALSE(cancelled->value().isValid());
+    REQUIRE(reply->isSuccessful());
+    const auto rows = reply->value().toList();
+    const auto cleanup = qScopeGuard([&] { deleteCharts(rows); });
+    REQUIRE(rows.size() == 1);
+    auto* chart = rows.first().value<charts::ChartData*>();
+    REQUIRE(chart);
+    CHECK(chart->thread() == QThread::currentThread());
+    const auto copy = chart->clone();
+    CHECK_FALSE(copy->getBpmChanges().isEmpty());
+    CHECK_FALSE(copy->getHistogramData().isEmpty());
+    CHECK(copy->toJson() == chart->toJson());
+}
+
+TEST_CASE("Search indexes song files once per directory and refreshes artwork "
+          "after rescanning",
+          "[Database][search]")
+{
+    Catalog catalog;
+    const auto dir = catalog.directory.path() + "/song #1/";
+    catalog.save(dir + "easy.bms", -1);
+    catalog.save(dir + "hard.bms", -1);
+    catalog.database.execute(
+      "INSERT INTO preview_files(directory,path) "
+      "SELECT DISTINCT chart_directory, chart_directory || 'preview.ogg' "
+      "FROM charts");
+    catalog.database.execute(
+      "INSERT INTO readme_files(directory,path) "
+      "SELECT DISTINCT chart_directory, chart_directory || 'readme.txt' "
+      "FROM charts");
+
+    library::SongFolderFactory folders(&catalog.database);
+    const auto rows = folders.search("Test");
+    const auto cleanup = qScopeGuard([&] { deleteCharts(rows); });
+    REQUIRE(rows.size() == 2);
+    library::ChartFolderModel model;
+    model.rebuildFolderIndexes(rows);
+    const auto dirs = model.chartDirectories();
+    REQUIRE(dirs == QStringList{ dir });
+    library::SongDirectoryFilePathFetcher files(&catalog.database);
+    const auto previews = files.getPreviewFilePaths(dirs);
+    const auto source = previews.value(dir).toString();
+    REQUIRE(library::SongAssetStore::isAudioUrl(source));
+    CHECK(library::SongAssetStore::pathFromUrl(source) ==
+          support::qStringToPath(dir + "preview.ogg"));
+    CHECK(files.getReadmeFilePaths(dirs).value(dir).toString() ==
+          dir + "readme.txt");
+
+    auto* chart = rows.first().value<charts::ChartData*>();
+    REQUIRE(chart);
+    const auto banner = chart->assetSource("banner #1.png");
+    CHECK(banner.startsWith("image://song-assets/"));
+    CHECK(library::SongAssetStore::pathFromUrl(banner) ==
+          support::qStringToPath(dir + "banner #1.png"));
+    CHECK(chart->assetSource("").isEmpty());
+    catalog.save(chart->getPath(), -1);
+    const auto refreshed =
+      folders.search(QFileInfo(chart->getPath()).baseName());
+    const auto cleanupRefreshed = qScopeGuard([&] { deleteCharts(refreshed); });
+    REQUIRE(refreshed.size() == 1);
+    auto* updated = refreshed.first().value<charts::ChartData*>();
+    REQUIRE(updated);
+    CHECK(updated->assetSource("banner #1.png") != banner);
+    model.rebuildFolderIndexes({});
+    CHECK(model.chartDirectories().isEmpty());
 }
 
 TEST_CASE("Catalog skips charts without normal long or mine notes",
@@ -448,6 +535,10 @@ TEST_CASE("Chart BPM persistence retains unscaled beats and reads legacy "
         dto.bpmChanges = support::compress(LegacyBpms{ changes }).toStdString();
     }
     const auto restored = ChartData::load(dto);
+    const auto browsing = ChartData::loadForBrowsing(dto);
+    CHECK(browsing->prepareSave().bpmChanges ==
+          restored->prepareSave().bpmChanges);
+    CHECK(browsing->toJson() == restored->toJson());
     REQUIRE(restored->getBpmChanges().size() == changes.size());
     for (int i = 0; i < changes.size(); ++i) {
         const auto& time = restored->getBpmChanges()[i].time;

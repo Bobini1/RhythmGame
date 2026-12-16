@@ -31,6 +31,10 @@ RowLayout {
                                 Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path,
                                 file.filters || [])
         model: files
+        Binding on font.family {
+            when: strLabel.useCjkFont(file.name + fileComboBox.displayText)
+            value: "Noto Sans CJK JP"
+        }
         Layout.fillWidth: true
         Layout.preferredWidth: 460
         Layout.minimumWidth: 220

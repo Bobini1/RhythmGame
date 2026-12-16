@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QFutureWatcher>
 #include <QList>
+#include <QThreadPool>
 #include "Lr2SkinParser.h"
 
 namespace themes::lr2 {
@@ -202,6 +203,7 @@ class Lr2SkinModel : public QAbstractListModel
     void settingValuesChanged();
     void activeOptionsChanged();
     void skinMetadataChanged();
+    void skinContentsChanged();
     void skinLoaded();
 
   private:
@@ -210,11 +212,12 @@ class Lr2SkinModel : public QAbstractListModel
     void startAsyncLoad();
     void handleAsyncLoadFinished();
     void applySkinData(const Lr2SkinData& skinData);
-    void applyElements(QList<Lr2Element> elements);
+    bool applyElements(QList<Lr2Element> elements);
 
     QList<Lr2Element> currentElements;
     Lr2SkinDefinition definitionValue;
     QFutureWatcher<Lr2SkinData> loadWatcher;
+    QThreadPool assetPool;
     QString csvPathValue;
     QVariantMap currentSettingValues;
     QVariantList currentActiveOptions;

@@ -306,13 +306,40 @@ Lr2FontCache::instance()
     return s;
 }
 
+void
+Lr2FontCache::prefetch(const QString& path, QThreadPool& pool)
+{
+    const std::lock_guard lock(mutexValue);
+    if (path.isEmpty() || cache.contains(path)) {
+        return;
+    }
+    cache.insert(path, std::make_shared<Entry>());
+    pool.start([this, path] {
+        try {
+            load(path);
+        } catch (const std::exception& error) {
+            spdlog::warn("Could not preload LR2FONT {}: {}",
+                         path.toStdString(),
+                         error.what());
+        }
+    });
+}
+
 const Lr2FontDict*
 Lr2FontCache::load(const QString& path)
 {
-    std::lock_guard<std::mutex> lock(mutexValue);
-
-    if (const auto it = cache.find(path); it != cache.end()) {
-        return it.value().get();
+    const auto entry = [this, &path] {
+        const std::lock_guard lock(mutexValue);
+        auto& slot = cache[path];
+        if (!slot) {
+            slot = std::make_shared<Entry>();
+        }
+        return slot;
+    }();
+    // Archive decompression and image decoding must not stall unrelated fonts.
+    const std::lock_guard lock(entry->mutex);
+    if (entry->dict) {
+        return entry->dict.get();
     }
 
     const auto fontData = loadFontData(path);
@@ -367,9 +394,8 @@ Lr2FontCache::load(const QString& path)
         }
     }
 
-    auto iterator =
-      cache.insert(path, std::make_shared<Lr2FontDict>(std::move(dict)));
-    return iterator.value().get();
+    entry->dict = std::make_unique<Lr2FontDict>(std::move(dict));
+    return entry->dict.get();
 }
 
 } // namespace themes::lr2

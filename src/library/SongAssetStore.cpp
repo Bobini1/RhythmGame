@@ -1487,17 +1487,32 @@ SongAssetStore::imageUrl(const std::filesystem::path& virtualPath) -> QString
 
 auto
 SongAssetStore::imageUrl(const QString& virtualDirectory,
-                         const QString& relativePath) -> QString
+                         const QString& relativePath,
+                         int catalogId) -> QString
 {
     if (relativePath.isEmpty()) {
         return {};
     }
-    const auto relative = support::qStringToPath(relativePath);
-    if (relative.is_absolute()) {
-        return imageUrl(relative);
+    auto path = support::qStringToPath(relativePath);
+    if (!path.is_absolute()) {
+        path =
+          support::qStringToPath(joinVirtual(virtualDirectory, relativePath));
     }
-    return imageUrl(
-      support::qStringToPath(joinVirtual(virtualDirectory, relativePath)));
+    // Let the image provider resolve local names and archive boundaries on
+    // its worker. Replacing a chart on rescan gives it a new catalog row ID.
+    // Video assets still need a file URL for MediaPlayer.
+    static const QStringList videoSuffixes{
+        QStringLiteral("mpg"), QStringLiteral("mpeg"), QStringLiteral("mp4"),
+        QStringLiteral("avi"), QStringLiteral("wmv"),  QStringLiteral("mov"),
+        QStringLiteral("mkv"), QStringLiteral("webm")
+    };
+    if (catalogId != 0 &&
+        !videoSuffixes.contains(QFileInfo(relativePath).suffix(),
+                                Qt::CaseInsensitive)) {
+        return QStringLiteral("image://song-assets/") + encodedPath(path) +
+               QStringLiteral("?rev=") + QString::number(catalogId);
+    }
+    return imageUrl(path);
 }
 
 auto

@@ -100,7 +100,7 @@ QtObject {
         }
         let query = selectContext.searchText.trim();
         if (query.length > 0) {
-            searchState.setSearchResultText(selectContext.search(query));
+            selectContext.searchAsync(query, count => searchState.setSearchResultText(count));
         }
     }
 }

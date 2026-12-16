@@ -1,5 +1,5 @@
-import QtQuick.Dialogs
-import QtQuick.Controls
+pragma ComponentBehavior: Bound
+
 import QtQuick.Layouts
 import RhythmGameQml
 import QtQuick
@@ -14,6 +14,31 @@ WorkbenchPanel {
     property var items
     property var destination
 
+    // One queue per screen. Budget nested groups together and discard any
+    // pending controls with the editor when switching themes.
+    property var loadQueue: fieldTimer
+    Timer {
+        id: fieldTimer
+        property var pending: []
+        interval: 1
+        repeat: true
+
+        function enqueue(field) {
+            pending.push(field);
+            start();
+        }
+
+        onTriggered: {
+            const deadline = Date.now() + 5;
+            while (pending.length > 0) {
+                pending.shift().loadField();
+                if (Date.now() >= deadline)
+                    return;
+            }
+            stop();
+        }
+    }
+
     title: name
     subtitle: description
     Layout.fillWidth: true
@@ -27,17 +52,21 @@ WorkbenchPanel {
 
             Loader {
                 id: loader
-                asynchronous: true
+                required property var modelData
                 Layout.fillWidth: true
 
-                Component.onCompleted: {
+                Component.onCompleted: groupFrame.loadQueue.enqueue(loader)
+
+                function loadField() {
                     let props = {};
                     Object.assign(props, modelData);
                     if ("id" in props) {
                         props.id_ = props.id;
                     }
                     delete props.id;
-                    if (props.type !== "group") {
+                    if (props.type === "group") {
+                        props.loadQueue = groupFrame.loadQueue;
+                    } else {
                         props.default_ = props.default;
                     }
                     delete props.default;

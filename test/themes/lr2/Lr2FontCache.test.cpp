@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QThreadPool>
 
 namespace {
 
@@ -63,6 +64,23 @@ writeFractionalFont(const QString& path) -> void
 }
 
 } // namespace
+
+TEST_CASE("LR2 bitmap font prefetch shares the foreground dictionary",
+          "[LR2FONT][themes]")
+{
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const auto path = directory.filePath("font.lr2font");
+    writeTestFont(path);
+    auto& cache = themes::lr2::Lr2FontCache::instance();
+    QThreadPool pool;
+    cache.prefetch(path, pool);
+    const auto* font = cache.load(path);
+    pool.waitForDone();
+    REQUIRE(font);
+    CHECK(font == cache.load(path));
+    CHECK(font->height == 18);
+}
 
 TEST_CASE("LR2 font character ids decode as CP932", "[LR2FONT][themes]")
 {

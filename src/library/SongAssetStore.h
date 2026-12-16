@@ -81,7 +81,8 @@ class SongAssetStore : public QObject
     [[nodiscard]] static auto imageUrl(const std::filesystem::path& virtualPath)
       -> QString;
     [[nodiscard]] static auto imageUrl(const QString& virtualDirectory,
-                                       const QString& relativePath) -> QString;
+                                       const QString& relativePath,
+                                       int catalogId = 0) -> QString;
     [[nodiscard]] static auto audioUrl(const std::filesystem::path& virtualPath)
       -> QString;
     [[nodiscard]] static auto isAudioUrl(const QString& source) -> bool;

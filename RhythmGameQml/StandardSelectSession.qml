@@ -33,6 +33,32 @@ Item {
     property var previewFiles: ({})
     /*! Called as \c tableCoursesProvider(tableItem) to return a custom list of courses. */
     property var tableCoursesProvider: null
+    property var pendingSearch: null
+
+    onFolderContentsChanged: cancelSearch()
+    onHistoryStackChanged: cancelSearch()
+    onEnabledChanged: if (!enabled) cancelSearch()
+    Component.onDestruction: cancelSearch()
+
+    function cancelSearch() {
+        const reply = pendingSearch;
+        pendingSearch = null;
+        if (reply)
+            reply.cancel();
+    }
+
+    function searchAsync(query, accept) {
+        cancelSearch();
+        const reply = Rg.songFolderFactory.searchAsync(query);
+        pendingSearch = reply;
+        const complete = results => {
+            if (root.pendingSearch !== reply)
+                return;
+            root.pendingSearch = null;
+            accept(results);
+        };
+        reply.then(complete, () => complete([]));
+    }
 
     /*! Resolves a history \a item to the folder it represents. */
     function folderForHistoryItem(item) {
@@ -86,6 +112,7 @@ Item {
 
     /*! Returns search results for \a query. */
     function resolveSearchResults(query) {
+        cancelSearch();
         return Rg.songFolderFactory.search(query || "");
     }
 

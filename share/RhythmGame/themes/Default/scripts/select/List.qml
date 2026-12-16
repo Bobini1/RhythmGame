@@ -297,7 +297,7 @@ PathView {
         source: Rg.profileList.mainProfile.vars.generalVars.soundsetPath + "scratch"
     }
     onCurrentItemChanged: {
-        controller.setFocused(current);
+        controller.setFocused(current, currentIndex);
         scrollingTextTimer.restart();
         scrollingText = false;
         if (suppressedCurrentItemSoundChanges > 0) {

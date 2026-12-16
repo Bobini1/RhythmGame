@@ -47,6 +47,10 @@ RowLayout {
     ComboBox {
         id: choiceComboBox
         model: displayStrings
+        Binding on font.family {
+            when: !choice.hasPerItemFonts && strLabel.useCjkFont(choice.name + choiceComboBox.displayText)
+            value: "Noto Sans CJK JP"
+        }
         Layout.fillWidth: true
         Layout.preferredWidth: 460
         Layout.minimumWidth: 220

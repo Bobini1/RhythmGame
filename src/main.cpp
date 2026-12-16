@@ -552,9 +552,12 @@ try {
           &arenaInventorySource,
           &arena::SqliteArenaInventorySource::commitLibraryMutation);
 
-        auto songFolderFactory = library::SongFolderFactory{ &db };
+        auto searchReader = db::SqliteCppDb::openReadOnly(
+          dataFolder / "song_db.sqlite", std::chrono::seconds(5));
+        auto songFolderFactory =
+          library::SongFolderFactory{ &db, searchReader };
         auto songDirectoryFilePathFetcher =
-          library::SongDirectoryFilePathFetcher{ &db, &songAssets };
+          library::SongDirectoryFilePathFetcher{ &db };
 
         auto fileQuery = platform::FileQuery{ &songAssets };
 

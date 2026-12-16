@@ -129,8 +129,10 @@ decodeSkinText(const QByteArray& data) -> QString
 auto
 makeSafeId(QString text, const QString& fallback) -> QString
 {
-    text = text.toLower().replace(QRegularExpression("[^a-z0-9]+"), "_");
-    text = text.replace(QRegularExpression("^_|_$"), "");
+    static const QRegularExpression separators(QStringLiteral("[^a-z0-9]+"));
+    static const QRegularExpression edges(QStringLiteral("^_|_$"));
+    text = text.toLower().replace(separators, "_");
+    text.remove(edges);
     return text.isEmpty() ? fallback : text;
 }
 
@@ -547,6 +549,8 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
                           { "name", QJsonObject{ { "en", value } } } });
                     }
                     item["type"] = "choice";
+                    item.remove("path");
+                    item.remove("filters");
                     item["choices"] = choices;
                     if (!packs.contains(defaultFile)) {
                         defaultFile = packs.first();

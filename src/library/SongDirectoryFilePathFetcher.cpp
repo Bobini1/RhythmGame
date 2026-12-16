@@ -13,11 +13,9 @@
 namespace library {
 SongDirectoryFilePathFetcher::SongDirectoryFilePathFetcher(
   db::SqliteCppDb* dbArg,
-  library::SongAssetStore* initialAssetStore,
   QObject* parent)
   : QObject(parent)
   , db(dbArg)
-  , assetStore(initialAssetStore)
 {
 }
 auto
@@ -73,12 +71,11 @@ SongDirectoryFilePathFetcher::getPreviewFilePaths(
   QList<QString> directories) const -> QVariantHash
 {
     auto result = getFilePaths(std::move(directories), "preview_files");
+    // AudioPlayer resolves these on a worker when the preview starts.
+    // Testing for an archive here would probe every directory on disk.
     for (auto iterator = result.begin(); iterator != result.end(); ++iterator) {
-        const auto path = iterator.value().toString();
-        const auto fsPath = support::qStringToPath(path);
-        if (assetStore->isVirtual(fsPath)) {
-            iterator.value() = library::SongAssetStore::audioUrl(fsPath);
-        }
+        iterator.value() = SongAssetStore::audioUrl(
+          support::qStringToPath(iterator.value().toString()));
     }
     return result;
 }

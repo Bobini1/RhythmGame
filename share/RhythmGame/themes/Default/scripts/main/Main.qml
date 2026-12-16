@@ -58,14 +58,21 @@ Image {
         height: Math.min(600, parent.height)
         anchors.centerIn: parent
 
-        property string attrText: {
+        property bool contentRequested: false
+        onAboutToShow: contentRequested = true
+
+        readonly property string attrText: {
+            if (!contentRequested)
+                return "";
             const attr = new XMLHttpRequest();
             attr.open("GET", "qrc:/ATTRIBUTIONS.md", false);
             attr.send(null);
             attr.responseText;
         }
 
-        property string licenseText: {
+        readonly property string licenseText: {
+            if (!contentRequested)
+                return "";
             const license = new XMLHttpRequest();
             license.open("GET", "qrc:/LICENSE.md", false);
             license.send(null);

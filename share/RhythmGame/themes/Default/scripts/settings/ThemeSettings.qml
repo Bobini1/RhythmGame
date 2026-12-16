@@ -234,9 +234,12 @@ ColumnLayout {
                             clip: true
                             contentWidth: Math.max(width, 620)
 
-                            ScreenSettings {
-                                screen: modelData
+                            Loader {
                                 width: scrollView.contentWidth
+                                active: themeTabView.currentIndex === index && pageScaffold.visible
+                                sourceComponent: ScreenSettings {
+                                    screen: modelData
+                                }
                             }
                         }
                     }

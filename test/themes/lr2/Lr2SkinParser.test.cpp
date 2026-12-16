@@ -335,6 +335,40 @@ TEST_CASE("LR2 skin model reloads when conditional options change",
     CHECK(loadCount == 2);
 }
 
+TEST_CASE("LR2 sparse changes notify delegates by range and the runtime once",
+          "[lr2][skin]")
+{
+    ensureCoreApplication();
+    QTemporaryDir tempDir;
+    const auto path = tempSkinPath(tempDir);
+    const auto conditional = QStringLiteral("#IF,34\n") + fullScreenSprite(0) +
+                             QStringLiteral("#ELSE\n") + fullScreenSprite(100) +
+                             QStringLiteral("#ENDIF\n");
+    writeSkinFile(path,
+                  QStringLiteral("#IMAGE,full.png\n") + conditional +
+                    fullScreenSprite(200) + conditional);
+    Lr2SkinModel model;
+    model.setActiveOptions(QVariantList{ 34 });
+    model.setCsvPath(support::pathToQString(path));
+    REQUIRE(model.rowCount() == 3);
+    int contentsChanged = 0;
+    int loaded = 0;
+    QList<int> changedRows;
+    QObject::connect(
+      &model, &Lr2SkinModel::skinContentsChanged, [&] { ++contentsChanged; });
+    QObject::connect(&model, &Lr2SkinModel::skinLoaded, [&] { ++loaded; });
+    QObject::connect(&model,
+                     &QAbstractItemModel::dataChanged,
+                     [&](const QModelIndex& first, const QModelIndex& last) {
+                         for (int i = first.row(); i <= last.row(); ++i)
+                             changedRows.append(i);
+                     });
+    model.setActiveOptions(QVariantList{ 35 });
+    waitForSkinLoadCount(model, loaded, 1);
+    CHECK(contentsChanged == 1);
+    CHECK(changedRows == QList<int>{ 0, 2 });
+}
+
 TEST_CASE("LR2 skin model identifies event-driven gameplay textures",
           "[lr2][skin]")
 {

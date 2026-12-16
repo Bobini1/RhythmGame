@@ -98,14 +98,9 @@ Image {
         blending: true
         supportsAtlasTextures: true
         property var source: atlasImage
-        property color tint: "white"
-        property color transColor: "black"
-        property real blendMode: 1
-        property real colorKeyEnabled: 0
-        property real tolerance: 0.001
         property real nearestMode: root.stateFilter === 0 ? 1 : 0
         property alias sourceSize: animationFrameStateObject.textureSize
         property alias sourceRect: animationFrameStateObject.sourceRect
-        fragmentShader: "qrc:/Lr2/Lr2SpriteAtlas.frag.qsb"
+        fragmentShader: "qrc:/Lr2/Lr2FastSprite.frag.qsb"
     }
 }

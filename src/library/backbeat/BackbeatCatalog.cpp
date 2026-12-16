@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QCryptographicHash>
 #include <QSet>
+#include <QThread>
 #include <QtConcurrent>
 #include <chrono>
 #include <cstdint>
@@ -28,6 +29,7 @@ BackbeatCatalog::BackbeatCatalog(
   , writeDatabase(initialWriteDatabase)
 {
     threadPool.setMaxThreadCount(1);
+    threadPool.setThreadPriority(QThread::LowPriority);
     refreshTimer.setInterval(std::chrono::seconds(5));
     connect(&refreshTimer, &QTimer::timeout, this, [this] { refresh(); });
     refreshTimer.start();
@@ -147,18 +149,21 @@ BackbeatCatalog::synchronize(std::optional<qint64> previousRevision) -> Update
                 id, std::move(components.chartData), std::move(prepared), {}, {}
             };
             for (const auto& asset : bundle.assets) {
+                if (!item.readme.isEmpty() && !item.preview.isEmpty()) {
+                    break;
+                }
                 const auto name = QFileInfo(asset).fileName().toLower();
                 const auto suffix = QFileInfo(name).suffix();
-                const auto assetPath = support::pathToQString(
-                  path.parent_path() / support::qStringToPath(asset));
                 if (item.readme.isEmpty() && suffix == "txt" &&
                     !name.startsWith('.')) {
-                    item.readme = assetPath;
-                }
-                if (item.preview.isEmpty() && name.startsWith("preview") &&
-                    (suffix == "ogg" || suffix == "wav" || suffix == "flac" ||
-                     suffix == "mp3")) {
-                    item.preview = assetPath;
+                    item.readme = support::pathToQString(
+                      path.parent_path() / support::qStringToPath(asset));
+                } else if (item.preview.isEmpty() &&
+                           name.startsWith("preview") &&
+                           (suffix == "ogg" || suffix == "wav" ||
+                            suffix == "flac" || suffix == "mp3")) {
+                    item.preview = support::pathToQString(
+                      path.parent_path() / support::qStringToPath(asset));
                 }
             }
             indexed.insert(id,
@@ -200,36 +205,46 @@ BackbeatCatalog::synchronize(std::optional<qint64> previousRevision) -> Update
             query.bind(1, BackbeatSource::rootPath().toStdString());
             directory = query.executeAndGet<std::int64_t>().value();
         }
+        auto remove =
+          database.createStatement("DELETE FROM charts WHERE path = ?");
         for (auto it = indexed.cbegin(); it != indexed.cend(); ++it) {
             if (installed.contains(it.key())) {
                 continue;
             }
-            auto remove =
-              database.createStatement("DELETE FROM charts WHERE path = ?");
+            remove.reset();
             remove.bind(1, it->path.toStdString());
             remove.execute();
             ++update.removed;
         }
+        auto saveBundle = database.createStatement(
+          "INSERT INTO backbeat_bundles (bundle_id, path) VALUES (?, ?)");
+        auto savePreview =
+          database.createStatement("INSERT OR REPLACE INTO preview_files "
+                                   "(directory, path) VALUES (?, ?)");
+        auto saveReadme =
+          database.createStatement("INSERT OR REPLACE INTO readme_files "
+                                   "(directory, path) VALUES (?, ?)");
         for (const auto& item : parsed) {
+            if (cancelled) {
+                return {};
+            }
             item.chart->save(database, directory, item.prepared);
-            auto insert = database.createStatement(
-              "INSERT INTO backbeat_bundles (bundle_id, path) VALUES (?, ?)");
-            insert.bind(1, item.id.toStdString());
-            insert.bind(2, item.chart->getPath().toStdString());
-            insert.execute();
-            const auto saveFile = [&](const char* table, const QString& path) {
+            saveBundle.reset();
+            saveBundle.bind(1, item.id.toStdString());
+            saveBundle.bind(2, item.chart->getPath().toStdString());
+            saveBundle.execute();
+            const auto saveFile = [&](db::SqliteCppDb::Statement& query,
+                                      const QString& path) {
                 if (path.isEmpty()) {
                     return;
                 }
-                auto query = database.createStatement(
-                  std::string("INSERT OR REPLACE INTO ") + table +
-                  " (directory, path) VALUES (?, ?)");
+                query.reset();
                 query.bind(1, item.chart->getChartDirectory().toStdString());
                 query.bind(2, path.toStdString());
                 query.execute();
             };
-            saveFile("preview_files", item.preview);
-            saveFile("readme_files", item.readme);
+            saveFile(savePreview, item.preview);
+            saveFile(saveReadme, item.readme);
             ++update.added;
         }
         auto saveFolder = database.createStatement(

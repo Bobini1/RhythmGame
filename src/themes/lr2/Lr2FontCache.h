@@ -5,6 +5,7 @@
 #include <QList>
 #include <QRect>
 #include <QString>
+#include <QThreadPool>
 #include <memory>
 #include <mutex>
 
@@ -35,6 +36,7 @@ class Lr2FontCache
     // Returns nullptr on load failure. Pointer is stable for the lifetime
     // of the process.
     const Lr2FontDict* load(const QString& path);
+    void prefetch(const QString& path, QThreadPool& pool);
 
     ~Lr2FontCache() = default;
     Lr2FontCache(const Lr2FontCache&) = delete;
@@ -44,7 +46,12 @@ class Lr2FontCache
     Lr2FontCache() = default;
 
     std::mutex mutexValue;
-    QHash<QString, std::shared_ptr<Lr2FontDict>> cache;
+    struct Entry
+    {
+        std::mutex mutex;
+        std::unique_ptr<Lr2FontDict> dict;
+    };
+    QHash<QString, std::shared_ptr<Entry>> cache;
 };
 
 } // namespace themes::lr2

@@ -408,16 +408,20 @@ FocusScope {
                     function submitOrOpenCurrent() {
                         let query = searchEdit.text.trim();
                         if (query.length > 0) {
-                            let count = songList.controller.search(query);
-                            searchEdit.text = searchResultText(count);
-                            showingSearchResultText = true;
+                            songList.controller.searchAsync(query, count => {
+                                searchEdit.text = searchEdit.searchResultText(count);
+                                searchEdit.showingSearchResultText = true;
+                            });
                         } else {
                             songList.controller.goForward(songList.current);
                         }
                         root.focusSongList();
                     }
 
+                    onTextChanged: if (activeFocus) songList.controller.cancelSearch()
                     onActiveFocusChanged: {
+                        if (activeFocus)
+                            songList.controller.cancelSearch();
                         if (activeFocus && showingSearchResultText) {
                             searchEdit.text = "";
                             showingSearchResultText = false;

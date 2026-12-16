@@ -5,7 +5,7 @@
 #include <QSettings>
 #include "IniImageProvider.h"
 
-#include <QFile>
+#include <QFileInfo>
 #include <spdlog/spdlog.h>
 
 namespace qml::providers {
@@ -14,59 +14,64 @@ IniImageProvider::requestPixmap(const QString& id,
                                 QSize* size,
                                 const QSize& requestedSize) -> QPixmap
 {
-    // remove the last part of the url
-    QString path = id;
-    path.remove(path.lastIndexOf('/'), path.length());
-    // load the ini file
-    QString pathToIni = path;
-    pathToIni.append(".ini");
-    if (!QFile(pathToIni).exists()) {
-        // use folder.ini if the file does not exist
-        pathToIni = path;
-        pathToIni.remove(path.lastIndexOf('/'), path.length());
-        pathToIni.append("/folder.ini");
-        if (!QFile(pathToIni).exists()) {
+    const auto separator = id.lastIndexOf('/');
+    const auto path = id.left(separator);
+    const auto name = id.mid(separator + 1);
+    auto ini = QFileInfo(path + ".ini");
+    if (!ini.exists()) {
+        ini.setFile(path.left(path.lastIndexOf('/')) + "/folder.ini");
+        if (!ini.exists()) {
             spdlog::warn("Could not find the ini file for {}",
                          id.toStdString());
             return {};
         }
     }
-    const auto settings = QSettings(pathToIni, QSettings::IniFormat);
-    // get the key identified by the last part of the url
-    QString rectName = id;
-    rectName.remove(0, rectName.lastIndexOf('/') + 1);
-    // get the size and position of the image
-    auto rect = settings.value(rectName).toRect();
+
+    // Qt caches requested pixmaps. Keep the decoded sheet and its rectangle
+    // table so requesting another frame needs only one crop.
+    const auto imageModified = QFileInfo(path).lastModified();
+    const auto iniModified = ini.lastModified();
+    QImage image;
+    QRect rect;
+    {
+        const std::lock_guard lock(sheetsMutex);
+        if (const auto* sheet = sheets.object(path);
+            sheet && sheet->imageModified == imageModified &&
+            sheet->iniModified == iniModified) {
+            image = sheet->image;
+            rect = sheet->frames.value(name);
+        }
+    }
+    if (image.isNull()) {
+        const QSettings settings(ini.filePath(), QSettings::IniFormat);
+        QHash<QString, QRect> frames;
+        for (const auto& key : settings.childKeys()) {
+            const auto frame = settings.value(key).toRect();
+            if (frame.isValid()) {
+                frames.insert(key, frame);
+            }
+        }
+        rect = frames.value(name);
+        if (!frames.isEmpty() && image.load(path)) {
+            const std::lock_guard lock(sheetsMutex);
+            sheets.insert(
+              path,
+              new Sheet{ image, std::move(frames), imageModified, iniModified },
+              image.sizeInBytes());
+        }
+    }
+    if (!rect.isValid()) {
+        // Preserve the platform-specific case matching used by QSettings.
+        rect =
+          QSettings(ini.filePath(), QSettings::IniFormat).value(name).toRect();
+    }
     if (size != nullptr) {
         *size = rect.size();
     }
-    if (rect.isNull()) {
+    if (!rect.isValid() || image.isNull()) {
         return {};
     }
-    const auto& pixmap = [this, rect, &path, &settings]() -> const QPixmap& {
-        auto pixmapsLock = std::unique_lock{ pixmapsMutex };
-        const auto cachedPixmap = pixmaps.find(path);
-        if (cachedPixmap != pixmaps.end()) {
-            return cachedPixmap.value()[rect];
-        }
-        pixmapsLock.unlock();
-        // loading to QImage first to automatically convert from RGBA to RGB in
-        // QPixmap::fromImage
-        const auto image = QImage(path);
-        auto cuts = QHash<QRect, QPixmap>{};
-        // Sprite rectangles live at the root. Other sections hold theme
-        // metadata.
-        for (const auto& key : settings.childKeys()) {
-            auto pixRect = settings.value(key).toRect();
-            if (!pixRect.isValid() || cuts.contains(pixRect)) {
-                continue;
-            }
-            auto cut = image.copy(pixRect);
-            cuts.emplace(pixRect, QPixmap::fromImage(cut));
-        }
-        pixmapsLock.lock();
-        return (*pixmaps.emplace(path, std::move(cuts)))[rect];
-    }();
+    const auto pixmap = QPixmap::fromImage(image.copy(rect));
     if (requestedSize.isValid()) {
         return pixmap.scaled(requestedSize);
     }

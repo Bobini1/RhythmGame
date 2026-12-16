@@ -396,6 +396,7 @@ class ChartData : public QObject
               int64_t newDirectory,
               const PreparedData& prepared) const;
     static auto load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>;
+    static auto loadForBrowsing(const DTO& row) -> std::unique_ptr<ChartData>;
     auto toJson() const -> QJsonObject;
 
   private:
@@ -429,13 +430,18 @@ class ChartData : public QObject
     double avgDensity;
     double endDensity;
     QString path;
+    int catalogId = 0;
     int64_t directory;
     QString sha256;
     QString md5;
     Keymode keymode;
     quint64 gameVersion;
-    QList<QList<qint64>> histogramData;
-    QList<BpmChange> bpmChanges;
+    // Folder listings usually only inspect the graph for the focused chart.
+    void loadGraph() const;
+    mutable QByteArray compressedHistogram;
+    mutable QByteArray compressedBpms;
+    mutable QList<QList<qint64>> histogramData;
+    mutable QList<BpmChange> bpmChanges;
 };
 
 auto

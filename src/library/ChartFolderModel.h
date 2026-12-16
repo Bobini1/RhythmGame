@@ -43,6 +43,7 @@ class ChartFolderModel : public QObject
                                 const QVariant& item) const;
     Q_INVOKABLE bool sortModeUsesScores(int mode = -1) const;
     Q_INVOKABLE void rebuildFolderIndexes(const QVariantList& input);
+    Q_INVOKABLE QStringList chartDirectories() const;
     Q_INVOKABLE QVariantList
     chartsForSameFolderAndKeymode(const QVariant& chart) const;
     Q_INVOKABLE int difficultyForChart(const QVariant& chart) const;

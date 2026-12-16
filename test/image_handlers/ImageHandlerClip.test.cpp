@@ -5,8 +5,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QBuffer>
+#include <QFile>
 #include <QImage>
 #include <QRect>
+#include <QTemporaryDir>
 
 namespace {
 
@@ -59,11 +61,50 @@ checkClipOptions(const QByteArray& fixture)
 
 TEST_CASE("DDS decoder honors source clip rectangles", "[image][dds][lr2]")
 {
-    checkClipOptions<DdsHandler>(QByteArray::fromBase64(
+    const auto fixture = QByteArray::fromBase64(
       "RERTIHwAAAAHEAoABAAAAAQAAAAQAAAAAAAAAAMAAABJTUFHRU1BR0lDSwAAAAAAAAAA"
       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFhUNQAAAAAAAAAAAAAAAAAA"
       "AAAAAAAACBBAAAAAAAAAAAAAAAAAAAAAAAAABf//////////APj19QoKAAU/8AMAAADb"
-      "viS5raKqqgAFBwAAAAAA+98KUquqqqo="));
+      "viS5raKqqgAFBwAAAAAA+98KUquqqqo=");
+    checkClipOptions<DdsHandler>(fixture);
+
+    SECTION(
+      "cached file reads share the unclipped sheet and detect replacement")
+    {
+        QTemporaryDir directory;
+        QFile file(directory.filePath("sheet.dds"));
+        REQUIRE(file.open(QIODevice::WriteOnly));
+        REQUIRE(file.write(fixture) == fixture.size());
+        file.close();
+        const auto read = [&](QRect rect) {
+            REQUIRE(file.open(QIODevice::ReadOnly));
+            DdsHandler handler;
+            handler.setDevice(&file);
+            handler.setOption(QImageIOHandler::ClipRect, rect);
+            QImage image;
+            const auto ok = handler.read(&image);
+            file.close();
+            return ok ? image : QImage{};
+        };
+        const auto full =
+          readFixture<DdsHandler>(fixture, QImageIOHandler::ClipRect);
+        const QRect clip(1, 0, 2, 2);
+        CHECK(read(clip) == full.copy(clip));
+        CHECK(read({}) == full);
+        // Change the first DXT5 block's two color endpoints. Vary the size
+        // too, so this also works on filesystems with coarse timestamps.
+        auto replacement = fixture;
+        replacement.replace(136, 4, QByteArray(4, '\0'));
+        replacement.append('\0');
+        const auto expected =
+          readFixture<DdsHandler>(replacement, QImageIOHandler::ClipRect);
+        REQUIRE_FALSE(expected.isNull());
+        REQUIRE(expected != full);
+        REQUIRE(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        REQUIRE(file.write(replacement) == replacement.size());
+        file.close();
+        CHECK(read({}) == expected);
+    }
 }
 
 TEST_CASE("TGA decoder honors source clip rectangles", "[image][tga][lr2]")

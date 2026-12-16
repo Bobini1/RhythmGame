@@ -117,16 +117,20 @@ QtObject {
     }
 
     function fontForLocale(properties, locale) {
+        // Only CJK locales need a second family in the language picker.
         const fallbackFamily = fallbackFamilyForScript(
             Rg.languages.getLanguageScript(locale),
             Rg.languages.getLanguageTerritory(locale),
-            "Noto Sans CJK JP");
+            "");
         return fontWithFallback(requestedFont(properties), fallbackFamily, false);
     }
 
     function songMetadataFont(properties, text) {
         const font = requestedFont(properties);
         const metadata = text || "";
+        // Avoid asking DirectWrite to resolve a second family for plain ASCII.
+        if (!/[^\x00-\x7f]/.test(metadata))
+            return fontWithFallback(font, "", false);
         const fallbackFirst = FontResolver.containsCjkScript(metadata)
             && !FontResolver.supportsCjkCharacters(font, metadata);
         return fontWithFallback(font, songMetadataFallbackFamily, fallbackFirst);

@@ -5,14 +5,23 @@
 #ifndef RHYTHMGAME_INIIMAGEPROVIDER_H
 #define RHYTHMGAME_INIIMAGEPROVIDER_H
 
+#include <QCache>
+#include <QDateTime>
 #include <QQuickImageProvider>
 #include <mutex>
 namespace qml::providers {
 
 class IniImageProvider final : public QQuickImageProvider
 {
-    QHash<QString, QHash<QRect, QPixmap>> pixmaps;
-    std::mutex pixmapsMutex;
+    struct Sheet
+    {
+        QImage image;
+        QHash<QString, QRect> frames;
+        QDateTime imageModified;
+        QDateTime iniModified;
+    };
+    QCache<QString, Sheet> sheets{ 96 * 1024 * 1024 };
+    std::mutex sheetsMutex;
 
   public:
     IniImageProvider();

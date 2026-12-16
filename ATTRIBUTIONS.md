@@ -100,6 +100,7 @@ https://github.com/souki202/my_beatoraja_skin
     * Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
     * License text: share/RhythmGame/themes/Default/scripts/common/OFL.txt
 - Noto Sans CJK (https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+    * The bundled collection keeps only Regular as a named preset to reduce font registration memory. All five regional faces retain their continuous weight axis.
     * Licensed under SIL Open Font License 1.1 (https://openfontlicense.org)
     * Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
     * License text: share/RhythmGame/themes/Default/scripts/common/OFL.txt

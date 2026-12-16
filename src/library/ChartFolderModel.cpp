@@ -542,7 +542,8 @@ SortEntry
 makeEntry(const QVariant& value,
           int sourceIndex,
           const QHash<QString, int>& chartDifficultyByPath,
-          const QVariantMap& scores)
+          const QVariantMap& scores,
+          bool needsDirectory = false)
 {
     SortEntry entry;
     entry.value = value;
@@ -552,7 +553,9 @@ makeEntry(const QVariant& value,
       rawItem.isValid() && !rawItem.isNull() ? rawItem : value;
     entry.kind = kindFor(value, entry.map);
     entry.sourceIndex = sourceIndex;
-    entry.rawString = raw.toString();
+    if (entry.kind == FolderKind) {
+        entry.rawString = raw.toString();
+    }
 
     if (entry.kind == ChartKind && entry.map.isEmpty()) {
         if (auto* chart = chartDataObject(raw)) {
@@ -561,9 +564,11 @@ makeEntry(const QVariant& value,
             entry.artist = chart->getArtist();
             entry.subartist = chart->getSubartist();
             entry.path = chart->getPath();
-            entry.directory = chart->getChartDirectory();
-            if (entry.directory.isEmpty()) {
-                entry.directory = chart->getDirectory();
+            if (needsDirectory) {
+                entry.directory = chart->getChartDirectory();
+                if (entry.directory.isEmpty()) {
+                    entry.directory = chart->getDirectory();
+                }
             }
             entry.md5 = chart->getMd5();
             entry.playLevel = chart->getPlayLevel();
@@ -585,7 +590,9 @@ makeEntry(const QVariant& value,
                 }
             }
             entry.displayName = displayNameFor(entry);
-            fillScoreFields(entry, scores);
+            if (!scores.isEmpty()) {
+                fillScoreFields(entry, scores);
+            }
             return entry;
         }
     }
@@ -1199,6 +1206,7 @@ library::ChartFolderModel::filterAndSort(const QVariantList& input) const
 {
     QVector<SortEntry> fixedEntries;
     QVector<SortEntry> chartEntries;
+    chartEntries.reserve(input.size());
     const QVariantMap emptyScores;
     const QVariantMap& scoresForSort =
       sortModeUsesScores() ? currentScores : emptyScores;
@@ -1206,7 +1214,8 @@ library::ChartFolderModel::filterAndSort(const QVariantList& input) const
         SortEntry entry = makeEntry(input.at(i),
                                     static_cast<int>(i),
                                     chartDifficultyByPathValue,
-                                    scoresForSort);
+                                    scoresForSort,
+                                    difficultyFilterValue != 0);
         if (isSortableChartLike(entry)) {
             if (keyFilterMatches(entry, keymodeFilterValue)) {
                 chartEntries.append(std::move(entry));
@@ -1218,25 +1227,31 @@ library::ChartFolderModel::filterAndSort(const QVariantList& input) const
 
     chartEntries =
       difficultyFilteredCharts(chartEntries, difficultyFilterValue);
-    if (sortModeValue != 0 && chartEntries.size() > 1) {
-        std::ranges::stable_sort(
-          chartEntries, [this](const SortEntry& a, const SortEntry& b) {
-              const int result =
-                compareEntries(a, b, sortModeValue, unscoredItemsLastValue);
-              if (result != 0) {
-                  return result < 0;
-              }
-              return a.sourceIndex < b.sourceIndex;
-          });
-    }
-
     QVariantList resultItems;
     resultItems.reserve(fixedEntries.size() + chartEntries.size());
     for (const SortEntry& entry : fixedEntries) {
         resultItems.append(entry.value);
     }
-    for (const SortEntry& entry : chartEntries) {
-        resultItems.append(entry.value);
+    if (sortModeValue == 0 || chartEntries.size() < 2) {
+        for (const auto& entry : std::as_const(chartEntries)) {
+            resultItems.append(entry.value);
+        }
+        return resultItems;
+    }
+
+    // Sort pointers instead of moving a full set of strings for each swap.
+    QVector<const SortEntry*> order;
+    order.reserve(chartEntries.size());
+    for (const auto& entry : std::as_const(chartEntries)) {
+        order.append(&entry);
+    }
+    std::ranges::sort(order, [this](const SortEntry* a, const SortEntry* b) {
+        const int result =
+          compareEntries(*a, *b, sortModeValue, unscoredItemsLastValue);
+        return result != 0 ? result < 0 : a->sourceIndex < b->sourceIndex;
+    });
+    for (const auto* entry : std::as_const(order)) {
+        resultItems.append(entry->value);
     }
     return resultItems;
 }
@@ -1307,6 +1322,12 @@ library::ChartFolderModel::rebuildFolderIndexes(const QVariantList& input)
     }
 }
 
+QStringList
+library::ChartFolderModel::chartDirectories() const
+{
+    return chartGroupsByFolderKeymode.keys();
+}
+
 QVariantList
 library::ChartFolderModel::chartsForSameFolderAndKeymode(
   const QVariant& chart) const
@@ -1331,6 +1352,11 @@ library::ChartFolderModel::chartsForSameFolderAndKeymode(
 int
 library::ChartFolderModel::difficultyForChart(const QVariant& chart) const
 {
+    if (const auto* data = chartDataObject(chart)) {
+        return std::max(0,
+                        chartDifficultyByPathValue.value(
+                          data->getPath(), data->getDifficulty()));
+    }
     const FolderIndexEntry entry = makeFolderIndexEntry(chart);
     if (!entry.valid) {
         return 0;

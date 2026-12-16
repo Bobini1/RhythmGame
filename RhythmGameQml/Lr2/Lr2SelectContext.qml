@@ -33,7 +33,6 @@ Item {
     })
     property alias previewFiles: standardSession.previewFiles
     property var readmeFiles: ({})
-    property var songDirectoryFilesCheckedByDir: ({})
     property alias currentIndex: nativeNavigation.currentIndex
     property alias targetIndex: nativeNavigation.targetIndex
     property alias visualIndex: visualState.visualIndex
@@ -59,6 +58,7 @@ Item {
     property alias suppressNextSelectionSound: nativeNavigation.suppressNextSelectionSound
     property bool scrollFixedPointDragging: false
     property string searchText: ""
+    onSearchTextChanged: standardSession.cancelSearch()
     property bool searchTextIsResultMessage: false
     property int difficultyFilter: 0
     property var generalVars: null
@@ -424,6 +424,8 @@ Item {
     }
 
     onUpdatesActiveChanged: {
+        if (!updatesActive)
+            standardSession.cancelSearch();
         if (updatesActive) {
             Qt.callLater(root.refreshLibraryContents);
         }
@@ -1319,31 +1321,6 @@ Item {
         markListContentsChanged();
         nativeNavigation.touchSelection();
     }
-    function refreshSongDirectoryFiles() : void {
-        ensureSongDirectoryFilesForChart(focusedChartData || selectedStateChartData);
-    }
-
-    function ensureSongDirectoryFilesForChart(chart: var) : void {
-        let dir = chart && chart.chartDirectory ? chart.chartDirectory : "";
-        if (!dir || songDirectoryFilesCheckedByDir[dir]) {
-            return;
-        }
-
-        let checked = Object.assign({}, songDirectoryFilesCheckedByDir);
-        checked[dir] = true;
-        songDirectoryFilesCheckedByDir = checked;
-
-        let dirs = [dir];
-        let fetchedPreviewFiles = Rg.songDirectoryFilePathFetcher.getPreviewFilePaths(dirs);
-        let fetchedReadmeFiles = Rg.songDirectoryFilePathFetcher.getReadmeFilePaths(dirs);
-        if (fetchedPreviewFiles && fetchedPreviewFiles[dir] !== undefined) {
-            previewFiles = Object.assign({}, previewFiles, fetchedPreviewFiles);
-        }
-        if (fetchedReadmeFiles && fetchedReadmeFiles[dir] !== undefined) {
-            readmeFiles = Object.assign({}, readmeFiles, fetchedReadmeFiles);
-        }
-    }
-
     function refreshScores(reorder = true) : var {
         const md5s = [];
         const courseIds = [];
@@ -1361,7 +1338,6 @@ Item {
         for (const id of courseIds) lists[id] = scoreDb.courseResults[id] || [];
         root.results = lists;
         handleScoresLoaded(reorder);
-        refreshSongDirectoryFiles();
         refreshFolderLamps();
     }
 
@@ -1393,13 +1369,20 @@ Item {
     }
 
     function search(query: var) : var {
-        root.librarySearchQuery = query || "";
-        let results = standardSession.resolveSearchResults(query);
+        return root.applySearchResults(query, standardSession.resolveSearchResults(query));
+    }
+
+    function searchAsync(query: string, completed: var) : void {
+        standardSession.searchAsync(query, results => completed(root.applySearchResults(query, results)));
+    }
+
+    function applySearchResults(query: var, results: var) : int {
         let resultCount = results.length;
         if (!results.length) {
             console.info("Search returned no results");
             return resultCount;
         }
+        root.librarySearchQuery = query || "";
         standardSession.commitFolderContents(results);
         rebuildFolderIndexes(folderContents);
         refreshScores(false);
@@ -2979,7 +2962,6 @@ Item {
                 visualChartWrapper = nextChartWrapper;
             }
             refreshVisualChartAssetSources(chartData);
-            ensureSongDirectoryFilesForChart(chartData);
         }
         return changed;
     }
@@ -3283,6 +3265,12 @@ Item {
 
     function rebuildFolderIndexes(sourceItems: var) : void {
         selectSortFilter.rebuildFolderIndexes(sourceItems);
+        const dirs = selectSortFilter.chartDirectories();
+        // Copy each returned hash once. Looking up keys through a QML reference
+        // to the hash otherwise converts the whole map on each focus change.
+        const files = Rg.songDirectoryFilePathFetcher;
+        previewFiles = Object.assign({}, files.getPreviewFilePaths(dirs));
+        readmeFiles = Object.assign({}, files.getReadmeFilePaths(dirs));
         clearSelectedDifficultyStateCache();
     }
 

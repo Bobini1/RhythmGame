@@ -15,8 +15,12 @@ Item {
     property bool monospaceOnly: false
     property bool tabularDigitsOnly: false
     readonly property string currentValue: src[propertyId] || "file:NotoSans-VariableFont_wdth,wght.ttf"
-    readonly property var bundledFonts: Rg.fileQuery.getSelectableFontFilesForDirectory(root.rootUrl + "../common/fonts/", monospaceOnly, tabularDigitsOnly)
-    readonly property var systemFonts: Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)
+    readonly property var bundledFonts: fontDialog.visible
+        ? Rg.fileQuery.getSelectableFontFilesForDirectory(root.rootUrl + "../common/fonts/", monospaceOnly, tabularDigitsOnly)
+        : []
+    readonly property var systemFonts: fontDialog.visible
+        ? Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)
+        : []
     readonly property var fontChoices: {
         let choices = [];
         for (let fontFile of bundledFonts) {
@@ -175,7 +179,7 @@ Item {
                 Layout.fillWidth: true
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
-                model: fontSelection.filteredFontChoices
+                model: fontDialog.visible ? fontSelection.filteredFontChoices : null
                 ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AlwaysOn
                 }

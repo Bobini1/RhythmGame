@@ -1,5 +1,7 @@
 #include "Lr2SkinModel.h"
+#include "Lr2FontCache.h"
 
+#include <QImageReader>
 #include <QSet>
 #include <QtConcurrentRun>
 #include <algorithm>
@@ -531,11 +533,53 @@ scratchRotationSidesForElements(const QList<Lr2Element>& elements)
     return result;
 }
 
+void
+prepareAssets(const Lr2SkinData& skinData,
+              QThreadPool& assetPool,
+              bool includeSheets)
+{
+    // Warm the same caches the delegates use. Keep the scene graph's first-hit
+    // texture preload intact, as decoding alone doesn't upload a texture.
+    QSet<QString> sheets;
+    QStringList paths;
+    for (const auto& element : skinData.elements) {
+        if (element.type == 2) {
+            const auto text = element.src.value<Lr2SrcText>();
+            if (text.bitmapFont) {
+                Lr2FontCache::instance().prefetch(text.fontPath, assetPool);
+            }
+        } else if (element.type == 4) {
+            const auto bar = element.src.value<Lr2SrcBarText>();
+            if (bar.bitmapFont) {
+                Lr2FontCache::instance().prefetch(bar.fontPath, assetPool);
+            }
+        } else if (includeSheets && (element.type == 0 || element.type == 1)) {
+            const auto path = element.type == 0
+                                ? element.src.value<Lr2SrcImage>().source
+                                : element.src.value<Lr2SrcNumber>().source;
+            if (path.endsWith(".dds", Qt::CaseInsensitive) &&
+                !sheets.contains(path)) {
+                sheets.insert(path);
+                paths.append(path);
+            }
+        }
+    }
+    if (!paths.isEmpty()) {
+        assetPool.start([paths = std::move(paths)] {
+            for (const auto& path : paths) {
+                QImageReader reader(path, "dds");
+                (void)reader.read();
+            }
+        });
+    }
+}
+
 }
 
 Lr2SkinModel::Lr2SkinModel(QObject* parent)
   : QAbstractListModel(parent)
 {
+    assetPool.setMaxThreadCount(2);
     connect(&loadWatcher,
             &QFutureWatcher<Lr2SkinData>::finished,
             this,
@@ -1068,6 +1112,7 @@ Lr2SkinModel::loadSkin()
         currentLineDsts.clear();
         currentGameplayPreloadSources.clear();
         endResetModel();
+        emit skinContentsChanged();
         if (metadataChanged) {
             emit skinMetadataChanged();
         }
@@ -1075,8 +1120,10 @@ Lr2SkinModel::loadSkin()
     }
 
     definitionValue = Lr2SkinParser::compile(csvPathValue);
-    applySkinData(Lr2SkinParser::materialize(
-      definitionValue, currentSettingValues, currentActiveOptions));
+    const auto skinData = Lr2SkinParser::materialize(
+      definitionValue, currentSettingValues, currentActiveOptions);
+    prepareAssets(skinData, assetPool, !hasLoadedSkin);
+    applySkinData(skinData);
 }
 
 void
@@ -1109,8 +1156,15 @@ Lr2SkinModel::startAsyncLoad()
     const auto activeOptions = currentActiveOptions;
     loadWatcher.setFuture(
       QtConcurrent::run([definition, settingValues, activeOptions] {
-          return Lr2SkinParser::materialize(
+          auto data = Lr2SkinParser::materialize(
             definition, settingValues, activeOptions);
+          // Keep the current skin responsive while a new option's bitmap
+          // fonts are unpacked. Only publish the prepared generation.
+          QThreadPool fonts;
+          fonts.setMaxThreadCount(2);
+          prepareAssets(data, fonts, false);
+          fonts.waitForDone();
+          return data;
       }));
 }
 
@@ -1254,7 +1308,10 @@ Lr2SkinModel::applySkinData(const Lr2SkinData& skinData)
     currentLineSources = skinData.lineSources;
     currentLineDsts = skinData.lineDsts;
     currentGameplayPreloadSources = gameplayPreloadSources;
-    applyElements(std::move(elements));
+    const bool elementsChanged = applyElements(std::move(elements));
+    if (elementsChanged || metadataChanged) {
+        emit skinContentsChanged();
+    }
     if (metadataChanged) {
         emit skinMetadataChanged();
     }
@@ -1262,29 +1319,26 @@ Lr2SkinModel::applySkinData(const Lr2SkinData& skinData)
     emit skinLoaded();
 }
 
-void
+bool
 Lr2SkinModel::applyElements(QList<Lr2Element> elements)
 {
     const int oldSize = static_cast<int>(currentElements.size());
     const int newSize = static_cast<int>(elements.size());
     const int commonSize = std::min(oldSize, newSize);
-    int firstChangedRow = -1;
-    int lastChangedRow = -1;
-
-    for (int row = 0; row < commonSize; ++row) {
+    bool changed = oldSize != newSize;
+    for (int row = 0; row < commonSize;) {
         if (currentElements[row] == elements[row]) {
+            ++row;
             continue;
         }
-        currentElements[row] = std::move(elements[row]);
-        if (firstChangedRow < 0) {
-            firstChangedRow = row;
-        }
-        lastChangedRow = row;
-    }
-    if (firstChangedRow >= 0) {
-        emit dataChanged(index(firstChangedRow),
-                         index(lastChangedRow),
-                         { TypeRole, SrcRole, DstsRole });
+        changed = true;
+        const int first = row;
+        do {
+            currentElements[row] = std::move(elements[row]);
+            ++row;
+        } while (row < commonSize && currentElements[row] != elements[row]);
+        emit dataChanged(
+          index(first), index(row - 1), { TypeRole, SrcRole, DstsRole });
     }
 
     if (newSize < oldSize) {
@@ -1300,6 +1354,7 @@ Lr2SkinModel::applyElements(QList<Lr2Element> elements)
         }
         endInsertRows();
     }
+    return changed;
 }
 
 } // namespace themes::lr2

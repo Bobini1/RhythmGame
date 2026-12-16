@@ -491,13 +491,19 @@ Item {
     /*!
         Records \a item from \l entries as \l focusedItem after the theme changes
         its current entry. Pass the row's data, not its QML delegate.
-        Repeated rows in StandardSelectController::presentationEntries refer to
-        the same entries and can be selected normally.
+        Supply the optional \a row to avoid searching the list. Repeated rows
+        in StandardSelectController::presentationEntries map back to their
+        logical entries. If the row no longer matches, the item takes priority.
         Passing null or an item outside \l entries clears the selection.
         \l focusedItem becomes null and \l focusedIndex becomes -1.
     */
-    function setFocused(item) {
-        let logicalIndex = selectionState.indexOfEntry(entries, item);
+    function setFocused(item, row = -1) {
+        let logicalIndex = -1;
+        if (item != null && entries.length > 0) {
+            const index = Number.isInteger(row) && row >= 0 ? row % entries.length : -1;
+            logicalIndex = index >= 0 && selectionState.sameEntry(entries[index], item)
+                ? index : selectionState.indexOfEntry(entries, item);
+        }
         selectionState.focusedIndex = logicalIndex;
         selectionState.focusedItem = logicalIndex >= 0
             ? entries[logicalIndex] : null;
@@ -782,7 +788,18 @@ Item {
         history. With no matches, returns zero and keeps the current list.
     */
     function search(query) {
-        let results = sessionImpl.resolveSearchResults(query);
+        return applySearchResults(query, sessionImpl.resolveSearchResults(query));
+    }
+
+    function searchAsync(query, completed) {
+        sessionImpl.searchAsync(query, results => completed(root.applySearchResults(query, results)));
+    }
+
+    function cancelSearch() {
+        sessionImpl.cancelSearch();
+    }
+
+    function applySearchResults(query, results) {
         let resultCount = results.length;
         if (!results.length) {
             console.info("Search returned no results");

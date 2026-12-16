@@ -42,13 +42,13 @@ ListView {
             return false;
         root.forceActiveFocus();
         root.currentIndex = index;
-        root.controller.setFocused(root.controller.entries[index]);
+        root.controller.setFocused(root.controller.entries[index], index);
         return root.controller.goForward(root.controller.focusedItem);
     }
 
     onCurrentIndexChanged: {
         if (currentIndex >= 0 && currentIndex < count)
-            controller.setFocused(controller.entries[currentIndex]);
+            controller.setFocused(controller.entries[currentIndex], currentIndex);
     }
 
     Connections {

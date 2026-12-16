@@ -814,6 +814,9 @@ Item {
 
                             Lr2FastSprite {
                                 srcData: noteItem.noteSource
+                                // Keep the sheet resident while the source timer advances its UVs.
+                                useAtlasShader: Lr2SkinUtils.sourceCyclesContinuously(srcData)
+                                    && GraphicsInfo.api !== GraphicsInfo.Software
                                 asynchronousLoading: !!root.screenRoot
                                     && root.screenRoot.customizeMode === true
                                 stateData: lane.dstState

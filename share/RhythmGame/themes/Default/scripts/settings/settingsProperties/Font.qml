@@ -20,12 +20,16 @@ RowLayout {
     property bool monospaceOnly: false
     property bool tabularDigitsOnly: false
 
-    readonly property string defaultSystemFontFamily: Rg.fileQuery.getDefaultSystemFontFamily(monospaceOnly, tabularDigitsOnly)
+    readonly property string defaultSystemFontFamily: default_ ? "" : Rg.fileQuery.getDefaultSystemFontFamily(monospaceOnly, tabularDigitsOnly)
     readonly property string systemDefault: defaultSystemFontFamily.length > 0 ? "system:" + defaultSystemFontFamily : ""
     readonly property string effectiveDefault: default_ || systemDefault
     readonly property string currentValue: destination[id_] || effectiveDefault
-    readonly property var bundledFonts: path.length > 0 ? Rg.fileQuery.getSelectableFontFilesForDirectory(Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path, monospaceOnly, tabularDigitsOnly) : []
-    readonly property var systemFonts: Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)
+    readonly property var bundledFonts: fontDialog.visible && path.length > 0
+        ? Rg.fileQuery.getSelectableFontFilesForDirectory(Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path, monospaceOnly, tabularDigitsOnly)
+        : []
+    readonly property var systemFonts: fontDialog.visible
+        ? Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)
+        : []
     readonly property var fontChoices: {
         let choices = [];
         for (let fontFile of bundledFonts) {
@@ -132,7 +136,7 @@ RowLayout {
                 Layout.fillWidth: true
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
-                model: fontSetting.filteredFontChoices
+                model: fontDialog.visible ? fontSetting.filteredFontChoices : null
                 ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AlwaysOn
                 }

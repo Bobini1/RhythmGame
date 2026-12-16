@@ -8,6 +8,38 @@
 #include "spdlog/spdlog.h"
 
 namespace library {
+namespace {
+using Charts = std::vector<std::unique_ptr<charts::ChartData>>;
+
+Charts
+makeCharts(const std::vector<charts::ChartData::DTO>& rows,
+           std::stop_token stop = {})
+{
+    Charts result;
+    result.reserve(rows.size());
+    for (const auto& row : rows) {
+        if (stop.stop_requested()) {
+            return {};
+        }
+        result.push_back(charts::ChartData::loadForBrowsing(row));
+    }
+    return result;
+}
+
+QVariantList
+chartItems(Charts charts)
+{
+    QVariantList items;
+    items.reserve(static_cast<qsizetype>(charts.size()));
+    for (auto& chart : charts) {
+        QQmlEngine::setObjectOwnership(chart.get(),
+                                       QQmlEngine::JavaScriptOwnership);
+        items.append(QVariant::fromValue(chart.release()));
+    }
+    return items;
+}
+} // namespace
+
 void
 SongFolderFactory::setRefreshing(bool value)
 {
@@ -47,62 +79,48 @@ SongFolderFactory::open(const QString& path)
     } else {
         getCharts.bind(1, pathStd);
     }
-    const auto chartResult =
-      getCharts.executeAndGetAll<charts::ChartData::DTO>();
-    for (const auto& row : chartResult) {
-        auto loadedChart = charts::ChartData::load(row);
-        QQmlEngine::setObjectOwnership(loadedChart.get(),
-                                       QQmlEngine::JavaScriptOwnership);
-        folder.append(QVariant::fromValue(loadedChart.release()));
-    }
+    folder.append(chartItems(
+      makeCharts(getCharts.executeAndGetAll<charts::ChartData::DTO>())));
     return folder;
 }
 
 QVariantList
 SongFolderFactory::openChartDirectory(const QString& path)
 {
-    auto folder = QVariantList{};
     auto directory = path;
     if (!directory.isEmpty() && !directory.endsWith('/')) {
         directory += '/';
     }
     getChartsInChartDirectory.reset();
     getChartsInChartDirectory.bind(1, directory.toStdString());
-    const auto chartResult =
-      getChartsInChartDirectory.executeAndGetAll<charts::ChartData::DTO>();
-    for (const auto& row : chartResult) {
-        auto loadedChart = charts::ChartData::load(row);
-        QQmlEngine::setObjectOwnership(loadedChart.get(),
-                                       QQmlEngine::JavaScriptOwnership);
-        folder.append(QVariant::fromValue(loadedChart.release()));
-    }
-    return folder;
+    return chartItems(makeCharts(
+      getChartsInChartDirectory.executeAndGetAll<charts::ChartData::DTO>()));
 }
 
 QVariantList
 SongFolderFactory::openRecursive(const QString& path)
 {
-    auto folder = QVariantList{};
     auto directory = path;
     if (!directory.isEmpty() && !directory.endsWith('/')) {
         directory += '/';
     }
     getChartsRecursive.reset();
     getChartsRecursive.bind(1, directory.toStdString());
-    const auto chartResult =
-      getChartsRecursive.executeAndGetAll<charts::ChartData::DTO>();
-    for (const auto& row : chartResult) {
-        auto loadedChart = charts::ChartData::load(row);
-        QQmlEngine::setObjectOwnership(loadedChart.get(),
-                                       QQmlEngine::JavaScriptOwnership);
-        folder.append(QVariant::fromValue(loadedChart.release()));
-    }
-    return folder;
+    return chartItems(makeCharts(
+      getChartsRecursive.executeAndGetAll<charts::ChartData::DTO>()));
 }
 SongFolderFactory::SongFolderFactory(db::SqliteCppDb* dbArg, QObject* parent)
+  : SongFolderFactory(dbArg, *dbArg, parent)
+{
+}
+SongFolderFactory::SongFolderFactory(db::SqliteCppDb* dbArg,
+                                     db::SqliteCppDb& searchReader,
+                                     QObject* parent)
   : QObject(parent)
   , db(dbArg)
+  , searchDb(&searchReader)
 {
+    searchPool.setMaxThreadCount(1);
 }
 auto
 SongFolderFactory::folderSize(const QString& path) -> int
@@ -138,18 +156,55 @@ SongFolderFactory::search(const QString& query)
     try {
         searchCharts.reset();
         searchCharts.bind(1, queryStd);
-        auto chartResult =
-          searchCharts.executeAndGetAll<charts::ChartData::DTO>();
-        for (const auto& row : chartResult) {
-            auto loadedChart = charts::ChartData::load(row);
-            QQmlEngine::setObjectOwnership(loadedChart.get(),
-                                           QQmlEngine::JavaScriptOwnership);
-            folder.append(QVariant::fromValue(loadedChart.release()));
-        }
+        folder = chartItems(
+          makeCharts(searchCharts.executeAndGetAll<charts::ChartData::DTO>()));
     } catch (const std::exception& e) {
         spdlog::error("{}", e.what());
     }
     spdlog::info("search took {} seconds", sw);
     return folder;
+}
+
+support::PendingReply*
+SongFolderFactory::searchAsync(const QString& query)
+{
+    auto source = support::PendingReplySource<QVariantList>{ this };
+    const auto stop = source.stopToken();
+    searchPool.start([this, source, stop, query] {
+        if (stop.stop_requested()) {
+            return;
+        }
+        try {
+            auto statement = searchDb->createStatement(searchSql);
+            statement.bind(1, query.toStdString());
+            auto results = makeCharts(
+              statement.executeAndGetAll<charts::ChartData::DTO>(stop), stop);
+            if (stop.stop_requested()) {
+                return;
+            }
+            // Keep ownership until the GUI thread accepts the result. A queued
+            // delivery discarded by cancellation or shutdown frees every chart.
+            for (const auto& chart : results) {
+                chart->moveToThread(thread());
+            }
+            QMetaObject::invokeMethod(
+              this,
+              [source, stop, results = std::move(results)]() mutable {
+                  if (!stop.stop_requested()) {
+                      (void)source.succeed(chartItems(std::move(results)));
+                  }
+              },
+              Qt::QueuedConnection);
+        } catch (const std::exception& e) {
+            if (!stop.stop_requested()) {
+                spdlog::error("Search failed: {}", e.what());
+                QMetaObject::invokeMethod(
+                  this,
+                  [source] { (void)source.fail(); },
+                  Qt::QueuedConnection);
+            }
+        }
+    });
+    return source.reply();
 }
 } // namespace library

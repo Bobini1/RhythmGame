@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -28,8 +30,12 @@ Page {
         italic: settingsUiFont.italic
     })
 
-    function applyInitialSection() {
-        tabView.currentIndex = settings.initialSection === "keys" ? 5 : 0;
+    component SettingsPage: Loader {
+        // Keep visited pages alive for pending downloads, edits and scroll positions.
+        property bool visited: false
+        active: StackLayout.isCurrentItem || visited
+        onLoaded: visited = true
+        focus: StackLayout.isCurrentItem
     }
 
     function tabTextColor(checked, enabled) {
@@ -129,8 +135,7 @@ Page {
         }
     }
 
-    Component.onCompleted: applyInitialSection()
-    onInitialSectionChanged: applyInitialSection()
+    onInitialSectionChanged: tabView.currentIndex = initialSection === "keys" ? 5 : 0
     
     header: Item {
         implicitHeight: backButton.height
@@ -223,7 +228,7 @@ Page {
             Row {
                 id: tabView
 
-                property int currentIndex: 0
+                property int currentIndex: settings.initialSection === "keys" ? 5 : 0
                 readonly property int count: 6
 
                 function itemAt(index) {
@@ -311,19 +316,27 @@ Page {
 
             currentIndex: tabView.currentIndex
 
-            PlayerSettings {
+            SettingsPage {
+                sourceComponent: PlayerSettings {}
             }
-            SongFolderSettings {
+            SettingsPage {
+                sourceComponent: SongFolderSettings {}
             }
-            TableSettings {
+            SettingsPage {
+                sourceComponent: TableSettings {}
             }
-            ThemeSettings {
-                tabTextColor: settings.palette.windowText
+            SettingsPage {
+                sourceComponent: ThemeSettings {
+                    tabTextColor: settings.palette.windowText
+                }
             }
-            GeneralSettings {
-                uiFont: settingsUiFont
+            SettingsPage {
+                sourceComponent: GeneralSettings {
+                    uiFont: settingsUiFont
+                }
             }
-            KeySettings {
+            SettingsPage {
+                sourceComponent: KeySettings {}
             }
         }
     }

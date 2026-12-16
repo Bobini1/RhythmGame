@@ -137,6 +137,7 @@ set(LR2_SKIN_SHADERS
         Lr2/Lr2AddBlend.frag
         Lr2/Lr2BlendSprite.vert
         Lr2/Lr2BlendSprite.frag
+        Lr2/Lr2FastSprite.frag
         Lr2/Lr2SpriteAtlas.frag
         Lr2/Lr2InvertBlend.frag
 )

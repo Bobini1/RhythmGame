@@ -4,6 +4,7 @@
 #include "Lr2SkinElementNumberState.h"
 #include "Lr2SkinElementTimerState.h"
 #include "Lr2SkinTimerState.h"
+#include "themes/lr2/Lr2SkinModel.h"
 #include "themes/lr2/Lr2SkinParser.h"
 
 #include <QVariantMap>
@@ -1188,30 +1189,42 @@ Lr2SkinRuntime::reconnectSkinModel()
         return;
     }
 
-    skinModelConnections.append(
-      QObject::connect(skinModelValue,
-                       &QAbstractItemModel::modelReset,
-                       this,
-                       &Lr2SkinRuntime::rebuildDescriptors));
-    skinModelConnections.append(
-      QObject::connect(skinModelValue,
-                       &QAbstractItemModel::rowsInserted,
-                       this,
-                       &Lr2SkinRuntime::rebuildDescriptors));
-    skinModelConnections.append(
-      QObject::connect(skinModelValue,
-                       &QAbstractItemModel::rowsRemoved,
-                       this,
-                       &Lr2SkinRuntime::rebuildDescriptors));
-    skinModelConnections.append(
-      QObject::connect(skinModelValue,
-                       &QAbstractItemModel::dataChanged,
-                       this,
-                       &Lr2SkinRuntime::rebuildDescriptors));
-    skinModelConnections.append(QObject::connect(skinModelValue,
-                                                 SIGNAL(skinMetadataChanged()),
-                                                 this,
-                                                 SLOT(rebuildDescriptors())));
+    if (auto* model =
+          qobject_cast<themes::lr2::Lr2SkinModel*>(skinModelValue.data())) {
+        // Several row ranges and metadata can change in one materialization.
+        // Rebuild only once, when all new descriptors can see the final model.
+        skinModelConnections.append(
+          QObject::connect(model,
+                           &themes::lr2::Lr2SkinModel::skinContentsChanged,
+                           this,
+                           &Lr2SkinRuntime::rebuildDescriptors));
+    } else {
+        skinModelConnections.append(
+          QObject::connect(skinModelValue,
+                           &QAbstractItemModel::modelReset,
+                           this,
+                           &Lr2SkinRuntime::rebuildDescriptors));
+        skinModelConnections.append(
+          QObject::connect(skinModelValue,
+                           &QAbstractItemModel::rowsInserted,
+                           this,
+                           &Lr2SkinRuntime::rebuildDescriptors));
+        skinModelConnections.append(
+          QObject::connect(skinModelValue,
+                           &QAbstractItemModel::rowsRemoved,
+                           this,
+                           &Lr2SkinRuntime::rebuildDescriptors));
+        skinModelConnections.append(
+          QObject::connect(skinModelValue,
+                           &QAbstractItemModel::dataChanged,
+                           this,
+                           &Lr2SkinRuntime::rebuildDescriptors));
+        skinModelConnections.append(
+          QObject::connect(skinModelValue,
+                           SIGNAL(skinMetadataChanged()),
+                           this,
+                           SLOT(rebuildDescriptors())));
+    }
     skinModelConnections.append(
       QObject::connect(skinModelValue, &QObject::destroyed, this, [this]() {
           skinModelValue = nullptr;

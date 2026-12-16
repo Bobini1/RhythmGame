@@ -3,11 +3,23 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import RhythmGameQml
 
 Item {
     id: root
 
     required property var screen
+
+    // DirectWrite otherwise searches every installed family on the first
+    // Japanese option. Custom themes need not register the bundled font.
+    readonly property bool hasCjkFont: Qt.platform.os === "windows"
+        && Qt.fontFamilies().includes("Noto Sans CJK JP")
+
+    component OptionFont: Binding {
+        required property string label
+        when: root.hasCjkFont && FontResolver.containsCjkScript(label)
+        value: "Noto Sans CJK JP"
+    }
 
     function choiceIndex(item) {
         if (!item || !item.choices || item.choices.length === 0) {
@@ -70,6 +82,7 @@ Item {
                             font.bold: true
                             font.pixelSize: 18
                             text: root.screen.legacySkinCustomizeTitle
+                            OptionFont on font.family { label: root.screen.legacySkinCustomizeTitle }
                         }
 
                         Label {
@@ -130,6 +143,7 @@ Item {
                                     font.bold: true
                                     font.pixelSize: 14
                                     text: optionRow.modelData.name
+                                    OptionFont on font.family { label: optionRow.modelData.name }
                                 }
 
                                 ComboBox {
@@ -137,6 +151,7 @@ Item {
                                     currentIndex: root.choiceIndex(
                                                       optionRow.modelData)
                                     model: optionRow.modelData.labels
+                                    OptionFont on font.family { label: optionRow.modelData.labels.join("") }
 
                                     onActivated: index => {
                                         if (index >= 0

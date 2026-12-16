@@ -1,5 +1,6 @@
 #include "Rg.h"
 #include "InputAttached.h"
+#include "charts/ChartDataFactory.h"
 #include "db/DefineDb.h"
 #include "support/QStringToPath.h"
 #include "arena/FakeArenaIdentityProvider.h"
@@ -111,7 +112,7 @@ Item {
             required property var modelData
             width: ListView.view.width
             height: 40
-            text: modelData
+            text: modelData instanceof ChartData ? modelData.title : modelData
             onClicked: list.activate(index)
         }
     }
@@ -166,6 +167,35 @@ Item {
     };
     settle();
 
+    SECTION("only the latest search can update the selection and history")
+    {
+        const charts::ChartDataFactory factory;
+        auto components = factory.loadChartData(
+          "#TITLE Async\n#BPM 120\n#00111:0100\n",
+          "A/one.bms",
+          [](auto) { return 1; },
+          1);
+        components.chartData->save(database);
+        engine.globalObject().setProperty("hits", -1);
+        engine.globalObject().setProperty("stale", false);
+        run("screen.selection.searchAsync('Async', n => stale = true); "
+            "screen.selection.searchAsync('Async', n => hits = n)");
+        REQUIRE(QTest::qWaitFor(
+          [&] { return engine.globalObject().property("hits").toInt() >= 0; },
+          5000));
+        check("hits === 1 && !stale && screen.list.count === 1 && "
+              "screen.selection.historyStack.length === 2 && "
+              "screen.selection.historyStack[1].searchQuery === 'Async'");
+        run("screen.selection.searchAsync('Async', n => stale = true); "
+            "screen.selection.goBack(); hits = -1; "
+            "screen.selection.searchAsync('noSuchTitle', n => hits = n)");
+        REQUIRE(QTest::qWaitFor(
+          [&] { return engine.globalObject().property("hits").toInt() >= 0; },
+          5000));
+        check("hits === 0 && !stale && screen.list.count === 2 && "
+              "screen.selection.historyStack.length === 1");
+    }
+
     SECTION(
       "arrows, activation, empty folders and return restore the same selection")
     {
@@ -213,6 +243,27 @@ Item {
             check("screen.list.currentIndex === 2 && "
                   "screen.selection.focusedItem === 'B/'");
         }
+    }
+
+    SECTION("selection accepts repeated rows and recovers from stale indices")
+    {
+        run("screen.selection.minimumEntryCount = 6; "
+            "screen.selection.setFocused("
+            "screen.selection.presentationEntries[5], 5)");
+        check("screen.selection.focusedIndex === 1 && "
+              "screen.selection.focusedItem === 'B/'");
+        run("screen.selection.setFocused('A/', 1)");
+        check("screen.selection.focusedIndex === 0 && "
+              "screen.selection.focusedItem === 'A/'");
+        run("screen.selection.setFocused('B/')");
+        check("screen.selection.focusedIndex === 1");
+        run("screen.selection.setFocused('absent/', 0)");
+        check("screen.selection.focusedIndex === -1 && "
+              "screen.selection.focusedItem === null");
+        run("screen.selection.setFocused('A/', 0); "
+            "screen.selection.setFocused(null, 0)");
+        check("screen.selection.focusedIndex === -1 && "
+              "screen.selection.focusedItem === null");
     }
 
     SECTION("wheel input selects rows through the controller")

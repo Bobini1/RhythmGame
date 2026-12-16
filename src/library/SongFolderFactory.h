@@ -6,8 +6,10 @@
 #define RHYTHMGAME_SONGFOLDERFACTORY_H
 
 #include "db/SqliteCppDb.h"
+#include "support/PendingReply.h"
 
 #include <QObject>
+#include <QThreadPool>
 
 namespace library {
 
@@ -21,6 +23,7 @@ class SongFolderFactory : public QObject
     bool refreshing = false;
     QString refreshError;
     db::SqliteCppDb* db;
+    db::SqliteCppDb* searchDb;
     db::SqliteCppDb::Statement getCharts = db->createStatement(
       "SELECT c.id, c.title, c.artist, c.subtitle, c.subartist, "
       "c.genre, c.stage_file, c.banner, c.back_bmp, c.rank, c.total, "
@@ -87,7 +90,7 @@ class SongFolderFactory : public QObject
       "directory = (SELECT id FROM parent_dir WHERE dir = ?1) OR "
       "id IN (SELECT chart_id FROM folder_charts WHERE directory = "
       "(SELECT id FROM parent_dir WHERE dir = ?1)))");
-    db::SqliteCppDb::Statement searchCharts = db->createStatement(
+    static constexpr auto searchSql =
       "SELECT c.id, c.title, c.artist, c.subtitle, c.subartist, "
       "c.genre, c.stage_file, c.banner, c.back_bmp, c.rank, c.total, "
       "c.play_level, c.difficulty, c.is_random, c.random_sequence, "
@@ -100,19 +103,25 @@ class SongFolderFactory : public QObject
       "FROM charts_fts(?) "
       "JOIN charts c ON charts_fts.rowid = c.id "
       "LEFT JOIN histogram_data h ON h.chart_id = c.id "
-      "ORDER BY c.title, c.subtitle ASC");
+      "ORDER BY c.title, c.subtitle ASC";
+    db::SqliteCppDb::Statement searchCharts = db->createStatement(searchSql);
     db::SqliteCppDb::Statement getParentFolder =
       db->createStatement("SELECT parent_dir FROM parent_dir WHERE dir IS ?");
+    QThreadPool searchPool;
 
   public:
     explicit SongFolderFactory(db::SqliteCppDb* dbArg,
                                QObject* parent = nullptr);
+    SongFolderFactory(db::SqliteCppDb* dbArg,
+                      db::SqliteCppDb& searchReader,
+                      QObject* parent = nullptr);
     Q_INVOKABLE QVariantList open(const QString& path);
     Q_INVOKABLE QVariantList openChartDirectory(const QString& path);
     Q_INVOKABLE QVariantList openRecursive(const QString& path);
     Q_INVOKABLE int folderSize(const QString& path);
     Q_INVOKABLE QString parentFolder(const QString& path);
     Q_INVOKABLE QVariantList search(const QString& query);
+    Q_INVOKABLE support::PendingReply* searchAsync(const QString& query);
     Q_INVOKABLE void refresh(bool force = false)
     {
         emit refreshRequested(force);

@@ -6,6 +6,7 @@
 #include "library/SongAssetStore.h"
 #include "support/Compress.h"
 #include <QFileInfo>
+#include <spdlog/spdlog.h>
 #include "BmsNotes.h"
 #include <memory>
 #include <utility>
@@ -139,6 +140,7 @@ charts::ChartData::ChartData(QString initialTitle,
 auto
 charts::ChartData::clone(QObject* parent) const -> std::unique_ptr<ChartData>
 {
+    loadGraph();
     return std::make_unique<ChartData>(title,
                                        artist,
                                        subtitle,
@@ -259,6 +261,7 @@ charts::ChartData::hasNotes() const -> bool
 auto
 charts::ChartData::prepareSave() const -> PreparedData
 {
+    loadGraph();
     return { support::compress(randomSequence),
              support::compress(histogramData),
              support::compress(StoredBpmChanges{ bpmChanges }) };
@@ -355,18 +358,16 @@ charts::ChartData::getMd5() const -> const QString&
 auto
 charts::ChartData::load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>
 {
-    auto histogramData = QList<QList<qint64>>{};
-    if (!chartDataDto.histogramData.empty()) {
-        histogramData = support::decompress<QList<QList<qint64>>>(
-          QByteArray::fromStdString(chartDataDto.histogramData));
-    }
-    auto bpmChanges = QList<BpmChange>{};
-    if (!chartDataDto.bpmChanges.empty()) {
-        bpmChanges = support::decompress<StoredBpmChanges>(
-                       QByteArray::fromStdString(chartDataDto.bpmChanges))
-                       .values;
-    }
-    return std::make_unique<ChartData>(
+    auto chart = loadForBrowsing(chartDataDto);
+    chart->loadGraph();
+    return chart;
+}
+
+auto
+charts::ChartData::loadForBrowsing(const DTO& chartDataDto)
+  -> std::unique_ptr<ChartData>
+{
+    auto chart = std::make_unique<ChartData>(
       QString::fromStdString(chartDataDto.title),
       QString::fromStdString(chartDataDto.artist),
       QString::fromStdString(chartDataDto.subtitle),
@@ -401,9 +402,40 @@ charts::ChartData::load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>
       QString::fromStdString(chartDataDto.sha256),
       QString::fromStdString(chartDataDto.md5),
       static_cast<Keymode>(chartDataDto.keymode),
-      std::move(histogramData),
-      std::move(bpmChanges),
+      QList<QList<qint64>>{},
+      QList<BpmChange>{},
       chartDataDto.gameVersion);
+    chart->catalogId = chartDataDto.id;
+    chart->compressedHistogram =
+      QByteArray::fromStdString(chartDataDto.histogramData);
+    chart->compressedBpms = QByteArray::fromStdString(chartDataDto.bpmChanges);
+    return chart;
+}
+
+void
+charts::ChartData::loadGraph() const
+{
+    if (!compressedHistogram.isEmpty()) {
+        try {
+            histogramData = support::decompress<QList<QList<qint64>>>(
+              std::exchange(compressedHistogram, {}));
+        } catch (const std::runtime_error& error) {
+            spdlog::warn("Invalid chart histogram for {}: {}",
+                         path.toStdString(),
+                         error.what());
+        }
+    }
+    if (!compressedBpms.isEmpty()) {
+        try {
+            bpmChanges = support::decompress<StoredBpmChanges>(
+                           std::exchange(compressedBpms, {}))
+                           .values;
+        } catch (const std::runtime_error& error) {
+            spdlog::warn("Invalid chart BPM data for {}: {}",
+                         path.toStdString(),
+                         error.what());
+        }
+    }
 }
 auto
 charts::isDp(ChartData::Keymode keymode) -> bool
@@ -459,7 +491,8 @@ charts::ChartData::getBackBmpSource() const -> QString
 auto
 charts::ChartData::assetSource(const QString& relativePath) const -> QString
 {
-    return library::SongAssetStore::imageUrl(getChartDirectory(), relativePath);
+    return library::SongAssetStore::imageUrl(
+      getChartDirectory(), relativePath, catalogId);
 }
 auto
 charts::ChartData::getDirectory() const -> QString
@@ -482,11 +515,13 @@ charts::ChartData::getChartDirectory() const -> QString
 auto
 charts::ChartData::getHistogramData() -> QList<QList<qint64>>&
 {
+    loadGraph();
     return histogramData;
 }
 auto
 charts::ChartData::getBpmChanges() -> QList<BpmChange>&
 {
+    loadGraph();
     return bpmChanges;
 }
 auto
@@ -552,6 +587,7 @@ charts::ChartData::getMineCount() const -> int
 auto
 charts::ChartData::toJson() const -> QJsonObject
 {
+    loadGraph();
     QJsonObject obj;
     obj["title"] = title;
     obj["artist"] = artist;

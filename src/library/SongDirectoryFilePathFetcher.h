@@ -9,28 +9,24 @@
 #include "db/SqliteCppDb.h"
 #include <string>
 namespace library {
-class SongAssetStore;
 
 class SongDirectoryFilePathFetcher : public QObject
 {
     Q_OBJECT
 
     db::SqliteCppDb* db;
-    library::SongAssetStore* assetStore;
 
     auto getFilePaths(QList<QString> directories,
                       const std::string& table) const -> QVariantHash;
 
   public:
-    explicit SongDirectoryFilePathFetcher(
-      db::SqliteCppDb* dbArg,
-      library::SongAssetStore* initialAssetStore,
-      QObject* parent = nullptr);
+    explicit SongDirectoryFilePathFetcher(db::SqliteCppDb* dbArg,
+                                          QObject* parent = nullptr);
     /**
-     * @brief Fetches the preview file paths for the given directories.
+     * @brief Fetches preview sources for AudioPlayer from the library index.
      * @param directories A list of directories to fetch preview file paths for.
      * @return A hash map where the key is the directory and the value is the
-     * preview file path. The result will not contain entries for directories
+     * song-asset URL. The result will not contain entries for directories
      * that do not have a preview file path.
      */
     Q_INVOKABLE QVariantHash

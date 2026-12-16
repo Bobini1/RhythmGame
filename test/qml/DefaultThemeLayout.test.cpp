@@ -17,6 +17,7 @@
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickItem>
+#include <QQuickItemGrabResult>
 #include <QQuickWindow>
 #include <QScopeGuard>
 #include <QTemporaryDir>
@@ -40,6 +41,83 @@ class EmptyImageProvider : public QQuickImageProvider
     }
 };
 } // namespace
+
+TEST_CASE("Default sprite sheets crop only the requested INI frames",
+          "[qml][DefaultTheme][ini]")
+{
+    QTemporaryDir directory;
+    const auto path = directory.filePath("sheet.png");
+    QImage image(4, 2, QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    image.setPixelColor(2, 0, Qt::red);
+    REQUIRE(image.save(path));
+    QFile ini(directory.filePath("folder.ini"));
+    REQUIRE(ini.open(QIODevice::WriteOnly));
+    ini.write("[General]\nleft=@Rect(0 0 2 2)\nright=@Rect(2 0 2 2)\n"
+              "[Animation]\ncycle=100\n");
+    ini.close();
+
+    qml::providers::IniImageProvider provider;
+    QSize size;
+    const auto right = provider.requestPixmap(path + "/right", &size, {});
+    REQUIRE(size == QSize(2, 2));
+    REQUIRE_FALSE(right.isNull());
+    CHECK(right.toImage().pixelColor(0, 0) == QColor(Qt::red));
+    const auto left =
+      provider.requestPixmap(path + "/left", &size, QSize(4, 4));
+    CHECK(size == QSize(2, 2));
+    REQUIRE(left.size() == QSize(4, 4));
+    CHECK(left.toImage().pixelColor(0, 0).alpha() == 0);
+    CHECK(provider.requestPixmap(path + "/missing", nullptr, {}).isNull());
+}
+
+TEST_CASE("Default density graph keeps the peak stack in a narrow column",
+          "[qml][DefaultTheme][density]")
+{
+    QQmlEngine engine;
+    QQmlComponent graph(
+      &engine,
+      QUrl::fromLocalFile(QString::fromUtf8(RHYTHMGAME_SOURCE_DIR) +
+                          "/share/RhythmGame/themes/Default/scripts/common/"
+                          "DensityGraphContent.qml"));
+    INFO(graph.errorString().toStdString());
+    REQUIRE(graph.isReady());
+    // Four seconds share each pixel. Only the third second has notes.
+    QVariantList histogram;
+    for (const int notes : { 4, 3, 2, 6 }) {
+        QVariantList series(400, 0);
+        series[98] = notes;
+        histogram.append(QVariant(series));
+    }
+    QQuickWindow window;
+    window.resize(102, 60);
+    std::unique_ptr<QObject> object(
+      graph.createWithInitialProperties({ { "histogramData", histogram },
+                                          { "bpms", QVariantList{} },
+                                          { "length", 400 },
+                                          { "mainBpm", 120 },
+                                          { "minBpm", 120 },
+                                          { "maxBpm", 120 },
+                                          { "gapsEnabled", true },
+                                          { "bpmConnectorOpacity", 0.4 } }));
+    auto* item = qobject_cast<QQuickItem*>(object.get());
+    REQUIRE(item);
+    item->setParentItem(window.contentItem());
+    item->setSize(window.size());
+    window.show();
+    const auto grab = item->grabToImage();
+    REQUIRE(grab);
+    REQUIRE(QTest::qWaitFor([&] { return !grab->image().isNull(); }));
+    const auto image = grab->image();
+    const auto color = [&](int y) {
+        return image.pixelColor(qRound(25 * image.devicePixelRatio()),
+                                qRound(y * image.devicePixelRatio()));
+    };
+    CHECK(color(8) == QColor("#CCCCCC"));
+    CHECK(color(20) == QColor("#4444FF"));
+    CHECK(color(30) == QColor("#FF4444"));
+    CHECK(color(48) == QColor("#3BDC3B"));
+}
 
 TEST_CASE("Default gameplay resizing preserves saved settings",
           "[qml][DefaultTheme]")

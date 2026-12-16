@@ -8,7 +8,10 @@
 #include "support/PathToQString.h"
 #include "support/QStringToPath.h"
 #include <QDesktopServices>
+#include <QCache>
+#include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
 #include <QFontMetricsF>
@@ -126,8 +129,26 @@ fontFileMatchesConstraints(const std::filesystem::path& path,
                            const bool fixedPitchOnly,
                            const bool tabularDigitsOnly) -> bool
 {
-    const auto fontId =
-      QFontDatabase::addApplicationFont(support::pathToQString(path));
+    // The same bundled faces are validated for multiple screens and profiles.
+    // Cache the checks, not the temporary application font registrations.
+    struct Check
+    {
+        QDateTime modified;
+        qint64 size;
+        bool matches;
+    };
+    using Key = std::pair<QString, std::pair<bool, bool>>;
+    static thread_local QCache<Key, Check> checks(256);
+    const QFileInfo file(support::pathToQString(path));
+    const Key key{ file.absoluteFilePath(),
+                   { fixedPitchOnly, tabularDigitsOnly } };
+    const auto modified = file.lastModified();
+    const auto size = file.size();
+    if (const auto* check = checks.object(key);
+        check && check->modified == modified && check->size == size) {
+        return check->matches;
+    }
+    const auto fontId = QFontDatabase::addApplicationFont(file.filePath());
     if (fontId < 0) {
         return false;
     }
@@ -138,6 +159,7 @@ fontFileMatchesConstraints(const std::filesystem::path& path,
             family, fixedPitchOnly, tabularDigitsOnly);
       });
     QFontDatabase::removeApplicationFont(fontId);
+    checks.insert(key, new Check{ modified, size, matches });
     return matches;
 }
 

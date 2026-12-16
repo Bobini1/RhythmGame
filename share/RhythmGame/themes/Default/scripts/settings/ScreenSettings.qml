@@ -48,9 +48,6 @@ Loader {
             screenSettingsLoader.item.name = screenSettingsLoader.name;
         }
     }
-    Component.onCompleted: {
-        refresh();
-    }
     readonly property var destination: {
         let scr = Rg.profileList.mainProfile.vars.themeVars[screen]
         if (scr && scr[currentTheme]) {
@@ -59,19 +56,22 @@ Loader {
         return undefined;
     }
 
-    // we only want to reload when all of those finish changing, hence the callLater
-    onScriptChanged: {
-        Qt.callLater(refresh);
+    // Coalesce a theme change into one refresh. The timer belongs to the
+    // editor so a pending setSource cannot outlive its QML context.
+    Timer {
+        id: refreshTimer
+        interval: 0
+        onTriggered: {
+            if (screenSettingsLoader.visible)
+                screenSettingsLoader.refresh();
+        }
     }
-    onScreenSettingsChanged: {
-        Qt.callLater(refresh);
-    }
-    onCurrentThemeChanged: {
-        Qt.callLater(refresh);
-    }
-    onDestinationChanged: {
-        Qt.callLater(refresh);
-    }
+    Component.onCompleted: refreshTimer.restart()
+    onVisibleChanged: if (visible) refreshTimer.restart()
+    onScriptChanged: refreshTimer.restart()
+    onScreenSettingsChanged: refreshTimer.restart()
+    onCurrentThemeChanged: refreshTimer.restart()
+    onDestinationChanged: refreshTimer.restart()
 
     function openFile(fileUrl) {
         let request = new XMLHttpRequest();

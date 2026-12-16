@@ -288,7 +288,7 @@ TEST_CASE("SongAssetStore walks and resolves ZIP song assets")
     CHECK(library::SongAssetStore::pathFromUrl(audioUrl) == virtualChart);
 }
 
-TEST_CASE("SongAssetImageProvider loads an archived image through QML")
+TEST_CASE("SongAssetImageProvider loads catalog artwork through QML")
 {
     ensureGuiApplication();
     auto temporaryDirectory = QTemporaryDir{};
@@ -316,8 +316,22 @@ TEST_CASE("SongAssetImageProvider loads an archived image through QML")
     REQUIRE(component.isReady());
     auto image = std::unique_ptr<QObject>{ component.create() };
     REQUIRE(image);
-    image->setProperty("source",
-                       QUrl{ library::SongAssetStore::imageUrl(virtualImage) });
+    auto source = QString{};
+    SECTION("Archive")
+    {
+        source = library::SongAssetStore::imageUrl(virtualImage);
+    }
+    SECTION("Local artwork with a different extension")
+    {
+        auto file = QFile{ temporaryDirectory.filePath("banner #1.png") };
+        REQUIRE(file.open(QIODevice::WriteOnly));
+        REQUIRE(file.write(makePng()) > 0);
+        file.close();
+        source = library::SongAssetStore::imageUrl(
+          temporaryDirectory.path(), "banner #1.bmp", 1);
+        REQUIRE(source.startsWith("image://song-assets/"));
+    }
+    image->setProperty("source", QUrl{ source });
 
     auto elapsed = QElapsedTimer{};
     elapsed.start();
@@ -343,7 +357,7 @@ TEST_CASE("SongAssetImageProvider loads an archived image through QML")
     CHECK_FALSE(materializedExtensions.contains(QStringLiteral(".png")));
 }
 
-TEST_CASE("AudioPlayer loads an archived preview without a disk copy")
+TEST_CASE("AudioPlayer loads preview sources without a disk copy")
 {
     ensureGuiApplication();
     qputenv("RHYTHMGAME_AUDIO_BACKEND", QByteArrayLiteral("Null"));
@@ -365,8 +379,15 @@ TEST_CASE("AudioPlayer loads an archived preview without a disk copy")
     audio::AudioPlayer::assetStore = &store;
     {
         auto player = audio::AudioPlayer{};
-        player.setSource(library::SongAssetStore::audioUrl(
-          archivePath / "song" / "preview.ogg"));
+        SECTION("Local preview")
+        {
+            player.setSource(library::SongAssetStore::audioUrl(previewPath));
+        }
+        SECTION("Archived preview")
+        {
+            player.setSource(library::SongAssetStore::audioUrl(
+              archivePath / "song" / "preview.ogg"));
+        }
 
         auto elapsed = QElapsedTimer{};
         elapsed.start();
