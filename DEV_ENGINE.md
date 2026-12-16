@@ -244,7 +244,33 @@ git config --local core.hooksPath .githooks
 The hook checks staged `.cpp`, `.h` and `.hpp` files under `src/`, `RhythmGameQml/`
 and `test/`. Staging `.clang-format` or `cmake/format-patterns.txt` checks all
 matching files. The hook leaves your files and staging area unchanged. To run
-the full CI check from the repository root, use `cmake -P cmake/lint.cmake`.
+the full formatting check from the repository root, use `cmake -P cmake/lint.cmake`.
+
+To add clang-tidy to the same hook, build the game and tests first. Install the
+pinned version on your PATH or in a virtual environment at `build/tidy-venv`.
+Then point Git at your build directory. For example, on Windows use
+
+```powershell
+python -m venv build/tidy-venv
+build/tidy-venv/Scripts/python.exe -m pip install -r tools/requirements-tidy.txt
+git config --local rhythmgame.tidyBuildDir build/dev-rel
+```
+
+The hook reads `compile_commands.json` from Ninja or Makefiles. For Visual Studio
+it reads the Release configuration from CMake's file API. If the build directory
+has no file API replies, create the queries and rerun your preset once.
+
+```sh
+cmake -E make_directory build/dev-rel/.cmake/api/v1/query
+cmake -E touch build/dev-rel/.cmake/api/v1/query/codemodel-v2 build/dev-rel/.cmake/api/v1/query/toolchains-v1
+cmake --preset=dev-rel
+```
+
+Clang-tidy checks staged source files and one implementation per staged header,
+preferring the matching `.cpp` or a nearby file that includes it. Changes to
+`.clang-tidy` or `tools/requirements-tidy.txt` trigger a full scan. CI always
+checks all compiled project sources. To keep only formatting in the hook, run
+`git config --local --unset rhythmgame.tidyBuildDir`.
 
 #### `run-exe`
 

@@ -13,26 +13,41 @@ set --
 while IFS= read -r pattern || [ -n "$pattern" ]; do
     set -- "$@" "$pattern"
 done < "$tmp/patterns"
-if git diff --cached --quiet -- .clang-format "$patterns"; then
-    git diff --cached --name-only --diff-filter=ACMR -z -- "$@" > "$tmp/files"
-else
+git diff --cached --name-only --diff-filter=ACMR -z -- "$@" > "$tmp/changed"
+files="$tmp/changed"
+if ! git diff --cached --quiet -- .clang-format "$patterns"; then
     # A style change can affect files outside the diff.
-    git ls-files -z -- "$@" > "$tmp/files"
+    files="$tmp/all"
+    git ls-files -z -- "$@" > "$files"
 fi
-[ -s "$tmp/files" ] || exit 0
 
-case "$(clang-format --version 2>/dev/null || true)" in
-    *"version $version") ;;
-    *)
-        echo "This hook needs clang-format $version on PATH. Install it with pip install clang-format==$version." >&2
+if [ -s "$files" ]; then
+    case "$(clang-format --version 2>/dev/null || true)" in
+        *"version $version") ;;
+        *)
+            echo "This hook needs clang-format $version on PATH. Install it with pip install clang-format==$version." >&2
+            exit 1
+            ;;
+    esac
+
+    # Check the staged source and style together, including partially staged files.
+    git checkout-index --prefix="$tmp/" -- .clang-format
+    git checkout-index --prefix="$tmp/" --stdin -z < "$files"
+    if ! (cd "$tmp" && xargs -0 clang-format --style=file --dry-run --Werror --ferror-limit=1 < "$files"); then
+        echo "Format the listed files with clang-format -i, then stage the intended changes again." >&2
         exit 1
-        ;;
-esac
-
-# Check the staged source and style together, including partially staged files.
-git checkout-index --prefix="$tmp/" -- .clang-format
-git checkout-index --prefix="$tmp/" --stdin -z < "$tmp/files"
-if ! (cd "$tmp" && xargs -0 clang-format --style=file --dry-run --Werror --ferror-limit=1 < files); then
-    echo "Format the listed files with clang-format -i, then stage the intended changes again." >&2
-    exit 1
+    fi
 fi
+
+build=$(git config --get rhythmgame.tidyBuildDir || true)
+[ -n "$build" ] || exit 0
+git diff --cached --name-only -z -- .clang-tidy tools/requirements-tidy.txt >> "$tmp/changed"
+[ -s "$tmp/changed" ] || exit 0
+
+# Includes must also come from the index, even if only a .cpp file is staged.
+git ls-files -z -- src RhythmGameQml test .clang-tidy tools/requirements-tidy.txt > "$tmp/index"
+git checkout-index -f --prefix="$tmp/" --stdin -z < "$tmp/index"
+PATH="$PWD/build/tidy-venv/Scripts:$PWD/build/tidy-venv/bin:$PATH"
+python=python3
+if command -v python >/dev/null 2>&1; then python=python; fi
+"$python" -B tools/check-tidy.py "$build" --staged "$tmp/changed" -j 4
