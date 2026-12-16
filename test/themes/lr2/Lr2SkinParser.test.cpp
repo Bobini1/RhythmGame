@@ -360,8 +360,9 @@ TEST_CASE("LR2 sparse changes notify delegates by range and the runtime once",
     QObject::connect(&model,
                      &QAbstractItemModel::dataChanged,
                      [&](const QModelIndex& first, const QModelIndex& last) {
-                         for (int i = first.row(); i <= last.row(); ++i)
+                         for (int i = first.row(); i <= last.row(); ++i) {
                              changedRows.append(i);
+                         }
                      });
     model.setActiveOptions(QVariantList{ 35 });
     waitForSkinLoadCount(model, loaded, 1);

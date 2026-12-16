@@ -13,7 +13,7 @@ using Charts = std::vector<std::unique_ptr<charts::ChartData>>;
 
 Charts
 makeCharts(const std::vector<charts::ChartData::DTO>& rows,
-           std::stop_token stop = {})
+           const std::stop_token& stop = {})
 {
     Charts result;
     result.reserve(rows.size());

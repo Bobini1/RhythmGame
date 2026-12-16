@@ -141,7 +141,7 @@ runs:
 
     - name: Upload configure logs
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: configure-logs-${{ github.job }}-${{ runner.os }}
         path: |

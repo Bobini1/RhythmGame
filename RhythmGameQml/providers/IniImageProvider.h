@@ -20,7 +20,7 @@ class IniImageProvider final : public QQuickImageProvider
         QDateTime imageModified;
         QDateTime iniModified;
     };
-    QCache<QString, Sheet> sheets{ 96 * 1024 * 1024 };
+    QCache<QString, Sheet> sheets{ 96LL * 1024 * 1024 };
     std::mutex sheetsMutex;
 
   public:

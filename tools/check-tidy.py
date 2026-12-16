@@ -41,7 +41,10 @@ def main():
         command = [
             "clang-tidy", "-p", args.build_dir, "--quiet", "--warnings-as-errors=*",
             # GCC coverage uses this flag to keep uncalled functions in LCOV.
-            "--removed-arg=-fkeep-static-functions", path,
+            "--removed-arg=-fkeep-static-functions",
+            # Boost.PFR 1.92 selects C++26 bindings in Clang 22's C++23 mode.
+            # Its std::forward_like call fails with libstdc++ 14.
+            "--extra-arg=-DBOOST_PFR_USE_CPP26=0", path,
         ]
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode:

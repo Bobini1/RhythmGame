@@ -396,7 +396,8 @@ class ChartData : public QObject
               int64_t newDirectory,
               const PreparedData& prepared) const;
     static auto load(const DTO& chartDataDto) -> std::unique_ptr<ChartData>;
-    static auto loadForBrowsing(const DTO& row) -> std::unique_ptr<ChartData>;
+    static auto loadForBrowsing(const DTO& chartDataDto)
+      -> std::unique_ptr<ChartData>;
     auto toJson() const -> QJsonObject;
 
   private:

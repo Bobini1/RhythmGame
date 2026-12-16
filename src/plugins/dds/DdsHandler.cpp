@@ -138,7 +138,7 @@ readFileImage(const QString& path, QImage* image) -> bool
         qint64 size;
         QImage pixels;
     };
-    static QCache<QString, Sheet> sheets(192 * 1024 * 1024);
+    static QCache<QString, Sheet> sheets(192LL * 1024 * 1024);
     static std::mutex mutex;
     const QFileInfo file(path);
     const auto key = file.absoluteFilePath();
@@ -150,7 +150,8 @@ readFileImage(const QString& path, QImage* image) -> bool
     {
         const std::lock_guard lock(mutex);
         if (const auto* sheet = sheets.object(key);
-            sheet && sheet->modified == modified && sheet->size == size) {
+            sheet != nullptr && sheet->modified == modified &&
+            sheet->size == size) {
             *image = sheet->pixels;
             return true;
         }

@@ -36,7 +36,7 @@ IniImageProvider::requestPixmap(const QString& id,
     {
         const std::lock_guard lock(sheetsMutex);
         if (const auto* sheet = sheets.object(path);
-            sheet && sheet->imageModified == imageModified &&
+            sheet != nullptr && sheet->imageModified == imageModified &&
             sheet->iniModified == iniModified) {
             image = sheet->image;
             rect = sheet->frames.value(name);
@@ -71,7 +71,7 @@ IniImageProvider::requestPixmap(const QString& id,
     if (!rect.isValid() || image.isNull()) {
         return {};
     }
-    const auto pixmap = QPixmap::fromImage(image.copy(rect));
+    auto pixmap = QPixmap::fromImage(image.copy(rect));
     if (requestedSize.isValid()) {
         return pixmap.scaled(requestedSize);
     }

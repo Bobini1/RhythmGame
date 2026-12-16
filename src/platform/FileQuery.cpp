@@ -144,8 +144,9 @@ fontFileMatchesConstraints(const std::filesystem::path& path,
                    { fixedPitchOnly, tabularDigitsOnly } };
     const auto modified = file.lastModified();
     const auto size = file.size();
-    if (const auto* check = checks.object(key);
-        check && check->modified == modified && check->size == size) {
+    const auto* check = checks.object(key);
+    if (check != nullptr && check->modified == modified &&
+        check->size == size) {
         return check->matches;
     }
     const auto fontId = QFontDatabase::addApplicationFont(file.filePath());
