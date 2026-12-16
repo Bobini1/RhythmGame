@@ -1,24 +1,26 @@
 <map id="src/themes/lr2/Lr2SkinModel.h" name="src/themes/lr2/Lr2SkinModel.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="184,5,403,31"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="235,5,453,31"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,79,155,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="260,33,128,77,127,72,258,28"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="302,33,137,78,135,72,301,28"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="179,79,306,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="287,33,261,69,257,66,283,29"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="271,152,326,177"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="302,30,312,52,320,78,320,111,312,140,307,139,314,110,315,79,307,53,297,32"/>
-<area shape="rect" id="Node000005" href="$Lr2SkinParser_8h.html" title=" " alt="" coords="471,79,593,104"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="332,28,481,72,479,77,331,33"/>
-<area shape="poly" id="edge7_Node000005_Node000004" title=" " alt="" coords="495,107,340,154,339,148,494,101"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="350,152,421,177"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="510,106,423,148,420,144,507,102"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="445,152,523,177"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="526,106,502,142,497,139,522,103"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="547,152,607,177"/>
-<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="542,103,565,139,560,142,537,106"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="631,152,726,177"/>
-<area shape="poly" id="edge9_Node000005_Node000009" title=" " alt="" coords="557,102,644,144,641,148,554,106"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="751,152,852,177"/>
-<area shape="poly" id="edge10_Node000005_Node000010" title=" " alt="" coords="576,101,745,146,744,151,575,107"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="876,152,953,177"/>
-<area shape="poly" id="edge11_Node000005_Node000011" title=" " alt="" coords="593,100,863,149,862,154,592,105"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="329,33,272,73,269,68,326,28"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="303,152,358,177"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="346,31,336,139,330,138,340,31"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="382,79,487,104"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="360,29,411,68,407,72,357,33"/>
+<area shape="rect" id="Node000006" href="$Lr2SkinParser_8h.html" title=" " alt="" coords="537,79,658,104"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="385,28,544,72,542,77,384,33"/>
+<area shape="poly" id="edge8_Node000006_Node000004" title=" " alt="" coords="552,107,372,154,370,149,551,102"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="382,152,453,177"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="569,107,460,149,458,144,567,102"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="477,152,555,177"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="586,106,541,145,538,141,583,102"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="579,152,639,177"/>
+<area shape="poly" id="edge9_Node000006_Node000009" title=" " alt="" coords="602,104,608,138,602,139,597,105"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="663,152,758,177"/>
+<area shape="poly" id="edge10_Node000006_Node000010" title=" " alt="" coords="617,102,682,142,679,147,614,106"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="783,152,884,177"/>
+<area shape="poly" id="edge11_Node000006_Node000011" title=" " alt="" coords="636,101,783,145,781,151,634,107"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="908,152,985,177"/>
+<area shape="poly" id="edge12_Node000006_Node000012" title=" " alt="" coords="657,101,895,149,894,154,656,107"/>
 </map>

@@ -4,7 +4,7 @@ var searchData=
   ['identitychanged_1',['identityChanged',['../classarena_1_1ArenaIdentityProvider.html#a89f7d5f361affce193ce1e78d7eee923',1,'arena::ArenaIdentityProvider']]],
   ['image_2',['image',['../classthemes_1_1lr2_1_1PomyuCharacter.html#a6f2263211db862010f320c414a7da37b',1,'themes::lr2::PomyuCharacter']]],
   ['imagesource_3',['imageSource',['../classlibrary_1_1SongAssetStore.html#a98a18b71587bd3bbb41e2345b363b20b',1,'library::SongAssetStore']]],
-  ['imageurl_4',['imageurl',['../classlibrary_1_1SongAssetStore.html#ab7bf09de42061e8794382cc9cb8a160c',1,'library::SongAssetStore::imageUrl(const std::filesystem::path &amp;virtualPath) -&gt; QString'],['../classlibrary_1_1SongAssetStore.html#ae6ff8a5cd0d2ada0178a88fbfc38588b',1,'library::SongAssetStore::imageUrl(const QString &amp;virtualDirectory, const QString &amp;relativePath) -&gt; QString']]],
+  ['imageurl_4',['imageurl',['../classlibrary_1_1SongAssetStore.html#ab7bf09de42061e8794382cc9cb8a160c',1,'library::SongAssetStore::imageUrl(const std::filesystem::path &amp;virtualPath) -&gt; QString'],['../classlibrary_1_1SongAssetStore.html#a9ee692e0973c5b5b24ef06215a08e82d',1,'library::SongAssetStore::imageUrl(const QString &amp;virtualDirectory, const QString &amp;relativePath, int catalogId=0) -&gt; QString']]],
   ['impl_5',['Impl',['../classlibrary_1_1SongAssetStore_1_1Impl.html#a5047f97271d479d4a74b8bd8742c8fb1',1,'library::SongAssetStore::Impl']]],
   ['importbokutachipersonalbests_6',['importBokutachiPersonalBests',['../namespacescores_1_1importers.html#a6e57a8c5cea7f8157155f615512e724f',1,'scores::importers']]],
   ['importbokutachiscores_7',['importBokutachiScores',['../classprofiles_1_1Profile.html#a1bb4b71c692172302f3899801c8e1c4a',1,'profiles::Profile']]],

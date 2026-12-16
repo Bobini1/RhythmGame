@@ -1,15 +1,19 @@
 <map id="RhythmGameQml/providers/IniImageProvider.cpp" name="RhythmGameQml/providers/IniImageProvider.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="146,5,350,45"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,93,91,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,48,91,91,89,86,199,43"/>
-<area shape="rect" id="Node000003" href="$IniImageProvider_8h.html" title=" " alt="" coords="115,93,259,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="235,47,206,84,202,81,231,44"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="283,93,338,119"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="265,44,295,81,291,84,261,47"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="362,93,486,119"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="291,43,387,85,384,90,289,48"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="35,167,199,192"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="177,121,140,159,136,155,173,117"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="224,167,288,192"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="200,117,237,155,233,159,196,121"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="193,5,397,45"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="45,93,131,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="246,48,132,91,130,86,244,43"/>
+<area shape="rect" id="Node000003" href="$IniImageProvider_8h.html" title=" " alt="" coords="155,93,299,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="280,47,248,84,244,81,276,44"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="323,93,403,119"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="313,44,346,81,342,84,309,47"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="427,93,551,119"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="342,43,449,86,447,91,340,48"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,167,77,192"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="198,121,85,164,83,159,196,116"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="101,167,197,192"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="216,121,174,159,170,155,212,117"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="222,167,386,192"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="241,117,283,155,279,159,237,121"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="411,167,475,192"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="262,116,398,161,397,166,261,121"/>
 </map>

@@ -62,7 +62,7 @@ var searchData=
   ['beststatschanged_59',['bestStatsChanged',['../classqml_1_1lr2_1_1Lr2SelectDetailState.html#a8a151f2ef03dbb3d85952b71135bfed9',1,'qml::lr2::Lr2SelectDetailState']]],
   ['beststatsobject_60',['beststatsobject',['../classqml_1_1lr2_1_1Lr2SelectScoreSummary.html#a29950c7fe1287e8dcade8908aa3aea69',1,'qml::lr2::Lr2SelectScoreSummary::bestStatsObject()'],['../classqml_1_1lr2_1_1Lr2SelectDetailState.html#acf012d361625062a1626d9fe6858d445',1,'qml::lr2::Lr2SelectDetailState::bestStatsObject()']]],
   ['beststatsstats_61',['bestStatsStats',['../classqml_1_1lr2_1_1Lr2SelectScoreSummary.html#a188e449490d31dce6ed829e3fb2f4c62',1,'qml::lr2::Lr2SelectScoreSummary']]],
-  ['bga_62',['bga',['../classgameplay_1_1Bga.html#abdc7372a20f16d71312b66d089d4fd3f',1,'gameplay::Bga::Bga()'],['../classqml_1_1GameplayContext.html#ae1cb39407067041bd4199e93abac3a26',1,'qml::GameplayContext::bga()']]],
+  ['bga_62',['bga',['../classqml_1_1GameplayContext.html#ae1cb39407067041bd4199e93abac3a26',1,'qml::GameplayContext::bga()'],['../classgameplay_1_1Bga.html#abdc7372a20f16d71312b66d089d4fd3f',1,'gameplay::Bga::Bga()']]],
   ['bgabitmapoutput_63',['BgaBitmapOutput',['../classqml_1_1items_1_1BgaBitmapOutput.html#a5a7d1f86ceaa078137bf1ef2fd82b336',1,'qml::items::BgaBitmapOutput']]],
   ['bgachanged_64',['bgachanged',['../classqml_1_1GameplayContext.html#aa7a7cf85ee16790a71effab5a529b13f',1,'qml::GameplayContext::bgaChanged()'],['../classgameplay_1_1CourseRunner.html#a107c4be57fda81e6e0d2302326db6104',1,'gameplay::CourseRunner::bgaChanged()']]],
   ['bgacontainer_65',['BgaContainer',['../classgameplay_1_1BgaContainer.html#a30628a883260e3c370f7ba0d14a265fe',1,'gameplay::BgaContainer']]],

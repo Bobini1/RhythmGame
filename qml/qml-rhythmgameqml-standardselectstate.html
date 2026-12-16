@@ -101,7 +101,7 @@
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#reloadCurrentFolderOrTable-method" translate="no">reloadCurrentFolderOrTable</a></b>()</li>
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#resultForReplayType-method" translate="no">resultForReplayType</a></b>(<i>type</i>, <i>requireReplayData</i>)</li>
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#search-method" translate="no">search</a></b>(<i>query</i>)</li>
-<li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#setFocused-method" translate="no">setFocused</a></b>(<i>item</i>)</li>
+<li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#setFocused-method" translate="no">setFocused</a></b>(<i>item</i>, <i>row</i>)</li>
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#setKeymodeFilter-method" translate="no">setKeymodeFilter</a></b>(<i>filter</i>)</li>
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#setReplayType-method" translate="no">setReplayType</a></b>(<i>type</i>)</li>
 <li class="fn" translate="no"><b><a href="qml-rhythmgameqml-standardselectstate.html#setSortMode-method" translate="no">setSortMode</a></b>(<i>mode</i>)</li>
@@ -702,9 +702,9 @@
 <div class="table"><table class="qmlname">
 <tr valign="top" class="odd" id="setFocused-method">
 <td class="tblQmlFuncNode"><p>
-<span class="name">setFocused</span>(<i>item</i>)</p></td></tr>
+<span class="name">setFocused</span>(<i>item</i>, <i>row</i> = -)</p></td></tr>
 </table></div></div>
-<div class="qmldoc"><p>Records <i translate="no">item</i> from <a href="qml-rhythmgameqml-standardselectstate.html#entries-prop" translate="no">entries</a> as <a href="qml-rhythmgameqml-standardselectstate.html#focusedItem-prop" translate="no">focusedItem</a> after the theme changes its current entry. Pass the row's data, not its QML delegate. Repeated rows in <a href="qml-rhythmgameqml-standardselectcontroller.html#presentationEntries-prop" translate="no">StandardSelectController::presentationEntries</a> refer to the same entries and can be selected normally. Passing null or an item outside <a href="qml-rhythmgameqml-standardselectstate.html#entries-prop" translate="no">entries</a> clears the selection. <a href="qml-rhythmgameqml-standardselectstate.html#focusedItem-prop" translate="no">focusedItem</a> becomes null and <a href="qml-rhythmgameqml-standardselectstate.html#focusedIndex-prop" translate="no">focusedIndex</a> becomes -1.</p>
+<div class="qmldoc"><p>Records <i translate="no">item</i> from <a href="qml-rhythmgameqml-standardselectstate.html#entries-prop" translate="no">entries</a> as <a href="qml-rhythmgameqml-standardselectstate.html#focusedItem-prop" translate="no">focusedItem</a> after the theme changes its current entry. Pass the row's data, not its QML delegate. Supply the optional <i translate="no">row</i> to avoid searching the list. Repeated rows in <a href="qml-rhythmgameqml-standardselectcontroller.html#presentationEntries-prop" translate="no">StandardSelectController::presentationEntries</a> map back to their logical entries. If the row no longer matches, the item takes priority. Passing null or an item outside <a href="qml-rhythmgameqml-standardselectstate.html#entries-prop" translate="no">entries</a> clears the selection. <a href="qml-rhythmgameqml-standardselectstate.html#focusedItem-prop" translate="no">focusedItem</a> becomes null and <a href="qml-rhythmgameqml-standardselectstate.html#focusedIndex-prop" translate="no">focusedIndex</a> becomes -1.</p>
 </div></div><!-- @@@setFocused -->
 <br/>
 <!-- $$$setKeymodeFilter[overload1]$$$setKeymodeFilter -->

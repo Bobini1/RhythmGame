@@ -104,18 +104,18 @@ Collaboration diagram for library::SongDirectoryFilePathFetcher:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2a149611732e0afab32dea75fd28d222" id="r_a2a149611732e0afab32dea75fd28d222"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1SongDirectoryFilePathFetcher.html#a2a149611732e0afab32dea75fd28d222">SongDirectoryFilePathFetcher</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *dbArg, <a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *initialAssetStore, QObject *parent=nullptr)</td></tr>
-<tr class="separator:a2a149611732e0afab32dea75fd28d222"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c5b55e01425cf8b9a18e158931bfb56" id="r_a3c5b55e01425cf8b9a18e158931bfb56"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1SongDirectoryFilePathFetcher.html#a3c5b55e01425cf8b9a18e158931bfb56">SongDirectoryFilePathFetcher</a> (<a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *dbArg, QObject *parent=nullptr)</td></tr>
+<tr class="separator:a3c5b55e01425cf8b9a18e158931bfb56"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab77869c2722a359d0e299e5e26f49512" id="r_ab77869c2722a359d0e299e5e26f49512"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QVariantHash&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1SongDirectoryFilePathFetcher.html#ab77869c2722a359d0e299e5e26f49512">getPreviewFilePaths</a> (QList&lt; QString &gt; directories) const</td></tr>
-<tr class="memdesc:ab77869c2722a359d0e299e5e26f49512"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fetches the preview file paths for the given directories.  <br /></td></tr>
+<tr class="memdesc:ab77869c2722a359d0e299e5e26f49512"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fetches preview sources for AudioPlayer from the library index.  <br /></td></tr>
 <tr class="separator:ab77869c2722a359d0e299e5e26f49512"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0762cbae34ee00d67ea292d7e776c454" id="r_a0762cbae34ee00d67ea292d7e776c454"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QVariantHash&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibrary_1_1SongDirectoryFilePathFetcher.html#a0762cbae34ee00d67ea292d7e776c454">getReadmeFilePaths</a> (QList&lt; QString &gt; directories) const</td></tr>
 <tr class="memdesc:a0762cbae34ee00d67ea292d7e776c454"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fetches the readme file paths for the given directories.  <br /></td></tr>
 <tr class="separator:a0762cbae34ee00d67ea292d7e776c454"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a2a149611732e0afab32dea75fd28d222" name="a2a149611732e0afab32dea75fd28d222"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a149611732e0afab32dea75fd28d222">&#9670;&#160;</a></span>SongDirectoryFilePathFetcher()</h2>
+<a id="a3c5b55e01425cf8b9a18e158931bfb56" name="a3c5b55e01425cf8b9a18e158931bfb56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c5b55e01425cf8b9a18e158931bfb56">&#9670;&#160;</a></span>SongDirectoryFilePathFetcher()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -128,12 +128,6 @@ Public Member Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classdb_1_1SqliteCppDb.html">db::SqliteCppDb</a> *&#160;</td>
           <td class="paramname"><em>dbArg</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *&#160;</td>
-          <td class="paramname"><em>initialAssetStore</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -173,14 +167,14 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Fetches the preview file paths for the given directories. </p>
+<p>Fetches preview sources for AudioPlayer from the library index. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">directories</td><td>A list of directories to fetch preview file paths for. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>A hash map where the key is the directory and the value is the preview file path. The result will not contain entries for directories that do not have a preview file path. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A hash map where the key is the directory and the value is the song-asset URL. The result will not contain entries for directories that do not have a preview file path. </dd></dl>
 
 </div>
 </div>
