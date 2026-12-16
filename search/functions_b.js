@@ -74,7 +74,7 @@ var searchData=
   ['loadend_71',['loadEnd',['../classthemes_1_1lr2_1_1Lr2SkinModel.html#a5aae7dbb232da192aa90cc71d12eca68',1,'themes::lr2::Lr2SkinModel']]],
   ['loadfailed_72',['loadFailed',['../classarena_1_1ArenaRoundLoader.html#af1bbf16b72847af41a6377f36d2dc81d',1,'arena::ArenaRoundLoader']]],
   ['loadfinished_73',['loadFinished',['../classarena_1_1ArenaRoundLoader.html#aecc81286a9dc86ed5aa852cfd8222f74',1,'arena::ArenaRoundLoader']]],
-  ['loadforbrowsing_74',['loadForBrowsing',['../classcharts_1_1ChartData.html#a3f51f417d4bf9f3143e99c6b972b2277',1,'charts::ChartData']]],
+  ['loadforbrowsing_74',['loadForBrowsing',['../classcharts_1_1ChartData.html#a89568c77c94d10269e329528f941f77f',1,'charts::ChartData']]],
   ['loadingchanged_75',['loadingchanged',['../classonline_1_1OnlineRankingModel.html#abd8a9f745832680cc760fea6c464bbd7',1,'online::OnlineRankingModel::loadingChanged()'],['../classaudio_1_1ChartAudioPlayer.html#a8b4b9e36e638246d0a82319b3abd61f8',1,'audio::ChartAudioPlayer::loadingChanged()']]],
   ['loadkeyconfig_76',['loadKeyConfig',['../classinput_1_1InputTranslator.html#ae3a9192affdce96289470c16ecc4351e',1,'input::InputTranslator']]],
   ['loadstart_77',['loadStart',['../classthemes_1_1lr2_1_1Lr2SkinModel.html#ab5557bf3f66efc440e991f4a5430d993',1,'themes::lr2::Lr2SkinModel']]],
