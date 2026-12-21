@@ -190,6 +190,7 @@ Presets</h2>
 <h2><a class="anchor" id="autotoc_md17"></a>
 Dependency manager</h2>
 <p>The above preset will make use of the <a href="https://github.com/microsoft/vcpkg">vcpkg</a> dependency manager. After installing it, make sure the <code>VCPKG_ROOT</code> environment variable is pointing at the directory where the vcpkg executable is. You will also want to choose the matching vcpkg preset from the table. These triplets use shared Qt and mostly static dependencies. FFmpeg is also shared on Windows and Linux; mimalloc is shared on Windows. See <a href="https://github.com/Bobini1/RhythmGame/tree/master/vcpkgTriplets">vcpkgTriplets</a> for the exact configuration.</p>
+<p><a href="DEV_THEME.md#trying-a-theme">Theme hot reload</a> uses the private <code>Qt6::QmlPreviewPrivate</code> library from Qt 6.12 and requires a Qt build with <code>qml_debug</code> support. It starts automatically in supported builds, including Release, without enabling the QML debugger. Builds with older Qt versions or without these components still require a restart after editing QML. Run the <code>ThemeHotReload</code> integration test when updating Qt because the private API can change between releases.</p>
 <h2><a class="anchor" id="autotoc_md18"></a>
 Configure, build and test</h2>
 <p>With the example presets above, run these commands from the project root for a Release build and tests:</p>

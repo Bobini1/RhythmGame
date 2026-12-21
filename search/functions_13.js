@@ -79,7 +79,7 @@ var searchData=
   ['totallate_76',['totalLate',['../classqml_1_1lr2_1_1Lr2SelectScoreStats.html#a5cd781c798b26f924602674be1c77f10',1,'qml::lr2::Lr2SelectScoreStats']]],
   ['touchselection_77',['touchSelection',['../classqml_1_1lr2_1_1Lr2SelectNavigationController.html#ae74880240019a0fb65355ca96bb56b58',1,'qml::lr2::Lr2SelectNavigationController']]],
   ['trackstate_78',['trackState',['../classqml_1_1lr2_1_1Lr2SkinSliderGeometry.html#ad7f5553829537e3564aa9959f905ad74',1,'qml::lr2::Lr2SkinSliderGeometry']]],
-  ['transaction_79',['transaction',['../classdb_1_1SqliteCppDb_1_1Transaction.html#a8c5f15fc9e12a1277617e4664325be62',1,'db::SqliteCppDb::Transaction::Transaction()'],['../classdb_1_1SqliteCppDb.html#a4fa15ea9306b16276bb462ddd27ad74e',1,'db::SqliteCppDb::transaction()']]],
+  ['transaction_79',['transaction',['../classdb_1_1SqliteCppDb.html#a4fa15ea9306b16276bb462ddd27ad74e',1,'db::SqliteCppDb::transaction()'],['../classdb_1_1SqliteCppDb_1_1Transaction.html#a8c5f15fc9e12a1277617e4664325be62',1,'db::SqliteCppDb::Transaction::Transaction()']]],
   ['transcolor_80',['transcolor',['../classqml_1_1lr2_1_1Lr2BlendSprite.html#af68efc3c715efc39f0dd4c3ca59db890',1,'qml::lr2::Lr2BlendSprite::transColor()'],['../classthemes_1_1lr2_1_1Lr2SkinModel.html#a23168b277067a8c598987321d6b384dd',1,'themes::lr2::Lr2SkinModel::transColor()']]],
   ['transcolorchanged_81',['transColorChanged',['../classqml_1_1lr2_1_1Lr2BlendSprite.html#ad3a463c4e582c32bbf78be8ad85c2625',1,'qml::lr2::Lr2BlendSprite']]],
   ['translatedsliderstate_82',['translatedSliderState',['../namespaceqml_1_1lr2_1_1runtime.html#a0d8702439aabb355309676ce0dbc8bec',1,'qml::lr2::runtime']]],

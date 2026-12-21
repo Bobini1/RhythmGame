@@ -78,7 +78,7 @@ var searchData=
   ['hitevents_75',['hitevents',['../classscores_1_1BmsReplayData.html#acade456f5c33cc4936e05303da134083',1,'scores::BmsReplayData::hitEvents'],['../structscores_1_1BmsReplayData_1_1DTO.html#adc6e2f8b4ae696267c53b6d5fa80c0df',1,'scores::BmsReplayData::DTO::hitEvents'],['../classscores_1_1ScoreReplayer.html#a221977ec5879f8efd6639cf63d0a532a',1,'scores::ScoreReplayer::hitEvents']]],
   ['hiteventschanged_76',['hitEventsChanged',['../classscores_1_1ScoreReplayer.html#a50be99756077155f5eda552646ee1be6',1,'scores::ScoreReplayer']]],
   ['hitoffset_77',['hitOffset',['../classgameplay_1_1HitEvent.html#a2ab8a5dd4cb2cf611ea2c539857786e3',1,'gameplay::HitEvent']]],
-  ['hitrules_78',['hitrules',['../classgameplay_1_1rules_1_1HitRules.html#ada9d038bdfaadc2face596747e3e36d3',1,'gameplay::rules::HitRules::HitRules()'],['../structgameplay_1_1ChartFactory_1_1PlayerSpecificData.html#a219da268a153e5faca34a13d9d156688',1,'gameplay::ChartFactory::PlayerSpecificData::hitRules'],['../classgameplay_1_1rules_1_1HitRules.html',1,'gameplay::rules::HitRules']]],
+  ['hitrules_78',['hitrules',['../structgameplay_1_1ChartFactory_1_1PlayerSpecificData.html#a219da268a153e5faca34a13d9d156688',1,'gameplay::ChartFactory::PlayerSpecificData::hitRules'],['../classgameplay_1_1rules_1_1HitRules.html#ada9d038bdfaadc2face596747e3e36d3',1,'gameplay::rules::HitRules::HitRules()'],['../classgameplay_1_1rules_1_1HitRules.html',1,'gameplay::rules::HitRules']]],
   ['hitrules_2ecpp_79',['HitRules.cpp',['../HitRules_8cpp.html',1,'']]],
   ['hitrules_2eh_80',['HitRules.h',['../HitRules_8h.html',1,'']]],
   ['hits_20by_20timing_81',['Group hits by timing',['../theme_tutorial_results.html#autotoc_md90',1,'']]],
