@@ -1,7 +1,7 @@
 {
   "name": "rhythmgame",
   "version-semver": "0.1.0",
-  "builtin-baseline": "ea49500a3353603af1190ca9a786a9015d638ea0",
+  "builtin-baseline": "5e414067b97f3bf65f33057b407bc51e56abf413",
   "dependencies": [
     "boost-headers",
     "boost-icl",
@@ -61,9 +61,9 @@
       "features": [
         "dbus",
         "egl",
+        "fontconfig",
         "xcb",
-        "xcb-xlib",
-        "xrender"
+        "xcb-xlib"
       ],
       "platform": "linux"
     },
