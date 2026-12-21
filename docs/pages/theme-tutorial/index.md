@@ -7,7 +7,8 @@ for each screen, so your theme can work alongside others.
 You need RhythmGame and a text editor. Themes use
 [QML](https://doc.qt.io/qt-6/qtqml-index.html) to describe the interface and
 JavaScript for logic. The first lessons introduce the basics; you don't need
-to compile the game. Save your changes and restart to load them.
+to compile the game. RhythmGame automatically reloads theme QML when you
+save your edits.
 
 ## Follow the lessons
 

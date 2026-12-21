@@ -110,8 +110,8 @@ Click Song select or press your bound START button. The chosen selection
 screen should open. Multiplayer opens the configured Multiplayer screen, where
 you can join an Arena room. Settings opens settings, and Quit closes the game.
 
-Edit the title or background color in `main.qml`, save the file, and
-restart the game.
+Edit the title or background color in `main.qml` and save the file.
+The menu should update in place.
 
 Press F10 to inspect the log if the screen fails to load. `log.txt` is in the
 game's data directory, next to `themes`.

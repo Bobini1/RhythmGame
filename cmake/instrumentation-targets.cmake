@@ -1,5 +1,6 @@
 set(RHYTHMGAME_INSTRUMENTED_TARGETS
         RhythmGame_lib
+        RhythmGame_theme_reload
         RhythmGame_qml
         RhythmGame_lr2_qml
         RhythmGame_qmlplugin

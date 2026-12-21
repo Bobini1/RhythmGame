@@ -47,6 +47,7 @@
 #include "gameplay/rules/GaugeFactory.h"
 #include "app/Languages.h"
 #include "themes/ScanThemes.h"
+#include "themes/ThemeHotReload.h"
 #include "library/Tables.h"
 #include "support/PathToUtfString.h"
 #include "support/UtfStringToPath.h"
@@ -379,9 +380,10 @@ try {
         qRegisterMetaType<input::MidiDevice>("input::MidiDevice");
         qRegisterMetaType<gameplay::BmsPoints>("gameplay::BmsPoints");
 
-        auto availableThemes = themes::scanThemes(
-          installationDataFolder / "themes",
-          isPortable ? std::filesystem::path{} : dataFolder / "themes");
+        const auto bundledThemes = installationDataFolder / "themes";
+        const auto userThemes =
+          isPortable ? std::filesystem::path{} : dataFolder / "themes";
+        auto availableThemes = themes::scanThemes(bundledThemes, userThemes);
         if (availableThemes.empty()) {
             throw std::runtime_error("No themes available");
         }
@@ -617,7 +619,26 @@ try {
 
         auto onlineScores = online::OnlineScores{ &networkManager };
 
+#if defined(RHYTHMGAME_THEME_HOT_RELOAD) && !defined(QT_QML_DEBUG)
+        // Preview normally disables AOT and invalidates the game's QML cache.
+        // Only theme files on disk are editable. Keep the compiled UI in use.
+        if (!qEnvironmentVariableIsSet("QML_DISK_CACHE") &&
+            !qEnvironmentVariableIsSet("QML_DISABLE_DISK_CACHE") &&
+            !qEnvironmentVariableIsSet("QML_FORCE_DISK_CACHE")) {
+            qputenv("QML_FORCE_DISK_CACHE", "1");
+        }
+#endif
         auto engine = QQmlApplicationEngine{};
+#ifdef RHYTHMGAME_THEME_HOT_RELOAD
+        auto themeRoots =
+          QList{ QUrl::fromLocalFile(support::pathToQString(bundledThemes)) };
+        if (!userThemes.empty()) {
+            themeRoots.append(
+              QUrl::fromLocalFile(support::pathToQString(userThemes)));
+        }
+        themes::enableHotReload(engine, std::move(themeRoots));
+        spdlog::info("Theme hot reload enabled");
+#endif
 
         auto languages = app::Languages{ availableThemes, &engine };
         auto setLang = [&profileList,

@@ -92,9 +92,19 @@ for an example, or [DEV_LANG.md](DEV_LANG.md) for the translation workflow.
 
 ## Trying a theme
 
-Restart the game after editing theme files. Press F10 to inspect errors in the
-log overlay, or read `log.txt` in the game's data folder. If a broken theme
-prevents you from reaching Settings, the tutorial explains
+Open a screen, edit its QML file and save. RhythmGame automatically reloads
+theme QML, so changes to text, colors and bindings usually appear in place.
+If you make a syntax error, the screen keeps its last working version until
+you fix the error and save again.
+
+Qt can reevaluate bindings elsewhere in the game and recreate children
+when the layout changes. A save can briefly interrupt play, so avoid saving
+during timing tests. Restart after editing `theme.json` or changing the set
+of available themes.
+
+Press F10 to inspect errors in the log overlay, or read `log.txt` in the
+game's data folder. If a broken theme prevents you from reaching Settings,
+the tutorial explains
 [how to restore the screen choices](https://bobini1.github.io/RhythmGame/theme_tutorial.html#theme_tutorial_stuck).
 
 Test your screens at different window sizes and with mouse, keyboard and

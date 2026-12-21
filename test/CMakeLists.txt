@@ -120,6 +120,13 @@ add_test(NAME DefaultThemeLayout COMMAND RhythmGame_flow_test "[DefaultTheme]")
 add_test(NAME ArenaOverlay COMMAND RhythmGame_flow_test "[ArenaOverlay]")
 add_test(NAME StandardSelect COMMAND RhythmGame_flow_test "[StandardSelect]")
 
+if (TARGET RhythmGame_theme_reload)
+    target_sources(RhythmGame_flow_test PRIVATE qml/ThemeHotReload.test.cpp)
+    target_link_libraries(RhythmGame_flow_test PRIVATE RhythmGame_theme_reload)
+    add_test(NAME ThemeHotReload COMMAND RhythmGame_flow_test "[ThemeHotReload]")
+    set_tests_properties(ThemeHotReload PROPERTIES LABELS "integration;qml")
+endif ()
+
 add_test(NAME GameplayLayoutEditor COMMAND Qt6::qmltestrunner
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_GameplayLayoutEditor.qml")
 set_tests_properties(GameplayLayoutEditor PROPERTIES

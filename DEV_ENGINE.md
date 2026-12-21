@@ -147,6 +147,14 @@ Qt and mostly static dependencies. FFmpeg is also shared on Windows and Linux;
 mimalloc is shared on Windows. See [vcpkgTriplets](https://github.com/Bobini1/RhythmGame/tree/master/vcpkgTriplets) for the exact
 configuration.
 
+[Theme hot reload](DEV_THEME.md#trying-a-theme) uses the private
+`Qt6::QmlPreviewPrivate` library from Qt 6.12 and requires a Qt build with
+`qml_debug` support. It starts automatically in supported builds, including
+Release, without enabling the QML debugger. Builds with older Qt versions or
+without these components still require a restart after editing QML. Run the
+`ThemeHotReload` integration test when updating Qt because the private API
+can change between releases.
+
 [vcpkg]: https://github.com/microsoft/vcpkg
 
 ### Configure, build and test

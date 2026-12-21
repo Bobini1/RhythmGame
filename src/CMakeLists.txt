@@ -64,3 +64,20 @@ if (RhythmGame_DEVELOPER_MODE)
 endif ()
 
 qt_import_qml_plugins(RhythmGame_exe)
+
+# Isolate the private Qt dependency from the game and its other QML modules.
+if (Qt6_VERSION VERSION_GREATER_EQUAL 6.12)
+    find_package(Qt6QmlPreviewPrivate QUIET)
+    if (TARGET Qt6::QmlPreviewPrivate AND QT_FEATURE_qml_debug)
+        qt_add_library(RhythmGame_theme_reload STATIC
+                ${PROJECT_SOURCE_DIR}/src/themes/ThemeHotReload.h
+                ${PROJECT_SOURCE_DIR}/src/themes/ThemeHotReload.cpp
+        )
+        target_compile_features(RhythmGame_theme_reload PRIVATE cxx_std_20)
+        target_link_libraries(RhythmGame_theme_reload PRIVATE Qt6::QmlPreviewPrivate)
+        target_compile_definitions(RhythmGame_exe PRIVATE RHYTHMGAME_THEME_HOT_RELOAD)
+        target_link_libraries(RhythmGame_exe PRIVATE RhythmGame_theme_reload)
+    else ()
+        message(STATUS "Qt preview support unavailable, building without theme hot reload")
+    endif ()
+endif ()
