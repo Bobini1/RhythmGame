@@ -7,8 +7,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QCoreApplication>
+#include <QEvent>
 #include <QNetworkReply>
 #include <QNetworkAccessManager>
+#include <QPointer>
 #include <QTemporaryDir>
 
 #include <algorithm>
@@ -213,8 +215,9 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
           "[arena][session]")
 {
     ensureCoreApplication();
-    auto* operation = new profiles::ArenaTicketOperation;
-    auto* reply = new StreamingNetworkReply;
+    QPointer<profiles::ArenaTicketOperation> operation =
+      new profiles::ArenaTicketOperation;
+    QPointer<StreamingNetworkReply> reply = new StreamingNetworkReply;
     std::optional<profiles::ArenaTicketOperation::Error> failure;
     QObject::connect(operation,
                      &profiles::ArenaTicketOperation::failed,
@@ -227,5 +230,10 @@ TEST_CASE("ArenaSession ticket responses are rejected while streaming past "
 
     REQUIRE(failure.has_value());
     CHECK(*failure == profiles::ArenaTicketOperation::Error::MalformedResponse);
+    REQUIRE(reply);
     CHECK(reply->aborted);
+
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    CHECK(reply.isNull());
+    CHECK(operation.isNull());
 }

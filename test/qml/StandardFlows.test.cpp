@@ -14,6 +14,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
+#include <QEvent>
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -36,7 +37,10 @@ main(int argc, char** argv)
     qputenv("QT_QPA_PLATFORM", "minimal:enable_fonts");
     qputenv("RHYTHMGAME_AUDIO_BACKEND", "Null");
     QGuiApplication application(argc, argv);
-    return Catch::Session().run(argc, argv);
+    const auto result = Catch::Session().run(argc, argv);
+    // These tests never enter exec(). Deliver deletes queued by QML teardown.
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    return result;
 }
 
 namespace {

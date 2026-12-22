@@ -1,6 +1,11 @@
-# Qt 6.11.1's minimal font backend with Fontconfig 2.17.1 reports 320 bytes
+# Qt 6.12.1's minimal font backend with Fontconfig 2.17.1 reports 320 bytes
 # from parsing font configuration after the GUI tests exit. Match only the
 # reported Fontconfig allocations, not Qt or application allocations.
 # Recheck these suppressions when updating Qt or Fontconfig.
 leak:FcPatternObjectInsertElt
 leak:FcPatternAppend
+
+# Qt 6.12.1's QCryptographicHash keeps the default OpenSSL provider loaded
+# to avoid a double free at shutdown (QTBUG-148575). OpenSSL 3.5.10 retains
+# 604 bytes. Match the provider load, leaving other CRYPTO_malloc leaks visible.
+leak:OSSL_PROVIDER_try_load_ex
