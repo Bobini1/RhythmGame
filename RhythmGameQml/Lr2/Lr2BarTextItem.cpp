@@ -4,6 +4,7 @@
 #include "Lr2SkinRuntimeTypes.h"
 #include "themes/lr2/Lr2SkinParser.h"
 #include "providers/Lr2FontImageProvider.h"
+#include "themes/lr2/Lr2FontCache.h"
 
 #include <QFont>
 #include <QFontMetricsF>
@@ -248,6 +249,16 @@ Lr2BarTextItem::Lr2BarTextItem(QQuickItem* parent)
   , timeline(this)
 {
     setFlag(ItemHasContents, true);
+    connect(&themes::lr2::Lr2FontCache::instance(),
+            &themes::lr2::Lr2FontCache::fontChanged,
+            this,
+            [this](const QString& path) {
+                if (sourceValue.fontPath == path) {
+                    textImageCache.clear();
+                    scaledTextImageCache.clear();
+                    requestSceneUpdate();
+                }
+            });
     connect(&timeline,
             &Lr2TimelineState::analysisChanged,
             this,

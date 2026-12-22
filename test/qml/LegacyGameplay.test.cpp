@@ -16,6 +16,7 @@
 #include "themes/lr2/Lr2ThemeScanner.h"
 #include "gameplay/rules/TimingWindowsFromHash.h"
 #include "audio/AudioPlayer.h"
+#include "profiles/SerializeConfig.h"
 #include "support/QStringToPath.h"
 #include "arena/FakeArenaIdentityProvider.h"
 #include "arena/FakeArenaScheduler.h"
@@ -24,6 +25,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
+#include <QCoreApplication>
 #include <QFile>
 #include <QImage>
 #include <QJsonArray>
@@ -48,21 +50,18 @@ namespace {
 void
 registerLegacySkinTypes()
 {
-    static const auto registered = [] {
-        qmlRegisterType<themes::lr2::Lr2SkinModel>(
-          "RhythmGameQml", 1, 0, "Lr2SkinModel");
-        qmlRegisterType<qml::lr2::Lr2NativeCursor>(
-          "RhythmGameQml", 1, 0, "Lr2NativeCursor");
-        return true;
-    }();
-    (void)registered;
+    qmlRegisterType<themes::lr2::Lr2SkinModel>(
+      "RhythmGameQml", 1, 0, "Lr2SkinModel");
+    qmlRegisterType<qml::lr2::Lr2NativeCursor>(
+      "RhythmGameQml", 1, 0, "Lr2NativeCursor");
 }
+// Export the same types as main.cpp before any test imports RhythmGameQml.
+Q_COREAPP_STARTUP_FUNCTION(registerLegacySkinTypes)
 }
 
 TEST_CASE("Imported PMS gauges animate the tip and respect the skin clock",
           "[qml][LegacyGameplay][pms][GaugeAnimation]")
 {
-    registerLegacySkinTypes();
     QQmlEngine engine;
     QQmlComponent component(&engine);
     component.setData(R"(
@@ -159,7 +158,6 @@ Lr2GrooveGaugeRenderer {
 TEST_CASE("Beatoraja signed timing fits the declared digit count",
           "[qml][LegacyGameplay][pms]")
 {
-    registerLegacySkinTypes();
     QQmlEngine engine;
     QQmlComponent component(&engine);
     component.setData(R"(
@@ -200,7 +198,6 @@ Lr2NumberRenderer {
 TEST_CASE("Legacy sprites keep image crops stable during hits",
           "[qml][LegacyGameplay]")
 {
-    registerLegacySkinTypes();
     QTemporaryDir directory;
     QImage atlas(64, 16, QImage::Format_RGBA8888);
     atlas.fill(Qt::white);
@@ -307,7 +304,6 @@ Lr2SpriteRenderer {
 static void
 checkLegacyGameplay(bool autoplay, bool popn)
 {
-    registerLegacySkinTypes();
     CAPTURE(autoplay);
     QTemporaryDir directory;
     const auto root = support::qStringToPath(directory.path());
@@ -331,7 +327,7 @@ checkLegacyGameplay(bool autoplay, bool popn)
     themes::Screen legacyScreen(
       QUrl("qrc:/qt/qml/RhythmGameQml/Lr2/Lr2GameplayScreen.qml"),
       {},
-      R"({"items":[]})",
+      R"({"items":[{"id":"testOption","type":"checkbox","name":{"en":"Option"},"default":true}]})",
       {},
       false,
       skinPath);
@@ -1132,6 +1128,19 @@ Item {
                 static_cast<int>(gameplay::Judgement::Bad)) == 2);
         CHECK_FALSE(lateBadColumn->isHoldingLongNote());
         CHECK(lateBadBomb->property("dstTimerFire").toInt() < 0);
+
+        // The wrapper copies profile options when the screen opens.
+        // An external edit must reach that same live skin model.
+        auto* model = currentScreen->findChild<themes::lr2::Lr2SkinModel*>();
+        REQUIRE(model);
+        REQUIRE(model->settingValues().value("testOption").toBool());
+        const auto key = currentScreen->property("screenKey").toString();
+        profiles::writeJsonConfig(
+          profile->getPath().parent_path() / "Default-vars.json",
+          { { key, QJsonObject{ { "testOption", false } } } });
+        REQUIRE(QTest::qWaitFor(
+          [&] { return model->settingValues().value("testOption") == false; },
+          4000));
     }
 }
 

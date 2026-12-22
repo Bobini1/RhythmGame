@@ -52,10 +52,13 @@ handler, while the shared file supplies its appearance.
 
 \snippet 02-qml/main.qml use-component
 
-Change the font size in `MenuButton.qml` and restart. All four buttons should
-change. Keep helpers and assets in your theme folder. If you want to reuse
-something from Default, copy it: its private files may change, and other
-themes may not be installed.
+With the menu open, change `font.pixelSize` in `MenuButton.qml` from `20` to
+`24` and save. The text on all four buttons should grow at once because
+they share the same component.
+
+Keep helpers and assets in your theme folder. Copy any files you reuse from
+Default into your theme. Default's private files may change between releases,
+and players may not have other themes installed.
 
 ## Choose how the screen resizes
 

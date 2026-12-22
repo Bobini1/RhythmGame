@@ -42,6 +42,34 @@ class EmptyImageProvider : public QQuickImageProvider
 };
 } // namespace
 
+TEST_CASE("Default shared helpers resolve judgements without caller imports",
+          "[qml][DefaultTheme]")
+{
+    QQmlEngine engine;
+    QQmlComponent sample(&engine);
+    sample.setData(
+      R"(
+import QtQml
+import "helpers.js" as Helpers
+QtObject {
+    readonly property int buckets: Helpers.getEarlyLate(null).early.length
+    readonly property int misses: Helpers.getBestStats([
+        { maxCombo: 3, judgementCounts: [1, 2, 4, 8, 16, 32] }
+    ]).missCount
+}
+)",
+      QUrl::fromLocalFile(QString::fromUtf8(RHYTHMGAME_SOURCE_DIR) +
+                          "/share/RhythmGame/themes/Default/"
+                          "scripts/common/HelperTest.qml"));
+    INFO(sample.errorString().toStdString());
+    REQUIRE(sample.isReady());
+    auto item = std::unique_ptr<QObject>{ sample.create() };
+    REQUIRE(item);
+    CHECK(item->property("buckets").toInt() ==
+          static_cast<int>(gameplay::Judgement::Perfect) + 1);
+    CHECK(item->property("misses").toInt() == 7);
+}
+
 TEST_CASE("Default sprite sheets crop only the requested INI frames",
           "[qml][DefaultTheme][ini]")
 {
@@ -199,6 +227,7 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
 
     QQmlEngine engine;
     engine.addImageProvider("test", new EmptyImageProvider);
+    engine.addImageProvider("ini", new qml::providers::IniImageProvider);
     app::Languages languages({}, &engine);
     platform::FileQuery fileQuery;
     qml::Rg rg{ nullptr,    &input,     nullptr, nullptr, nullptr, nullptr,
@@ -300,6 +329,9 @@ Item {
         const auto folder = popn ? QString("notes9") : QString("notes");
         const auto path = directory.path() + "/images/" + folder + "/";
         REQUIRE(QDir().mkpath(path));
+        QImage sheet(8, 8, QImage::Format_ARGB32);
+        sheet.fill(Qt::red);
+        REQUIRE(sheet.save(path + "custom.png"));
         QFile ini(path + "custom.png.ini");
         REQUIRE(ini.open(QIODevice::WriteOnly));
         ini.write("[General]\nnote_1=@Rect(0 0 8 8)\n"

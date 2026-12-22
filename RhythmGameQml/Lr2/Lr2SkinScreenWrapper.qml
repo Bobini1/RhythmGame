@@ -1167,6 +1167,7 @@ Item {
     Lr2ReadmeState {
         id: readmeState
         host: root
+        helpFiles: skinModel.helpFiles
         updatesActive: root.screenUpdatesActive && root.effectiveScreenKey === "select"
             && root.lr2ReadmeMode > 0
         skinHeight: root.skinH
@@ -1309,12 +1310,8 @@ Item {
             selectContext.attachedTextFile(selectContext.selectedStateChartData));
     }
 
-    function openHelpFile(index: var) : var {
-        let helpFiles = skinModel.helpFiles || [];
-        if (index < 0 || index >= helpFiles.length) {
-            return false;
-        }
-        return root.openReadmePath(helpFiles[index]);
+    function openHelpFile(index: int) : bool {
+        return readmeState.openHelpFile(index);
     }
 
     function toggleMainHelp() : var {
@@ -5821,6 +5818,28 @@ Item {
             selectUpdateController.refreshBaseActiveOptions();
             root.refreshSelectRuntimeActiveOptions();
             root.refreshGameplayRuntimeActiveOptions();
+        }
+    }
+
+    Connections {
+        target: Rg.themes
+        function onAvailableThemeFamiliesChanged(): void {
+            const screen = skinSettingsState.screenObject(root.screenKey);
+            if (screen && screen.csvPath === root.csvPath && screen.settingsData !== root.skinSettingsData) {
+                skinSettingsState.initializeScreen();
+            }
+            root.refreshLr2SkinSettingItems();
+            root.refreshLegacySkinCustomizeItems();
+        }
+    }
+
+    Connections {
+        target: Rg.profileList?.mainProfile?.vars ?? null
+        function onThemeValuesReloaded(values: var): void {
+            if (values === skinSettingsState.settingDestinationForScreen(root.screenKey)
+                && skinSettingsState.screenObject(root.screenKey)?.csvPath === root.csvPath) {
+                root.skinSettings = root.copyObject(values);
+            }
         }
     }
 

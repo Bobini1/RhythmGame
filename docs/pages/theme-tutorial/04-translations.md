@@ -53,10 +53,11 @@ through `lupdate` or the QML translation file.
 
 ## Edit and compile a translation
 
-To change the translated strings, install Qt's Linguist tools. With their
-directory on your command search path, run the following from inside
-`04-translations`. `lupdate` collects the strings, Linguist lets you edit the
-translations, and `lrelease` builds the file loaded by the game.
+To change the translated strings, install Qt's Linguist tools and add their
+directory to your command search path. Select Polish again and leave the
+menu open. Run these commands from the installed `04-translations` folder.
+`lupdate` collects the strings. Edit and save the translations in Linguist
+before running `lrelease`.
 
 ```console
 lupdate main.qml -ts translations/tutorial_pl.ts
@@ -64,9 +65,12 @@ linguist translations/tutorial_pl.ts
 lrelease translations/tutorial_pl.ts -qm translations/tutorial_pl.qm
 ```
 
+When `lrelease` replaces `translations/tutorial_pl.qm`, the game reloads it
+and updates the menu text. Saving the `.ts` file alone won't change the menu.
+
 Keep both files in your source folder and include the `.qm` file when sharing
-the theme. Restart the game after replacing it. Add any new QML files to the
-`lupdate` command so their strings are collected too.
+the theme. Add any new QML files to the `lupdate` command so their strings
+are collected too.
 
 The [translation guide](../../../DEV_LANG.md) explains language tags such as
 `fr-CA` and `zh-Hant-TW`. Qt's [source translation guide](https://doc.qt.io/qt-6/i18n-source-translation.html)

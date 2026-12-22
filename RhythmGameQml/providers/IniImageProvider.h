@@ -1,35 +1,65 @@
-//
-// Created by bobini on 04.09.23.
-//
-
-#ifndef RHYTHMGAME_INIIMAGEPROVIDER_H
-#define RHYTHMGAME_INIIMAGEPROVIDER_H
+#pragma once
 
 #include <QCache>
-#include <QDateTime>
+#include <QFuture>
 #include <QQuickImageProvider>
+#include <QQmlEngine>
+#include <QtQmlIntegration/qqmlintegration.h>
 #include <mutex>
+
 namespace qml::providers {
 
 class IniImageProvider final : public QQuickImageProvider
 {
+    Q_OBJECT
+  public:
     struct Sheet
     {
         QImage image;
         QHash<QString, QRect> frames;
-        QDateTime imageModified;
-        QDateTime iniModified;
+        QVariantMap animation;
     };
-    QCache<QString, Sheet> sheets{ 96LL * 1024 * 1024 };
-    std::mutex sheetsMutex;
-
-  public:
     IniImageProvider();
+    auto prepareReload(const QString& path, bool reloadPixels)
+      -> QFuture<Sheet>;
+    // Returns whether the image URLs need to change.
+    auto publish(const QString& path, Sheet sheet) -> bool;
+    auto animation(const QString& path) -> QVariantMap;
     auto requestPixmap(const QString& id,
                        QSize* size,
                        const QSize& requestedSize) -> QPixmap override;
+  signals:
+    void animationChanged(const QString& path, const QVariantMap& animation);
+
+  private:
+    static auto readSheet(const QString& path, bool refresh, QImage image = {})
+      -> Sheet;
+    auto load(const QString& path) -> Sheet;
+    QCache<QString, Sheet> sheets{ 96LL * 1024 * 1024 };
+    std::mutex sheetsMutex;
 };
 
-} // namespace qml::providers
+// Animation and crop data always come from the same accepted sheet.
+class SpriteSheet : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(
+      QString source READ source WRITE setSource NOTIFY sourceChanged FINAL)
+    Q_PROPERTY(
+      QVariantMap animation READ animation NOTIFY animationChanged FINAL)
+  public:
+    auto source() const -> QString { return path; }
+    void setSource(const QString& value);
+    auto animation() const -> QVariantMap { return metadata; }
+  signals:
+    void sourceChanged();
+    void animationChanged();
 
-#endif // RHYTHMGAME_INIIMAGEPROVIDER_H
+  private:
+    void setAnimation(const QVariantMap& next);
+    QString path;
+    QVariantMap metadata;
+    QMetaObject::Connection connection;
+};
+} // namespace qml::providers

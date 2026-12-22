@@ -3,6 +3,7 @@
 //
 
 #include "FileQuery.h"
+#include "themes/AssetWatcher.h"
 
 #include "library/SongAssetStore.h"
 #include "support/PathToQString.h"
@@ -11,6 +12,7 @@
 #include <QCache>
 #include <QDateTime>
 #include <QFile>
+#include <QDir>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
@@ -328,6 +330,69 @@ FileQuery::FileQuery(library::SongAssetStore* initialAssetStore,
   : QObject(parent)
   , assetStore(initialAssetStore)
 {
+}
+
+DirectoryListing::DirectoryListing(const QString& path,
+                                   std::function<QStringList()> query,
+                                   QObject* parent)
+  : QObject(parent)
+  , entries(query())
+{
+    auto& watcher = themes::AssetWatcher::instance();
+    watcher.watch(this, path);
+    connect(
+      &watcher,
+      &themes::AssetWatcher::changed,
+      this,
+      [this, path, query = std::move(query)](const QSet<QString>& changed) {
+          if (changed.contains(path)) {
+              auto next = query();
+              if (next != entries) {
+                  entries = std::move(next);
+                  emit filesChanged();
+              }
+          }
+      });
+}
+
+auto
+FileQuery::files(const QString& directory, const QStringList& filters)
+  -> DirectoryListing*
+{
+    const auto path = QDir::cleanPath(localPathFromUserPath(directory));
+    auto& listing = listings[QStringList{ "files", path } + filters];
+    if (listing == nullptr) {
+        listing = new DirectoryListing(
+          path,
+          [this, path, filters] {
+              return getSelectableFilesForDirectory(path, filters);
+          },
+          this);
+    }
+    return listing;
+}
+
+auto
+FileQuery::fonts(const QString& directory,
+                 bool fixedPitchOnly,
+                 bool tabularDigitsOnly) -> DirectoryListing*
+{
+    const auto path = QDir::cleanPath(localPathFromUserPath(directory));
+    auto& listing =
+      listings[QStringList{ "fonts",
+                            path,
+                            fixedPitchOnly ? "fixed" : "any",
+                            tabularDigitsOnly ? "tabular" : "any" }];
+    if (listing == nullptr) {
+        listing = new DirectoryListing(
+          path,
+          [this, path, fixedPitchOnly, tabularDigitsOnly] {
+              return getSelectableFontFilesForDirectory(
+                path, fixedPitchOnly, tabularDigitsOnly);
+          },
+          this);
+    }
+    return listing;
 }
 
 auto

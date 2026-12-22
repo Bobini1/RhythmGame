@@ -46,6 +46,7 @@ class AudioPlayer : public QObject
 
     struct OverlappingSound
     {
+        QByteArray bytes;
         std::unique_ptr<ma_decoder> memoryDecoder;
         std::unique_ptr<ma_sound> sound;
     };
@@ -53,6 +54,10 @@ class AudioPlayer : public QObject
     QString source;
     QString resolvedSource;
     QByteArray encodedSource;
+    QByteArray pendingSource;
+    QStringList localCandidates;
+    void reloadLocalSource();
+    void applyPendingSource();
     std::unique_ptr<ma_decoder> memoryDecoder;
     std::unique_ptr<ma_sound> sound;
     std::vector<OverlappingSound> overlappingSounds;
@@ -74,6 +79,7 @@ class AudioPlayer : public QObject
     void loadResolvedSource(QString value);
     void loadEncodedSource(QByteArray value);
     [[nodiscard]] bool initializeMemorySound(
+      const QByteArray& bytes,
       std::unique_ptr<ma_decoder>& decoder,
       std::unique_ptr<ma_sound>& targetSound);
     void clearMemoryDecoder();

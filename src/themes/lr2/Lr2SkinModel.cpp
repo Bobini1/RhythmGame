@@ -1,4 +1,5 @@
 #include "Lr2SkinModel.h"
+#include "themes/AssetWatcher.h"
 #include "Lr2FontCache.h"
 
 #include <QImageReader>
@@ -580,18 +581,20 @@ Lr2SkinModel::Lr2SkinModel(QObject* parent)
   : QAbstractListModel(parent)
 {
     assetPool.setMaxThreadCount(2);
+    connect(&themes::AssetWatcher::instance(),
+            &themes::AssetWatcher::changed,
+            this,
+            [this](const QSet<QString>& paths) {
+                if (dependencies.intersects(paths) ||
+                    repairPaths.intersects(paths)) {
+                    recompile = true;
+                    requestAsyncLoad();
+                }
+            });
     connect(&loadWatcher,
-            &QFutureWatcher<Lr2SkinData>::finished,
+            &QFutureWatcher<PreparedSkin>::finished,
             this,
             &Lr2SkinModel::handleAsyncLoadFinished);
-}
-
-Lr2SkinModel::~Lr2SkinModel()
-{
-    disconnect(&loadWatcher, nullptr, this, nullptr);
-    if (loadWatcher.isRunning()) {
-        loadWatcher.waitForFinished();
-    }
 }
 
 int
@@ -985,6 +988,7 @@ Lr2SkinModel::setSettingValues(const QVariantMap& values)
     currentSettingValues = values;
     emit settingValuesChanged();
     if (hasLoadedSkin) {
+        optionsPending = true;
         requestAsyncLoad();
     } else {
         loadSkin();
@@ -1005,6 +1009,7 @@ Lr2SkinModel::setActiveOptions(const QVariantList& options)
     emit activeOptionsChanged();
     if (needsReload || loadActive) {
         if (hasLoadedSkin) {
+            optionsPending = true;
             requestAsyncLoad();
         } else {
             loadSkin();
@@ -1017,6 +1022,13 @@ Lr2SkinModel::loadSkin()
 {
     ++requestedLoadGeneration;
     reloadPending = false;
+    optionsPending = false;
+    recompile = false;
+    keepSceneTiming = false;
+    randomChoices.clear();
+    dependencies.clear();
+    repairPaths.clear();
+    themes::AssetWatcher::instance().clear(this);
     definitionValue = {};
 
     if (csvPathValue.isEmpty()) {
@@ -1152,29 +1164,86 @@ Lr2SkinModel::startAsyncLoad()
     runningLoadGeneration = requestedLoadGeneration;
     loadActive = true;
     const auto definition = definitionValue;
-    const auto settingValues = currentSettingValues;
+    auto settingValues = currentSettingValues;
+    if (recompile) {
+        for (const auto& [key, choice] :
+             std::as_const(randomChoices).asKeyValueRange()) {
+            if (settingValues.value(key).toString() == "Random") {
+                settingValues.insert(key, choice);
+            }
+        }
+    }
     const auto activeOptions = currentActiveOptions;
+    const auto path = recompile ? csvPathValue : QString{};
     loadWatcher.setFuture(
-      QtConcurrent::run([definition, settingValues, activeOptions] {
-          auto data = Lr2SkinParser::materialize(
-            definition, settingValues, activeOptions);
+      QtConcurrent::run([definition, settingValues, activeOptions, path] {
+          auto next =
+            path.isEmpty() ? definition : Lr2SkinParser::compile(path);
+          auto data =
+            Lr2SkinParser::materialize(next, settingValues, activeOptions);
           // Keep the current skin responsive while a new option's bitmap
           // fonts are unpacked. Only publish the prepared generation.
           QThreadPool fonts;
           fonts.setMaxThreadCount(2);
           prepareAssets(data, fonts, false);
           fonts.waitForDone();
-          return data;
+          return PreparedSkin{ std::move(next), std::move(data) };
       }));
 }
 
 void
 Lr2SkinModel::handleAsyncLoadFinished()
 {
-    auto skinData = loadWatcher.result();
     loadActive = false;
     if (runningLoadGeneration == requestedLoadGeneration) {
-        applySkinData(skinData);
+        const bool fromDisk = std::exchange(recompile, false);
+        PreparedSkin prepared;
+        try {
+            prepared = loadWatcher.result();
+        } catch (const std::exception& error) {
+            qWarning() << "Keeping previous skin after load error"
+                       << csvPathValue << error.what();
+            if (fromDisk && optionsPending) {
+                startAsyncLoad();
+            }
+            return;
+        }
+        auto& data = prepared.data;
+        if (fromDisk &&
+            (!prepared.definition.isValid() ||
+             !(data.missingInputs - missingInputs).isEmpty() ||
+             (!currentElements.isEmpty() && data.elements.isEmpty() &&
+              data.noteSources.isEmpty()))) {
+            // Keep watching newly introduced dependencies so creating a
+            // missing include can repair this edit without another root save.
+            repairPaths = data.dependencies;
+            themes::AssetWatcher::instance().replace(
+              this, dependencies | repairPaths);
+            // Options may have changed during the compile. Apply those to
+            // the last valid definition while the editor repairs the file.
+            reloadPending = optionsPending;
+            qWarning() << "Keeping previous skin after incomplete edit"
+                       << csvPathValue;
+        } else {
+            definitionValue = std::move(prepared.definition);
+            optionsPending = false;
+            keepSceneTiming |= fromDisk;
+            if (fromDisk) {
+                repairPaths.clear();
+                data.randomChoices.insert(randomChoices);
+            }
+            if (keepSceneTiming) {
+                data.startInput = startInputValue;
+                data.sceneTime = sceneTimeValue;
+                data.loadStart = loadStartValue;
+                data.loadEnd = loadEndValue;
+                data.playStart = playStartValue;
+                data.fadeOut = fadeOutValue;
+                data.finishMargin = finishMarginValue;
+                data.skip = skipValue;
+            }
+            applySkinData(data);
+        }
     }
     if (reloadPending) {
         startAsyncLoad();
@@ -1184,6 +1253,10 @@ Lr2SkinModel::handleAsyncLoadFinished()
 void
 Lr2SkinModel::applySkinData(const Lr2SkinData& skinData)
 {
+    dependencies = skinData.dependencies;
+    missingInputs = skinData.missingInputs;
+    randomChoices = skinData.randomChoices;
+    themes::AssetWatcher::instance().replace(this, dependencies | repairPaths);
     auto elements = skinData.elements;
     sortElementsByDrawOrder(elements, skinData.noteDsts);
     const auto mouseCursor = findMouseCursorElement(skinData.elements);

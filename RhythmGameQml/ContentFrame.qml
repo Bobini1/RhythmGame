@@ -71,12 +71,17 @@ ApplicationWindow {
                 frameImplementation.componentFor("select")
             readonly property Component decideComponent:
                 frameImplementation.componentFor("decide")
-            property url mainScreenUrl
+            readonly property string mainTheme: mainProfile.themeConfig.main || ""
+            readonly property string mainIdentity: JSON.stringify([
+                mainTheme, mainComponent?.url.toString() || "",
+                Rg.themes.availableThemeFamilies[mainTheme]?.screens.main?.csvPath || ""
+            ])
+            property string loadedMainIdentity
             property var activeSettingsItem: null
             property Item arenaBrowser: null
             property bool fpsOverlayVisible: false
 
-            onMainComponentChanged: Qt.callLater(sceneStack.updateEnabledStates)
+            onMainIdentityChanged: Qt.callLater(sceneStack.updateEnabledStates)
         }
 
         QtObject {
@@ -84,7 +89,8 @@ ApplicationWindow {
 
             function componentFor(screenKey) {
                 const themeName = frameState.mainProfile.themeConfig[screenKey];
-                return Qt.createComponent(Rg.themes.availableThemeFamilies[themeName].screens[screenKey].script);
+                const script = Rg.themes.availableThemeFamilies[themeName]?.screens[screenKey]?.script;
+                return script ? Qt.createComponent(script) : null;
             }
 
             // Store roles on the host side so skins can use any root item.
@@ -135,7 +141,7 @@ ApplicationWindow {
             function refreshMainScreen() {
                 const component = frameState.mainComponent;
                 if (sceneStack.depth !== 1 || !component
-                        || component.url === frameState.mainScreenUrl) {
+                        || frameState.mainIdentity === frameState.loadedMainIdentity) {
                     return;
                 }
                 // Wait until returning to the menu so other screens keep their state.
@@ -144,7 +150,7 @@ ApplicationWindow {
                     return;
                 }
                 if (sceneStack.replaceCurrentItem(item, {}, StackView.Immediate) === item) {
-                    frameState.mainScreenUrl = component.url;
+                    frameState.loadedMainIdentity = frameState.mainIdentity;
                 } else {
                     discardScreen(item);
                 }
@@ -384,7 +390,7 @@ ApplicationWindow {
             }
 
             Component.onCompleted: {
-                frameState.mainScreenUrl = frameState.mainComponent.url;
+                frameState.loadedMainIdentity = frameState.mainIdentity;
                 Qt.callLater(updateEnabledStates);
             }
 

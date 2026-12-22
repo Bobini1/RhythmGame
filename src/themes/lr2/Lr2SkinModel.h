@@ -124,7 +124,6 @@ class Lr2SkinModel : public QAbstractListModel
     };
 
     explicit Lr2SkinModel(QObject* parent = nullptr);
-    ~Lr2SkinModel() override;
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index,
@@ -216,7 +215,19 @@ class Lr2SkinModel : public QAbstractListModel
 
     QList<Lr2Element> currentElements;
     Lr2SkinDefinition definitionValue;
-    QFutureWatcher<Lr2SkinData> loadWatcher;
+    struct PreparedSkin
+    {
+        Lr2SkinDefinition definition;
+        Lr2SkinData data;
+    };
+    QFutureWatcher<PreparedSkin> loadWatcher;
+    QSet<QString> dependencies;
+    QSet<QString> repairPaths;
+    QSet<QString> missingInputs;
+    QVariantMap randomChoices;
+    bool recompile = false;
+    bool optionsPending = false;
+    bool keepSceneTiming = false;
     QThreadPool assetPool;
     QString csvPathValue;
     QVariantMap currentSettingValues;

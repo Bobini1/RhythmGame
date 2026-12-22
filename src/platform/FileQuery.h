@@ -6,6 +6,7 @@
 #define RHYTHMGAME_FILEQUERY_H
 
 #include <QList>
+#include <functional>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -15,15 +16,37 @@ namespace library {
 class SongAssetStore;
 } // namespace library
 namespace platform {
+class DirectoryListing final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QStringList files READ files NOTIFY filesChanged FINAL)
+  public:
+    DirectoryListing(const QString& path,
+                     std::function<QStringList()> query,
+                     QObject* parent);
+    auto files() const -> QStringList { return entries; }
+  signals:
+    void filesChanged();
+
+  private:
+    QStringList entries;
+};
+
 class FileQuery : public QObject
 {
     Q_OBJECT
 
     library::SongAssetStore* assetStore;
+    QHash<QStringList, DirectoryListing*> listings;
 
   public:
     explicit FileQuery(library::SongAssetStore* initialAssetStore = nullptr,
                        QObject* parent = nullptr);
+    Q_INVOKABLE DirectoryListing* files(const QString& directory,
+                                        const QStringList& filters = {});
+    Q_INVOKABLE DirectoryListing* fonts(const QString& directory,
+                                        bool fixedPitchOnly,
+                                        bool tabularDigitsOnly);
     Q_INVOKABLE bool openFolder(const QString& path) const;
     Q_INVOKABLE QString localFileUrl(const QString& path) const;
     /** Reads local or virtual text, honoring a BOM. The fallback is UTF-8;

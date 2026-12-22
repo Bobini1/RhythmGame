@@ -10,8 +10,10 @@ then edit its title or color.
 
 ## Install the folder
 
-Close the game. Extract the download or copy `docs/examples/theme-tutorial/01-main/`
-into your user theme directory. The game creates this directory on first launch.
+Keep the game open while you work. Extract the download or copy
+`docs/examples/theme-tutorial/01-main/` into your user theme directory.
+The game creates this directory on first launch and detects new themes
+as you add them.
 
 | Platform | User theme directory                               |
 |----------|----------------------------------------------------|
@@ -21,7 +23,8 @@ into your user theme directory. The game creates this directory on first launch.
 
 On Linux, use `$XDG_DATA_HOME` instead of `~/.local/share` if it is set.
 The game also reads themes from its installation's data directory, where
-the Default theme is stored.
+the Default theme is stored. If both directories contain a theme with the
+same folder name, the copy in your user directory takes precedence.
 
 Portable mode is enabled by `portable.ini` in the installation prefix, one
 directory above `bin`. In portable mode the game uses the installation's data
@@ -100,21 +103,28 @@ Here is the complete screen:
 
 \image html theme-tutorial-main.png "The example menu with FluentWinUI3 controls in dark mode" width=640px
 
-## Choose the theme and try a change
+## Choose the theme
 
-Launch the game and open Settings. Under Themes, select Main Menu and
-choose `01-main` as its theme. Leave the other screens on Default or your
-existing themes, then go back to see the newly selected main menu.
+Open Settings > Themes > Main Menu and choose `01-main`. Keep your existing
+choices for the other screens, then go back to see the new main menu.
 
 Click Song select or press your bound START button. The chosen selection
-screen should open. Multiplayer opens the configured Multiplayer screen, where
-you can join an Arena room. Settings opens settings, and Quit closes the game.
+screen should open. Return to the main menu for the next step. The other
+buttons open the Multiplayer screen where you can join an Arena room,
+open Settings or quit the game.
 
-Edit the title or background color in `main.qml` and save the file.
-The menu should update in place.
+## Try edits while the menu is open {#theme_tutorial_try_edits}
 
-Press F10 to inspect the log if the screen fails to load. `log.txt` is in the
-game's data directory, next to `themes`.
+Edit the files in the installed `01-main` folder. In `images/notes.svg`,
+change the note color from `#a8dcc9` to `#ffcc66` and save. The notes should
+turn yellow on the open menu.
+
+Next, change the title `My first theme` in `main.qml` and save. RhythmGame
+automatically reloads the QML, so the new title appears on the open menu.
+
+If you make a syntax error, the menu keeps its last working version.
+Press F10 to see the error or read `log.txt` next to the `themes` directory.
+Fix the error and save again.
 
 Resize the window to a square, a 4:3 rectangle and a wide rectangle. The menu
 should stay centered with all four buttons visible. The next lesson explains the

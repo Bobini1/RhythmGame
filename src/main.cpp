@@ -1,6 +1,7 @@
 #include <cstdio>
 #include "platform/FindDataFolder.h"
 #include "providers/IniImageProvider.h"
+#include "providers/LiveImages.h"
 #include "gameplay/rules/Lr2TimingWindows.h"
 #include "app/ProgramSettings.h"
 #include "gameplay/ChartLoader.h"
@@ -383,7 +384,9 @@ try {
         const auto bundledThemes = installationDataFolder / "themes";
         const auto userThemes =
           isPortable ? std::filesystem::path{} : dataFolder / "themes";
-        auto availableThemes = themes::scanThemes(bundledThemes, userThemes);
+        QSet<QString> themeDependencies;
+        auto availableThemes =
+          themes::scanThemes(bundledThemes, userThemes, &themeDependencies);
         if (availableThemes.empty()) {
             throw std::runtime_error("No themes available");
         }
@@ -641,6 +644,18 @@ try {
 #endif
 
         auto languages = app::Languages{ availableThemes, &engine };
+        themes.watch(bundledThemes, userThemes, std::move(themeDependencies));
+        QObject::connect(&themes,
+                         &themes::Themes::availableThemeFamiliesChanged,
+                         &profileList,
+                         [&] {
+                             availableThemes = themes.catalog();
+                             profileList.reloadThemes(availableThemes);
+                         });
+        QObject::connect(&themes,
+                         &themes::Themes::translationsChanged,
+                         &languages,
+                         [&] { languages.reloadThemes(themes.catalog()); });
         auto setLang = [&profileList,
                         &languages,
                         connection = QMetaObject::Connection{}]() mutable {
@@ -751,6 +766,15 @@ try {
         if (!isPortable) {
             assetsPaths.push_back(dataFolder);
         }
+        QStringList avatarRoots;
+        for (const auto& root : assetsPaths) {
+            avatarRoots.append(support::pathToQString(root / "avatars"));
+        }
+        qml::providers::enableLiveImages(
+          engine,
+          { support::pathToQString(bundledThemes),
+            support::pathToQString(userThemes) },
+          avatarRoots);
         engine.addImageProvider(
           "avatar",
           new qml::providers::AvatarImageProvider{ std::move(assetsPaths) });

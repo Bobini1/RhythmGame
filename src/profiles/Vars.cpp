@@ -5,8 +5,11 @@
 #include <memory>
 #include <spdlog/spdlog.h>
 #include <QtConcurrent>
+#include <QFileInfo>
+#include <QScopedValueRollback>
 #include <QSet>
 #include "Vars.h"
+#include "themes/AssetWatcher.h"
 
 #include "platform/FileQuery.h"
 #include "profiles/ProfileList.h"
@@ -29,6 +32,32 @@ profiles::GeneralVars::GeneralVars(QList<QString> initialAssetsPaths,
 {
     resetBgm();
     resetSoundset();
+    auto& watcher = themes::AssetWatcher::instance();
+    QSet<QString> folders;
+    for (const auto& base : std::as_const(assetsPaths)) {
+        folders.insert(QDir::cleanPath(base + "bgm"));
+        folders.insert(QDir::cleanPath(base + "soundsets"));
+    }
+    watcher.replace(this, folders);
+    connect(&watcher,
+            &themes::AssetWatcher::changed,
+            this,
+            [this, folders](const QSet<QString>& paths) {
+                if (!folders.intersects(paths)) {
+                    return;
+                }
+                if (getAvailableBgms().contains(getBgm())) {
+                    setBgm(getBgm());
+                } else {
+                    resetBgm();
+                }
+                if (getAvailableSoundsets().contains(getSoundset())) {
+                    setSoundset(getSoundset());
+                } else {
+                    resetSoundset();
+                }
+                emit audioFoldersChanged();
+            });
 }
 auto
 profiles::GeneralVars::getNoteScreenTimeMillis() const -> double
@@ -762,9 +791,6 @@ void
 profiles::GeneralVars::setBgm(const QString& value)
 {
     auto currentBgm = getBgm();
-    if (currentBgm == value) {
-        return;
-    }
     auto currentBgmPath = bgmPath;
     // Look for the folder in the assets paths
     auto found = false;
@@ -848,9 +874,6 @@ profiles::GeneralVars::setSoundset(const QString& value)
 {
     auto currentSoundset = getSoundset();
     auto currentSoundsetPath = soundsetPath;
-    if (currentSoundset == value) {
-        return;
-    }
     // Look for the folder in the assets paths
     auto found = false;
     auto path = QString{};
@@ -1464,6 +1487,9 @@ struct ScreenVarsPopulationResult
     };
     QHash<QString, FontTypeProperty> fontTypeProperties;
     QHash<QString, QSet<QString>> choiceTypeProperties;
+    QSet<QString> hiddenProperties;
+    QSet<QString> colorProperties;
+    QHash<QString, QPair<double, double>> ranges;
 };
 
 auto
@@ -1517,6 +1543,7 @@ createProperty(ScreenVarsPopulationResult& result,
             object["tabularDigitsOnly"].toBool(false) });
     } else if (object["type"] == "color") {
         createColorProperty(result.screenVars, object);
+        result.colorProperties.insert(object["id"].toString());
     } else if (object["type"] == "choice") {
         createChoiceProperty(result.screenVars, object);
         result.choiceTypeProperties.insert(object["id"].toString(),
@@ -1527,10 +1554,15 @@ createProperty(ScreenVarsPopulationResult& result,
         createStringProperty(result.screenVars, object);
     } else if (object["type"] == "range") {
         createRangeProperty(result.screenVars, object);
+        result.ranges.insert(
+          object["id"].toString(),
+          { object["min"].toDouble(std::numeric_limits<double>::lowest()),
+            object["max"].toDouble(std::numeric_limits<double>::max()) });
     } else if (object["type"] == "boolean") {
         createBooleanProperty(result.screenVars, object);
     } else if (object["type"] == "hidden") {
         createHiddenProperty(result.screenVars, object, level);
+        result.hiddenProperties.insert(object["id"].toString());
     } else {
         throw support::Exception(std::format("Property has unknown type: {}",
                                              jsonValueToString(object)));
@@ -1614,41 +1646,37 @@ populateScreenVars(const std::filesystem::path& themePath,
 }
 
 void
-readGeneralVars(profiles::GeneralVars& generalVars,
-                const std::filesystem::path& profileFolder)
+applyGeneralVars(profiles::GeneralVars& generalVars,
+                 const QJsonObject& contents)
 {
-    try {
-        const auto contents =
-          profiles::readJsonConfig(profileFolder / "generalVars.json")
-            .toVariantHash();
-        for (auto i = generalVars.metaObject()->propertyOffset();
-             i < generalVars.metaObject()->propertyCount();
-             ++i) {
-            auto property = generalVars.metaObject()->property(i);
-            if (contents.contains(property.name())) {
-                // if the property is an enum, we need to convert the string
-                // to the enum value
-                if (property.isEnumType()) {
-                    const auto enumValue =
-                      property.enumerator().keyToValue(contents[property.name()]
-                                                         .toString()
-                                                         .toStdString()
-                                                         .c_str());
-                    property.write(&generalVars, enumValue);
-                } else {
-                    property.write(&generalVars, contents[property.name()]);
-                }
-            }
+    const auto* meta = generalVars.metaObject();
+    for (auto i = meta->propertyOffset(); i < meta->propertyCount(); ++i) {
+        const auto property = meta->property(i);
+        const auto value = contents.value(property.name());
+        if (!property.isWritable() || value.isUndefined() || value.isNull()) {
+            continue;
         }
-    } catch (std::exception& exception) {
-        spdlog::error("{}", exception.what());
+        if (property.isEnumType()) {
+            bool ok = false;
+            const auto key = value.toString().toUtf8();
+            const auto number =
+              property.enumerator().keyToValue(key.constData(), &ok);
+            if (ok) {
+                property.write(&generalVars, number);
+            }
+        } else if (value.type() ==
+                   QJsonValue::fromVariant(property.read(&generalVars))
+                     .type()) {
+            property.write(&generalVars, value.toVariant());
+        }
     }
 }
 
 auto
 readThemeVarsForTheme(const std::filesystem::path& themeVarsPath,
                       const std::filesystem::path& themePath,
-                      const themes::ThemeFamily& themeFamily)
+                      const themes::ThemeFamily& themeFamily,
+                      const QJsonObject* current = nullptr)
   -> QHash<QString, QHash<QString, QVariant>>
 {
     auto vars = QHash<QString, ScreenVarsPopulationResult>{};
@@ -1680,33 +1708,44 @@ readThemeVarsForTheme(const std::filesystem::path& themeVarsPath,
     for (const auto& [screen, screenVars] : vars.asKeyValueRange()) {
         result[screen] = screenVars.screenVars;
     }
-    auto file = QFile{ themeVarsPath };
-    if (!file.exists()) {
-        return result;
+    QJsonObject contents;
+    if (current != nullptr) {
+        contents = *current;
+    } else {
+        auto file = QFile{ themeVarsPath };
+        if (!file.exists()) {
+            return result;
+        }
+        if (!file.open(QIODevice::ReadOnly)) {
+            spdlog::error("Failed to open config for reading: {}: {}",
+                          themeVarsPath.string(),
+                          file.errorString().toStdString());
+            return result;
+        }
+        QJsonParseError parseError;
+        const auto document =
+          QJsonDocument::fromJson(file.readAll(), &parseError);
+        if (!document.isObject()) {
+            spdlog::error("Invalid theme configuration {}: {}",
+                          themeVarsPath.string(),
+                          parseError.errorString().toStdString());
+            return result;
+        }
+        contents = document.object();
     }
-    if (!file.open(QIODevice::ReadOnly)) {
-        spdlog::error("Failed to open config for reading: {}: {}",
-                      themeVarsPath.string(),
-                      file.errorString().toStdString());
-        return result;
-    }
-    QJsonParseError parseError;
-    const auto document = QJsonDocument::fromJson(file.readAll(), &parseError);
-    if (!document.isObject()) {
-        spdlog::error("Invalid theme configuration {}: {}",
-                      themeVarsPath.string(),
-                      parseError.errorString().toStdString());
-        return result;
-    }
-    auto contents = document.object();
     for (const auto& screen : themeFamily.getScreens().keys()) {
         if (themeFamily.getScreens()[screen].isAliased()) {
             continue;
         }
         for (const auto& [key, value] :
              contents[screen].toObject().toVariantHash().asKeyValueRange()) {
+            if (current != nullptr && !result[screen].contains(key) &&
+                !key.startsWith("arenaOverlay")) {
+                continue;
+            }
             if (vars[screen].fileTypeProperties.contains(key)) {
-                if (value.isNull()) {
+                if (value.typeId() != QMetaType::QString ||
+                    value.toString().isEmpty()) {
                     continue;
                 }
                 const auto& fileProperty = vars[screen].fileTypeProperties[key];
@@ -1768,7 +1807,24 @@ readThemeVarsForTheme(const std::filesystem::path& themeVarsPath,
                       themePath.string(),
                       result[screen][key].toString().toStdString());
                 }
-            } else {
+            } else if (vars[screen].colorProperties.contains(key)) {
+                if (QColor::isValidColorName(value.toString())) {
+                    result[screen][key] = value;
+                }
+            } else if (current != nullptr &&
+                       vars[screen].ranges.contains(key)) {
+                const auto bounds = vars[screen].ranges.value(key);
+                bool ok = false;
+                const auto number = value.toDouble(&ok);
+                if (ok && number >= bounds.first && number <= bounds.second) {
+                    result[screen][key] = number;
+                }
+            } else if (current == nullptr || !result[screen].contains(key) ||
+                       vars[screen].hiddenProperties.contains(key) ||
+                       result[screen].value(key).typeId() == value.typeId() ||
+                       (result[screen].value(key).typeId() ==
+                          QMetaType::Double &&
+                        value.typeId() == QMetaType::LongLong)) {
                 result[screen][key] = value;
             }
         }
@@ -1902,11 +1958,23 @@ equalWithinUlps(T x, T y, std::size_t n)
 
 } // namespace
 
-void
+QString
 profiles::validateThemeSettings(const std::filesystem::path& themePath,
                                 const std::filesystem::path& settingsPath)
 {
-    populateScreenVars(themePath, settingsPath);
+    QFile file(settingsPath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        throw support::Exception("Could not read settings: " +
+                                 settingsPath.string());
+    }
+    const auto contents = file.readAll();
+    const auto document = QJsonDocument::fromJson(contents);
+    if (!document.isObject()) {
+        throw support::Exception("Settings file is not an object: " +
+                                 settingsPath.string());
+    }
+    populateScreenVars(themePath, document.object());
+    return QString::fromUtf8(contents);
 }
 
 void
@@ -2003,8 +2071,167 @@ profiles::Vars::populateThemePropertyMap(
     newThemeVars.freeze();
 }
 void
+profiles::Vars::reloadThemes(const QMap<QString, themes::ThemeFamily>& families)
+{
+    // Use current values even if the deferred writer hasn't reached disk.
+    // Revalidate file and choice values against the replacement schema.
+    decltype(loadedThemeVars) next;
+    for (const auto& [name, family] : families.asKeyValueRange()) {
+        const auto old = availableThemeFamilies.constFind(name);
+        const bool same = old != availableThemeFamilies.cend() &&
+                          old->getPath() == family.getPath();
+        QJsonObject current;
+        if (same) {
+            for (const auto& [screen, values] :
+                 std::as_const(loadedThemeVars).asKeyValueRange()) {
+                if (values.contains(name)) {
+                    if (*old == family) {
+                        next[screen].insert(name, values.value(name));
+                    } else {
+                        current.insert(
+                          screen,
+                          QJsonObject::fromVariantHash(values.value(name)));
+                    }
+                }
+            }
+            if (*old == family) {
+                continue;
+            }
+        }
+        const auto values =
+          readThemeVarsForTheme(profile->getPath().parent_path() /
+                                  support::qStringToPath(name + "-vars.json"),
+                                support::qStringToPath(family.getPath()),
+                                family,
+                                same ? &current : nullptr);
+        for (const auto& [screen, data] : values.asKeyValueRange()) {
+            next[screen].insert(name, data);
+        }
+    }
+    ensureArenaOverlayThemeVars(next, families);
+    // An open screen can outlive its catalog entry. Retain its variables
+    // until the family is available again, without offering it in selectors.
+    for (const auto& [screen, values] :
+         std::as_const(loadedThemeVars).asKeyValueRange()) {
+        for (const auto& [name, data] : values.asKeyValueRange()) {
+            const auto family = families.constFind(name);
+            if (family == families.cend() ||
+                !family->getScreens().contains(screen)) {
+                next[screen].insert(name, data);
+            }
+        }
+    }
+    flushWrites();
+    availableThemeFamilies = families;
+    auto* previous = themeVars;
+    for (auto* map : previous->findChildren<QQmlPropertyMap*>()) {
+        disconnect(map, nullptr, this, nullptr);
+    }
+    auto* replacement = support::createQmlPropertyMap(this);
+    populateThemePropertyMap(*replacement, next);
+    loadedThemeVars = std::move(next);
+    themeVars = replacement;
+    watchProfileFiles();
+    previous->deleteLater();
+    emit themeVarsChanged();
+}
+
+void
+profiles::Vars::watchProfileFiles()
+{
+    const auto folder =
+      support::pathToQString(profile->getPath().parent_path()) + "/";
+    QSet<QString> files{ folder + "generalVars.json",
+                         folder + "theme_config.json" };
+    for (auto it = availableThemeFamilies.cbegin();
+         it != availableThemeFamilies.cend();
+         ++it) {
+        files.insert(folder + it.key() + "-vars.json");
+    }
+    themes::AssetWatcher::instance().replace(this, files);
+}
+
+void
+profiles::Vars::reloadProfileFiles(const QSet<QString>& paths)
+{
+    const auto folder =
+      support::pathToQString(profile->getPath().parent_path()) + "/";
+    for (const auto& path : paths) {
+        if (!path.startsWith(folder) || !QFileInfo::exists(path)) {
+            continue;
+        }
+        const auto file = path.sliced(folder.size());
+        const auto suffix = QStringLiteral("-vars.json");
+        const auto name =
+          file.endsWith(suffix) ? file.chopped(suffix.size()) : QString{};
+        if (file != "generalVars.json" && file != "theme_config.json" &&
+            !availableThemeFamilies.contains(name)) {
+            continue;
+        }
+        try {
+            const auto values = writer.readExternalChange(path);
+            if (!values) {
+                continue;
+            }
+            if (file == "generalVars.json") {
+                // Preserve binding notifications without scheduling a save.
+                const QScopedValueRollback guard(applyingGeneralVars, true);
+                applyGeneralVars(generalVars, *values);
+            } else if (file == "theme_config.json") {
+                applyThemeSelections(
+                  *values, *profile->getThemeConfig(), availableThemeFamilies);
+            } else {
+                reloadThemeValues(name, *values);
+            }
+        } catch (const std::exception& error) {
+            qWarning() << "Keeping previous profile settings" << path
+                       << error.what();
+        }
+    }
+}
+
+void
+profiles::Vars::reloadThemeValues(const QString& name,
+                                  const QJsonObject& contents)
+{
+    const auto& family = availableThemeFamilies.constFind(name).value();
+    const auto next = readThemeVarsForTheme(
+      {}, support::qStringToPath(family.getPath()), family, &contents);
+    for (const auto& [screen, values] : next.asKeyValueRange()) {
+        auto* themes = themeVars->value(screen).value<QQmlPropertyMap*>();
+        auto* map = themes != nullptr
+                      ? themes->value(name).value<QQmlPropertyMap*>()
+                      : nullptr;
+        if (map == nullptr) {
+            continue;
+        }
+        const auto saved = contents.value(screen).toObject();
+        auto& current = loadedThemeVars[screen][name];
+        bool changed = false;
+        for (const auto& [key, value] : values.asKeyValueRange()) {
+            // Ignore keys outside the active schema and invalid edits that the
+            // settings reader would otherwise replace with defaults.
+            if (!map->contains(key) ||
+                saved.value(key) != QJsonValue::fromVariant(value) ||
+                current.value(key) == value) {
+                continue;
+            }
+            current.insert(key, value);
+            map->insert(key, value);
+            changed = true;
+        }
+        if (changed) {
+            emit themeValuesReloaded(map);
+        }
+    }
+}
+
+void
 profiles::Vars::writeGeneralVars()
 {
+    if (applyingGeneralVars) {
+        return;
+    }
     generalDirty = true;
     saveTimer.start();
 }
@@ -2042,6 +2269,7 @@ profiles::Vars::~Vars()
 
 profiles::Vars::Vars(
   const Profile* initialProfile,
+  ConfigWriter& configWriter,
   QMap<QString, themes::ThemeFamily> initialAvailableThemeFamilies,
   QList<QString> assetsPaths,
   QObject* parent)
@@ -2051,6 +2279,7 @@ profiles::Vars::Vars(
   , availableThemeFamilies(std::move(initialAvailableThemeFamilies))
   , loadedThemeVars(readThemeVars(initialProfile->getPath().parent_path(),
                                   this->availableThemeFamilies))
+  , writer(configWriter)
 {
     generalVars.setParent(this);
     saveTimer.setSingleShot(true);
@@ -2060,8 +2289,20 @@ profiles::Vars::Vars(
     writeThemeVars(
       writer, loadedThemeVars, initialProfile->getPath().parent_path());
     populateThemePropertyMap(*themeVars, loadedThemeVars);
-    readGeneralVars(generalVars, initialProfile->getPath().parent_path());
+    try {
+        applyGeneralVars(
+          generalVars,
+          readJsonConfig(initialProfile->getPath().parent_path() /
+                         "generalVars.json"));
+    } catch (const std::exception& error) {
+        spdlog::error("{}", error.what());
+    }
     writeGeneralVars();
+    watchProfileFiles();
+    connect(&themes::AssetWatcher::instance(),
+            &themes::AssetWatcher::changed,
+            this,
+            &Vars::reloadProfileFiles);
     for (auto i = generalVars.metaObject()->propertyOffset();
          i < generalVars.metaObject()->propertyCount();
          ++i) {

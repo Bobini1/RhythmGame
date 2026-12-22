@@ -503,6 +503,11 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
             const auto absoluteDir = absolutePattern.parent_path();
             const auto wildcard = stripLr2WildcardMarkers(
               support::pathToQString(absolutePattern.filename()));
+            if (wildcard.isEmpty()) {
+                // A partially typed path cannot produce a valid file setting.
+                typeId = -1;
+                return {};
+            }
             auto rel = support::pathToQString(
               relative(absoluteDir, lr2SkinPath.parent_path()));
             if (rel == ".") {
@@ -610,7 +615,8 @@ makeLr2Screen(const QUrl& wrapperUrl,
 } // namespace
 
 auto
-scanThemeDirectory(const std::filesystem::path& themeDirectory)
+scanThemeDirectory(const std::filesystem::path& themeDirectory,
+                   QSet<QString>* dependencies)
   -> QMultiMap<QString, themes::ThemeFamily>
 {
     auto themeFamilies = QMultiMap<QString, themes::ThemeFamily>{};
@@ -619,6 +625,9 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory)
              std::filesystem::recursive_directory_iterator(
                themeDirectory,
                std::filesystem::directory_options::skip_permission_denied)) {
+            if (dependencies != nullptr && lr2Entry.is_directory()) {
+                dependencies->insert(support::pathToQString(lr2Entry.path()));
+            }
             if (!lr2Entry.is_regular_file()) {
                 continue;
             }
@@ -627,6 +636,9 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory)
                 continue;
             }
 
+            if (dependencies != nullptr) {
+                dependencies->insert(support::pathToQString(lr2Entry.path()));
+            }
             int typeId = -1;
             QString title = "Unknown LR2 Skin";
             QString maker;

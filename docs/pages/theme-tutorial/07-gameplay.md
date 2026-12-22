@@ -172,8 +172,8 @@ filters the lines to the visible range.
 \snippet 07-gameplay/PlayerField.qml bar-lines
 
 The lane highlight reads `columnState.pressed`. Autoplay and replay update
-that state too. [Input](https://bobini1.github.io/RhythmGame/classqml__components_1_1InputAttached.html) reports physical input actions, so using it for the
-highlight would miss presses supplied by autoplay or replay.
+that state too. \ref qml::InputAttached "Input" reports physical input actions,
+so using it for the highlight would miss presses supplied by autoplay or replay.
 
 \snippet 07-gameplay/NoteLane.qml pressed
 
@@ -222,7 +222,7 @@ same list.
 
 ## Show the latest judgement
 
-Each player's [BmsLiveScore](https://bobini1.github.io/RhythmGame/classgameplay__logic_1_1BmsLiveScore.html) emits `hit`
+Each player's \ref gameplay::BmsLiveScore "BmsLiveScore" emits `hit`
 for gameplay events. The event's `judgement` identifies the outcome, or is
 `-1` when no judgement was awarded. Listen to the score so the display also
 works during autoplay and replay.

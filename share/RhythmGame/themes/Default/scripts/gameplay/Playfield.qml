@@ -30,12 +30,16 @@ Item {
 
     width: notesRow.width
 
+    SpriteSheet {
+        id: noteSheet
+        source: root.rootUrl + "images/" + playfield.noteImage
+    }
+
     // All lanes share a clock, even when the cycle doesn't divide evenly
     // into whole milliseconds per frame.
     NumberAnimation {
         id: noteAnimation
-        readonly property var metadata: Rg.fileQuery.readIniSection(
-            root.rootUrl + "images/" + playfield.noteImage + ".ini", "Animation")
+        readonly property var metadata: noteSheet.animation
         readonly property real frames: Number(metadata.frames)
         readonly property real cycle: Number(metadata.cycle)
         readonly property bool animated: Number.isInteger(frames) && frames > 1

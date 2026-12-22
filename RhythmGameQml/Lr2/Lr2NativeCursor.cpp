@@ -1,6 +1,8 @@
 #include "Lr2NativeCursor.h"
+#include "themes/AssetWatcher.h"
 
 #include <QCursor>
+#include <QDir>
 #include <QGuiApplication>
 #include <QPixmap>
 #include <QQuickWindow>
@@ -30,6 +32,23 @@ Lr2NativeCursor::Lr2NativeCursor(QQuickItem* parent)
   : QQuickItem(parent)
 {
     setFlag(ItemHasContents, false);
+    connect(&themes::AssetWatcher::instance(),
+            &themes::AssetWatcher::changed,
+            this,
+            [this](const QSet<QString>& files) {
+                const auto path =
+                  QDir::cleanPath(localPathForSource(sourceValue));
+                if (!files.contains(path)) {
+                    return;
+                }
+                QImage candidate(path);
+                if (!candidate.isNull()) {
+                    loadedSource = sourceValue;
+                    loadedImage = std::move(candidate);
+                    appliedKey.clear();
+                    updateCursor();
+                }
+            });
     connect(
       this, &QQuickItem::windowChanged, this, [this](QQuickWindow* window) {
           clearCursor();
@@ -73,6 +92,8 @@ Lr2NativeCursor::setSource(const QString& source)
         return;
     }
     sourceValue = source;
+    themes::AssetWatcher::instance().replace(this,
+                                             { localPathForSource(source) });
     emit sourceChanged();
     updateCursor();
 }

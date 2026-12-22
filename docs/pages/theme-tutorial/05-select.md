@@ -63,11 +63,9 @@ Missing charts get a separate label, while installed charts show their title.
 \snippet 05-select/Select.qml entry-labels
 
 The generated references list the fields on
-[ChartData](https://bobini1.github.io/RhythmGame/classgameplay__logic_1_1ChartData.html),
-[entry](https://bobini1.github.io/RhythmGame/structresource__managers_1_1Entry.html),
-[table](https://bobini1.github.io/RhythmGame/structresource__managers_1_1Table.html),
-[level](https://bobini1.github.io/RhythmGame/structresource__managers_1_1Level.html) and
-[course](https://bobini1.github.io/RhythmGame/structresource__managers_1_1Course.html).
+\ref charts::ChartData "ChartData", \ref library::Entry "entry",
+\ref library::Table "table", \ref library::Level "level" and
+\ref library::Course "course".
 
 ## Connect a list to the controller
 
@@ -134,7 +132,7 @@ stage. A missing stage is a string containing its MD5 or `sha256/<hash>`
 identifier. Those strings are not folder paths.
 
 `CourseStages.qml` looks up missing charts with
-[Rg.tables.search()](https://bobini1.github.io/RhythmGame/classresource__managers_1_1Tables.html). It uses the first
+\ref library::Tables "Rg.tables.search()". It uses the first
 match's title and subtitle, or displays the identifier if no title is known.
 
 \include{lineno} 05-select/CourseStages.qml
@@ -224,7 +222,7 @@ of constructing a `file:///` URL yourself.
 
 \snippet 05-select/Select.qml chart-image
 
-The controller's `results` map holds [BmsResult](https://bobini1.github.io/RhythmGame/classgameplay__logic_1_1BmsResult.html)
+The controller's `results` map holds \ref scores::BmsResult "BmsResult"
 summaries without replay data. It updates after scores are saved or imported.
 `StandardRanking` finds the best clear and best score from these results; they
 can be different runs.

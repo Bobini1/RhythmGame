@@ -1,6 +1,7 @@
 #include "Lr2BitmapFontTexture.h"
 
 #include "providers/Lr2FontImageProvider.h"
+#include "themes/lr2/Lr2FontCache.h"
 
 #include <QQuickWindow>
 #include <QPointF>
@@ -46,6 +47,14 @@ Lr2BitmapFontTexture::Lr2BitmapFontTexture(QQuickItem* parent)
   : QQuickItem(parent)
 {
     setFlag(ItemHasContents, true);
+    connect(&themes::lr2::Lr2FontCache::instance(),
+            &themes::lr2::Lr2FontCache::fontChanged,
+            this,
+            [this](const QString& path) {
+                if (fontPathValue == path) {
+                    rebuildImage();
+                }
+            });
 }
 
 QString

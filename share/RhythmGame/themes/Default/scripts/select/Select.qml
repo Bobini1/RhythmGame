@@ -13,7 +13,7 @@ FocusScope {
         id: root
 
         readonly property string imagesUrl: Qt.resolvedUrl(".") + "images/"
-        readonly property string iniImagesUrl: "image://ini/" + rootUrl + "images/"
+        readonly property string iniImagesUrl: QmlUtils.atlasPrefix(rootUrl + "images/")
         property string rootUrl: QmlUtils.fileName.slice(0, QmlUtils.fileName.lastIndexOf("/") + 1)
         readonly property string commonImagesUrl: Qt.resolvedUrl("../common/") + "images/"
         readonly property bool selectShortcutEnabled: root.enabled && !searchEdit.activeFocus && !options.visible

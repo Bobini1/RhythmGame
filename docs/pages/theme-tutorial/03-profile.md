@@ -12,9 +12,9 @@ Install `docs/examples/theme-tutorial/03-profile/` and choose it for Main Menu.
 
 ## Read the active profile
 
-[Rg](https://bobini1.github.io/RhythmGame/classRg.html) gives QML access to the game's shared objects. It is a singleton, which
-means you use the existing object by name after importing `RhythmGameQml`.
-You don't create an [Rg](https://bobini1.github.io/RhythmGame/classRg.html) instance.
+\ref qml::Rg "Rg" gives QML access to the game's shared objects. It is a
+singleton, which means you use the existing object by name after importing
+`RhythmGameQml`. You don't create an `Rg` instance.
 
 Follow `Rg.profileList.mainProfile` to the active profile, then read
 `vars.generalVars` for preferences shared across themes. The example binds a
@@ -49,7 +49,7 @@ The `color` type tells the form which control to use.
 Saved values live under `profile.vars.themeVars[screenName][themeName]`.
 The example uses `"main"` for its screen and `QmlUtils.themeName` for its folder
 name, so it still works if a user renames the folder.
-[QmlUtils](https://bobini1.github.io/RhythmGame/classqml__components_1_1QmlUtilsAttached.html) is
+\ref qml::QmlUtilsAttached "QmlUtils" is
 an [attached property](https://doc.qt.io/qt-6/qtqml-typesystem-attachedtypes.html).
 
 Settings belong to a profile, screen and theme. Read only the current screen's
@@ -61,14 +61,20 @@ respectively. These fallback screens share the original screen's settings.
 ## Try the saved value
 
 Open Settings > Themes > Main Menu and change Accent color. Return to the
-menu, then restart the game to check that the color persists. Change the
-profile's name in its player settings and check the greeting too.
+menu and check the greeting. Change the profile's name in its player
+settings and check that the greeting shows the new name.
+
+To check what the game saved, open `03-profile-vars.json` in the
+[active profile's folder](https://bobini1.github.io/RhythmGame/theme_tutorial.html#theme_tutorial_stuck).
+Look for `accentColor` under `main`. With the menu open, change that value
+to `"#ffcc66"` and save. The greeting should turn yellow. The default in
+`main-settings.json` only applies when the profile has no saved value.
 
 The next lesson adds translations for the greeting, buttons and color setting.
 
 ## Find other game data
 
-The \ref Rg reference lists the available game services. Later lessons use
+The \ref qml::Rg "Rg reference" lists the available game services. Later lessons use
 standard components to handle tasks such as browsing and opening charts.
 For screen navigation, use the separate `globalRoot` object, for example
 `globalRoot.returnToPreviousScreen()`.

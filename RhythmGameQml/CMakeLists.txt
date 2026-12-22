@@ -145,6 +145,7 @@ set(LR2_SKIN_SHADERS
 set(RHYTHM_GAME_QML_SOURCES
         DiscordIpcClient.h
         DiscordIpcClient.cpp
+        FileWatch.h
         FontResolver.h
         FontResolver.cpp
         InputAttached.h
@@ -162,6 +163,8 @@ set(RHYTHM_GAME_QML_SOURCES
         providers/AvatarImageProvider.cpp
         providers/DxaImageProvider.h
         providers/DxaImageProvider.cpp
+        providers/LiveImages.cpp
+        providers/LiveImages.h
         providers/IniImageProvider.h
         providers/IniImageProvider.cpp
         providers/Lr2FontImageProvider.h
@@ -247,6 +250,7 @@ set(RHYTHM_GAME_QML_SHADERS
 qt_add_library(RhythmGame_qml STATIC)
 target_link_libraries(RhythmGame_qml PUBLIC RhythmGame_lib Qt6::Network)
 target_include_directories(RhythmGame_qml PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/providers
         ${CMAKE_CURRENT_SOURCE_DIR}/items
         ${CMAKE_CURRENT_SOURCE_DIR}
 )

@@ -25,7 +25,7 @@ theme presents them without destroying them.
 
 `result.players` contains one or two participants. Each
 [ResultPlayer](https://bobini1.github.io/RhythmGame/qml/qml-rhythmgameqml-resultplayer.html) pairs a profile with a
-saved [BmsScore](https://bobini1.github.io/RhythmGame/classgameplay__logic_1_1BmsScore.html).
+saved \ref scores::BmsScore "BmsScore".
 
 \snippet 08-results/Result.qml score-delegate
 
@@ -155,7 +155,7 @@ separate from online rankings and use the overlay described below.
 `CourseResult.qml` receives a
 [CourseResultContext](https://bobini1.github.io/RhythmGame/qml/qml-rhythmgameqml-courseresultcontext.html).
 Its `course` describes the course, and `charts` contains chart metadata in
-stage order. Each player's [BmsScoreCourse](https://bobini1.github.io/RhythmGame/classgameplay__logic_1_1BmsScoreCourse.html)
+stage order. Each player's \ref scores::BmsScoreCourse "BmsScoreCourse"
 combines their stage scores.
 The combined hit graph uses the widest available Bad window from the course's
 stages, so it can show every included hit on one fixed scale.

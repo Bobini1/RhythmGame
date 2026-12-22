@@ -585,6 +585,11 @@ class GeneralVars final : public QObject
     void setSoundset(const QString& value);
     void resetSoundset();
     auto getSoundsetPath() const -> QString;
+    Q_PROPERTY(QStringList availableBgms READ getAvailableBgms NOTIFY
+                 audioFoldersChanged STORED false)
+    Q_PROPERTY(QStringList availableSoundsets READ getAvailableSoundsets NOTIFY
+                 audioFoldersChanged STORED false)
+    Q_SIGNAL void audioFoldersChanged();
     Q_INVOKABLE QList<QString> getAvailableBgms() const;
     Q_INVOKABLE QList<QString> getAvailableSoundsets() const;
     auto getTableListUrl() const -> QString;
@@ -635,7 +640,7 @@ class GeneralVars final : public QObject
 };
 
 // Uses the same parser as profile settings. Throws for an invalid declaration.
-void
+QString
 validateThemeSettings(const std::filesystem::path& themePath,
                       const std::filesystem::path& settingsPath);
 
@@ -668,23 +673,30 @@ class Vars final : public QObject
     Q_SLOT void writeGeneralVars();
     QTimer saveTimer;
     bool generalDirty{};
+    bool applyingGeneralVars{};
     QSet<QString> dirtyThemes;
-    ConfigWriter writer;
+    ConfigWriter& writer;
     void flushWrites();
+    void watchProfileFiles();
+    void reloadProfileFiles(const QSet<QString>& paths);
+    void reloadThemeValues(const QString& name, const QJsonObject& contents);
 
   public:
     explicit Vars(
       const Profile* initialProfile,
+      ConfigWriter& configWriter,
       QMap<QString, themes::ThemeFamily> initialAvailableThemeFamilies,
       QList<QString> assetsPaths,
       QObject* parent = nullptr);
     ~Vars() override;
+    void reloadThemes(const QMap<QString, themes::ThemeFamily>& families);
     auto getGeneralVars() -> GeneralVars*;
     auto getThemeVars() const -> QQmlPropertyMap*;
 
   signals:
     void generalVarsChanged();
     void themeVarsChanged();
+    void themeValuesReloaded(QQmlPropertyMap* values);
 };
 } // namespace profiles
 

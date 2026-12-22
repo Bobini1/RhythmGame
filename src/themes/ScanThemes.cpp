@@ -30,9 +30,19 @@ using Imports = QMap<QString, Families>;
 void
 scanFolder(const std::filesystem::path& themesFolder,
            Families& themeFamilies,
-           Imports& imports)
+           Imports& imports,
+           QSet<QString>* dependencies)
 {
     const QDir root(support::pathToQString(themesFolder));
+    const auto observe = [dependencies](const std::filesystem::path& path) {
+        if (dependencies) {
+            dependencies->insert(support::pathToQString(path));
+        }
+    };
+    observe(themesFolder);
+    if (!root.exists()) {
+        return;
+    }
     for (const auto& entry :
          std::filesystem::directory_iterator(themesFolder)) {
         if (!entry.is_directory()) {
@@ -40,8 +50,11 @@ scanFolder(const std::filesystem::path& themesFolder,
         }
         const auto& path = entry.path();
         auto configPath = path / "theme.json";
+        observe(configPath);
         if (!exists(configPath)) {
-            const auto skins = themes::lr2::scanThemeDirectory(path);
+            observe(path);
+            const auto skins =
+              themes::lr2::scanThemeDirectory(path, dependencies);
             for (const auto& [key, skin] : skins.asKeyValueRange()) {
                 // A user skin at the same relative location overrides the
                 // bundled copy.
@@ -87,22 +100,44 @@ scanFolder(const std::filesystem::path& themesFolder,
                                  settingsScripts.toObject()[key].toString())))
                     : QUrl("");
 
+                const auto script =
+                  path / support::qStringToPath(value.toString());
+                if (dependencies != nullptr) {
+                    // A directory may still be copying. Wait for missing entry
+                    // points without rescanning on every normal QML edit.
+                    for (const auto& entryPoint :
+                         { script,
+                           settingsScriptUrl.isEmpty()
+                             ? script
+                             : support::qStringToPath(
+                                 settingsScriptUrl.toLocalFile()) }) {
+                        if (!std::filesystem::is_regular_file(entryPoint)) {
+                            observe(entryPoint);
+                            throw std::runtime_error(
+                              "Missing theme entry point: " +
+                              entryPoint.string());
+                        }
+                    }
+                }
+                QString settingsData;
                 if (!settingsUrl.isEmpty()) {
-                    profiles::validateThemeSettings(
-                      path, support::qStringToPath(settingsUrl.toLocalFile()));
+                    const auto settingsFile =
+                      support::qStringToPath(settingsUrl.toLocalFile());
+                    observe(settingsFile);
+                    settingsData =
+                      profiles::validateThemeSettings(path, settingsFile);
                 }
 
                 auto screen = themes::Screen{
-                    QUrl::fromLocalFile(support::pathToQString(
-                      path / support::qStringToPath(value.toString()))),
+                    QUrl::fromLocalFile(support::pathToQString(script)),
                     settingsUrl,
-                    QString{},
+                    settingsData,
                     settingsScriptUrl,
                 };
                 themeMap[key] = screen;
                 auto aliasedScreen = themes::Screen{ screen.getScript(),
                                                      settingsUrl,
-                                                     QString{},
+                                                     settingsData,
                                                      settingsScriptUrl,
                                                      true };
                 if (key == "k7" && !scriptObj.contains("k5")) {
@@ -126,6 +161,9 @@ scanFolder(const std::filesystem::path& themesFolder,
                     const auto fileName = translation.toString();
                     const auto translationPath =
                       path / support::qStringToPath(fileName);
+                    if (!fileName.isEmpty()) {
+                        observe(translationPath);
+                    }
                     if (fileName.isEmpty() || exists(translationPath)) {
                         const auto canonicalLanguage =
                           app::Languages::canonicalLanguageTag(language);
@@ -190,13 +228,14 @@ directoryLabel(const Families& copies, const QString& path) -> QString
 
 auto
 themes::scanThemes(const std::filesystem::path& themesFolder,
-                   const std::filesystem::path& userThemesFolder) -> Families
+                   const std::filesystem::path& userThemesFolder,
+                   QSet<QString>* dependencies) -> Families
 {
     Families families;
     Imports imports;
-    scanFolder(themesFolder, families, imports);
+    scanFolder(themesFolder, families, imports, dependencies);
     if (!userThemesFolder.empty()) {
-        scanFolder(userThemesFolder, families, imports);
+        scanFolder(userThemesFolder, families, imports, dependencies);
     }
 
     // Preserve the old key for one copy, preferring the user's installation.

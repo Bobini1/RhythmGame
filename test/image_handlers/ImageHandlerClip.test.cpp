@@ -5,10 +5,14 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QBuffer>
+#include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QRect>
+#include <QSaveFile>
 #include <QTemporaryDir>
+#include <QThread>
 
 namespace {
 
@@ -104,6 +108,22 @@ TEST_CASE("DDS decoder honors source clip rectangles", "[image][dds][lr2]")
         REQUIRE(file.write(replacement) == replacement.size());
         file.close();
         CHECK(read({}) == expected);
+
+#ifdef Q_OS_WIN
+        // Some editors preserve both the size and last-write time. Give the
+        // replacement a distinct creation time on Windows.
+        const auto modified = QFileInfo(file).lastModified();
+        QThread::msleep(20);
+        QSaveFile restored(file.fileName());
+        REQUIRE(restored.open(QIODevice::WriteOnly));
+        REQUIRE(restored.write(fixture + '\0') == replacement.size());
+        REQUIRE(restored.flush());
+        REQUIRE(
+          restored.setFileTime(modified, QFileDevice::FileModificationTime));
+        REQUIRE(restored.commit());
+        CHECK(read(clip) == full.copy(clip));
+        CHECK(read({}) == full);
+#endif
     }
 }
 

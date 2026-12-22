@@ -27,9 +27,9 @@ RowLayout {
 
     ComboBox {
         id: fileComboBox
-        property var files: Rg.fileQuery.getSelectableFilesForDirectory(
+        property var files: Rg.fileQuery.files(
                                 Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path,
-                                file.filters || [])
+                                file.filters || []).files
         model: files
         Binding on font.family {
             when: strLabel.useCjkFont(file.name + fileComboBox.displayText)

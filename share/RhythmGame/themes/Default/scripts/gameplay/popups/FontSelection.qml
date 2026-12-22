@@ -16,7 +16,7 @@ Item {
     property bool tabularDigitsOnly: false
     readonly property string currentValue: src[propertyId] || "file:NotoSans-VariableFont_wdth,wght.ttf"
     readonly property var bundledFonts: fontDialog.visible
-        ? Rg.fileQuery.getSelectableFontFilesForDirectory(root.rootUrl + "../common/fonts/", monospaceOnly, tabularDigitsOnly)
+        ? Rg.fileQuery.fonts(root.rootUrl + "../common/fonts/", monospaceOnly, tabularDigitsOnly).files
         : []
     readonly property var systemFonts: fontDialog.visible
         ? Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)

@@ -103,6 +103,7 @@ qt_add_executable(RhythmGame_flow_test
         qml/GameplayPresentation.test.cpp
         qml/ArenaOverlay.test.cpp
         qml/StandardSelect.test.cpp
+        qml/AssetReload.test.cpp
         qml/DefaultThemeLayout.test.cpp)
 target_link_libraries(RhythmGame_flow_test PRIVATE
         RhythmGame_lib RhythmGame_qml RhythmGame_qmlplugin
@@ -116,6 +117,8 @@ set_target_properties(RhythmGame_flow_test PROPERTIES
 add_dependencies(RhythmGame_test RhythmGame_flow_test)
 add_test(NAME StandardGameplayFlowStartup COMMAND RhythmGame_flow_test "[StandardGameplayFlow]")
 add_test(NAME LegacyGameplay COMMAND RhythmGame_flow_test "[LegacyGameplay]")
+add_test(NAME AssetReload COMMAND RhythmGame_flow_test "[AssetReload]")
+set_tests_properties(AssetReload PROPERTIES LABELS "integration;qml")
 add_test(NAME DefaultThemeLayout COMMAND RhythmGame_flow_test "[DefaultTheme]")
 add_test(NAME ArenaOverlay COMMAND RhythmGame_flow_test "[ArenaOverlay]")
 add_test(NAME StandardSelect COMMAND RhythmGame_flow_test "[StandardSelect]")

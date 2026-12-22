@@ -349,6 +349,8 @@ qt_add_library(RhythmGame_lib OBJECT
         src/support/Version.h
         src/support/Version.cpp
         src/themes/ScanThemes.h
+        src/themes/AssetWatcher.cpp
+        src/themes/AssetWatcher.h
         src/themes/ScanThemes.cpp
         src/themes/ThemeFamily.h
         src/themes/ThemeFamily.cpp

@@ -5,6 +5,8 @@
 #include "AudioPlayer.h"
 
 #include "AudioEngine.h"
+#include "themes/AssetWatcher.h"
+#include <QFile>
 #include "library/SongAssetStore.h"
 #include <QFileInfo>
 #include <QFutureWatcher>
@@ -22,6 +24,17 @@ AudioPlayer::AudioPlayer(QObject* parent)
             this,
             &AudioPlayer::onPlayingFinishedTimerTriggered);
 
+    connect(&themes::AssetWatcher::instance(),
+            &themes::AssetWatcher::changed,
+            this,
+            [this](const QSet<QString>& changed) {
+                for (const auto& candidate : std::as_const(localCandidates)) {
+                    if (changed.contains(candidate)) {
+                        reloadLocalSource();
+                        break;
+                    }
+                }
+            });
     overlappingCleanupTimer.setInterval(100);
     connect(&overlappingCleanupTimer,
             &QTimer::timeout,
@@ -75,6 +88,9 @@ AudioPlayer::setSource(const QString& value)
         sourceCancellation->store(true);
         sourceCancellation.reset();
     }
+    themes::AssetWatcher::instance().clear(this);
+    localCandidates.clear();
+    pendingSource.clear();
     source = value;
     resolvedSource.clear();
     const auto generation = ++sourceGeneration;
@@ -149,15 +165,20 @@ AudioPlayer::loadResolvedSource(QString value)
 {
     clearMemoryDecoder();
     encodedSource.clear();
-    auto fileinfo = QFileInfo(value);
+    const auto fileinfo = QFileInfo(value);
     if (fileinfo.suffix().isEmpty()) {
-        auto suffixes = QStringList{ "wav", "flac", "ogg", "mp3" };
-        for (const auto& suffix : suffixes) {
-            if (auto testPath = value + "." + suffix;
-                QFileInfo::exists(testPath)) {
-                value = testPath;
-                break;
-            }
+        for (const auto* suffix : { ".wav", ".flac", ".ogg", ".mp3" }) {
+            localCandidates.append(fileinfo.absoluteFilePath() + suffix);
+        }
+    } else {
+        localCandidates.append(fileinfo.absoluteFilePath());
+    }
+    bool found = false;
+    for (const auto& file : std::as_const(localCandidates)) {
+        themes::AssetWatcher::instance().watch(this, file);
+        if (!found && QFileInfo::exists(file)) {
+            value = file;
+            found = true;
         }
     }
     resolvedSource = value;
@@ -183,6 +204,57 @@ AudioPlayer::loadResolvedSource(QString value)
         return;
     }
     finishLoadingSound(previousLength);
+}
+
+void
+AudioPlayer::reloadLocalSource()
+{
+    const auto generation = ++sourceGeneration;
+    auto task = QtConcurrent::run([files = localCandidates]() -> QByteArray {
+        for (const auto& path : files) {
+            QFile file(path);
+            if (file.open(QIODevice::ReadOnly)) {
+                return file.readAll();
+            }
+        }
+        return {};
+    });
+    task.then(this, [this, generation](QByteArray bytes) {
+        if (generation != sourceGeneration) {
+            return;
+        }
+        pendingSource = std::move(bytes);
+        if (pendingSource.isEmpty()) {
+            qWarning() << "Keeping previous sound after failed edit" << source;
+        } else if (!playing || !sound) {
+            applyPendingSource();
+        }
+    });
+}
+
+void
+AudioPlayer::applyPendingSource()
+{
+    if (pendingSource.isEmpty()) {
+        return;
+    }
+    // A surviving voice can keep miniaudio's path cache alive. Give each
+    // replacement its own bytes, and never tear down a working sound first.
+    std::unique_ptr<ma_decoder> decoder;
+    std::unique_ptr<ma_sound> replacement;
+    if (!initializeMemorySound(pendingSource, decoder, replacement)) {
+        pendingSource.clear();
+        qWarning() << "Keeping previous sound after decode failure" << source;
+        return;
+    }
+    if (sound) {
+        ma_sound_uninit(sound.get());
+    }
+    clearMemoryDecoder();
+    encodedSource = std::exchange(pendingSource, {});
+    memoryDecoder = std::move(decoder);
+    sound = std::move(replacement);
+    finishLoadingSound(length);
 }
 
 void
@@ -223,7 +295,8 @@ AudioPlayer::failLoadingSound(const float previousLength)
 }
 
 bool
-AudioPlayer::initializeMemorySound(std::unique_ptr<ma_decoder>& decoder,
+AudioPlayer::initializeMemorySound(const QByteArray& bytes,
+                                   std::unique_ptr<ma_decoder>& decoder,
                                    std::unique_ptr<ma_sound>& targetSound)
 {
     decoder = std::make_unique<ma_decoder>();
@@ -231,8 +304,8 @@ AudioPlayer::initializeMemorySound(std::unique_ptr<ma_decoder>& decoder,
       ma_decoder_config_init(ma_format_f32,
                              static_cast<ma_uint32>(engine->getChannels()),
                              static_cast<ma_uint32>(engine->getSampleRate()));
-    if (ma_decoder_init_memory(encodedSource.constData(),
-                               static_cast<size_t>(encodedSource.size()),
+    if (ma_decoder_init_memory(bytes.constData(),
+                               static_cast<size_t>(bytes.size()),
                                &config,
                                decoder.get()) != MA_SUCCESS) {
         decoder.reset();
@@ -269,7 +342,7 @@ AudioPlayer::loadEncodedSource(QByteArray value)
     encodedSource = std::move(value);
     const auto previousLength = length;
     if (encodedSource.isEmpty() ||
-        !initializeMemorySound(memoryDecoder, sound)) {
+        !initializeMemorySound(encodedSource, memoryDecoder, sound)) {
         spdlog::error("Failed to load archived sound: {}",
                       source.toStdString());
         failLoadingSound(previousLength);
@@ -337,6 +410,7 @@ AudioPlayer::play()
     if (isPlaying()) {
         return;
     }
+    applyPendingSource();
     if (sound) {
         stop();
         ma_sound_seek_to_pcm_frame(sound.get(), 0);
@@ -355,23 +429,40 @@ AudioPlayer::play()
 auto
 AudioPlayer::playOverlapping() -> bool
 {
+    if (!playing) {
+        applyPendingSource();
+    }
     if (!sound) {
         return false;
     }
     cleanupOverlappingSounds();
     auto instance = OverlappingSound{};
     auto initialized = false;
-    if (encodedSource.isEmpty()) {
-        instance.sound = std::make_unique<ma_sound>();
-        initialized = ma_sound_init_copy(engine->getEngine(),
-                                         sound.get(),
-                                         MA_SOUND_FLAG_NO_PITCH |
-                                           MA_SOUND_FLAG_NO_SPATIALIZATION,
-                                         nullptr,
-                                         instance.sound.get()) == MA_SUCCESS;
-    } else {
-        initialized =
-          initializeMemorySound(instance.memoryDecoder, instance.sound);
+    if (!pendingSource.isEmpty()) {
+        instance.bytes = pendingSource;
+        initialized = initializeMemorySound(
+          instance.bytes, instance.memoryDecoder, instance.sound);
+        if (!initialized) {
+            pendingSource.clear();
+            qWarning() << "Keeping previous sound after decode failure"
+                       << source;
+        }
+    }
+    if (!initialized) {
+        instance.bytes = encodedSource;
+        if (instance.bytes.isEmpty()) {
+            instance.sound = std::make_unique<ma_sound>();
+            initialized =
+              ma_sound_init_copy(engine->getEngine(),
+                                 sound.get(),
+                                 MA_SOUND_FLAG_NO_PITCH |
+                                   MA_SOUND_FLAG_NO_SPATIALIZATION,
+                                 nullptr,
+                                 instance.sound.get()) == MA_SUCCESS;
+        } else {
+            initialized = initializeMemorySound(
+              instance.bytes, instance.memoryDecoder, instance.sound);
+        }
     }
     if (!initialized) {
         spdlog::error("Failed to clone sound: {}", source.toStdString());

@@ -25,7 +25,7 @@ RowLayout {
     readonly property string effectiveDefault: default_ || systemDefault
     readonly property string currentValue: destination[id_] || effectiveDefault
     readonly property var bundledFonts: fontDialog.visible && path.length > 0
-        ? Rg.fileQuery.getSelectableFontFilesForDirectory(Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path, monospaceOnly, tabularDigitsOnly)
+        ? Rg.fileQuery.fonts(Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path, monospaceOnly, tabularDigitsOnly).files
         : []
     readonly property var systemFonts: fontDialog.visible
         ? Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)

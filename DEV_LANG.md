@@ -79,10 +79,15 @@ language should display the original QML text. In the example, English uses
 the source text and Canadian French translates only the settings labels.
 An empty path does not try to load a catalog and is not an error.
 
-If you supply a path, include that `.qm` file with the theme. A missing file is
-logged and that language entry is skipped. Restart after changing the manifest
-or replacing translation files. Once the files are loaded, changing the
-profile's language updates the QML text and settings labels without restarting.
+If you supply a path, include that `.qm` file with the theme. The game logs
+missing files and skips those language entries. It updates the language list
+when you edit `theme.json` or add a missing catalog.
+
+To try a translation while the game is running, select the language in
+Settings > General > Language. After editing the `.ts` file, run `lrelease`
+to replace the installed theme's `.qm` file. The game reloads the catalog
+and updates the text on the open screen. For settings labels, save the
+theme's settings JSON directly.
 
 Each theme chooses its catalog using the language matching described above.
 If there is no matching catalog or a string has no translation, Qt displays

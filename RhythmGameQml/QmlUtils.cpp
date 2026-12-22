@@ -40,6 +40,13 @@ QmlUtilsAttached::fileName() const -> QString
     return {};
 }
 auto
+QmlUtilsAttached::atlasPrefix(const QString& path) const -> QString
+{
+    QUrl url("image://ini/");
+    url.setPath("/" + path);
+    return url.toString(QUrl::FullyEncoded);
+}
+auto
 QmlUtilsAttached::folderName(const QString& path) const -> QString
 {
     return support::folderName(path);

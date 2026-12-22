@@ -11,6 +11,9 @@ QtObject {
     property int skinHeight: 0
     property int skinTime: 0
 
+    required property var helpFiles
+    property int helpIndex: -1
+    property string readmePath: ""
     property string text: ""
     readonly property var lines: root.text.length > 0
         ? root.text.split(/\r\n|\n|\r/)
@@ -26,6 +29,26 @@ QtObject {
     property bool mouseHeld: false
     property real mouseX: 0
     property real mouseY: 0
+
+    // A help button selects a slot in the skin. A chart readme instead
+    // stays on the original path when the skin is recompiled.
+    property FileWatch textFile: FileWatch {
+        path: root.mode !== 1 ? ""
+            : root.helpIndex >= 0 ? root.helpFiles[root.helpIndex] || "" : root.readmePath
+        onChanged: {
+            if (path !== "") {
+                root.text = Rg.fileQuery.readTextFile(path, "CP932")
+                    || "HELP FILE NOT FOUND\n\n" + path;
+                root.clampOffsets();
+            }
+        }
+    }
+
+    onHelpFilesChanged: {
+        if (root.mode === 1 && root.helpIndex >= root.helpFiles.length) {
+            root.hideImmediately();
+        }
+    }
 
     property Timer closeTimer: Timer {
         interval: 500
@@ -60,6 +83,8 @@ QtObject {
     }
 
     function openText(value: var) : void {
+        root.helpIndex = -1;
+        root.readmePath = "";
         root.text = value || "";
         root.startSkinTime = root.currentSkinTime();
         root.mode = 1;
@@ -78,10 +103,17 @@ QtObject {
         if (normalizedPath === "") {
             return false;
         }
-        const fileText = Rg.fileQuery.readTextFile(normalizedPath, "CP932") || "";
-        root.openText(fileText !== ""
-            ? fileText
-            : "HELP FILE NOT FOUND\n\n" + normalizedPath);
+        root.openText("");
+        root.readmePath = normalizedPath;
+        return true;
+    }
+
+    function openHelpFile(index: int) : bool {
+        if (index < 0 || index >= root.helpFiles.length) {
+            return false;
+        }
+        root.openText("");
+        root.helpIndex = index;
         return true;
     }
 
@@ -98,6 +130,8 @@ QtObject {
     function hideImmediately() : void {
         root.closeTimer.stop();
         root.mode = 0;
+        root.helpIndex = -1;
+        root.readmePath = "";
         root.text = "";
         root.offsetX = 0;
         root.offsetY = 0;

@@ -51,13 +51,28 @@ createDb(const std::filesystem::path& dbPath) -> db::SqliteCppDb
 
 auto
 createConfig(const QMap<QString, themes::ThemeFamily>& availableThemes,
-             const std::filesystem::path& themeConfig)
+             const std::optional<std::filesystem::path>& themeConfig,
+             const QQmlPropertyMap* previous = nullptr)
   -> std::unique_ptr<QQmlPropertyMap>
 {
     auto config =
       std::unique_ptr<QQmlPropertyMap>(support::createQmlPropertyMap());
     themes::fillWithDefaults(*config, availableThemes);
-    readConfig(themeConfig, *config, availableThemes);
+    // A rescan can overlap a partial editor save. Retain the current
+    // selections that still exist, then restore valid choices from disk.
+    if (previous != nullptr) {
+        for (const auto& screen : config->keys()) {
+            const auto name = previous->value(screen).toString();
+            const auto family = availableThemes.constFind(name);
+            if (family != availableThemes.cend() &&
+                family->getScreens().contains(screen)) {
+                config->insert(screen, name);
+            }
+        }
+    }
+    if (themeConfig) {
+        readConfig(*themeConfig, *config, availableThemes);
+    }
     config->freeze();
     return config;
 }
@@ -415,7 +430,7 @@ Profile::Profile(const std::filesystem::path& mainDbPath,
   , themeConfig(createConfig(themeFamilies,
                              initialDbPath.parent_path() / "theme_config.json")
                   .release())
-  , vars(this, themeFamilies, std::move(assetsPaths))
+  , vars(this, configWriter, themeFamilies, std::move(assetsPaths))
   , networkManager(initialNetworkManager)
   , songAssetStore(initialSongAssetStore)
 {
@@ -456,14 +471,11 @@ Profile::Profile(const std::filesystem::path& mainDbPath,
         attachStatement.bind(1, support::pathToUtfString(mainDbPath));
         attachStatement.execute();
     }
-    auto configPath = initialDbPath.parent_path() / "theme_config.json";
     connect(themeConfig,
             &QQmlPropertyMap::valueChanged,
             this,
-            [this, configPath](const QString&, const QVariant&) {
-                writeConfig(configPath, *themeConfig);
-            });
-    writeConfig(configPath, *themeConfig);
+            &Profile::saveThemeConfig);
+    saveThemeConfig();
     auto transaction = db.transaction();
     auto versionStmt =
       db.createStatement("SELECT value FROM properties WHERE key = 'version';");
@@ -625,6 +637,44 @@ Profile::getScoreDb() -> scores::ScoreDb*
 {
     return &scoreDb;
 }
+void
+Profile::saveThemeConfig()
+{
+    configWriter.write(dbPath.parent_path() / "theme_config.json",
+                       themeSelections(*themeConfig));
+}
+
+void
+Profile::reloadThemes(const QMap<QString, themes::ThemeFamily>& families)
+{
+    // Re-read the saved choice so a removed override can be restored. Do not
+    // persist a temporary fallback just because the catalog was rescanned.
+    const auto path = dbPath.parent_path() / "theme_config.json";
+    // A rescan during an atomic save must not restore the old disk value.
+    auto config = createConfig(
+      families,
+      configWriter.isWriting(path) ? std::nullopt : std::optional(path),
+      themeConfig);
+    auto* previous = themeConfig;
+    if (previous->count() == config->count() &&
+        std::ranges::all_of(config->keys(), [&](const QString& key) {
+            return previous->value(key) == config->value(key);
+        })) {
+        vars.reloadThemes(families);
+        return;
+    }
+    config->setParent(this);
+    themeConfig = config.release();
+    disconnect(previous, nullptr, this, nullptr);
+    previous->deleteLater();
+    connect(themeConfig,
+            &QQmlPropertyMap::valueChanged,
+            this,
+            &Profile::saveThemeConfig);
+    vars.reloadThemes(families);
+    emit themeConfigChanged();
+}
+
 auto
 Profile::getThemeConfig() const -> QQmlPropertyMap*
 {

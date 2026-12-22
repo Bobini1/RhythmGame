@@ -135,6 +135,7 @@ readFileImage(const QString& path, QImage* image) -> bool
     struct Sheet
     {
         QDateTime modified;
+        QDateTime changed;
         qint64 size;
         QImage pixels;
     };
@@ -143,6 +144,13 @@ readFileImage(const QString& path, QImage* image) -> bool
     const QFileInfo file(path);
     const auto key = file.absoluteFilePath();
     const auto modified = file.lastModified();
+#ifdef Q_OS_WIN
+    // On Windows Qt reports the last write time for metadata changes too.
+    // Atomic replacements can preserve that time and the file size.
+    const auto changed = file.birthTime();
+#else
+    const auto changed = file.metadataChangeTime();
+#endif
     const auto size = file.size();
     if (!modified.isValid() || size <= 0) {
         return readOiioImage(path, image);
@@ -151,7 +159,7 @@ readFileImage(const QString& path, QImage* image) -> bool
         const std::lock_guard lock(mutex);
         if (const auto* sheet = sheets.object(key);
             sheet != nullptr && sheet->modified == modified &&
-            sheet->size == size) {
+            sheet->changed == changed && sheet->size == size) {
             *image = sheet->pixels;
             return true;
         }
@@ -161,7 +169,7 @@ readFileImage(const QString& path, QImage* image) -> bool
     }
     const std::lock_guard lock(mutex);
     sheets.insert(
-      key, new Sheet{ modified, size, *image }, image->sizeInBytes());
+      key, new Sheet{ modified, changed, size, *image }, image->sizeInBytes());
     return true;
 }
 

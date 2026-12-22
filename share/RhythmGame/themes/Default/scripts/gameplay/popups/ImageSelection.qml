@@ -43,7 +43,10 @@ Item {
         GridView {
             id: selection
 
-            readonly property var files: Rg.fileQuery.getSelectableFilesForDirectory(root.rootUrl + "images/" + imageSelection.dirName + "/")
+            objectName: "imageChoices"
+
+            readonly property string directory: root.rootUrl + "images/" + imageSelection.dirName + "/"
+            readonly property var files: Rg.fileQuery.files(directory).files
             readonly property int columnSpacing: 8
 
             activeFocusOnTab: true
@@ -75,7 +78,7 @@ Item {
                     anchors.margins: 6
                     asynchronous: true
                     fillMode: Image.PreserveAspectFit
-                    source: "../images/" + imageSelection.dirName + "/" + imageChoice.modelData
+                    source: Rg.fileQuery.localFileUrl(selection.directory + imageChoice.modelData)
                     sourceSize.height: height
                     sourceSize.width: width
                 }
@@ -84,15 +87,22 @@ Item {
                     anchors.fill: parent
 
                     onClicked: {
-                        selection.currentIndex = imageChoice.index;
+                        imageSelection.src[imageSelection.propertyId] = imageChoice.modelData;
                     }
                 }
             }
 
             currentIndex: files.indexOf(imageSelection.src[imageSelection.propertyId])
-            onCurrentIndexChanged: {
-                if (currentIndex >= 0) {
-                    imageSelection.src[imageSelection.propertyId] = files[currentIndex];
+            // Model resets can move the current index. Only user navigation
+            // should write a new filename to the profile.
+            Keys.onLeftPressed: choose(currentIndex - 1)
+            Keys.onRightPressed: choose(currentIndex + 1)
+            Keys.onUpPressed: choose(currentIndex - imageSelection.columnCount)
+            Keys.onDownPressed: choose(currentIndex + imageSelection.columnCount)
+
+            function choose(index: int) : void {
+                if (index >= 0 && index < files.length) {
+                    imageSelection.src[imageSelection.propertyId] = files[index];
                 }
             }
         }

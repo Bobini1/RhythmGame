@@ -35,6 +35,7 @@ WindowBg {
         id: newLamp
 
         property var clearTypesForCourse: {
+            "MAX": "lamp_max",
             "DAN": "NORMAL",
             "EXDAN": "HARD",
             "EXHARDDAN": "EXHARD",

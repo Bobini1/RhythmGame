@@ -332,6 +332,16 @@ profiles::BattleProfiles::getPlayer2Profile() const -> profiles::Profile*
     return player2Profile;
 }
 
+void
+profiles::ProfileList::reloadThemes(
+  const QMap<QString, themes::ThemeFamily>& families)
+{
+    themeFamilies = families;
+    for (auto* profile : std::as_const(profiles)) {
+        profile->reloadThemes(families);
+    }
+}
+
 auto
 profiles::ProfileList::getProfiles() -> const QList<profiles::Profile*>&
 {

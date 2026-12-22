@@ -109,6 +109,7 @@ class ProfileList final : public QObject
       QNetworkAccessManager* initialNetworkAccessManager,
       library::SongAssetStore* initialSongAssetStore,
       QObject* parent = nullptr);
+    void reloadThemes(const QMap<QString, themes::ThemeFamily>& families);
     auto getProfiles() -> const QList<profiles::Profile*>&;
 
     Q_INVOKABLE profiles::Profile* at(int index) const;

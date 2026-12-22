@@ -75,7 +75,7 @@ TEST_CASE("LR2 bitmap font prefetch shares the foreground dictionary",
     auto& cache = themes::lr2::Lr2FontCache::instance();
     QThreadPool pool;
     cache.prefetch(path, pool);
-    const auto* font = cache.load(path);
+    const auto font = cache.load(path);
     pool.waitForDone();
     REQUIRE(font);
     CHECK(font == cache.load(path));
@@ -90,7 +90,7 @@ TEST_CASE("LR2 font character ids decode as CP932", "[LR2FONT][themes]")
     const auto fontPath = tempDir.filePath("font.lr2font");
     writeTestFont(fontPath);
 
-    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     REQUIRE(dict != nullptr);
 
     CHECK(dict->kerning == -2);
@@ -162,7 +162,7 @@ TEST_CASE("LR2 font parser truncates fractional numeric fields",
     const auto fontPath = tempDir.filePath("fractional-font.lr2font");
     writeFractionalFont(fontPath);
 
-    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     REQUIRE(dict != nullptr);
 
     CHECK(dict->height == 18);

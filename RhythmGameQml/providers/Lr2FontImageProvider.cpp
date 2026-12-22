@@ -73,7 +73,7 @@ auto
 composeTextImage(const QString& fontPath, const QString& text)
   -> Lr2RenderedFontText
 {
-    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     if ((dict == nullptr) || dict->height <= 0 || text.isEmpty()) {
         return {};
     }
@@ -141,7 +141,7 @@ composeScaledTextImage(const QString& fontPath,
                        const QSize& targetSize,
                        const bool smooth) -> QImage
 {
-    const auto* dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
+    const auto dict = themes::lr2::Lr2FontCache::instance().load(fontPath);
     if ((dict == nullptr) || dict->height <= 0 || text.isEmpty() ||
         targetSize.isEmpty()) {
         return {};

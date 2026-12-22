@@ -77,7 +77,7 @@ Item {
                     destination: root.generalVars
                     id_: "bgm"
                     name: qsTr("BGM")
-                    choices: root.generalVars.getAvailableBgms()
+                    choices: root.generalVars.availableBgms
                     default_: "Trance"
                     Layout.fillWidth: true
                 }
@@ -86,7 +86,7 @@ Item {
                     destination: root.generalVars
                     id_: "soundset"
                     name: qsTr("Soundset")
-                    choices: root.generalVars.getAvailableSoundsets()
+                    choices: root.generalVars.availableSoundsets
                     default_: "Brook"
                     Layout.fillWidth: true
                 }

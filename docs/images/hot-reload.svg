@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="1000" viewBox="0 0 1344 1000" role="img" aria-labelledby="title description">
+  <title id="title">RhythmGame hot reload</title>
+  <desc id="description">Startup and live loaders register dependencies with AssetWatcher. A batch of file changes is sent to the catalog, profiles, skin model, text reader, image providers, audio player and Qt Preview. Each consumer decides when to publish an update.</desc>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", sans-serif; fill: #153247 }
+    .label { font-size: 15px; font-weight: 700; letter-spacing: 1.7px }
+    .title { font-size: 41px; font-weight: 700; letter-spacing: -1px }
+    .heading { font-size: 21px; font-weight: 650 }
+    .body { font-size: 17px; fill: #425e70 }
+    .code { font: 16px Consolas, "Liberation Mono", monospace; fill: #38536a }
+    .white { fill: #fff }
+    .soft { fill: #d3e2ec }
+    .green { fill: #006f63 }
+    .blue { fill: #1d5eaa }
+    .violet { fill: #7042ab }
+    .spine, .arrow { fill: none; stroke: #368a82; stroke-width: 2.4; stroke-linejoin: round }
+    .arrow { marker-end: url(#tip) }
+    .icon { stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#368a82"/>
+    </marker>
+    <g id="branch">
+      <circle cx="47" cy="0" r="5" fill="#fff" stroke="#368a82" stroke-width="2.5"/>
+      <path class="arrow" d="M52 0H82"/>
+      <path class="arrow" d="M438 0H478"/>
+      <path class="arrow" d="M860 0H900"/>
+    </g>
+    <g id="row">
+      <rect x="88" y="-37" width="344" height="74" rx="12" fill="#fff" stroke="#d7e4ea"/>
+      <rect x="486" y="-37" width="368" height="74" rx="12" fill="#e1f4ef"/>
+      <rect x="908" y="-37" width="397" height="74" rx="12" fill="#e9f1fb"/>
+      <use href="#branch"/>
+    </g>
+  </defs>
+
+  <rect width="1344" height="1000" fill="#f6f9fb"/>
+  <text class="label green" x="40" y="41">RHYTHMGAME  /  ENGINE</text>
+  <text class="title" x="38" y="92">How a save reaches the game</text>
+  <g transform="translate(900 32)">
+    <path d="M0 6H49" stroke="#368a82" stroke-width="3"/>
+    <text class="body" x="60" y="12">File change</text>
+    <path d="M190 6H237" stroke="#4e6981" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <text class="body" x="249" y="12">Registration</text>
+  </g>
+
+  <rect x="40" y="124" width="336" height="104" rx="16" fill="#fff" stroke="#ccdae4"/>
+  <g transform="translate(62 145)" class="icon" color="#007c70">
+    <path d="M2 4H12L16 9H29V26H2Z M3 12H28"/>
+  </g>
+  <text class="heading" x="106" y="169">QFileSystemWatcher</text>
+  <text class="body" x="62" y="202">Files and parent directories</text>
+  <path class="arrow" d="M382 176H466"/>
+  <rect x="474" y="111" width="396" height="130" rx="18" fill="#15354b"/>
+  <text class="label" style="fill:#87e8d2" text-anchor="middle" x="672" y="142">src/themes</text>
+  <text class="white" style="font-size:30px;font-weight:700" text-anchor="middle" x="672" y="181">AssetWatcher</text>
+  <text class="body soft" text-anchor="middle" x="672" y="213">Groups saves and restores watches</text>
+  <rect x="970" y="124" width="335" height="104" rx="16" fill="#fff" stroke="#ccdae4"/>
+  <text class="heading" x="992" y="166">src/main.cpp + loaders</text>
+  <text class="body" x="992" y="200">Register paths as assets load</text>
+  <path d="M964 176H885" stroke="#4e6981" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M889 168 875 176 889 184Z" fill="#4e6981"/>
+
+  <path class="spine" d="M672 241V265Q672 275 662 275H59Q47 275 47 287V924"/>
+  <rect x="128" y="259" width="216" height="32" rx="16" fill="#d9efe9"/>
+  <text class="code green" x="236" text-anchor="middle" y="281">changed(paths)</text>
+  <text class="label" x="106" y="321">CHANGED INPUT</text>
+  <text class="label green" x="506" y="321">LISTENER</text>
+  <text class="label blue" x="928" y="321">WHAT UPDATES</text>
+
+  <g transform="translate(0 375)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">Theme catalog</text>
+    <text class="body" x="106" y="20">Folders, manifests, settings, .qm</text>
+    <text class="heading green" x="506" y="-5">Themes → scanThemes</text>
+    <text class="code" x="506" y="20">ProfileList · Languages</text>
+    <text class="heading" x="928" y="-5">Theme choices and translations</text>
+    <text class="body" x="928" y="20">New entry points apply on re-entry</text>
+  </g>
+  <g transform="translate(0 463)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">Player JSON</text>
+    <text class="body" x="106" y="20">General, screen and theme values</text>
+    <text class="heading green" x="506" y="-5">Vars · ConfigWriter</text>
+    <text class="code" x="506" y="20">src/profiles</text>
+    <text class="heading" x="928" y="-5">Live profile bindings</text>
+    <text class="body" x="928" y="20">Skips changes written by the game</text>
+  </g>
+  <g transform="translate(0 551)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">LR2 and beatoraja</text>
+    <text class="body" x="106" y="20">.lr2skin, CSV includes, JSON</text>
+    <text class="heading green" x="506" y="-5">Lr2SkinModel → Lr2SkinParser</text>
+    <text class="code" x="506" y="20">src/themes/lr2</text>
+    <text class="heading" x="928" y="-5">Skin elements and help paths</text>
+    <text class="body" x="928" y="20">Preserves the running scene clock</text>
+  </g>
+  <path class="arrow" d="M1106 588V600"/>
+  <g transform="translate(0 639)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">Open help or readme</text>
+    <text class="body" x="106" y="20">The currently selected text file</text>
+    <text class="heading green" x="506" y="-5">FileWatch → FileQuery</text>
+    <text class="code" x="506" y="20">RhythmGameQml · src/platform</text>
+    <text class="heading" x="928" y="-5">Lr2ReadmeState</text>
+    <text class="body" x="928" y="20">Updates the open dialog in place</text>
+  </g>
+  <g transform="translate(0 727)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">Artwork and atlases</text>
+    <text class="body" x="106" y="20">Images, avatars, INI, bitmap fonts</text>
+    <text class="heading green" x="506" y="-5">LiveImages · SpriteSheet</text>
+    <text class="code" x="506" y="20">RhythmGameQml/providers</text>
+    <text class="heading" x="928" y="-5">Image sources and animation</text>
+    <text class="body" x="928" y="20">Refreshes affected pixels and timing</text>
+  </g>
+  <g transform="translate(0 815)">
+    <use href="#row"/>
+    <text class="heading" x="106" y="-5">Audio</text>
+    <text class="body" x="106" y="20">Sound effects and music files</text>
+    <text class="heading green" x="506" y="-5">AudioPlayer</text>
+    <text class="code" x="506" y="20">src/audio</text>
+    <text class="heading" x="928" y="-5">Next playback</text>
+    <text class="body" x="928" y="20">Current voices keep their samples</text>
+  </g>
+
+  <path d="M86 869H1304" stroke="#bcaad8" stroke-dasharray="5 6" stroke-width="1.5"/>
+  <g transform="translate(0 924)">
+    <use href="#branch"/>
+    <rect x="88" y="-37" width="344" height="74" rx="12" fill="#f3edfc" stroke="#d6c6ee"/>
+    <rect x="486" y="-37" width="368" height="74" rx="12" fill="#ebdffd"/>
+    <rect x="908" y="-37" width="397" height="74" rx="12" fill="#f3edfc" stroke="#d6c6ee"/>
+    <text class="heading violet" x="106" y="-5">Theme QML and JavaScript</text>
+    <text class="body" x="106" y="20">Loaded .qml files and direct .js imports</text>
+    <text class="heading violet" x="506" y="-5">ThemeWatcher → Qt Preview</text>
+    <text class="code" x="506" y="20">src/themes/ThemeHotReload.cpp</text>
+    <text class="heading violet" x="928" y="-5">Live QML and shared scripts</text>
+    <text class="body" x="928" y="20">Local scripts change on new instances</text>
+  </g>
+</svg>

@@ -13,7 +13,7 @@ Rectangle {
 
     property bool customizeMode: false
     readonly property string imagesUrl: Qt.resolvedUrl(".") + "images/"
-    readonly property string iniImagesUrl: "image://ini/" + rootUrl + "images/"
+    readonly property string iniImagesUrl: QmlUtils.atlasPrefix(rootUrl + "images/")
     readonly property Profile mainProfile: Rg.profileList.mainProfile
     readonly property var mainProfileVars: mainProfile.vars.themeVars[screen][themeName]
     property string rootUrl: QmlUtils.fileName.slice(0, QmlUtils.fileName.lastIndexOf("/") + 1)

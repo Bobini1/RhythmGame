@@ -26,7 +26,7 @@ class Languages final : public QObject
      * The list is populated from the available translation files, defined in
      * `theme.json` of each theme.
      */
-    Q_PROPERTY(QStringList languages READ getLanguages CONSTANT)
+    Q_PROPERTY(QStringList languages READ getLanguages NOTIFY languagesChanged)
     /**
      * @brief The currently selected language.
      * @details This is the language code of the currently selected language.
@@ -57,6 +57,7 @@ class Languages final : public QObject
     auto getSelectedScript() const -> QString;
     auto getSelectedTerritory() const -> QString;
     static auto getSystemLanguage() -> QString;
+    void reloadThemes(const QMap<QString, themes::ThemeFamily>& families);
     void setSelectedLanguage(const QString& language);
     /**
      * Converts a supported locale identifier to a BCP 47 language tag.
@@ -78,6 +79,7 @@ class Languages final : public QObject
                                                   const QStringList& languages);
 
   signals:
+    void languagesChanged();
     void selectedLanguageChanged();
 
   private:

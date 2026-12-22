@@ -6,9 +6,8 @@ for each screen, so your theme can work alongside others.
 
 You need RhythmGame and a text editor. Themes use
 [QML](https://doc.qt.io/qt-6/qtqml-index.html) to describe the interface and
-JavaScript for logic. The first lessons introduce the basics; you don't need
-to compile the game. RhythmGame automatically reloads theme QML when you
-save your edits.
+JavaScript for logic. The first lessons introduce the basics. You can install
+and edit each example while the game is running, without compiling the game.
 
 ## Follow the lessons
 
@@ -54,8 +53,13 @@ their properties and their actions.
 
 ## If you get stuck {#theme_tutorial_stuck}
 
-If a broken theme prevents you from opening Settings, close the game and edit
-your profile's theme config file:
+If an edit has no effect, check that you're editing the installed copy of the
+theme. Press F10 to see any errors. The [first lesson](https://bobini1.github.io/RhythmGame/theme_tutorial_first_screen.html#theme_tutorial_try_edits)
+shows how to try an image edit and a QML edit on the open menu.
+
+If a broken theme prevents you from opening Settings, you can change the
+screen choice in your active profile's `theme_config.json` while the game
+is running.
 
 | Platform | Theme config file                                                               |
 |----------|---------------------------------------------------------------------------------|
@@ -63,7 +67,9 @@ your profile's theme config file:
 | Linux    | `~/.local/share/RhythmGame/profiles/<profile>/theme_config.json`                |
 | macOS    | `~/Library/Application Support/RhythmGame/profiles/<profile>/theme_config.json` |
 
-Set the affected screen to `"Default"`. To reset all screen choices, use:
+Set just the affected screen to `"Default"` and save the file. For example,
+change the `"settings"` entry to `"Default"` and open Settings again. To reset
+all screen choices, replace the contents of the file with the following JSON.
 
 ```json
 {
@@ -83,4 +89,6 @@ Set the affected screen to `"Default"`. To reset all screen choices, use:
 }
 ```
 
-You will need to restart the game to see the changes.
+The game reads the file when you save it. A new choice takes effect when the
+game creates that screen. If you can't leave the broken screen, the saved
+choice also applies the next time you launch the game.

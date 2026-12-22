@@ -11,15 +11,16 @@
 #include <QJsonObject>
 #include <QThreadPool>
 #include <mutex>
+#include <optional>
 
 namespace profiles {
 
 auto
 readJsonConfig(const std::filesystem::path& path) -> QJsonObject;
-void
+auto
 writeJsonConfig(const std::filesystem::path& path,
                 QJsonObject values,
-                bool merge = false);
+                bool merge = false) -> QJsonObject;
 
 // Keeps at most one pending snapshot per file while a write is in progress.
 class ConfigWriter
@@ -31,6 +32,8 @@ class ConfigWriter
     };
     std::mutex mutex;
     QHash<QString, PendingWrite> pending;
+    QHash<QString, QJsonObject> committed;
+    QString activePath;
     bool running{};
     QThreadPool pool;
 
@@ -39,8 +42,16 @@ class ConfigWriter
     void write(const std::filesystem::path& path,
                QJsonObject values,
                bool merge = false);
+    auto isWriting(const std::filesystem::path& path) -> bool;
+    auto readExternalChange(const QString& path) -> std::optional<QJsonObject>;
 };
 
+auto
+themeSelections(const QQmlPropertyMap& object) -> QJsonObject;
+void
+applyThemeSelections(const QJsonObject& values,
+                     QQmlPropertyMap& object,
+                     const QMap<QString, themes::ThemeFamily>& themeFamilies);
 auto
 writeConfig(const std::filesystem::path& path, QQmlPropertyMap& object) -> void;
 auto

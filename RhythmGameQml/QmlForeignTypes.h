@@ -160,6 +160,8 @@ RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongFolderFactoryForeign,
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(SongDirectoryFilePathFetcherForeign,
                                  library::SongDirectoryFilePathFetcher);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(FileQueryForeign, platform::FileQuery);
+RHYTHMGAME_QML_ANONYMOUS_FOREIGN(DirectoryListingForeign,
+                                 platform::DirectoryListing);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ThemesForeign, themes::Themes);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(GamepadManagerForeign, input::GamepadManager);
 RHYTHMGAME_QML_ANONYMOUS_FOREIGN(ProfileListForeign, profiles::ProfileList);

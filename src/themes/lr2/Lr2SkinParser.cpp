@@ -8,6 +8,8 @@
 #include "support/QStringToPath.h"
 
 #include <QFile>
+#include <QDir>
+#include <QUrl>
 #include <QHash>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -39,6 +41,7 @@ namespace themes::lr2 {
 struct Lr2SkinDefinition::Data
 {
     std::filesystem::path rootPath;
+    QSet<QString> watchPaths;
     bool beatoraja = false;
     bool popn = false;
     QHash<QString, std::shared_ptr<const std::vector<QStringList>>> files;
@@ -98,6 +101,10 @@ struct FontDefinition
 
 struct ParseState
 {
+    QSet<QString> dependencies;
+    QSet<QString> missingInputs;
+    QSet<QString> activeIncludes;
+    QVariantMap randomChoices;
     Lr2PlayOptions playOptions;
     QHash<QString, PomyuCharacter> characters;
     QList<Lr2Element> elements;
@@ -1902,6 +1909,14 @@ parsePomyu(const QString& command,
     }
     auto character = state.characters.constFind(path);
     if (character == state.characters.cend()) {
+        state.dependencies.insert(path);
+        if (QFileInfo(path).isDir()) {
+            const auto files =
+              QDir(path).entryInfoList({ "*.chp" }, QDir::Files);
+            for (const auto& file : files) {
+                state.dependencies.insert(file.absoluteFilePath());
+            }
+        }
         character =
           state.characters.insert(path, PomyuCharacter(path, decodeSkinText));
     }
@@ -1909,6 +1924,7 @@ parsePomyu(const QString& command,
         const auto src =
           character->image(tokens.value(2).toInt(), tokens.value(1).toInt());
         if (!src.isEmpty()) {
+            state.dependencies.insert(src.value("url").toUrl().toLocalFile());
             state.currentElement = Lr2Element{ 16, src, {} };
             state.hasCurrentElement = true;
         }
@@ -1941,6 +1957,9 @@ parsePomyu(const QString& command,
           dst.op2 = op2;
           dst.op3 = op3;
           for (const auto& layer : character->layers(motion, color)) {
+              // The parser samples the color key and dimensions from the sheet.
+              state.dependencies.insert(
+                layer.value("url").toUrl().toLocalFile());
               auto& cycles = state.playOptions.pomyuCycles;
               if (cycles.isEmpty() && timer >= 900 && timer <= 909) {
                   cycles = QVariantList(8, QVariant(1));
@@ -2108,6 +2127,12 @@ processCommand(const QStringList& tokens,
         const int settingItemIndex = state.settingsItemIndex++;
         const auto patternPath =
           resolveRawPath(currentDir, tokens[2].trimmed());
+        if (stripLr2WildcardMarkers(
+              support::pathToQString(patternPath.filename()))
+              .isEmpty()) {
+            state.missingInputs.insert(support::pathToQString(patternPath));
+            return;
+        }
         state.customFiles.append(CustomFile{
           .settingId =
             assignSettingsItemId(tokens[1].trimmed(),
@@ -2122,6 +2147,7 @@ processCommand(const QStringList& tokens,
             tokens.size() > 3 ? tokens[3].trimmed() : QString{},
         });
         const auto& custom = state.customFiles.last();
+        state.dependencies.insert(support::pathToQString(custom.directory));
         if (stripLr2WildcardMarkers(custom.wildcard) == "*" &&
             state.settingValues.value(custom.settingId).toString() ==
               "Random") {
@@ -2131,6 +2157,8 @@ processCommand(const QStringList& tokens,
                 state.settingValues[custom.settingId] =
                   names.at(QRandomGenerator::global()->bounded(
                     static_cast<int>(names.size())));
+                state.randomChoices[custom.settingId] =
+                  state.settingValues.value(custom.settingId);
             }
         }
     } else if (command == "#SETOPTION") {
@@ -3025,12 +3053,17 @@ topLevelSkinPath(const std::filesystem::path& filePath) -> std::filesystem::path
 void
 parseFileIntoState(const std::filesystem::path& filePath, ParseState& state)
 {
+    const auto path = support::pathToQString(
+      std::filesystem::absolute(filePath).lexically_normal());
+    state.dependencies.insert(path);
+    if (state.activeIncludes.contains(path)) {
+        state.missingInputs.insert(path);
+        return;
+    }
     auto loadedLines = std::vector<QStringList>{};
     const std::vector<QStringList>* lines = nullptr;
     if (state.definition != nullptr) {
-        const auto key = support::pathToQString(
-          std::filesystem::absolute(filePath).lexically_normal());
-        const auto it = state.definition->files.constFind(key);
+        const auto it = state.definition->files.constFind(path);
         if (it != state.definition->files.cend()) {
             lines = it.value().get();
         } else {
@@ -3041,11 +3074,21 @@ parseFileIntoState(const std::filesystem::path& filePath, ParseState& state)
         loadedLines = loadLines(filePath);
         lines = &loadedLines;
     }
-    if ((lines == nullptr) || lines->empty()) {
-        return;
+    if (std::ranges::none_of(*lines, [](const auto& line) {
+            return !line.isEmpty() &&
+                   normalizeCommand(line.first()).startsWith('#');
+        })) {
+        state.missingInputs.insert(path);
+        if (lines->empty()) {
+            return;
+        }
     }
     int index = 0;
+    // Only reject cycles on the active stack. A skin may reuse a file
+    // in separate branches or include it twice in succession.
+    state.activeIncludes.insert(path);
     parseLines(*lines, index, state, filePath.parent_path(), false);
+    state.activeIncludes.remove(path);
 }
 
 auto
@@ -3142,7 +3185,18 @@ parseFile(const std::filesystem::path& filePath,
     if (state.judgeRegionMask == 7) {
         playOptions.judgeRegions = 3;
     }
+    if (definition != nullptr) {
+        for (auto it = definition->files.cbegin();
+             it != definition->files.cend();
+             ++it) {
+            state.dependencies.insert(it.key());
+        }
+        state.dependencies.unite(definition->watchPaths);
+    }
     return Lr2SkinData{
+        .dependencies = std::move(state.dependencies),
+        .missingInputs = std::move(state.missingInputs),
+        .randomChoices = std::move(state.randomChoices),
         .playOptions = playOptions,
         .elements = state.elements,
         .skinWidth = state.skinWidth,
@@ -3232,6 +3286,16 @@ compileFileGraph(const std::filesystem::path& filePath,
         if (rootFile && isBeatorajaHeaderCommand(command)) {
             definition.beatoraja = true;
         }
+        if (tokens.size() > 1 &&
+            (command == "#IMAGE" || command == "#LR2FONT") &&
+            tokens[1].contains('*')) {
+            auto dir =
+              resolveRawPath(currentDir, tokens[1].trimmed()).parent_path();
+            if (support::pathToQString(dir.filename()).contains('*')) {
+                dir = dir.parent_path();
+            }
+            definition.watchPaths.insert(support::pathToQString(dir));
+        }
         if (tokens.size() < 2 || command != QStringLiteral("#INCLUDE")) {
             continue;
         }
@@ -3241,6 +3305,14 @@ compileFileGraph(const std::filesystem::path& filePath,
             continue;
         }
         const auto parentPattern = rawPath.parent_path();
+        if (tokens[1].contains('*')) {
+            definition.watchPaths.insert(support::pathToQString(
+              support::pathToQString(parentPattern.filename()).contains('*')
+                ? parentPattern.parent_path()
+                : parentPattern));
+        } else {
+            definition.watchPaths.insert(support::pathToQString(rawPath));
+        }
         const auto folder = support::pathToQString(parentPattern.filename());
         if (folder.contains('*')) {
             const auto match = globToRegex(stripLr2WildcardMarkers(folder));

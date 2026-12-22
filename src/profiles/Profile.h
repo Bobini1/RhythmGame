@@ -104,7 +104,8 @@ class Profile final : public QObject
   private:
     Q_PROPERTY(QString path READ getPathQString CONSTANT FINAL)
     /** @brief The themes selected for this profile. */
-    Q_PROPERTY(QQmlPropertyMap* themeConfig READ getThemeConfig CONSTANT FINAL)
+    Q_PROPERTY(QQmlPropertyMap* themeConfig READ getThemeConfig NOTIFY
+                 themeConfigChanged FINAL)
     /** @brief The persistent configuration variables of this profile. */
     Q_PROPERTY(profiles::Vars* vars READ getVars CONSTANT FINAL)
     /**
@@ -130,8 +131,10 @@ class Profile final : public QObject
     db::SqliteCppDb db;
     db::SqliteCppDb readDb;
     std::filesystem::path dbPath;
+    ConfigWriter configWriter;
     QQmlPropertyMap* themeConfig;
     Vars vars;
+    void saveThemeConfig();
     scores::ScoreDb scoreDb{ &readDb };
     QString guid;
     QNetworkAccessManager* networkManager;
@@ -199,6 +202,8 @@ class Profile final : public QObject
     auto getPathQString() const -> QString;
     auto getDb() -> db::SqliteCppDb&;
     auto getScoreDb() -> scores::ScoreDb*;
+    void reloadThemes(const QMap<QString, themes::ThemeFamily>& families);
+    Q_SIGNAL void themeConfigChanged();
     auto getThemeConfig() const -> QQmlPropertyMap*;
     auto getVars() -> Vars*;
     auto getGuid() const -> QString;

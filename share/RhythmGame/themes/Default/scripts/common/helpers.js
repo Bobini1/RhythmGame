@@ -1,3 +1,6 @@
+.pragma library
+.import RhythmGameQml as Game
+
 function resultOf(score) { return score ? (score.result || score) : null; }
 
 const clearTypePriorities = ["NOPLAY", "FAILED", "AEASY", "EASY", "NORMAL", "HARD", "EXHARD", "FC", "PERFECT", "MAX"]
@@ -72,11 +75,11 @@ function getBestStats(scores) {
         if (resultOf(score).maxCombo > best.maxCombo || best.maxCombo === undefined) {
             best.maxCombo = resultOf(score).maxCombo;
         }
-        let missCount = resultOf(score).judgementCounts[Judgement.Poor] + resultOf(score).judgementCounts[Judgement.EmptyPoor] + resultOf(score).judgementCounts[Judgement.Bad];
+        let missCount = resultOf(score).judgementCounts[Game.Judgement.Poor] + resultOf(score).judgementCounts[Game.Judgement.EmptyPoor] + resultOf(score).judgementCounts[Game.Judgement.Bad];
         if (missCount < best.missCount || best.missCount === undefined) {
             best.missCount = missCount;
         }
-        let comboBreak = resultOf(score).judgementCounts[Judgement.Poor] + resultOf(score).judgementCounts[Judgement.Bad];
+        let comboBreak = resultOf(score).judgementCounts[Game.Judgement.Poor] + resultOf(score).judgementCounts[Game.Judgement.Bad];
         if (comboBreak < best.comboBreak || best.comboBreak === undefined) {
             best.comboBreak = comboBreak;
         }
@@ -119,7 +122,7 @@ function getEarlyLate(replayData) {
     // array with a value for each judgement
     let early = [];
     let late = [];
-    for (let i = 0; i <= Judgement.Perfect; i++) {
+    for (let i = 0; i <= Game.Judgement.Perfect; i++) {
         early.push(0);
         late.push(0);
     }
@@ -154,7 +157,7 @@ function getStddevAndMean(replayData) {
     const vals = [];
     for (let hit of replayData.hitEvents) {
         if (!hit.points) continue;
-        if (hit.points.judgement > Judgement.Perfect || hit.points.judgement < Judgement.Bad) continue;
+        if (hit.points.judgement > Game.Judgement.Perfect || hit.points.judgement < Game.Judgement.Bad) continue;
         const d = hit.points.deviation;
         vals.push(d);
     }

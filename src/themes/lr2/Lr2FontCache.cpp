@@ -1,4 +1,7 @@
 #include "Lr2FontCache.h"
+#include "themes/AssetWatcher.h"
+#include "support/PathToQString.h"
+#include <QtConcurrentRun>
 
 #include "support/QStringToPath.h"
 #include "support/dxa.h"
@@ -23,6 +26,7 @@ namespace {
 struct FontData
 {
     QByteArray data;
+    QString archivePath;
     std::optional<support::DXArchive> archive;
     std::filesystem::path innerDir;
     QDir filesystemDir;
@@ -50,7 +54,8 @@ findDxaBackedPath(const std::filesystem::path& path)
     for (auto parent = path.parent_path(); !parent.empty();) {
         auto archivePath = parent;
         archivePath += ".dxa";
-        if (!std::filesystem::is_regular_file(archivePath)) {
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(archivePath, ec)) {
             const auto nextParent = parent.parent_path();
             if (nextParent == parent) {
                 break;
@@ -59,7 +64,6 @@ findDxaBackedPath(const std::filesystem::path& path)
             continue;
         }
 
-        std::error_code ec;
         auto innerPath = std::filesystem::relative(path, parent, ec);
         if (ec) {
             innerPath = path.filename();
@@ -97,6 +101,7 @@ loadFontData(const QString& path) -> FontData
                      support::normalizeDxaPath(dxaPath->second),
                      dxaPath->first.string());
     }
+    data.archivePath = support::pathToQString(dxaPath->first);
     data.innerDir = dxaPath->second.parent_path();
     data.archive = std::move(archive);
     return data;
@@ -325,7 +330,7 @@ Lr2FontCache::prefetch(const QString& path, QThreadPool& pool)
     });
 }
 
-const Lr2FontDict*
+Lr2FontCache::Font
 Lr2FontCache::load(const QString& path)
 {
     const auto entry = [this, &path] {
@@ -338,10 +343,91 @@ Lr2FontCache::load(const QString& path)
     }();
     // Archive decompression and image decoding must not stall unrelated fonts.
     const std::lock_guard lock(entry->mutex);
-    if (entry->dict) {
-        return entry->dict.get();
+    if (!entry->dict) {
+        entry->dict = read(path);
+        emit loaded(path,
+                    entry->dict ? entry->dict->dependencies
+                                : QSet<QString>{ path });
     }
+    return entry->dict;
+}
 
+void
+Lr2FontCache::enableReload()
+{
+    auto& watcher = AssetWatcher::instance();
+    connect(&watcher,
+            &AssetWatcher::changed,
+            this,
+            &Lr2FontCache::refresh,
+            Qt::UniqueConnection);
+    connect(this,
+            &Lr2FontCache::loaded,
+            this,
+            &Lr2FontCache::watch,
+            static_cast<Qt::ConnectionType>(Qt::QueuedConnection |
+                                            Qt::UniqueConnection));
+}
+
+void
+Lr2FontCache::watch(const QString& path, const QSet<QString>& files)
+{
+    const bool removed = !(dependencies.value(path) - files).isEmpty();
+    dependencies[path] = files;
+    if (removed) {
+        QSet<QString> active;
+        for (const auto& paths : std::as_const(dependencies)) {
+            active.unite(paths);
+        }
+        AssetWatcher::instance().replace(this, active);
+        return;
+    }
+    for (const auto& file : files) {
+        AssetWatcher::instance().watch(this, file);
+    }
+}
+
+void
+Lr2FontCache::refresh(const QSet<QString>& files)
+{
+    for (const auto& [path, inputs] :
+         std::as_const(dependencies).asKeyValueRange()) {
+        if (!inputs.intersects(files)) {
+            continue;
+        }
+        const auto generation = ++generations[path];
+        auto task = QtConcurrent::run([path] { return read(path); });
+        task.then(this, [this, path, generation](const Font& next) {
+            if (generation != generations.value(path)) {
+                return;
+            }
+            if (!next || next->height <= 0 || next->glyphs.isEmpty() ||
+                next->textures.isEmpty() ||
+                std::ranges::any_of(next->textures, [](const QImage& page) {
+                    return page.isNull();
+                })) {
+                if (next) {
+                    emit loaded(path,
+                                dependencies.value(path) + next->dependencies);
+                }
+                qWarning() << "Keeping previous bitmap font" << path;
+                return;
+            }
+            {
+                const std::lock_guard lock(mutexValue);
+                auto entry = std::make_shared<Entry>();
+                entry->dict = next;
+                cache.insert(path, std::move(entry));
+            }
+            emit loaded(path, next->dependencies);
+            emit fontChanged(path);
+        });
+    }
+}
+
+Lr2FontCache::Font
+Lr2FontCache::read(const QString& path)
+{
     const auto fontData = loadFontData(path);
     if (fontData.data.isEmpty()) {
         spdlog::warn("Could not open LR2FONT: {}", path.toStdString());
@@ -353,6 +439,10 @@ Lr2FontCache::load(const QString& path)
                                .value_or(QString::fromLatin1(fontData.data));
 
     Lr2FontDict dict;
+    dict.dependencies.insert(path);
+    if (!fontData.archivePath.isEmpty()) {
+        dict.dependencies.insert(fontData.archivePath);
+    }
 
     const auto lines = textData.split('\n');
     for (const auto& qline : lines) {
@@ -370,6 +460,10 @@ Lr2FontCache::load(const QString& path)
         } else if (cmd == "#T" && tokens.size() > 2) {
             const int mapId = parseLr2Int(tokens[1]);
             const auto imgPath = tokens[2].trimmed();
+            if (!fontData.archive) {
+                dict.dependencies.insert(QDir::cleanPath(
+                  fontData.filesystemDir.absoluteFilePath(imgPath)));
+            }
             QImage img = readFontImage(fontData, imgPath);
             dict.imgMap[mapId] = static_cast<int>(dict.textures.size());
             dict.textures.append(std::move(img));
@@ -394,8 +488,7 @@ Lr2FontCache::load(const QString& path)
         }
     }
 
-    entry->dict = std::make_unique<Lr2FontDict>(std::move(dict));
-    return entry->dict.get();
+    return std::make_shared<Lr2FontDict>(std::move(dict));
 }
 
 } // namespace themes::lr2

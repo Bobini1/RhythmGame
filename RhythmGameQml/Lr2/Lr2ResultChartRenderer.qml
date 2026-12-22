@@ -153,11 +153,8 @@ Item {
     readonly property string resolvedSource: {
         if (!srcData || !srcData.source) return "";
         let absPath = srcData.source.replace(/\\/g, "/");
-        if (/^[A-Za-z]:\//.test(absPath)) {
-            return "file:///" + absPath;
-        }
-        if (absPath.startsWith("/")) {
-            return "file://" + absPath;
+        if (/^[A-Za-z]:\//.test(absPath) || absPath.startsWith("/")) {
+            return Rg.fileQuery.localFileUrl(absPath);
         }
         return absPath;
     }
@@ -359,7 +356,7 @@ Item {
     }
 
     function drawTintedImage(ctx: var, sx: var, sy: var, srcW: var, srcH: var, dx: var, dy: var, dw: var, dh: var) : var {
-        ctx.drawImage(root.resolvedSource, sx, sy, srcW, srcH, dx, dy, dw, dh);
+        ctx.drawImage(chartImage, sx, sy, srcW, srcH, dx, dy, dw, dh);
         if (!root.graphNeedsTint(root.currentState)) {
             return;
         }
@@ -370,7 +367,7 @@ Item {
         ctx.fillStyle = root.graphColor(root.currentState);
         ctx.fillRect(dx, dy, dw, dh);
         ctx.globalCompositeOperation = "destination-in";
-        ctx.drawImage(root.resolvedSource, sx, sy, srcW, srcH, dx, dy, dw, dh);
+        ctx.drawImage(chartImage, sx, sy, srcW, srcH, dx, dy, dw, dh);
         ctx.restore();
     }
 
@@ -1022,7 +1019,7 @@ Item {
             return "";
         }
         return [
-            root.resolvedSource,
+            chartImage.source,
             root.currentState.x || 0,
             root.currentState.y || 0,
             root.currentState.w || 0,
@@ -1051,6 +1048,14 @@ Item {
     }
 
     visible: currentState && effectiveAlpha > 0 && !!srcData
+
+    Image {
+        id: chartImage
+
+        visible: false
+        source: root.resolvedSource
+        onStatusChanged: root.requestChartPaint()
+    }
 
     Canvas {
         id: chartCanvas
@@ -1114,7 +1119,7 @@ Item {
             let row = Math.floor(root.sourceFrameIndex / divX) % divY;
             let sx = (root.srcData.x || 0) + col * srcW;
             let sy = (root.srcData.y || 0) + row * srcH;
-            let imageLoaded = root.resolvedSource !== "" && isImageLoaded(root.resolvedSource);
+            const imageLoaded = chartImage.status === Image.Ready;
 
             ctx.fillStyle = root.graphColor(root.currentState);
 
@@ -1141,20 +1146,9 @@ Item {
         }
 
         Component.onCompleted: {
-            if (root.resolvedSource !== "") {
-                loadImage(root.resolvedSource);
-            }
             root.paintedColumnCount = -1;
             root.requestTimedChartPaint();
         }
-        onImageLoaded: requestPaint()
-    }
-
-    onResolvedSourceChanged: {
-        if (resolvedSource !== "") {
-            chartCanvas.loadImage(resolvedSource);
-        }
-        requestChartPaint();
     }
     onValueCacheStateChanged: {
         root.paintedColumnCount = -1;

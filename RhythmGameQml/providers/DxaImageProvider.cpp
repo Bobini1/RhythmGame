@@ -24,14 +24,22 @@ DxaImageProvider::DxaImageProvider()
 {
 }
 
+void
+DxaImageProvider::publish(const QString& path, support::DXArchive archive)
+{
+    const std::lock_guard lock(archiveMutex);
+    loadedArchives.insert_or_assign(support::qStringToPath(path),
+                                    std::move(archive));
+}
+
 QPixmap
-DxaImageProvider::requestPixmap(const QString& id,
+DxaImageProvider::requestPixmap(const QString& raw,
                                 QSize* size,
                                 const QSize& requestedSize)
 {
     std::lock_guard lock(archiveMutex);
 
-    // Parse id: "archiveName:path/to/file.png"
+    const auto id = QUrl::fromPercentEncoding(raw.section('?', 0, 0).toUtf8());
     auto separatorIndex = id.lastIndexOf(".dxa/", Qt::CaseInsensitive);
     if (separatorIndex == -1) {
         return {};

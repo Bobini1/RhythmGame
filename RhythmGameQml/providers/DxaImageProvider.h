@@ -22,7 +22,8 @@ class DxaImageProvider final : public QQuickImageProvider
 
   public:
     DxaImageProvider();
-    auto requestPixmap(const QString& id,
+    void publish(const QString& path, support::DXArchive archive);
+    auto requestPixmap(const QString& raw,
                        QSize* size,
                        const QSize& requestedSize) -> QPixmap override;
 };

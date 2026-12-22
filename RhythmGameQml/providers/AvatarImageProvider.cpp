@@ -3,6 +3,8 @@
 //
 
 #include "AvatarImageProvider.h"
+#include "support/PathToQString.h"
+#include "support/QStringToPath.h"
 namespace qml::providers {
 AvatarImageProvider::AvatarImageProvider(
   std::vector<std::filesystem::path> initialAssetsPaths)
@@ -15,9 +17,12 @@ AvatarImageProvider::requestPixmap(const QString& id,
                                    QSize* size,
                                    const QSize& requestedSize) -> QPixmap
 {
+    const auto name = support::qStringToPath(
+      QUrl::fromPercentEncoding(id.section('?', 0, 0).toUtf8()));
     for (const auto& folder : assetsPaths) {
-        auto path = folder / "avatars" / id.toStdString();
-        QPixmap pixmap(QString::fromStdString(path.string()));
+        const auto path = folder / "avatars" / name;
+        // The pixmap file cache can reuse equally sized saves within a second.
+        auto pixmap = QPixmap::fromImage(QImage(support::pathToQString(path)));
         if (pixmap.isNull()) {
             continue;
         }

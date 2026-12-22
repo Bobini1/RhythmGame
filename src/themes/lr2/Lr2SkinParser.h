@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <QSet>
 #include <QVariant>
 #include <QList>
 #include <QMap>
@@ -560,6 +561,9 @@ struct Lr2PlayOptions
 
 struct Lr2SkinData
 {
+    QSet<QString> dependencies;
+    QSet<QString> missingInputs;
+    QVariantMap randomChoices;
     Lr2PlayOptions playOptions;
     QList<Lr2Element> elements;
     int skinWidth = 640;

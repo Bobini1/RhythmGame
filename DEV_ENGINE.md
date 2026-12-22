@@ -147,13 +147,48 @@ Qt and mostly static dependencies. FFmpeg is also shared on Windows and Linux;
 mimalloc is shared on Windows. See [vcpkgTriplets](https://github.com/Bobini1/RhythmGame/tree/master/vcpkgTriplets) for the exact
 configuration.
 
-[Theme hot reload](DEV_THEME.md#trying-a-theme) uses the private
-`Qt6::QmlPreviewPrivate` library from Qt 6.12 and requires a Qt build with
-`qml_debug` support. It starts automatically in supported builds, including
-Release, without enabling the QML debugger. Builds with older Qt versions or
-without these components still require a restart after editing QML. Run the
-`ThemeHotReload` integration test when updating Qt because the private API
-can change between releases.
+### Hot reload
+
+Hot reload starts automatically when the game launches. The loaders register
+dependencies with `AssetWatcher`, which batches saves and restores watches
+after file replacement.
+
+![Hot reload by file type and loader](docs/images/hot-reload.svg)
+
+[QML hot reload](https://bobini1.github.io/RhythmGame/theme_tutorial_first_screen.html#theme_tutorial_try_edits)
+uses the private `Qt6::QmlPreviewPrivate` library from Qt 6.12.
+Run the `ThemeHotReload` integration test when updating Qt because the
+private API can change between releases.
+
+The game also watches direct `.js` imports from theme QML. Saving
+a `.pragma library` script replaces its shared state and refreshes live
+bindings. Ordinary scripts can refer to their component's IDs and local
+state, so edits take effect when the next component instance is created.
+Returning to a screen that stayed alive keeps its original local script.
+
+The watcher tracks files and parent directories, including missing sidecars
+and wildcard selections. Save a theme image or skin definition to refresh the
+open screen. Playing audio keeps its current data until the next trigger.
+The theme catalog watches manifests and settings, with screen changes taking
+effect on re-entry. Run the `AssetReload` integration test after changing a
+loader, the watcher, or the image URL handling.
+
+An open LR2 help dialog follows its `#HELPFILE` index across CSV edits.
+Only the open text file needs a watch. Editing, creating or deleting that
+file refreshes the dialog without recompiling the skin. Run `[HelpReload]`
+in `RhythmGame_flow_test` to exercise both paths.
+
+For each loaded profile, edits to `generalVars.json`, `theme_config.json`
+and an installed theme's `<theme>-vars.json` update the existing settings.
+Screen selection takes effect when opening the screen. Missing files and
+malformed JSON leave the current values in place until the next valid save.
+Run the `[ProfileReload]` case in `RhythmGame_flow_test` to check external
+edits, in-game saves and their file notifications together.
+
+Sprite sheets use named `@Rect` entries in `folder.ini`. A file such as
+[lightpop.png.ini](https://github.com/Bobini1/RhythmGame/blob/master/share/RhythmGame/themes/Default/scripts/gameplay/images/notes9/lightpop.png.ini)
+replaces the entire folder layout for that image and can specify `frames`
+and `cycle` (milliseconds per loop) in its `[Animation]` section.
 
 [vcpkg]: https://github.com/microsoft/vcpkg
 

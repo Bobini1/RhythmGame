@@ -213,6 +213,29 @@ Languages::Languages(
         return nameComparison == 0 ? a < b : nameComparison < 0;
     });
 }
+void
+Languages::reloadThemes(const QMap<QString, themes::ThemeFamily>& families)
+{
+    Languages next(families, engine);
+    const bool changed = next.languages != languages;
+    languages = std::move(next.languages);
+    availableThemes = families;
+    for (auto it = themeTranslators.begin(); it != themeTranslators.end();) {
+        if (!families.contains(it->first)) {
+            QCoreApplication::removeTranslator(it->second.get());
+            it = themeTranslators.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    themeTranslators.merge(next.themeTranslators);
+    const auto previous = std::exchange(selectedLanguage, {});
+    setSelectedLanguage(previous);
+    if (changed) {
+        emit languagesChanged();
+    }
+}
+
 auto
 Languages::getLanguages() const -> const QStringList&
 {
@@ -291,7 +314,7 @@ Languages::setSelectedLanguage(const QString& language)
         spdlog::warn("Failed to load Qt translation for language: {}",
                      language.toStdString());
     }
-    for (const auto& [themeName, translator] : themeTranslators) {
+    for (auto& [themeName, translator] : themeTranslators) {
         auto translations = availableThemes.value(themeName).getTranslations();
         auto localeToPick =
           determineLocaleToPick(canonicalLanguage, themeName, translations);
@@ -305,13 +328,19 @@ Languages::setSelectedLanguage(const QString& language)
         }
         if (auto url = translations.value(localeToPick); !url.isValid()) {
             QCoreApplication::removeTranslator(translator.get());
-        } else if (!translator->load(url.toLocalFile())) {
+        } else if (auto candidate = std::make_unique<QTranslator>();
+                   !candidate->load(url.toLocalFile())) {
             spdlog::error("Failed to load theme translation for language "
                           "{}: in theme {}",
                           localeToPick.toStdString(),
                           themeName.toStdString());
-            QCoreApplication::removeTranslator(translator.get());
+            if (canonicalLanguage != selectedLanguage &&
+                !selectedLanguage.isEmpty()) {
+                QCoreApplication::removeTranslator(translator.get());
+            }
         } else {
+            QCoreApplication::removeTranslator(translator.get());
+            translator = std::move(candidate);
             QCoreApplication::installTranslator(translator.get());
         }
     }

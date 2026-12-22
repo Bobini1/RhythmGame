@@ -25,6 +25,7 @@ class Screen
     QString csvPath;
 
   public:
+    bool operator==(const Screen&) const = default;
     Screen() = default; // necessary for Qt
     Screen(QUrl initialScript,
            QUrl initialSettings,
@@ -52,6 +53,7 @@ class ThemeFamily
     auto getPath() const -> QString;
     auto getScreensVariant() const -> QVariantMap;
     auto getScreens() const -> const QMap<QString, Screen>&;
+    bool operator==(const ThemeFamily&) const = default;
     ThemeFamily() = default; // necessary for Qt
     ThemeFamily(QString pathArg,
                 QMap<QString, Screen> initialScreens,
