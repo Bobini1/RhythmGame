@@ -86,24 +86,27 @@ $(function() {
 <code>#include &lt;QJsonObject&gt;</code><br />
 <code>#include &lt;QThreadPool&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for SerializeConfig.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="SerializeConfig_8h__incl.png" border="0" usemap="#asrc_2profiles_2SerializeConfig_8h" alt=""/></div>
 <map name="asrc_2profiles_2SerializeConfig_8h" id="asrc_2profiles_2SerializeConfig_8h">
-<area shape="rect" title=" " alt="" coords="373,5,579,31"/>
+<area shape="rect" title=" " alt="" coords="433,5,639,31"/>
 <area shape="rect" href="ThemeFamily_8h.html" title=" " alt="" coords="5,79,179,104"/>
-<area shape="poly" title=" " alt="" coords="415,33,168,79,167,73,414,28"/>
+<area shape="poly" title=" " alt="" coords="465,33,177,79,177,74,464,28"/>
 <area shape="rect" title=" " alt="" coords="203,79,346,104"/>
-<area shape="poly" title=" " alt="" coords="445,33,321,77,319,71,443,28"/>
+<area shape="poly" title=" " alt="" coords="495,33,331,78,330,72,493,28"/>
 <area shape="rect" title=" " alt="" coords="371,79,461,104"/>
-<area shape="poly" title=" " alt="" coords="468,33,437,70,432,66,464,29"/>
+<area shape="poly" title=" " alt="" coords="518,33,449,74,446,69,515,28"/>
 <area shape="rect" title=" " alt="" coords="485,79,587,104"/>
-<area shape="poly" title=" " alt="" coords="488,29,520,66,515,70,484,33"/>
+<area shape="poly" title=" " alt="" coords="539,31,539,65,533,65,533,31"/>
 <area shape="rect" title=" " alt="" coords="611,79,717,104"/>
-<area shape="poly" title=" " alt="" coords="507,28,621,71,620,76,505,33"/>
+<area shape="poly" title=" " alt="" coords="558,28,632,69,630,74,555,33"/>
 <area shape="rect" title=" " alt="" coords="741,79,805,104"/>
-<area shape="poly" title=" " alt="" coords="527,28,729,76,728,81,525,33"/>
+<area shape="poly" title=" " alt="" coords="575,28,729,74,727,79,573,33"/>
+<area shape="rect" title=" " alt="" coords="829,79,904,104"/>
+<area shape="poly" title=" " alt="" coords="592,28,816,76,815,81,591,33"/>
 <area shape="rect" title=" " alt="" coords="22,152,82,177"/>
 <area shape="poly" title=" " alt="" coords="88,106,68,141,63,139,83,103"/>
 <area shape="rect" title=" " alt="" coords="107,152,157,177"/>
@@ -301,8 +304,12 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a804c6cb01af03f03539385cd44f99152" id="r_a804c6cb01af03f03539385cd44f99152"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#a804c6cb01af03f03539385cd44f99152">profiles::readJsonConfig</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QJsonObject</td></tr>
 <tr class="separator:a804c6cb01af03f03539385cd44f99152"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab8665b73d2047eff7f7c2345d988918b" id="r_ab8665b73d2047eff7f7c2345d988918b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#ab8665b73d2047eff7f7c2345d988918b">profiles::writeJsonConfig</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, QJsonObject values, bool merge)</td></tr>
-<tr class="separator:ab8665b73d2047eff7f7c2345d988918b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa41631559d4c1b47d811275bced90d65" id="r_aa41631559d4c1b47d811275bced90d65"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#aa41631559d4c1b47d811275bced90d65">profiles::writeJsonConfig</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, QJsonObject values, bool merge) -&gt; QJsonObject</td></tr>
+<tr class="separator:aa41631559d4c1b47d811275bced90d65"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afca85b2922ed8e8e387d02a69b4b4969" id="r_afca85b2922ed8e8e387d02a69b4b4969"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#afca85b2922ed8e8e387d02a69b4b4969">profiles::themeSelections</a> (const QQmlPropertyMap &amp;object) -&gt; QJsonObject</td></tr>
+<tr class="separator:afca85b2922ed8e8e387d02a69b4b4969"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad2581dbc2ec0c67742776bd50f51cbc8" id="r_ad2581dbc2ec0c67742776bd50f51cbc8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#ad2581dbc2ec0c67742776bd50f51cbc8">profiles::applyThemeSelections</a> (const QJsonObject &amp;values, QQmlPropertyMap &amp;object, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themeFamilies)</td></tr>
+<tr class="separator:ad2581dbc2ec0c67742776bd50f51cbc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abb481406acff818fc914f41cf57baa18" id="r_abb481406acff818fc914f41cf57baa18"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#abb481406acff818fc914f41cf57baa18">profiles::writeConfig</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, QQmlPropertyMap &amp;object) -&gt; void</td></tr>
 <tr class="separator:abb481406acff818fc914f41cf57baa18"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae458a002e1b67a01f86c13b224c28764" id="r_ae458a002e1b67a01f86c13b224c28764"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceprofiles.html#ae458a002e1b67a01f86c13b224c28764">profiles::readConfig</a> (const std::filesystem::path &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, QQmlPropertyMap &amp;object, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themeFamilies) -&gt; void</td></tr>

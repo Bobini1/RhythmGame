@@ -107,6 +107,10 @@ Collaboration diagram for platform::FileQuery:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a07c3ba2a87618642f5d5caeb43adb8b6" id="r_a07c3ba2a87618642f5d5caeb43adb8b6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FileQuery.html#a07c3ba2a87618642f5d5caeb43adb8b6">FileQuery</a> (<a class="el" href="classlibrary_1_1SongAssetStore.html">library::SongAssetStore</a> *initialAssetStore=nullptr, QObject *parent=nullptr)</td></tr>
 <tr class="separator:a07c3ba2a87618642f5d5caeb43adb8b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adcd7b6a7474bd59f8478a25210a2b5cf" id="r_adcd7b6a7474bd59f8478a25210a2b5cf"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE <a class="el" href="classplatform_1_1DirectoryListing.html">DirectoryListing</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FileQuery.html#adcd7b6a7474bd59f8478a25210a2b5cf">files</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, const QStringList &amp;filters={})</td></tr>
+<tr class="separator:adcd7b6a7474bd59f8478a25210a2b5cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2841b7b293594433cd4b95f0fc4d6cb9" id="r_a2841b7b293594433cd4b95f0fc4d6cb9"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE <a class="el" href="classplatform_1_1DirectoryListing.html">DirectoryListing</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FileQuery.html#a2841b7b293594433cd4b95f0fc4d6cb9">fonts</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a8688c1b68f89fed3848e4e6793d6e700">directory</a>, bool fixedPitchOnly, bool tabularDigitsOnly)</td></tr>
+<tr class="separator:a2841b7b293594433cd4b95f0fc4d6cb9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0e97e8bb1d8017c66f996e64e715bd5b" id="r_a0e97e8bb1d8017c66f996e64e715bd5b"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FileQuery.html#a0e97e8bb1d8017c66f996e64e715bd5b">openFolder</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) const</td></tr>
 <tr class="separator:a0e97e8bb1d8017c66f996e64e715bd5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a01411dbfb277839fdfb2ee5e0beb570b" id="r_a01411dbfb277839fdfb2ee5e0beb570b"><td class="memItemLeft" align="right" valign="top">Q_INVOKABLE QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classplatform_1_1FileQuery.html#a01411dbfb277839fdfb2ee5e0beb570b">localFileUrl</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) const</td></tr>
@@ -170,6 +174,68 @@ Protected Member Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="adcd7b6a7474bd59f8478a25210a2b5cf" name="adcd7b6a7474bd59f8478a25210a2b5cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adcd7b6a7474bd59f8478a25210a2b5cf">&#9670;&#160;</a></span>files()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto platform::FileQuery::files </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>directory</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QStringList &amp;&#160;</td>
+          <td class="paramname"><em>filters</em> = <code>{}</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2841b7b293594433cd4b95f0fc4d6cb9" name="a2841b7b293594433cd4b95f0fc4d6cb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2841b7b293594433cd4b95f0fc4d6cb9">&#9670;&#160;</a></span>fonts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto platform::FileQuery::fonts </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>directory</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>fixedPitchOnly</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>tabularDigitsOnly</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a94ba1392f45500a63f4163963b3a4c4f" name="a94ba1392f45500a63f4163963b3a4c4f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a94ba1392f45500a63f4163963b3a4c4f">&#9670;&#160;</a></span>getDefaultSystemFontFamily()</h2>
 

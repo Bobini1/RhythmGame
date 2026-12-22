@@ -137,8 +137,8 @@ Functions</h2></td></tr>
 <tr class="separator:ad0d50f437a919fb58557dc48419120a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af30418901feeb1cc95179b4e8e64eeac" id="r_af30418901feeb1cc95179b4e8e64eeac"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes_1_1lr2.html#af30418901feeb1cc95179b4e8e64eeac">resolvePath</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QString</td></tr>
 <tr class="separator:af30418901feeb1cc95179b4e8e64eeac"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5c46d182441d3699e4d9a500af0129ce" id="r_a5c46d182441d3699e4d9a500af0129ce"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes_1_1lr2.html#a5c46d182441d3699e4d9a500af0129ce">scanThemeDirectory</a> (const std::filesystem::path &amp;themeDirectory) -&gt; QMultiMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
-<tr class="separator:a5c46d182441d3699e4d9a500af0129ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc7c7d01bbeb5d47e5a6ed5e51202d34" id="r_abc7c7d01bbeb5d47e5a6ed5e51202d34"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes_1_1lr2.html#abc7c7d01bbeb5d47e5a6ed5e51202d34">scanThemeDirectory</a> (const std::filesystem::path &amp;themeDirectory, QSet&lt; QString &gt; *<a class="el" href="Lr2SkinParser_8cpp.html#ac052035de0357caddd5a5f317c6166a3">dependencies</a>) -&gt; QMultiMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
+<tr class="separator:abc7c7d01bbeb5d47e5a6ed5e51202d34"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ad0d50f437a919fb58557dc48419120a8" name="ad0d50f437a919fb58557dc48419120a8"></a>
@@ -222,8 +222,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a5c46d182441d3699e4d9a500af0129ce" name="a5c46d182441d3699e4d9a500af0129ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c46d182441d3699e4d9a500af0129ce">&#9670;&#160;</a></span>scanThemeDirectory()</h2>
+<a id="abc7c7d01bbeb5d47e5a6ed5e51202d34" name="abc7c7d01bbeb5d47e5a6ed5e51202d34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc7c7d01bbeb5d47e5a6ed5e51202d34">&#9670;&#160;</a></span>scanThemeDirectory()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -232,8 +232,18 @@ Functions</h2></td></tr>
           <td class="memname">auto themes::lr2::scanThemeDirectory </td>
           <td>(</td>
           <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
-          <td class="paramname"><em>themeDirectory</em></td><td>)</td>
-          <td> -&gt;  QMultiMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td>
+          <td class="paramname"><em>themeDirectory</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">QSet&lt; QString &gt; *&#160;</td>
+          <td class="paramname"><em>dependencies</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt;  QMultiMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">

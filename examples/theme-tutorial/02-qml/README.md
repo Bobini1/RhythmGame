@@ -1,8 +1,9 @@
 # 02-qml
 
-Copy the whole `02-qml` directory into your game's `themes` directory and restart the game.
+Copy the whole `02-qml` folder into your game's `themes` directory.
+The game detects the new theme while it's running.
 In Settings > Themes, choose `02-qml` for the screens listed in `theme.json`.
-Keep Default selected for screens the example does not provide.
+Keep your existing choices for the other screens.
 
 Read the lesson
 at [the tutorial source](https://github.com/Bobini1/RhythmGame/blob/master/docs/pages/theme-tutorial/02-qml.md).

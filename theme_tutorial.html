@@ -73,8 +73,8 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>Build a theme, starting with a main menu and adding song selection, gameplay and results. A theme can replace one screen or several. Players choose a theme for each screen, so your theme can work alongside others.</p>
-<p>You need RhythmGame and a text editor. Themes use <a href="https://doc.qt.io/qt-6/qtqml-index.html">QML</a> to describe the interface and JavaScript for logic. The first lessons introduce the basics; you don't need to compile the game. RhythmGame automatically reloads theme QML when you save your edits.</p>
-<h1><a class="anchor" id="autotoc_md96"></a>
+<p>You need RhythmGame and a text editor. Themes use <a href="https://doc.qt.io/qt-6/qtqml-index.html">QML</a> to describe the interface and JavaScript for logic. The first lessons introduce the basics. You can install and edit each example while the game is running, without compiling the game.</p>
+<h1><a class="anchor" id="autotoc_md97"></a>
 Follow the lessons</h1>
 <p>Each lesson has a corresponding folder under <code>docs/examples/theme-tutorial/</code> and a ZIP download on the generated documentation site. You can install any lesson on its own. Each ZIP contains a single theme folder, including its manifest, QML files and any assets it uses.</p>
 <table class="markdownTable">
@@ -100,16 +100,17 @@ Follow the lessons</h1>
 <td class="markdownTableBodyNone"><a class="el" href="theme_tutorial_shipping.html">9. Complete theme example</a>   </td><td class="markdownTableBodyNone"><code>09-complete</code>   </td><td class="markdownTableBodyNone">A self-contained version of lessons 1 through 8   </td></tr>
 </table>
 <p>Start with <a href="./theme_tutorial_first_screen.html">the first menu</a>, even if you plan to work on gameplay. It explains how to install, select and reload an example. Later lessons use the same steps for other screens.</p>
-<h1><a class="anchor" id="autotoc_md97"></a>
+<h1><a class="anchor" id="autotoc_md98"></a>
 Read the code alongside the game</h1>
 <p>The code snippets show the parts used in each step. The download and source folder contain the complete files. Comments such as <code>// [main-actions]</code> mark the start and end of a snippet for the docs generator. QML ignores the comments, so you can remove them in your own copy. GitHub displays the include commands as text. Read the <a href="./pages.html">generated documentation site</a> to see them expanded.</p>
 <p>The examples use simple visuals and reusable components for browsing, input and screen transitions. You can change the appearance while keeping that behavior, then replace individual actions when needed.</p>
-<h1><a class="anchor" id="autotoc_md98"></a>
+<h1><a class="anchor" id="autotoc_md99"></a>
 Find more detail</h1>
 <p>The <a class="el" href="md_DEV__THEME.html">theme overview</a> introduces how themes fit into the game. The <a href="./qml/qml-api.html">QML reference</a> describes the Standard components, their properties and their actions.</p>
 <h1><a class="anchor" id="theme_tutorial_stuck"></a>
 If you get stuck</h1>
-<p>If a broken theme prevents you from opening Settings, close the game and edit your profile's theme config file:</p>
+<p>If an edit has no effect, check that you're editing the installed copy of the theme. Press F10 to see any errors. The <a href="./theme_tutorial_first_screen.html#theme_tutorial_try_edits">first lesson</a> shows how to try an image edit and a QML edit on the open menu.</p>
+<p>If a broken theme prevents you from opening Settings, you can change the screen choice in your active profile's <code>theme_config.json</code> while the game is running.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Platform   </th><th class="markdownTableHeadNone">Theme config file    </th></tr>
@@ -120,7 +121,7 @@ If you get stuck</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">macOS   </td><td class="markdownTableBodyNone"><code>~/Library/Application Support/RhythmGame/profiles/&lt;profile&gt;/theme_config.json</code>   </td></tr>
 </table>
-<p>Set the affected screen to <code>"Default"</code>. To reset all screen choices, use:</p>
+<p>Set just the affected screen to <code>"Default"</code> and save the file. For example, change the <code>"settings"</code> entry to <code>"Default"</code> and open Settings again. To reset all screen choices, replace the contents of the file with the following JSON.</p>
 <div class="fragment"><div class="line">{</div>
 <div class="line">  &quot;courseResult&quot;: &quot;Default&quot;,</div>
 <div class="line">  &quot;decide&quot;: &quot;Default&quot;,</div>
@@ -136,7 +137,7 @@ If you get stuck</h1>
 <div class="line">  &quot;select&quot;: &quot;Default&quot;,</div>
 <div class="line">  &quot;settings&quot;: &quot;Default&quot;</div>
 <div class="line">}</div>
-</div><!-- fragment --><p>You will need to restart the game to see the changes. </p>
+</div><!-- fragment --><p>The game reads the file when you save it. A new choice takes effect when the game creates that screen. If you can't leave the broken screen, the saved choice also applies the next time you launch the game. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

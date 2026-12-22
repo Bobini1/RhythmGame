@@ -81,6 +81,7 @@ $(function() {
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="ThemeFamily_8h_source.html">themes/ThemeFamily.h</a>&quot;</code><br />
 <code>#include &lt;QMap&gt;</code><br />
+<code>#include &lt;QSet&gt;</code><br />
 <code>#include &lt;QQmlPropertyMap&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -88,15 +89,17 @@ Include dependency graph for ScanThemes.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="ScanThemes_8h__incl.png" border="0" usemap="#asrc_2themes_2ScanThemes_8h" alt=""/></div>
 <map name="asrc_2themes_2ScanThemes_8h" id="asrc_2themes_2ScanThemes_8h">
-<area shape="rect" title=" " alt="" coords="131,5,324,31"/>
+<area shape="rect" title=" " alt="" coords="177,5,371,31"/>
 <area shape="rect" href="ThemeFamily_8h.html" title=" " alt="" coords="50,79,223,104"/>
-<area shape="poly" title=" " alt="" coords="214,33,164,72,161,68,211,29"/>
+<area shape="poly" title=" " alt="" coords="253,33,172,75,170,70,251,28"/>
 <area shape="rect" title=" " alt="" coords="5,152,65,177"/>
-<area shape="poly" title=" " alt="" coords="131,29,81,47,58,62,40,80,33,93,30,108,32,138,26,139,25,108,28,92,36,77,55,57,78,43,129,24"/>
-<area shape="rect" title=" " alt="" coords="248,79,391,104"/>
-<area shape="poly" title=" " alt="" coords="244,29,295,68,292,72,240,33"/>
-<area shape="rect" title=" " alt="" coords="415,79,506,104"/>
-<area shape="poly" title=" " alt="" coords="266,28,411,72,409,77,264,33"/>
+<area shape="poly" title=" " alt="" coords="184,33,96,52,62,65,40,80,33,93,30,108,31,138,26,138,25,107,28,91,36,77,59,60,95,47,183,28"/>
+<area shape="rect" title=" " alt="" coords="247,79,301,104"/>
+<area shape="poly" title=" " alt="" coords="277,31,277,65,271,65,271,31"/>
+<area shape="rect" title=" " alt="" coords="325,79,468,104"/>
+<area shape="poly" title=" " alt="" coords="295,28,366,69,364,74,292,33"/>
+<area shape="rect" title=" " alt="" coords="493,79,583,104"/>
+<area shape="poly" title=" " alt="" coords="317,28,483,72,481,78,316,33"/>
 <area shape="poly" title=" " alt="" coords="122,106,65,146,62,142,119,102"/>
 <area shape="rect" title=" " alt="" coords="111,152,162,177"/>
 <area shape="poly" title=" " alt="" coords="139,104,139,138,134,138,134,104"/>
@@ -107,13 +110,15 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="ScanThemes_8h__dep__incl.png" border="0" usemap="#asrc_2themes_2ScanThemes_8hdep" alt=""/></div>
 <map name="asrc_2themes_2ScanThemes_8hdep" id="asrc_2themes_2ScanThemes_8hdep">
-<area shape="rect" title=" " alt="" coords="120,5,313,31"/>
+<area shape="rect" title=" " alt="" coords="225,5,419,31"/>
 <area shape="rect" href="main_8cpp.html" title=" " alt="" coords="5,79,111,104"/>
-<area shape="poly" title=" " alt="" coords="180,39,85,81,83,76,178,34"/>
+<area shape="poly" title=" " alt="" coords="267,37,101,81,100,76,266,32"/>
 <area shape="rect" href="Profile_8cpp.html" title=" " alt="" coords="134,79,299,104"/>
-<area shape="poly" title=" " alt="" coords="219,44,219,79,214,79,214,44"/>
+<area shape="poly" title=" " alt="" coords="295,41,235,81,232,76,292,36"/>
 <area shape="rect" href="ScanThemes_8cpp.html" title=" " alt="" coords="323,79,531,104"/>
-<area shape="poly" title=" " alt="" coords="264,32,394,76,392,81,262,37"/>
+<area shape="poly" title=" " alt="" coords="352,36,412,76,409,81,349,41"/>
+<area shape="rect" href="Themes_8cpp.html" title=" " alt="" coords="556,79,733,104"/>
+<area shape="poly" title=" " alt="" coords="388,31,593,76,592,81,386,36"/>
 </map>
 </div>
 </div>
@@ -126,8 +131,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a0b57307951c9f7fe420be9c758a8269d" id="r_a0b57307951c9f7fe420be9c758a8269d"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a0b57307951c9f7fe420be9c758a8269d">themes::scanThemes</a> (const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}) -&gt; QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
-<tr class="separator:a0b57307951c9f7fe420be9c758a8269d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30417776e77289e54dff74b9f0d9e50b" id="r_a30417776e77289e54dff74b9f0d9e50b"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a30417776e77289e54dff74b9f0d9e50b">themes::scanThemes</a> (const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}, QSet&lt; QString &gt; *<a class="el" href="Lr2SkinParser_8cpp.html#ac052035de0357caddd5a5f317c6166a3">dependencies</a>=nullptr) -&gt; QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
+<tr class="separator:a30417776e77289e54dff74b9f0d9e50b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4446168fb69f51e9468830d388131e7e" id="r_a4446168fb69f51e9468830d388131e7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a4446168fb69f51e9468830d388131e7e">themes::fillWithDefaults</a> (QQmlPropertyMap &amp;object, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themes)</td></tr>
 <tr class="separator:a4446168fb69f51e9468830d388131e7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>

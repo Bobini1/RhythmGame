@@ -80,7 +80,7 @@ $(function() {
 <p><b>Goal:</b> Mark menu text for translation and load a translation file.</p>
 <p>Install <code>docs/examples/theme-tutorial/04-translations/</code> and choose it for Main Menu. It includes Polish translations for the greeting, most buttons and the color setting. You can try them without installing translation tools.</p>
 <p><a href="./examples/theme-tutorial/04-translations.zip">Download 04-translations</a> or <a href="https://github.com/Bobini1/RhythmGame/tree/master/docs/examples/theme-tutorial/04-translations">open the source folder</a>.</p>
-<h1><a class="anchor" id="autotoc_md56"></a>
+<h1><a class="anchor" id="autotoc_md57"></a>
 Mark text in QML</h1>
 <p>The earlier examples use plain English strings. To make them translatable, wrap each string shown to the player in <code>qsTr()</code>. The Song select button now contains:</p>
 <div class="fragment"><div class="line">            text: qsTr(&quot;Song select&quot;)</div>
@@ -93,7 +93,7 @@ Mark text in QML</h1>
 <div class="line">            font.pixelSize: 32</div>
 <div class="line">            wrapMode: Text.Wrap</div>
 <div class="line">        }</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md57"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md58"></a>
 Include the translation files</h1>
 <p>The manifest declares <code>en</code> and <code>pl</code> as available languages. An empty English path uses the source text. The Polish path points to a compiled <code>.qm</code> file.</p>
 <div class="fragment"><div class="line">{</div>
@@ -153,13 +153,14 @@ Include the translation files</h1>
 <div class="line">    }</div>
 <div class="line">  ]</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md58"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md59"></a>
 Edit and compile a translation</h1>
-<p>To change the translated strings, install Qt's Linguist tools. With their directory on your command search path, run the following from inside <code>04-translations</code>. <code>lupdate</code> collects the strings, Linguist lets you edit the translations, and <code>lrelease</code> builds the file loaded by the game.</p>
+<p>To change the translated strings, install Qt's Linguist tools and add their directory to your command search path. Select Polish again and leave the menu open. Run these commands from the installed <code>04-translations</code> folder. <code>lupdate</code> collects the strings. Edit and save the translations in Linguist before running <code>lrelease</code>.</p>
 <div class="fragment"><div class="line">lupdate main.qml -ts translations/tutorial_pl.ts</div>
 <div class="line">linguist translations/tutorial_pl.ts</div>
 <div class="line">lrelease translations/tutorial_pl.ts -qm translations/tutorial_pl.qm</div>
-</div><!-- fragment --><p>Keep both files in your source folder and include the <code>.qm</code> file when sharing the theme. Restart the game after replacing it. Add any new QML files to the <code>lupdate</code> command so their strings are collected too.</p>
+</div><!-- fragment --><p>When <code>lrelease</code> replaces <code>translations/tutorial_pl.qm</code>, the game reloads it and updates the menu text. Saving the <code>.ts</code> file alone won't change the menu.</p>
+<p>Keep both files in your source folder and include the <code>.qm</code> file when sharing the theme. Add any new QML files to the <code>lupdate</code> command so their strings are collected too.</p>
 <p>The <a class="el" href="md_DEV__LANG.html">translation guide</a> explains language tags such as <code>fr-CA</code> and <code>zh-Hant-TW</code>. Qt's <a href="https://doc.qt.io/qt-6/i18n-source-translation.html">source translation guide</a> explains contexts and placeholders in more detail. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

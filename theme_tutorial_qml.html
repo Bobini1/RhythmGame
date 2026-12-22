@@ -80,7 +80,7 @@ $(function() {
 <p><b>Goal:</b> Change colors with a binding, reuse a button component, and make the menu fit different window sizes.</p>
 <p>Install <code>docs/examples/theme-tutorial/02-qml/</code> and choose it for Main Menu.</p>
 <p><a href="./examples/theme-tutorial/02-qml.zip">Download 02-qml</a> or <a href="https://github.com/Bobini1/RhythmGame/tree/master/docs/examples/theme-tutorial/02-qml">open the source folder</a>.</p>
-<h1><a class="anchor" id="autotoc_md48"></a>
+<h1><a class="anchor" id="autotoc_md49"></a>
 Let properties update the screen</h1>
 <p>A binding is an expression assigned to a QML property with <code>:</code>. When a value used by the expression changes, QML calculates the expression again. Both the background and the accent color depend on the checkbox's <code>checked</code> property in the example.</p>
 <div class="fragment"><div class="line">    readonly property color accent: warmColors.checked ? &quot;#e8bc89&quot; : &quot;#a8dcc9&quot;</div>
@@ -98,7 +98,7 @@ Let properties update the screen</h1>
 </div><!-- fragment --><p><code>readonly</code> prevents other code from assigning a new value to <code>accent</code>. It doesn't stop the binding from updating. Keep the color expressions as bindings rather than setting the label's color in the checkbox handler. Assigning a value directly to a property replaces any binding that property had.</p>
 <p>An <code>id</code> gives an object a name within its QML file. <code>warmColors.checked</code> refers to a property of the checkbox, and <code>actions.openSettings()</code> calls a method on the named standard component.</p>
 <p>Use bindings for values that depend on other properties. Use signal handlers for actions, such as opening Settings after a button click.</p>
-<h1><a class="anchor" id="autotoc_md49"></a>
+<h1><a class="anchor" id="autotoc_md50"></a>
 Put a repeated control in its own file</h1>
 <p><code>MenuButton.qml</code> defines a button with a larger font and a consistent height. A QML file whose name begins with a capital letter can be used as a component by neighboring QML files. <code>required</code> means the caller must supply <code>label</code> when it creates the button.</p>
 <div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span>import QtQuick</div>
@@ -135,8 +135,9 @@ Put a repeated control in its own file</h1>
 <div class="line">                label: &quot;Quit&quot;</div>
 <div class="line">                onClicked: actions.quit()</div>
 <div class="line">            }</div>
-</div><!-- fragment --><p>Change the font size in <code>MenuButton.qml</code> and restart. All four buttons should change. Keep helpers and assets in your theme folder. If you want to reuse something from Default, copy it: its private files may change, and other themes may not be installed.</p>
-<h1><a class="anchor" id="autotoc_md50"></a>
+</div><!-- fragment --><p>With the menu open, change <code>font.pixelSize</code> in <code>MenuButton.qml</code> from <code>20</code> to <code>24</code> and save. The text on all four buttons should grow at once because they share the same component.</p>
+<p>Keep helpers and assets in your theme folder. Copy any files you reuse from Default into your theme. Default's private files may change between releases, and players may not have other themes installed.</p>
+<h1><a class="anchor" id="autotoc_md51"></a>
 Choose how the screen resizes</h1>
 <p>Two approaches work well:</p>
 <ul>
@@ -185,7 +186,7 @@ Choose how the screen resizes</h1>
 <div class="line">                Accessible.ignored: true</div>
 <div class="line">            }</div>
 </div><!-- fragment --><p>A layout controls its immediate children's geometry. Use <code>Layout</code> properties on those children and anchors on the surrounding layout or container. A label needs a constrained width before it can wrap its text.</p>
-<h1><a class="anchor" id="autotoc_md51"></a>
+<h1><a class="anchor" id="autotoc_md52"></a>
 Try the layout</h1>
 <p>Try a wide window, a tall window and a short window. The image should stay next to the heading, and the menu should stay centered. In a short window, the spacers collapse and then the image shrinks.</p>
 <p>To try a 1:4 split, change the bottom spacer's <code>Layout.preferredHeight</code> to 4. When there is spare height, about one fifth goes above the menu and four fifths below it. The whole menu moves upward, with the image still next to the controls. Qt's <a href="https://doc.qt.io/qt-6/qtquicklayouts-overview.html#size-constraints">layout sizing guide</a> explains how the size limits affect the result.</p>

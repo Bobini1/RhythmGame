@@ -72,9 +72,9 @@ $(function() {
   <div class="headertitle"><div class="title">Theme development</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md28"></a> RhythmGame themes are written in QML. A theme can provide one screen or a whole set, and players can choose a different theme for each screen. Design your screens to work alongside screens from other themes.</p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md29"></a> RhythmGame themes are written in QML. A theme can provide one screen or a whole set, and players can choose a different theme for each screen. Design your screens to work alongside screens from other themes.</p>
 <p>Start with the <a href="./theme_tutorial.html">theme tutorial</a>. Each lesson has a complete example folder you can install and edit. You only need a text editor and the game to try it.</p>
-<h1><a class="anchor" id="autotoc_md29"></a>
+<h1><a class="anchor" id="autotoc_md30"></a>
 Theme folders</h1>
 <p>A theme folder contains its QML files, images and other assets, plus a <code>theme.json</code> file. The manifest tells the game which screens the theme provides and where to find them. For example:</p>
 <div class="fragment"><div class="line">{</div>
@@ -83,7 +83,7 @@ Theme folders</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>The player can select this theme for the main menu and keep their other screens on Default. The <a href="./theme_tutorial_first_screen.html">first lesson</a> explains installation and screen registration. The tutorial also lists the <a href="./theme_tutorial.html#theme_tutorial_stuck">supported screen names</a>.</p>
-<h1><a class="anchor" id="autotoc_md30"></a>
+<h1><a class="anchor" id="autotoc_md31"></a>
 Shared behavior</h1>
 <p>Import <code>RhythmGameQml</code> to use the game's data and Standard components. Your QML defines the appearance, while the Standard components handle common actions such as browsing songs, starting play and opening results.</p>
 <p>Choose the component for the screen you're building:</p>
@@ -106,20 +106,37 @@ Shared behavior</h1>
 <p>The components are optional and expose ways to customize their behavior. Start with the complete controller or flow for your screen, then change the parts you need. Its reference page describes the available properties and actions.</p>
 <p>Arena panels also belong to themes. The <a href="./theme_tutorial_select.html">selection</a>, <a href="./theme_tutorial_gameplay.html">gameplay</a> and <a href="./theme_tutorial_results.html">result</a> lessons show how to include the standard room and standings panels.</p>
 <p>The game manages screen creation and navigation. For custom navigation, use <code>globalRoot</code> operations such as <code>openSelect()</code> and <code>returnToPreviousScreen()</code>. Let the game manage the underlying screen stack.</p>
-<h1><a class="anchor" id="autotoc_md31"></a>
+<h1><a class="anchor" id="autotoc_md32"></a>
 Game data</h1>
-<p>The <a href="./classRg.html">Rg singleton</a> provides access to shared data such as profiles and the song library. For example, <code>Rg.profileList.mainProfile</code> gives you the active profile. The <a href="./theme_tutorial_rg.html">profile lesson</a> shows how to use it.</p>
+<p>The <code>Rg</code> singleton provides access to shared data such as profiles and the song library. For example, <code>Rg.profileList.mainProfile</code> gives you the active profile. The <a href="./theme_tutorial_rg.html">profile lesson</a> shows how to use it.</p>
 <p>The game supplies play and result data when it opens those screens. Decide and gameplay receive a <a href="./qml/qml-rhythmgameqml-gameplaycontext.html">GameplayContext</a>, and result screens receive a <a href="./qml/qml-rhythmgameqml-resultcontext.html">ResultContext</a> or <a href="./qml/qml-rhythmgameqml-courseresultcontext.html">CourseResultContext</a>. Bind your display to the supplied data so it follows changes during play.</p>
 <p>Every gameplay theme must support both single charts and courses. Normal result and course result are separate screens that players choose independently. The <a href="./theme_tutorial_gameplay.html">gameplay</a> and <a href="./theme_tutorial_results.html">result</a> lessons cover both cases.</p>
-<h1><a class="anchor" id="autotoc_md32"></a>
+<h1><a class="anchor" id="autotoc_md33"></a>
 Settings and translations</h1>
 <p>Themes can declare saved preferences in the manifest's <code>settings</code> field. The game stores them separately for each profile, screen and theme, and generates controls for them in Settings. The <a href="./theme_tutorial_rg.html">profile lesson</a> walks through adding and using a color setting.</p>
 <p>Use <code>QmlUtils.themeName</code> when accessing your theme's settings so the theme still works if its folder is renamed. Keep each screen's preferences independent of other screens, since the player may select those screens from another theme.</p>
 <p>The manifest's <code>translations</code> field declares the languages a theme supports. Follow the <a href="./theme_tutorial_translations.html">translation lesson</a> for an example, or <a class="el" href="md_DEV__LANG.html">DEV_LANG.md</a> for the translation workflow.</p>
-<h1><a class="anchor" id="autotoc_md33"></a>
+<h1><a class="anchor" id="autotoc_md34"></a>
 Trying a theme</h1>
-<p>Open a screen, edit its QML file and save. RhythmGame automatically reloads theme QML, so changes to text, colors and bindings usually appear in place. If you make a syntax error, the screen keeps its last working version until you fix the error and save again.</p>
-<p>Qt can reevaluate bindings elsewhere in the game and recreate children when the layout changes. A save can briefly interrupt play, so avoid saving during timing tests. Restart after editing <code>theme.json</code> or changing the set of available themes.</p>
+<p>Copy the theme folder into <code>themes</code> while the game is running. Choose it in Settings &gt; Themes and edit the installed copy. If the user and installation directories contain themes with the same folder name, the user copy takes precedence.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">What you change   </th><th class="markdownTableHeadNone">When you see the change    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">QML   </td><td class="markdownTableBodyNone">The open screen updates when you save. A syntax error leaves the last working version on screen until you fix it and save again.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Theme folders, <code>theme.json</code> or settings files   </td><td class="markdownTableBodyNone">The game updates the choices in Settings. If you change a screen's QML path, open that screen again.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Images, sprite sheets and their <code>.ini</code> files   </td><td class="markdownTableBodyNone">The open screen updates when you save.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Font files   </td><td class="markdownTableBodyNone"><code>FontLoader</code> reloads the file. A replacement with the same family name may still look unchanged.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Translations   </td><td class="markdownTableBodyNone">Rebuild the active language's <code>.qm</code> file to update the open screen.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Sounds   </td><td class="markdownTableBodyNone">The next playback uses the new file. Sounds already playing continue.   </td></tr>
+</table>
+<p>For scripts imported directly from QML, saving a <code>.pragma library</code> script updates shared code and resets its shared state. Ordinary scripts update when the game creates a new instance of the component. Returning to a screen that stayed loaded keeps its original script.</p>
+<p>Qt can reevaluate bindings elsewhere in the game and recreate children when the layout changes. A save can briefly interrupt play, so avoid saving during timing tests.</p>
 <p>Press F10 to inspect errors in the log overlay, or read <code>log.txt</code> in the game's data folder. If a broken theme prevents you from reaching Settings, the tutorial explains <a href="./theme_tutorial.html#theme_tutorial_stuck">how to restore the screen choices</a>.</p>
 <p>Test your screens at different window sizes and with mouse, keyboard and controller input. The <a href="./theme_tutorial_qml.html">QML lesson</a> introduces layouts and scaling. Screens can remain loaded while another screen is shown, so pause custom sounds and shortcuts while your screen is disabled. The Standard components handle their own inactive state. </p>
 </div></div><!-- contents -->

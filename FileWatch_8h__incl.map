@@ -1,0 +1,21 @@
+<map id="RhythmGameQml/FileWatch.h" name="RhythmGameQml/FileWatch.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="468,5,687,31"/>
+<area shape="rect" id="Node000002" href="$AssetWatcher_8h.html" title=" " alt="" coords="399,79,574,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="564,33,514,72,511,68,561,29"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="599,79,737,104"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="594,29,644,68,641,72,590,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,152,101,177"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="412,107,116,154,115,149,411,101"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="126,152,247,177"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="439,107,249,151,248,146,438,101"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="272,152,429,177"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="466,106,386,148,384,143,464,102"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="454,152,519,177"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="489,104,489,138,484,138,484,104"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="544,152,597,177"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="502,102,548,141,545,145,498,106"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="622,152,693,177"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="515,102,618,144,616,149,513,106"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="717,152,792,177"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="530,101,704,147,703,152,529,107"/>
+</map>

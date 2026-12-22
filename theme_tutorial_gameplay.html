@@ -82,7 +82,7 @@ $(function() {
 <p><a href="./examples/theme-tutorial/07-gameplay.zip">Download 07-gameplay</a> or <a href="https://github.com/Bobini1/RhythmGame/tree/master/docs/examples/theme-tutorial/07-gameplay">open the source folder</a>.</p>
 <p>The screen uses rectangles for notes, long notes, bar lines and mines. It also shows each player's score, combo, latest judgement and life gauge, with the chart's background animation (BGA) beside the lanes.</p>
 <p><code>Gameplay.qml</code> arranges the screen, <code>PlayerField.qml</code> draws one player's field, and <code>NoteLane.qml</code> draws one lane. <code>GaugeBar.qml</code> displays the active gauge.</p>
-<h1><a class="anchor" id="autotoc_md73"></a>
+<h1><a class="anchor" id="autotoc_md74"></a>
 Let the standard flow run the play</h1>
 <p>The root receives the same <a href="./qml/qml-rhythmgameqml-gameplaycontext.html">GameplayContext</a> used by decide. Bind it to <a href="./qml/qml-rhythmgameqml-standardgameplayflow.html">StandardGameplayFlow</a>.</p>
 <div class="fragment"><div class="line">    StandardGameplayFlow {</div>
@@ -90,7 +90,7 @@ Let the standard flow run the play</h1>
 <div class="line">        gameplay: gameplayScreen.gameplay</div>
 <div class="line">    }</div>
 </div><!-- fragment --><p>The flow handles startup, Escape, retry, speed controls and results. For a course, it also continues after each stage result and opens the final course summary. Don't add <a href="./qml/qml-rhythmgameqml-standardgameplayinput.html">StandardGameplayInput</a> beside it or call the runner's start and finish methods yourself.</p>
-<h1><a class="anchor" id="autotoc_md74"></a>
+<h1><a class="anchor" id="autotoc_md75"></a>
 Follow the current stage and players</h1>
 <p>All gameplay themes must support courses. Bind to <code>gameplay.chartData</code> and <code>gameplay.players</code> so the display follows the stage that is currently playing.</p>
 <div class="fragment"><div class="line">        Label {</div>
@@ -120,7 +120,7 @@ Follow the current stage and players</h1>
 <div class="line">                    }</div>
 <div class="line">                }</div>
 </div><!-- fragment --><p>Each field receives the gameplay context and a player index. Its <code>player</code> binding follows <code>gameplay.players[playerIndex]</code> when a course changes stages.</p>
-<h1><a class="anchor" id="autotoc_md75"></a>
+<h1><a class="anchor" id="autotoc_md76"></a>
 Give the lanes half of the screen</h1>
 <p>The outer <code>RowLayout</code> gives its two children equal widths with <code>uniformCellSizes: true</code>. The player fields occupy the left half, while the right half holds BGA and leaves room for the Arena panel. Both halves share the available height.</p>
 <div class="fragment"><div class="line">        RowLayout {</div>
@@ -166,7 +166,7 @@ Give the lanes half of the screen</h1>
 <div class="line">            }</div>
 <div class="line">        }</div>
 </div><!-- fragment --><p>The right half is an <code>Item</code> containing BGA, so it keeps its space when the player turns BGA off. The lanes stay the same width. Local battle divides the left half between two player playfields. Double play uses one playfield for all lanes.</p>
-<h1><a class="anchor" id="autotoc_md76"></a>
+<h1><a class="anchor" id="autotoc_md77"></a>
 Show loading and chart progress</h1>
 <p><code>gameplay.status</code> tells you whether the stage is loading, ready, running or finished. In Arena, Ready can remain on screen while the game waits for the shared start time.</p>
 <div class="fragment"><div class="line">        RowLayout {</div>
@@ -200,7 +200,7 @@ Show loading and chart progress</h1>
 <div class="line">            Accessible.name: qsTr(&quot;Chart progress&quot;)</div>
 <div class="line">        }</div>
 </div><!-- fragment --><p>The first player's <code>bpm</code>, <code>elapsed</code> and <code>chartLength</code> supply the chart display. Divide the time values by one billion to convert nanoseconds to seconds. The progress bar can use the original units. Elapsed time can be negative before play starts, so the label clamps it to zero.</p>
-<h1><a class="anchor" id="autotoc_md77"></a>
+<h1><a class="anchor" id="autotoc_md78"></a>
 Show the background animation</h1>
 <p><a href="./qml/qml-rhythmgameqml-standardgameplaybga.html">StandardGameplayBga</a> draws the current chart's BGA. Give it the gameplay context and a place in the layout.</p>
 <div class="fragment"><div class="line">                StandardGameplayBga {</div>
@@ -208,7 +208,7 @@ Show the background animation</h1>
 <div class="line">                    gameplay: gameplayScreen.gameplay</div>
 <div class="line">                }</div>
 </div><!-- fragment --><p>It handles the image layers, miss animation and course stage changes. Visibility follows the player's <code>bgaOn</code> setting, or the main profile's setting in battle. Override <code>visible</code> if needed. For a custom renderer, use <code>gameplay.bga.layers</code>.</p>
-<h1><a class="anchor" id="autotoc_md78"></a>
+<h1><a class="anchor" id="autotoc_md79"></a>
 Show the player's score target</h1>
 <p><a href="./qml/qml-rhythmgameqml-standardgameplaytarget.html">StandardGameplayTarget</a> uses the same context and player index. The example displays its current target points in a label.</p>
 <div class="fragment"><div class="line">    StandardGameplayTarget {</div>
@@ -223,12 +223,12 @@ Show the player's score target</h1>
 <div class="line">        elide: Text.ElideRight</div>
 <div class="line">    }</div>
 </div><!-- fragment --><p>The target follows the player's profile setting: a score fraction, best score, latest score or next rank. It uses replay progress when available, or a score rate otherwise, and updates for each course stage. In battle and Arena, it follows an opponent. Check <code>available</code> before showing it.</p>
-<h1><a class="anchor" id="autotoc_md79"></a>
+<h1><a class="anchor" id="autotoc_md80"></a>
 Draw each player's lanes</h1>
 <p><code>player.columns</code> supplies the playable column indices for the current player. They follow the default visual order, with the left scratch first and the right scratch last. Five-key modes omit unused columns. <code>player.isScratchColumn(index)</code> identifies scratch lanes for their colors.</p>
 <p>Changing the visual column order does not change the input mapping.</p>
 <div class="fragment"><div class="line">    readonly property var columns: field.player.columns</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md80"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md81"></a>
 Follow the player's note speed</h1>
 <p><a href="./qml/qml-rhythmgameqml-standardgameplayviewport.html">StandardGameplayViewport</a> reads <code>noteScreenTimeMillis</code> and <code>hiSpeedFix</code> from the player's profile. Give it the current player, chart metadata and lane height. It calculates <code>pixelsPerBeat</code> for drawing and keeps the filtered note models in sync, including long notes whose bodies cross either edge of the visible area.</p>
 <div class="fragment"><div class="line">    StandardGameplayViewport {</div>
@@ -379,13 +379,13 @@ Follow the player's note speed</h1>
 <div class="line">                }</div>
 <div class="line">            }</div>
 <div class="line">        }</div>
-</div><!-- fragment --><p>The lane highlight reads <code>columnState.pressed</code>. Autoplay and replay update that state too. <a href="./classqml__components_1_1InputAttached.html">Input</a> reports physical input actions, so using it for the highlight would miss presses supplied by autoplay or replay.</p>
+</div><!-- fragment --><p>The lane highlight reads <code>columnState.pressed</code>. Autoplay and replay update that state too. <a class="el" href="classqml_1_1InputAttached.html">Input</a> reports physical input actions, so using it for the highlight would miss presses supplied by autoplay or replay.</p>
 <div class="fragment"><div class="line">    Rectangle {</div>
 <div class="line">        anchors.fill: parent</div>
 <div class="line">        color: &quot;#35586a&quot;</div>
 <div class="line">        visible: lane.columnState.pressed</div>
 <div class="line">    }</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md81"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md82"></a>
 Adjust speed and covers while playing</h1>
 <p><a href="./qml/qml-rhythmgameqml-standardgameplayflow.html">StandardGameplayFlow</a> includes <a href="./qml/qml-rhythmgameqml-standardgameplayspeedcontrols.html">StandardGameplaySpeedControls</a>. The example only needs a label to explain the controls.</p>
 <div class="fragment"><div class="line">        Label {</div>
@@ -397,7 +397,7 @@ Adjust speed and covers while playing</h1>
 <p>START adjusts lane cover when it is on. Otherwise, it adjusts lift or hidden, whichever is on. When both lift and hidden are on, briefly press START+SELECT to switch between them. With all three off, START still adjusts the saved lane-cover amount for the next time you enable it.</p>
 <p>Each battle player changes their own profile. In double play, controls on either side use the same profile. Adjustments pause during START+SELECT and retry choice, and stop when the screen is inactive.</p>
 <p>Set <code>speedControlsEnabled: false</code> on the flow to supply your own controls. The lane renderer still follows the saved settings.</p>
-<h1><a class="anchor" id="autotoc_md82"></a>
+<h1><a class="anchor" id="autotoc_md83"></a>
 Show the current gauge</h1>
 <p><code>player.score.gauges</code> holds the live gauges for that player. It may contain several gauges, depending on the player's gauge mode. Course stages supply course gauges through the same property.</p>
 <div class="fragment"><div class="line">    GaugeBar {</div>
@@ -420,9 +420,9 @@ Show the current gauge</h1>
 <div class="line">        value: bar.activeGauge.gauge</div>
 <div class="line">    }</div>
 </div><!-- fragment --><p>The bar uses <code>gaugeMax</code> for its range and shows the gauge's <code>name</code> beside its value. A theme can draw every gauge or choose another display rule using this same list.</p>
-<h1><a class="anchor" id="autotoc_md83"></a>
+<h1><a class="anchor" id="autotoc_md84"></a>
 Show the latest judgement</h1>
-<p>Each player's <a href="./classgameplay__logic_1_1BmsLiveScore.html">BmsLiveScore</a> emits <code>hit</code> for gameplay events. The event's <code>judgement</code> identifies the outcome, or is <code>-1</code> when no judgement was awarded. Listen to the score so the display also works during autoplay and replay.</p>
+<p>Each player's <a class="el" href="classgameplay_1_1BmsLiveScore.html">BmsLiveScore</a> emits <code>hit</code> for gameplay events. The event's <code>judgement</code> identifies the outcome, or is <code>-1</code> when no judgement was awarded. Listen to the score so the display also works during autoplay and replay.</p>
 <div class="fragment"><div class="line">    Label {</div>
 <div class="line">        id: judgementText</div>
 <div class="line">        Layout.fillWidth: true</div>
@@ -461,7 +461,7 @@ Show the latest judgement</h1>
 <div class="line">        }</div>
 <div class="line">    }</div>
 </div><!-- fragment --><p>The example maps judgements to text and colors, ignoring events such as "mine avoided". Each displayed judgement restarts a half-second timer. A new course stage changes the connection's target and clears the previous judgement.</p>
-<h1><a class="anchor" id="autotoc_md84"></a>
+<h1><a class="anchor" id="autotoc_md85"></a>
 Add retry controls</h1>
 <p>The Retry and Same random buttons call the flow's <code>retry(samePattern)</code> method. Bind their enabled state to <code>retryAvailable</code> so the flow decides when retry is allowed.</p>
 <div class="fragment"><div class="line">        RowLayout {</div>
@@ -482,14 +482,14 @@ Add retry controls</h1>
 <div class="line">            }</div>
 <div class="line">        }</div>
 </div><!-- fragment --><p>For a manual single chart, hold START+SELECT to choose a retry. Release START for the same random pattern, SELECT for a new pattern, or both to cancel. The Exit button is disabled during this choice. Standard quick retry is unavailable for courses, autoplay, replay, battle and Arena.</p>
-<h1><a class="anchor" id="autotoc_md85"></a>
+<h1><a class="anchor" id="autotoc_md86"></a>
 Include Arena standings</h1>
 <p>The screen adds <a href="./qml/qml-rhythmgameqml-standardarenagameplayoverlay.html">StandardArenaGameplayOverlay</a> beside the gameplay flow. Both receive the same context. The overlay shows standings and chat for Arena play and stays hidden during local play and courses. Its default position is in the upper-right corner, outside the left half used by the lanes. The player can move or resize it.</p>
 <div class="fragment"><div class="line">    StandardArenaGameplayOverlay {</div>
 <div class="line">        parent: gameplayScreen</div>
 <div class="line">        gameplay: gameplayScreen.gameplay</div>
 <div class="line">    }</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md86"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md87"></a>
 Try play, retry and a course</h1>
 <p>Start with an easy chart or autoplay. Check long notes and mines, then resize the window: all lanes should remain visible. Try the speed and cover controls and confirm that the notes follow the saved settings. In manual single-chart play, try both retry buttons.</p>
 <p>Play a course past its first result. The next stage should change both the title and notes. Closing the final course summary should return to selection. The example's combo label covers the current stage; <code>coursePlayers</code> provides the combo for the whole course if you want to display it.</p>

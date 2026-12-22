@@ -79,9 +79,9 @@ $(function() {
 <div class="textblock"><p><a href="./theme_tutorial.html">Tutorial</a> | <a href="./theme_tutorial_qml.html">Next: QML basics</a></p>
 <p><b>Goal:</b> Install a main menu with an image and four working navigation buttons, then edit its title or color.</p>
 <p><a href="./examples/theme-tutorial/01-main.zip">Download 01-main</a> or <a href="https://github.com/Bobini1/RhythmGame/tree/master/docs/examples/theme-tutorial/01-main">open the source folder</a>.</p>
-<h1><a class="anchor" id="autotoc_md43"></a>
+<h1><a class="anchor" id="autotoc_md44"></a>
 Install the folder</h1>
-<p>Close the game. Extract the download or copy <code>docs/examples/theme-tutorial/01-main/</code> into your user theme directory. The game creates this directory on first launch.</p>
+<p>Keep the game open while you work. Extract the download or copy <code>docs/examples/theme-tutorial/01-main/</code> into your user theme directory. The game creates this directory on first launch and detects new themes as you add them.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Platform   </th><th class="markdownTableHeadNone">User theme directory    </th></tr>
@@ -92,7 +92,7 @@ Install the folder</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">macOS   </td><td class="markdownTableBodyNone"><code>~/Library/Application Support/RhythmGame/themes/</code>   </td></tr>
 </table>
-<p>On Linux, use <code>$XDG_DATA_HOME</code> instead of <code>~/.local/share</code> if it is set. The game also reads themes from its installation's data directory, where the Default theme is stored.</p>
+<p>On Linux, use <code>$XDG_DATA_HOME</code> instead of <code>~/.local/share</code> if it is set. The game also reads themes from its installation's data directory, where the Default theme is stored. If both directories contain a theme with the same folder name, the copy in your user directory takes precedence.</p>
 <p>Portable mode is enabled by <code>portable.ini</code> in the installation prefix, one directory above <code>bin</code>. In portable mode the game uses the installation's data directory and doesn't scan a separate user theme directory.</p>
 <p>Keep the folder structure intact after extracting the download.</p>
 <div class="fragment"><div class="line">themes/</div>
@@ -101,7 +101,7 @@ Install the folder</h1>
 <div class="line">        main.qml</div>
 <div class="line">        images/</div>
 <div class="line">            notes.svg</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md44"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md45"></a>
 Register the screen</h1>
 <p>The game reads <code>theme.json</code> to find the screens a theme provides. The <code>scripts</code> object maps each screen to a QML file, using paths relative to the theme's folder. The first example provides only <code>main</code>.</p>
 <div class="fragment"><div class="line">{</div>
@@ -112,7 +112,7 @@ Register the screen</h1>
 <div class="line">}</div>
 </div><!-- fragment --><p>The <code>$schema</code> URL helps a text editor check the file. It's not required. The theme's name comes from its folder name, so the example will appear as <code>01-main</code> in the game.</p>
 <p>The <a href="./theme_tutorial.html#theme_tutorial_stuck">default theme config</a> lists all screen names.</p>
-<h1><a class="anchor" id="autotoc_md45"></a>
+<h1><a class="anchor" id="autotoc_md46"></a>
 Draw the menu</h1>
 <p>Open <code>01-main/main.qml</code>. <code>QtQuick</code> supplies the basic visual objects, <code>QtQuick.Controls.FluentWinUI3</code> supplies the buttons and label, and <code>QtQuick.Layouts</code> arranges them. <code>RhythmGameQml</code> supplies the game's types.</p>
 <p>The examples import the <a href="https://doc.qt.io/qt-6/qtquickcontrols-fluentwinui3.html">FluentWinUI3 style</a> explicitly to give the controls a consistent style. You can use another Qt Quick Controls style or draw your own controls.</p>
@@ -150,7 +150,7 @@ Draw the menu</h1>
 <div class="line">                fillMode: Image.PreserveAspectFit</div>
 <div class="line">                Accessible.ignored: true</div>
 <div class="line">            }</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md46"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md47"></a>
 Keep theme assets in the theme</h1>
 <p>Keep the images, fonts and sounds used by your interface in the theme folder, then copy them with the QML files when you install or publish the theme. <code>images</code>, <code>fonts</code> and <code>sounds</code> are useful folder names, but the game does not require a particular layout.</p>
 <p>Use a relative URL from the QML file that uses the asset, such as <code>images/notes.svg</code>. To use a custom font, load its file with <a href="https://doc.qt.io/qt-6/qml-qtquick-fontloader.html">FontLoader</a>.</p>
@@ -233,12 +233,15 @@ Keep theme assets in the theme</h1>
 <img src="theme-tutorial-main.png" alt="" width="640px"/>
 <div class="caption">
 The example menu with FluentWinUI3 controls in dark mode</div></div>
-<h1><a class="anchor" id="autotoc_md47"></a>
-Choose the theme and try a change</h1>
-<p>Launch the game and open Settings. Under Themes, select Main Menu and choose <code>01-main</code> as its theme. Leave the other screens on Default or your existing themes, then go back to see the newly selected main menu.</p>
-<p>Click Song select or press your bound START button. The chosen selection screen should open. Multiplayer opens the configured Multiplayer screen, where you can join an Arena room. Settings opens settings, and Quit closes the game.</p>
-<p>Edit the title or background color in <code>main.qml</code> and save the file. The menu should update in place.</p>
-<p>Press F10 to inspect the log if the screen fails to load. <code>log.txt</code> is in the game's data directory, next to <code>themes</code>.</p>
+<h1><a class="anchor" id="autotoc_md48"></a>
+Choose the theme</h1>
+<p>Open Settings &gt; Themes &gt; Main Menu and choose <code>01-main</code>. Keep your existing choices for the other screens, then go back to see the new main menu.</p>
+<p>Click Song select or press your bound START button. The chosen selection screen should open. Return to the main menu for the next step. The other buttons open the Multiplayer screen where you can join an Arena room, open Settings or quit the game.</p>
+<h1><a class="anchor" id="theme_tutorial_try_edits"></a>
+Try edits while the menu is open</h1>
+<p>Edit the files in the installed <code>01-main</code> folder. In <code>images/notes.svg</code>, change the note color from <code>#a8dcc9</code> to <code>#ffcc66</code> and save. The notes should turn yellow on the open menu.</p>
+<p>Next, change the title <code>My first theme</code> in <code>main.qml</code> and save. RhythmGame automatically reloads the QML, so the new title appears on the open menu.</p>
+<p>If you make a syntax error, the menu keeps its last working version. Press F10 to see the error or read <code>log.txt</code> next to the <code>themes</code> directory. Fix the error and save again.</p>
 <p>Resize the window to a square, a 4:3 rectangle and a wide rectangle. The menu should stay centered with all four buttons visible. The next lesson explains the sizing and adds controls you can reuse. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

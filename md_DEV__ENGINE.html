@@ -190,8 +190,20 @@ Presets</h2>
 <h2><a class="anchor" id="autotoc_md17"></a>
 Dependency manager</h2>
 <p>The above preset will make use of the <a href="https://github.com/microsoft/vcpkg">vcpkg</a> dependency manager. After installing it, make sure the <code>VCPKG_ROOT</code> environment variable is pointing at the directory where the vcpkg executable is. You will also want to choose the matching vcpkg preset from the table. These triplets use shared Qt and mostly static dependencies. FFmpeg is also shared on Windows and Linux; mimalloc is shared on Windows. See <a href="https://github.com/Bobini1/RhythmGame/tree/master/vcpkgTriplets">vcpkgTriplets</a> for the exact configuration.</p>
-<p><a href="DEV_THEME.md#trying-a-theme">Theme hot reload</a> uses the private <code>Qt6::QmlPreviewPrivate</code> library from Qt 6.12 and requires a Qt build with <code>qml_debug</code> support. It starts automatically in supported builds, including Release, without enabling the QML debugger. Builds with older Qt versions or without these components still require a restart after editing QML. Run the <code>ThemeHotReload</code> integration test when updating Qt because the private API can change between releases.</p>
 <h2><a class="anchor" id="autotoc_md18"></a>
+Hot reload</h2>
+<p>Hot reload starts automatically when the game launches. The loaders register dependencies with <code>AssetWatcher</code>, which batches saves and restores watches after file replacement.</p>
+<div class="image">
+<object type="image/svg+xml" data="hot-reload.svg" style="pointer-events: none;"></object>
+<div class="caption">
+Hot reload by file type and loader</div></div>
+    <p><a href="./theme_tutorial_first_screen.html#theme_tutorial_try_edits">QML hot reload</a> uses the private <code>Qt6::QmlPreviewPrivate</code> library from Qt 6.12. Run the <code>ThemeHotReload</code> integration test when updating Qt because the private API can change between releases.</p>
+<p>The game also watches direct <code>.js</code> imports from theme QML. Saving a <code>.pragma library</code> script replaces its shared state and refreshes live bindings. Ordinary scripts can refer to their component's IDs and local state, so edits take effect when the next component instance is created. Returning to a screen that stayed alive keeps its original local script.</p>
+<p>The watcher tracks files and parent directories, including missing sidecars and wildcard selections. Save a theme image or skin definition to refresh the open screen. Playing audio keeps its current data until the next trigger. The theme catalog watches manifests and settings, with screen changes taking effect on re-entry. Run the <code>AssetReload</code> integration test after changing a loader, the watcher, or the image URL handling.</p>
+<p>An open LR2 help dialog follows its <code>#HELPFILE</code> index across CSV edits. Only the open text file needs a watch. Editing, creating or deleting that file refreshes the dialog without recompiling the skin. Run <code>[HelpReload]</code> in <code>RhythmGame_flow_test</code> to exercise both paths.</p>
+<p>For each loaded profile, edits to <code>generalVars.json</code>, <code>theme_config.json</code> and an installed theme's <code>&lt;theme&gt;-vars.json</code> update the existing settings. Screen selection takes effect when opening the screen. Missing files and malformed JSON leave the current values in place until the next valid save. Run the <code>[ProfileReload]</code> case in <code>RhythmGame_flow_test</code> to check external edits, in-game saves and their file notifications together.</p>
+<p>Sprite sheets use named <code>@Rect</code> entries in <code>folder.ini</code>. A file such as <a href="https://github.com/Bobini1/RhythmGame/blob/master/share/RhythmGame/themes/Default/scripts/gameplay/images/notes9/lightpop.png.ini">lightpop.png.ini</a> replaces the entire folder layout for that image and can specify <code>frames</code> and <code>cycle</code> (milliseconds per loop) in its <code>[Animation]</code> section.</p>
+<h2><a class="anchor" id="autotoc_md19"></a>
 Configure, build and test</h2>
 <p>With the example presets above, run these commands from the project root for a Release build and tests:</p>
 <div class="fragment"><div class="line">cmake --preset=dev-rel</div>
@@ -200,27 +212,27 @@ Configure, build and test</h2>
 </div><!-- fragment --><p>Use <code>dev</code> instead of <code>dev-rel</code> for Debug. Reconfigure after changing CMake files, dependencies or configure options; ordinary source edits need only a build. Editors with CMake preset support can use the same presets.</p>
 <p>Build and test commands accept <code>-j</code> to override the job count. Choose a value that fits both your CPU and available memory. The example starts with four.</p>
 <p>On Windows, the game executable is <code>build/dev-rel/bin/RhythmGame.exe</code> and the test executable is <code>build/dev-rel/test/bin/RhythmGame_test.exe</code>. Close the game before rebuilding it so Windows can replace the executable. Rebuild the test target before using CTest after adding or renaming tests.</p>
-<h2><a class="anchor" id="autotoc_md19"></a>
+<h2><a class="anchor" id="autotoc_md20"></a>
 Developer mode targets</h2>
 <p>These are targets you may invoke using the build command from above, with an additional <code>-t &lt;target&gt;</code> flag:</p>
-<h3><a class="anchor" id="autotoc_md20"></a>
+<h3><a class="anchor" id="autotoc_md21"></a>
 &lt;tt&gt;coverage&lt;/tt&gt;</h3>
 <p>Available if <code>ENABLE_COVERAGE</code> is enabled. Build and run the tests in that configuration, then build the <code>coverage</code> target to collect their counts in <code>&lt;binary-dir&gt;/coverage.info</code>. This requires LCOV and excludes files in the build directory, including generated code and vcpkg dependencies.</p>
 <p>Build <code>coverage-html</code> to collect the counts and also generate an HTML report at <code>&lt;binary-dir&gt;/coverage_html/index.html</code>. This additionally requires <code>genhtml</code>. CI saves the LCOV file as an artifact and uploads only that file to Codecov.</p>
 <p>The HTML step skips LCOV's comparison of function counts with line counts. GCC can count a capture's initialization on a lambda's closing brace even when the lambda is never called. Skipping that check keeps the lambda marked as uncovered. Collection errors and malformed report data still fail the build.</p>
-<h3><a class="anchor" id="autotoc_md21"></a>
+<h3><a class="anchor" id="autotoc_md22"></a>
 &lt;tt&gt;docs&lt;/tt&gt;</h3>
 <p>Available if <code>BUILD_DOCS</code> is enabled in developer mode. It builds one site with Doxygen for C++ and Markdown, and QDoc for QML. It also copies and packages the installable tutorial themes. Open <code>&lt;binary-dir&gt;/docs/html/index.html</code>; change <code>DOXYGEN_OUTPUT_DIRECTORY</code> to choose another output directory.</p>
 <p>The target needs Doxygen and QDoc. With vcpkg, add the <code>docs</code> manifest feature alongside <code>test</code> to install QDoc. For the example preset:</p>
 <div class="fragment"><div class="line">cmake --preset=dev-rel -DBUILD_DOCS=ON &quot;-DVCPKG_MANIFEST_FEATURES=test;docs&quot;</div>
 <div class="line">cmake --build --preset=dev-rel --target docs</div>
 </div><!-- fragment --><p>QDoc's vcpkg feature builds LLVM, so the initial dependency build can take time. Documentation edits need only the <code>docs</code> target, not a full game build or test run.</p>
-<h3><a class="anchor" id="autotoc_md22"></a>
+<h3><a class="anchor" id="autotoc_md23"></a>
 QML lint</h3>
 <p><code>RhythmGame_qml_qmllint</code> checks the main QML module, and <code>RhythmGame_lr2_qml_qmllint</code> checks the LR2 module. <code>all_qmllint</code> checks all QML modules in the build. For example:</p>
 <div class="fragment"><div class="line">cmake --build --preset=dev-rel --target RhythmGame_qml_qmllint</div>
 </div><!-- fragment --><p>Run these targets separately from test builds because they generate some of the same QML metadata. Read the warnings as well as the exit status; unresolved runtime types can still produce warnings in a successful lint run.</p>
-<h3><a class="anchor" id="autotoc_md23"></a>
+<h3><a class="anchor" id="autotoc_md24"></a>
 &lt;tt&gt;format-check&lt;/tt&gt; and &lt;tt&gt;format-fix&lt;/tt&gt;</h3>
 <p>These targets run clang-format to check formatting and apply fixes, respectively. <a href="cmake/format-patterns.txt"><code>cmake/format-patterns.txt</code></a> lists the files shared by CMake and the Git hook. <code>FORMAT_COMMAND</code> selects the formatter. QML files are outside the scope of clang-format.</p>
 <p>To catch formatting errors before committing, put clang-format 20.1.8 on your PATH and enable the optional hook once per clone. If you already use Git hooks, check your current hooks path before changing it.</p>
@@ -235,16 +247,16 @@ QML lint</h3>
 <div class="line">cmake -E touch build/dev-rel/.cmake/api/v1/query/codemodel-v2 build/dev-rel/.cmake/api/v1/query/toolchains-v1</div>
 <div class="line">cmake --preset=dev-rel</div>
 </div><!-- fragment --><p>Clang-tidy checks staged source files and one implementation per staged header, preferring the matching <code>.cpp</code> or a nearby file that includes it. Changes to <code>.clang-tidy</code> or <code>tools/requirements-tidy.txt</code> trigger a full scan. CI always checks all compiled project sources. To keep only formatting in the hook, run <code>git config --local --unset rhythmgame.tidyBuildDir</code>.</p>
-<h3><a class="anchor" id="autotoc_md24"></a>
+<h3><a class="anchor" id="autotoc_md25"></a>
 &lt;tt&gt;run-exe&lt;/tt&gt;</h3>
 <p>Runs the executable target <code>RhythmGame_exe</code>.</p>
-<h3><a class="anchor" id="autotoc_md25"></a>
+<h3><a class="anchor" id="autotoc_md26"></a>
 &lt;tt&gt;spell-check&lt;/tt&gt; and &lt;tt&gt;spell-fix&lt;/tt&gt;</h3>
 <p>These targets run the codespell tool on the codebase to check errors and to fix them respectively. Customization available using the <code>SPELL_COMMAND</code> cache variable.</p>
-<h3><a class="anchor" id="autotoc_md26"></a>
+<h3><a class="anchor" id="autotoc_md27"></a>
 &lt;tt&gt;update_translations&lt;/tt&gt; and &lt;tt&gt;release_translations&lt;/tt&gt;</h3>
 <p>Update Default's <code>.ts</code> catalogs and compile them to <code>.qm</code> files, respectively. See <a class="el" href="md_DEV__LANG.html">DEV_LANG.md</a> for the translation workflow.</p>
-<h2><a class="anchor" id="autotoc_md27"></a>
+<h2><a class="anchor" id="autotoc_md28"></a>
 Backbeat</h2>
 <p><code>RhythmGame_USE_BACKBEAT</code> defaults to <code>ON</code>. It selects the separate <code>backbeat</code> vcpkg manifest feature and links the GPL-3.0 Backbeat SDK. To build without the SDK or its integration code, configure with <code>-DRhythmGame_USE_BACKBEAT=OFF</code>. Other manifest features, such as <code>test</code> and <code>docs</code>, are preserved. Without vcpkg, an enabled build requires an installed <code>Backbeat::Backbeat</code> CMake target.</p>
 <p>Building the SDK from source requires <a href="https://rust-lang.github.io/rustup/">Rustup</a> and the pinned Rust 1.96.0 toolchain. Install it before configuring the game:</p>

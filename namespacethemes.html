@@ -84,6 +84,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classthemes_1_1AssetWatcher.html">AssetWatcher</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classthemes_1_1Screen.html">Screen</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classthemes_1_1ThemeFamily.html">ThemeFamily</a></td></tr>
@@ -93,8 +95,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a0b57307951c9f7fe420be9c758a8269d" id="r_a0b57307951c9f7fe420be9c758a8269d"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a0b57307951c9f7fe420be9c758a8269d">scanThemes</a> (const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}) -&gt; QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
-<tr class="separator:a0b57307951c9f7fe420be9c758a8269d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30417776e77289e54dff74b9f0d9e50b" id="r_a30417776e77289e54dff74b9f0d9e50b"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a30417776e77289e54dff74b9f0d9e50b">scanThemes</a> (const std::filesystem::path &amp;themesFolder, const std::filesystem::path &amp;userThemesFolder={}, QSet&lt; QString &gt; *<a class="el" href="Lr2SkinParser_8cpp.html#ac052035de0357caddd5a5f317c6166a3">dependencies</a>=nullptr) -&gt; QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt;</td></tr>
+<tr class="separator:a30417776e77289e54dff74b9f0d9e50b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4446168fb69f51e9468830d388131e7e" id="r_a4446168fb69f51e9468830d388131e7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a4446168fb69f51e9468830d388131e7e">fillWithDefaults</a> (QQmlPropertyMap &amp;object, const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;themes)</td></tr>
 <tr class="separator:a4446168fb69f51e9468830d388131e7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0530f991a2fb0b183d4bb2a1fd9f1337" id="r_a0530f991a2fb0b183d4bb2a1fd9f1337"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacethemes.html#a0530f991a2fb0b183d4bb2a1fd9f1337">enableHotReload</a> (QQmlEngine &amp;engine, QList&lt; QUrl &gt; themeRoots)</td></tr>
@@ -157,8 +159,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a0b57307951c9f7fe420be9c758a8269d" name="a0b57307951c9f7fe420be9c758a8269d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0b57307951c9f7fe420be9c758a8269d">&#9670;&#160;</a></span>scanThemes()</h2>
+<a id="a30417776e77289e54dff74b9f0d9e50b" name="a30417776e77289e54dff74b9f0d9e50b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30417776e77289e54dff74b9f0d9e50b">&#9670;&#160;</a></span>scanThemes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,7 +175,13 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
-          <td class="paramname"><em>userThemesFolder</em> = <code>{}</code>&#160;</td>
+          <td class="paramname"><em>userThemesFolder</em> = <code>{}</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">QSet&lt; QString &gt; *&#160;</td>
+          <td class="paramname"><em>dependencies</em> = <code>nullptr</code>&#160;</td>
         </tr>
         <tr>
           <td></td>

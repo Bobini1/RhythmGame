@@ -47,7 +47,7 @@ var searchData=
   ['sound_44',['sound',['../structcharts_1_1BmsNotesData_1_1Note.html#a598f65a744b612e5f2b3aa7bbdeb7022',1,'charts::BmsNotesData::Note::sound'],['../structgameplay_1_1rules_1_1HitRules_1_1Note.html#a4e6950462d18f59197bfc9f4656f40ab',1,'gameplay::rules::HitRules::Note::sound']]],
   ['soundid_45',['soundid',['../structaudio_1_1ChartAudioEvent.html#a87a214f37eed16796cc471af1d3b1f0c',1,'audio::ChartAudioEvent::soundId'],['../structcharts_1_1BmsNotesData_1_1BmsonSliceInfo.html#ad3a77a7372d40341c1f64deec1b7d684',1,'charts::BmsNotesData::BmsonSliceInfo::soundId']]],
   ['sounds_46',['sounds',['../ChartAudioPlayer_8cpp.html#ab82e3753a29c916b128fbea09890567f',1,'ChartAudioPlayer.cpp']]],
-  ['source_47',['source',['../ScoreDb_8cpp.html#a07a87b2e6ed927503e2f95f119c9fc23',1,'source:&#160;ScoreDb.cpp'],['../BeatorajaReplayImporter_8cpp.html#a98ba4d94c3ca9125ec926b0da68f1f20',1,'source:&#160;BeatorajaReplayImporter.cpp']]],
+  ['source_47',['source',['../LiveImages_8cpp.html#acf001a8a1f8685022f7567a27b24fdef',1,'source:&#160;LiveImages.cpp'],['../ScoreDb_8cpp.html#a07a87b2e6ed927503e2f95f119c9fc23',1,'source:&#160;ScoreDb.cpp'],['../BeatorajaReplayImporter_8cpp.html#a98ba4d94c3ca9125ec926b0da68f1f20',1,'source:&#160;BeatorajaReplayImporter.cpp']]],
   ['sourcefordest_48',['sourceForDest',['../structgameplay_1_1TimelinePermutation.html#aff9a2ce6b3d385a31d68a05fbaa012ae',1,'gameplay::TimelinePermutation']]],
   ['sourcekey_49',['sourceKey',['../ImportedScoreImporter_8cpp.html#a5cb05f503d6879322570f2a3d38e03e2',1,'ImportedScoreImporter.cpp']]],
   ['sourcerect_50',['sourceRect',['../Lr2FontImageProvider_8cpp.html#ac85ac32319784aef6261fb0aa967020d',1,'Lr2FontImageProvider.cpp']]],
@@ -70,8 +70,8 @@ var searchData=
   ['stop_67',['stop',['../structscores_1_1ScoreCache_1_1Load.html#ac3aebf27287761498a6b67cab3aacb8a',1,'scores::ScoreCache::Load']]],
   ['stops_68',['stops',['../structcharts_1_1ParsedBmsChart_1_1Tags.html#ac339f9917e907f9db03f02986c49743e',1,'charts::ParsedBmsChart::Tags::stops'],['../structcharts_1_1ParsedBmsChart_1_1Measure.html#a9fa2ad5eb523dd9a5722494726ffedf4',1,'charts::ParsedBmsChart::Measure::stops']]],
   ['stopsource_69',['stopSource',['../structsupport_1_1detail_1_1PendingReplyState.html#a5a0d74772a307944e806958868494ee4',1,'support::detail::PendingReplyState']]],
-  ['subartist_70',['subartist',['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a896eaafcadf37a09af7c1b6dc0875cf9',1,'charts::ParsedBmsChart::Tags::subArtist'],['../structcharts_1_1ChartData_1_1DTO.html#a2560b688bed0fbac798de62657342b42',1,'charts::ChartData::DTO::subartist']]],
+  ['subartist_70',['subartist',['../structcharts_1_1ChartData_1_1DTO.html#a2560b688bed0fbac798de62657342b42',1,'charts::ChartData::DTO::subartist'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a896eaafcadf37a09af7c1b6dc0875cf9',1,'charts::ParsedBmsChart::Tags::subArtist']]],
   ['subscribers_71',['subscribers',['../structscores_1_1ScoreCache_1_1Load.html#ab4ac0da20837d106e9938144ae8a7992',1,'scores::ScoreCache::Load']]],
-  ['subtitle_72',['subtitle',['../structarena_1_1SelectionSnapshot.html#a6f453f615c724b14f9fc39043c388438',1,'arena::SelectionSnapshot::subtitle'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a9da9058c2beebd3a819c909824e49e26',1,'charts::ParsedBmsChart::Tags::subTitle'],['../structcharts_1_1ChartData_1_1DTO.html#a297380ffdde1f0d950392c831d18e825',1,'charts::ChartData::DTO::subtitle']]],
+  ['subtitle_72',['subtitle',['../structcharts_1_1ChartData_1_1DTO.html#a297380ffdde1f0d950392c831d18e825',1,'charts::ChartData::DTO::subtitle'],['../structarena_1_1SelectionSnapshot.html#a6f453f615c724b14f9fc39043c388438',1,'arena::SelectionSnapshot::subtitle'],['../structcharts_1_1ParsedBmsChart_1_1Tags.html#a9da9058c2beebd3a819c909824e49e26',1,'charts::ParsedBmsChart::Tags::subTitle']]],
   ['systemfonts_73',['systemFonts',['../Lr2SkinParser_8cpp.html#ae0a07585c8da13cf1d9ea0dfb66d9338',1,'Lr2SkinParser.cpp']]]
 ];

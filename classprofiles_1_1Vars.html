@@ -110,13 +110,17 @@ Signals</h2></td></tr>
 <tr class="separator:a54d133713c6f9f4048cc9e8b74409bf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a11c6cc8745814b236be9b5106cd9c301" id="r_a11c6cc8745814b236be9b5106cd9c301"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a11c6cc8745814b236be9b5106cd9c301">themeVarsChanged</a> ()</td></tr>
 <tr class="separator:a11c6cc8745814b236be9b5106cd9c301"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9051ecc93bbfbf18b8f2a5d2645d8bb8" id="r_a9051ecc93bbfbf18b8f2a5d2645d8bb8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a9051ecc93bbfbf18b8f2a5d2645d8bb8">themeValuesReloaded</a> (QQmlPropertyMap *values)</td></tr>
+<tr class="separator:a9051ecc93bbfbf18b8f2a5d2645d8bb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a16a82eb469f39a0a148cece35d046bbe" id="r_a16a82eb469f39a0a148cece35d046bbe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a16a82eb469f39a0a148cece35d046bbe">Vars</a> (const <a class="el" href="classprofiles_1_1Profile.html">Profile</a> *initialProfile, QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; initialAvailableThemeFamilies, QList&lt; QString &gt; assetsPaths, QObject *parent=nullptr)</td></tr>
-<tr class="separator:a16a82eb469f39a0a148cece35d046bbe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace1e4adb2f01610ec0259d80f1adf362" id="r_ace1e4adb2f01610ec0259d80f1adf362"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#ace1e4adb2f01610ec0259d80f1adf362">Vars</a> (const <a class="el" href="classprofiles_1_1Profile.html">Profile</a> *initialProfile, <a class="el" href="classprofiles_1_1ConfigWriter.html">ConfigWriter</a> &amp;configWriter, QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; initialAvailableThemeFamilies, QList&lt; QString &gt; assetsPaths, QObject *parent=nullptr)</td></tr>
+<tr class="separator:ace1e4adb2f01610ec0259d80f1adf362"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a590cac5e6539b6a5a0bde3a6337e6878" id="r_a590cac5e6539b6a5a0bde3a6337e6878"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a590cac5e6539b6a5a0bde3a6337e6878">~Vars</a> () override</td></tr>
 <tr class="separator:a590cac5e6539b6a5a0bde3a6337e6878"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49bbf452c40b0d75c7439aa79e2ae107" id="r_a49bbf452c40b0d75c7439aa79e2ae107"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a49bbf452c40b0d75c7439aa79e2ae107">reloadThemes</a> (const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;families)</td></tr>
+<tr class="separator:a49bbf452c40b0d75c7439aa79e2ae107"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a508417b3dd01df77138be901ba837fbf" id="r_a508417b3dd01df77138be901ba837fbf"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a508417b3dd01df77138be901ba837fbf">getGeneralVars</a> () -&gt; <a class="el" href="classprofiles_1_1GeneralVars.html">GeneralVars</a> *</td></tr>
 <tr class="separator:a508417b3dd01df77138be901ba837fbf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4a0acd3e500373f8948209dd554b05a0" id="r_a4a0acd3e500373f8948209dd554b05a0"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classprofiles_1_1Vars.html#a4a0acd3e500373f8948209dd554b05a0">getThemeVars</a> () const -&gt; QQmlPropertyMap *</td></tr>
@@ -132,8 +136,8 @@ Properties</h2></td></tr>
 <tr class="separator:a39e85a23a9ea23929aef3b10dde99085"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a16a82eb469f39a0a148cece35d046bbe" name="a16a82eb469f39a0a148cece35d046bbe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a16a82eb469f39a0a148cece35d046bbe">&#9670;&#160;</a></span>Vars()</h2>
+<a id="ace1e4adb2f01610ec0259d80f1adf362" name="ace1e4adb2f01610ec0259d80f1adf362"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace1e4adb2f01610ec0259d80f1adf362">&#9670;&#160;</a></span>Vars()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -146,6 +150,12 @@ Properties</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classprofiles_1_1Profile.html">Profile</a> *&#160;</td>
           <td class="paramname"><em>initialProfile</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classprofiles_1_1ConfigWriter.html">ConfigWriter</a> &amp;&#160;</td>
+          <td class="paramname"><em>configWriter</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -261,6 +271,50 @@ Properties</h2></td></tr>
           <td> const -&gt; QQmlPropertyMap*</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a49bbf452c40b0d75c7439aa79e2ae107" name="a49bbf452c40b0d75c7439aa79e2ae107"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49bbf452c40b0d75c7439aa79e2ae107">&#9670;&#160;</a></span>reloadThemes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void profiles::Vars::reloadThemes </td>
+          <td>(</td>
+          <td class="paramtype">const QMap&lt; QString, <a class="el" href="classthemes_1_1ThemeFamily.html">themes::ThemeFamily</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>families</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9051ecc93bbfbf18b8f2a5d2645d8bb8" name="a9051ecc93bbfbf18b8f2a5d2645d8bb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9051ecc93bbfbf18b8f2a5d2645d8bb8">&#9670;&#160;</a></span>themeValuesReloaded</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void profiles::Vars::themeValuesReloaded </td>
+          <td>(</td>
+          <td class="paramtype">QQmlPropertyMap *&#160;</td>
+          <td class="paramname"><em>values</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">signal</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
