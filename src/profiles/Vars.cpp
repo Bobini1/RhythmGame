@@ -2194,9 +2194,9 @@ void
 profiles::Vars::reloadThemeValues(const QString& name,
                                   const QJsonObject& contents)
 {
-    const auto& family = availableThemeFamilies.constFind(name).value();
+    const auto family = availableThemeFamilies.constFind(name);
     const auto next = readThemeVarsForTheme(
-      {}, support::qStringToPath(family.getPath()), family, &contents);
+      {}, support::qStringToPath(family->getPath()), *family, &contents);
     for (const auto& [screen, values] : next.asKeyValueRange()) {
         auto* themes = themeVars->value(screen).value<QQmlPropertyMap*>();
         auto* map = themes != nullptr
