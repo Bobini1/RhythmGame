@@ -177,10 +177,11 @@ Item {
     property bool bannerSourceUsed: true
     onScoreOptionIdsUsedChanged: {
         selectedDetailState.clearScoreSummaryCache();
+        refreshFocusedSkinData();
         queueSelectItemScoreSummaries();
     }
-    onDifficultyStateUsedChanged: clearSelectedDifficultyStateCache()
-    onDifficultyLampStateUsedChanged: clearSelectedDifficultyStateCache()
+    onDifficultyStateUsedChanged: refreshDifficultySkinData()
+    onDifficultyLampStateUsedChanged: refreshDifficultySkinData()
     onStageFileSourceUsedChanged: refreshVisualChartAssetSources()
     onBackBmpSourceUsedChanged: refreshVisualChartAssetSources()
     onBannerSourceUsedChanged: refreshVisualChartAssetSources()
@@ -469,10 +470,21 @@ Item {
         }
     }
 
-    function refreshSkinSemanticData() : void {
+    function refreshDifficultySkinData() : void {
+        clearSelectedDifficultyStateCache();
+        refreshFocusedSkinData();
+    }
+
+    function refreshFocusedSkinData() : void {
         if (componentReady) {
             nativeNavigation.invalidateFocusedState();
             nativeNavigation.refreshFocusedState();
+        }
+    }
+
+    function refreshSkinSemanticData() : void {
+        if (componentReady) {
+            refreshFocusedSkinData();
             queueSelectItemScoreSummaries();
             refreshFolderLamps();
         }

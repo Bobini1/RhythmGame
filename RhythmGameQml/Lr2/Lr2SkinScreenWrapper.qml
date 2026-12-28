@@ -4848,40 +4848,36 @@ Item {
             root.selectDetailRuntimeActiveOptionsDirty || detailDirty !== false;
     }
 
-    function refreshSelectRuntimeActiveOptions(forceGeneratedDirty: var, forceDetailDirty: var) : var {
-        root.selectRuntimeActiveOptionsRefreshQueued = false;
-        if (forceGeneratedDirty !== false) {
-            root.selectGeneratedRuntimeActiveOptionsDirty = true;
-        }
-        if (forceDetailDirty !== false) {
-            root.selectDetailRuntimeActiveOptionsDirty = true;
-        }
+    function refreshSelectRuntimeActiveOptions() : void {
+        root.applySelectRuntimeActiveOptions(true);
+    }
 
-        let controllerRefreshNeeded = forceGeneratedDirty !== false || forceDetailDirty !== false;
-        if (root.selectGeneratedRuntimeActiveOptionsDirty) {
+    function applySelectRuntimeActiveOptions(force: bool) : void {
+        root.selectRuntimeActiveOptionsRefreshQueued = false;
+        let controllerRefreshNeeded = force;
+        if (force || root.selectGeneratedRuntimeActiveOptionsDirty) {
             root.selectGeneratedRuntimeActiveOptionsDirty = false;
             if (root.updateSelectRuntimeGeneratedActiveOptions()) {
                 controllerRefreshNeeded = true;
             }
         }
 
-        if (root.selectDetailRuntimeActiveOptionsDirty) {
+        if (force || root.selectDetailRuntimeActiveOptionsDirty) {
             root.selectDetailRuntimeActiveOptionsDirty = false;
             if (root.updateSelectDetailRuntimeActiveOptions()) {
                 controllerRefreshNeeded = true;
             }
         }
-        if (!controllerRefreshNeeded) {
-            return false;
+        if (controllerRefreshNeeded) {
+            selectUpdateController.refreshSelectRuntimeActiveOptions();
         }
-        return selectUpdateController.refreshSelectRuntimeActiveOptions();
     }
 
     function flushQueuedSelectRuntimeActiveOptionsRefresh() : void {
         if (!root.selectRuntimeActiveOptionsRefreshQueued) {
             return;
         }
-        root.refreshSelectRuntimeActiveOptions(false, false);
+        root.applySelectRuntimeActiveOptions(false);
     }
 
     function queueSelectRuntimeActiveOptionsRefresh(generatedDirty: var, detailDirty: var, textIds: var) : void {

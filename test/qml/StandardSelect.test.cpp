@@ -1,5 +1,7 @@
 #include "Rg.h"
 #include "InputAttached.h"
+#include "app/Languages.h"
+#include "audio/AudioPlayer.h"
 #include "charts/ChartDataFactory.h"
 #include "db/DefineDb.h"
 #include "support/QStringToPath.h"
@@ -9,6 +11,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <QQmlComponent>
+#include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -56,9 +59,15 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
                               &scheduler,
                               QUrl("wss://arena.example.test"),
                               "test");
-    qml::Rg rg{ nullptr, &input,  nullptr, nullptr,   &folders, nullptr,
-                nullptr, nullptr, nullptr, &profiles, &arena,   nullptr,
-                &tables, nullptr, &audio,  nullptr,   &assets };
+    app::ProgramSettings settings(directory.path(), directory.path());
+    platform::FileQuery files;
+    library::SongDirectoryFilePathFetcher previews(&database);
+    QQmlEngine engine;
+    app::Languages languages({}, &engine);
+    themes::Themes themes({});
+    qml::Rg rg{ &settings, &input,     nullptr, nullptr,   &folders, &previews,
+                &files,    &themes,    nullptr, &profiles, &arena,   nullptr,
+                &tables,   &languages, &audio,  nullptr,   &assets };
     auto* previousRg = qml::Rg::instance;
     auto* previousInput = qml::InputAttached::inputSignalProvider;
     qml::Rg::instance = &rg;
@@ -68,7 +77,6 @@ TEST_CASE("Standard selection keeps navigation and saved choices together",
         qml::InputAttached::inputSignalProvider = previousInput;
     });
     QStringList warnings;
-    QQmlEngine engine;
     QObject::connect(
       &engine, &QQmlEngine::warnings, [&](const QList<QQmlError>& errors) {
           for (const auto& error : errors) {
@@ -166,6 +174,86 @@ Item {
         CHECK(result.toBool());
     };
     settle();
+
+    SECTION("reloading a select skin updates the chart without moving the list")
+    {
+        auto chart = charts::ChartDataFactory{}.loadChartData(
+          "#TITLE Stationary\n#BPM 120\n#DIFFICULTY 3\n"
+          "#PLAYLEVEL 9\n#00119:0100\n",
+          "A/one.bms",
+          [](auto) { return 1; },
+          1);
+        chart.chartData->save(database);
+        auto* previousAudio = audio::AudioPlayer::engine;
+        auto* previousAssets = audio::AudioPlayer::assetStore;
+        audio::AudioPlayer::engine = &audio;
+        audio::AudioPlayer::assetStore = &assets;
+        const auto restoreLegacy = qScopeGuard([&] {
+            audio::AudioPlayer::engine = previousAudio;
+            audio::AudioPlayer::assetStore = previousAssets;
+        });
+        const auto skinPath = directory.filePath("select.lr2skin");
+        const auto saveSkin = [&](const QByteArray& data) {
+            QFile file(skinPath);
+            REQUIRE(file.open(QIODevice::WriteOnly));
+            file.write(
+              "#INFORMATION,5,Test,Test\n#ENDOFHEADER\n#IMAGE,atlas.png\n"
+              "#SRC_IMAGE,0,0,0,0,8,8,1,1,0,0\n");
+            REQUIRE(file.write(data) == data.size());
+        };
+        QImage atlas(8, 8, QImage::Format_RGB32);
+        atlas.fill(Qt::white);
+        REQUIRE(atlas.save(directory.filePath("atlas.png")));
+        const QByteArray dst =
+          "#DST_IMAGE,0,0,0,0,8,8,0,255,255,255,255,1,0,0,0,0,0,";
+        saveSkin(dst + "1\n");
+        engine.rootContext()->setContextProperty("globalRoot", screen.get());
+        QQmlComponent selection(&engine);
+        selection.setData(R"(
+import QtQuick
+import QtQuick.Controls.Basic
+import RhythmGameQml.Lr2
+StackView {
+    width: 640
+    height: 480
+    initialItem: Lr2SelectScreen {}
+})",
+                          QUrl());
+        INFO(selection.errorString().toStdString());
+        REQUIRE(selection.isReady());
+        std::unique_ptr<QObject> stack(selection.create());
+        REQUIRE(stack);
+        auto* view = stack->property("currentItem").value<QObject*>();
+        REQUIRE(view);
+        engine.globalObject().setProperty("view", engine.newQObject(view));
+        REQUIRE(view->setProperty("csvPath", skinPath));
+        settle();
+        run("var ctx = view.selectContextRef; ctx.search('Stationary'); "
+            "var original = ctx.focusedChartData");
+        check("ctx.selectedStateChartData.title === 'Stationary'");
+        check("!ctx.difficultyStateUsed");
+        auto* model = view->property("skinModelRef").value<QObject*>();
+        REQUIRE(model);
+        QSignalSpy loaded(model, SIGNAL(skinLoaded()));
+        saveSkin(dst + "2,176,160\n");
+        REQUIRE(loaded.wait(4000));
+        settle();
+        check("view.runtimeActiveOptions.includes(2)");
+        check("view.runtimeActiveOptions.includes(176)");
+        check("view.runtimeActiveOptions.includes(160)");
+        saveSkin(dst + "2,153,507\n");
+        REQUIRE(loaded.wait(4000));
+        settle();
+        check(
+          "ctx.selectedState.difficultyModel.playLevelForDifficulty(3) === 9");
+        check("view.runtimeActiveOptions.includes(507)");
+        saveSkin(dst + "1\n");
+        REQUIRE(loaded.wait(4000));
+        settle();
+        check("!ctx.difficultyStateUsed");
+        check("!view.runtimeActiveOptions.includes(507)");
+        check("ctx.selectedStateChartData === original");
+    }
 
     SECTION("only the latest search can update the selection and history")
     {
