@@ -173,6 +173,17 @@ The theme catalog watches manifests and settings, with screen changes taking
 effect on re-entry. Run the `AssetReload` integration test after changing a
 loader, the watcher, or the image URL handling.
 
+`LiveImages` maps changed files to image sources, including the sheets that
+share a `folder.ini`. Each requested crop has its own cache revision. Layout
+edits refresh only crops whose rectangles changed. Replacing the pixels
+refreshes all requested crops on that sheet.
+
+Qt reports the URL of a load without identifying the item. On the first edit,
+the game indexes image and font consumers in the QML and visual trees.
+Subsequent saves reuse weak references and check each target's current
+source. A new load marks that source for discovery on its next edit. Run
+`[ImageIndex]` to check crop updates, delegate creation and reuse.
+
 An open LR2 help dialog follows its `#HELPFILE` index across CSV edits.
 Only the open text file needs a watch. Editing, creating or deleting that
 file refreshes the dialog without recompiling the skin. Run `[HelpReload]`

@@ -19,11 +19,21 @@ class IniImageProvider final : public QQuickImageProvider
         QHash<QString, QRect> frames;
         QVariantMap animation;
     };
+    struct FrameChanges
+    {
+        bool pixelsChanged = true;
+        QHash<QString, QRect> previous;
+        QHash<QString, QRect> current;
+        auto affects(const QString& name) const -> bool
+        {
+            return pixelsChanged || previous.value(name) != current.value(name);
+        }
+    };
     IniImageProvider();
+    static auto frameKey(const QString& name) -> QString;
     auto prepareReload(const QString& path, bool reloadPixels)
       -> QFuture<Sheet>;
-    // Returns whether the image URLs need to change.
-    auto publish(const QString& path, Sheet sheet) -> bool;
+    auto publish(const QString& path, Sheet sheet) -> FrameChanges;
     auto animation(const QString& path) -> QVariantMap;
     auto requestPixmap(const QString& id,
                        QSize* size,

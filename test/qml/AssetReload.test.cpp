@@ -34,6 +34,22 @@
 #include <QTest>
 
 namespace {
+class UnrelatedImage final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QUrl source READ source CONSTANT)
+    Q_PROPERTY(QSize sourceSize MEMBER size CONSTANT)
+
+  public:
+    QSize size;
+    mutable int reads = 0;
+    auto source() const -> QUrl
+    {
+        ++reads;
+        return QUrl("qrc:/unrelated.png");
+    }
+};
+
 struct FileQueryHost
 {
     platform::FileQuery files;
@@ -121,8 +137,65 @@ TEST_CASE("A same-size avatar replacement bypasses stale pixmap data",
     CHECK(color("avatar.bmp?_rg=1") == QColor(Qt::blue));
 }
 
+TEST_CASE("Image edits reuse the consumer index until a new image loads",
+          "[AssetReload][ImageIndex]")
+{
+    QTemporaryDir directory;
+    const auto file = directory.filePath("art.png");
+    image(file, 8);
+    image(directory.filePath("other.png"), 6);
+    QQmlEngine engine;
+    qml::providers::enableLiveImages(engine, { directory.path() }, {});
+    QQmlComponent component(&engine);
+    component.setData(R"(
+import QtQuick
+Image {
+    property bool other: false
+    source: other ? "other.png" : "art.png"
+})",
+                      QUrl::fromLocalFile(directory.filePath("ImageUse.qml")));
+    REQUIRE(component.isReady());
+    QQuickWindow window;
+    auto create = [&] {
+        std::unique_ptr<QQuickItem> item(
+          qobject_cast<QQuickItem*>(component.create()));
+        REQUIRE(item);
+        item->setParentItem(window.contentItem());
+        return item;
+    };
+    auto original = create();
+    UnrelatedImage unrelated;
+    unrelated.setParent(original.get());
+    QQmlEngine::setContextForObject(&unrelated, qmlContext(original.get()));
+    QCoreApplication::processEvents();
+    image(file, 10);
+    REQUIRE(QTest::qWaitFor([&] { return original->implicitWidth() == 10; }));
+    const auto reads = unrelated.reads;
+    REQUIRE(reads > 0);
+    image(file, 12);
+    REQUIRE(QTest::qWaitFor([&] { return original->implicitWidth() == 12; }));
+    CHECK(unrelated.reads == reads);
+
+    auto added = create();
+    CHECK(added->implicitWidth() == 12);
+    image(file, 14);
+    REQUIRE(QTest::qWaitFor([&] {
+        return original->implicitWidth() == 14 && added->implicitWidth() == 14;
+    }));
+    original->setProperty("other", true);
+    const auto afterCreation = unrelated.reads;
+    image(file, 16);
+    REQUIRE(QTest::qWaitFor([&] { return added->implicitWidth() == 16; }));
+    CHECK(original->implicitWidth() == 6);
+    CHECK(unrelated.reads == afterCreation);
+    added.reset();
+    original->setProperty("other", false);
+    image(file, 18);
+    REQUIRE(QTest::qWaitFor([&] { return original->implicitWidth() == 18; }));
+}
+
 TEST_CASE("Live images keep bindings and publish valid sprite sheets",
-          "[AssetReload]")
+          "[AssetReload][ImageIndex]")
 {
     QTemporaryDir directory;
     const auto root = directory.filePath("Art #1");
@@ -131,7 +204,8 @@ TEST_CASE("Live images keep bindings and publish valid sprite sheets",
     const auto ini = png + ".ini";
     image(png, 9);
     image(root + "/other.png", 7);
-    save(root + "/folder.ini", "[General]\nnote_1=@Rect(0 0 2 3)\n");
+    const auto folder = root + "/folder.ini";
+    save(folder, "[General]\nnote_1=@Rect(0 0 2 3)\nnote_2=@Rect(0 3 6 3)\n");
     QQmlEngine engine;
     auto* provider = new qml::providers::IniImageProvider;
     engine.addImageProvider("ini", provider);
@@ -148,11 +222,15 @@ Item {
     property alias cropWidth: crop.implicitWidth
     property alias cropUrl: crop.source
     property alias otherCropWidth: inherited.implicitWidth
+    property alias otherCropUrl: inherited.source
+    property alias secondWidth: second.implicitWidth
+    property alias secondUrl: second.source
     property int cycle: Number(sheet.animation.cycle || 0)
     SpriteSheet { id: sheet; source: screen.folder + "/sheet.png" }
     Image { id: ordinary; source: screen.other ? "other.png" : "sheet.png" }
     Image { id: crop; source: QmlUtils.atlasPrefix(sheet.source + "/") + "note_1" }
     Image { id: inherited; source: QmlUtils.atlasPrefix(screen.folder + "/other.png/") + "note_1" }
+    Image { id: second; source: QmlUtils.atlasPrefix(screen.folder + "/other.png/") + "note_2" }
 })",
                       QUrl::fromLocalFile(root + "/Screen.qml"));
     INFO(component.errorString().toStdString());
@@ -170,6 +248,7 @@ Item {
     REQUIRE(width("fileWidth") == 9);
     REQUIRE(width("cropWidth") == 2);
     REQUIRE(width("otherCropWidth") == 2);
+    REQUIRE(width("secondWidth") == 6);
     QCoreApplication::processEvents();
     image(png, 15);
     save(
@@ -196,11 +275,27 @@ Item {
       "[General]\nnote_1=@Rect(0 0 4 3)\n[Animation]\ncycle=1200\nframes=2\n",
       savedTime);
     REQUIRE(QTest::qWaitFor([&] { return width("cycle") == 1200; }, 3000));
-    save(root + "/folder.ini", "[General]\nnote_1=@Rect(0 0 3 3)\n");
+    const auto secondUrl = screen->property("secondUrl").toUrl();
+    save(folder, "[General]\nnote_1=@Rect(0 0 3 3)\nnote_2=@Rect(0 3 6 3)\n");
     REQUIRE(
       QTest::qWaitFor([&] { return width("otherCropWidth") == 3; }, 3000));
     CHECK(screen->property("cropUrl").toUrl() == cropUrl);
     CHECK(width("cropWidth") == 4);
+    CHECK(screen->property("secondUrl").toUrl() == secondUrl);
+
+    // A move with no size change affects only that crop. New pixels affect
+    // both.
+    const auto otherUrl = screen->property("otherCropUrl").toUrl();
+    save(folder, "[General]\nnote_1=@Rect(0 0 3 3)\nnote_2=@Rect(1 3 6 3)\n");
+    REQUIRE(QTest::qWaitFor(
+      [&] { return screen->property("secondUrl").toUrl() != secondUrl; }));
+    CHECK(screen->property("otherCropUrl").toUrl() == otherUrl);
+    const auto movedUrl = screen->property("secondUrl").toUrl();
+    image(root + "/other.png", 9);
+    REQUIRE(QTest::qWaitFor([&] {
+        return screen->property("secondUrl").toUrl() != movedUrl &&
+               screen->property("otherCropUrl").toUrl() != otherUrl;
+    }));
 
     // A repaired layout needs the replacement pixels, even though the
     // first attempt to publish them failed.
@@ -956,3 +1051,5 @@ TEST_CASE("A user override can be installed, repaired and removed",
     REQUIRE(QFile::remove(overlay + "/theme.json"));
     REQUIRE(QTest::qWaitFor([&] { return active() == base; }, 3000));
 }
+
+#include "AssetReload.test.moc"

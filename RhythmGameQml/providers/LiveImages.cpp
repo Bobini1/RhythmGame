@@ -15,6 +15,8 @@
 #include <QRawFont>
 #include <QQuickWindow>
 #include <QQuickItem>
+#include <QScopedValueRollback>
+#include <QThread>
 #include <QUrlQuery>
 #include <QtConcurrentRun>
 #include <algorithm>
@@ -33,11 +35,16 @@ versioned(QUrl url, quint64 revision) -> QUrl
     return url;
 }
 
+// One watch per asset, one cache revision per requested image or atlas crop.
+using ImageId = QPair<QString, QString>;
+
 struct ImageSource
 {
     QString file;
     QString provider;
+    QString frame{};
     auto key() const -> QString { return provider + "|" + file; }
+    auto id() const -> ImageId { return { key(), frame }; }
 };
 
 auto
@@ -53,6 +60,7 @@ identify(const QUrl& url) -> ImageSource
     auto path = url.path().mid(1);
     if (host == "ini") {
         path.truncate(std::max<qsizetype>(0, path.lastIndexOf('/')));
+        return { path, host, IniImageProvider::frameKey(url.fileName()) };
     } else if (host == "dxa") {
         const auto end = path.lastIndexOf(".dxa/", Qt::CaseInsensitive);
         if (end < 0) {
@@ -101,7 +109,8 @@ class LiveImages final
     // The QML loader can call intercept on a worker. Only the small URL
     // table is shared. File access and notifications happen outside the lock.
     std::mutex mutex;
-    QHash<QString, quint64> revisions;
+    QHash<QString, QHash<QString, quint64>> revisions;
+    QSet<ImageId> unindexed;
     struct Watch
     {
         ImageSource source;
@@ -110,7 +119,10 @@ class LiveImages final
         bool reloadPixels = false;
     };
     QHash<QString, Watch> watches;
-    QHash<QString, quint64> pendingUpdates;
+    QMultiHash<QString, QString> keysByFile;
+    QHash<ImageId, QList<QPointer<QObject>>> consumers;
+    QUrl publishing;
+    QHash<ImageId, quint64> pendingUpdates;
 
   public:
     LiveImages(QQmlEngine& target,
@@ -138,10 +150,15 @@ class LiveImages final
                 &themes::AssetWatcher::changed,
                 this,
                 [this](const QSet<QString>& paths) {
-                    for (auto [key, watch] : watches.asKeyValueRange()) {
-                        if (watch.files.intersects(paths)) {
-                            refresh(key, watch, paths);
+                    QSet<QString> affected;
+                    for (const auto& file : paths) {
+                        const auto [first, last] = keysByFile.equal_range(file);
+                        for (auto it = first; it != last; ++it) {
+                            affected.insert(it.value());
                         }
+                    }
+                    for (const auto& key : std::as_const(affected)) {
+                        refresh(key, watches[key], paths);
                     }
                 });
     }
@@ -169,20 +186,24 @@ class LiveImages final
                 return url;
             }
         }
-        const auto key = source.key();
+        const auto id = source.id();
+        // Qt resolves URLs on load, including for cached images. Only a
+        // new request for this asset can add a consumer to its index.
+        const bool loading = !QThread::isMainThread() || url != publishing;
         quint64 revision = 0;
         {
             const std::lock_guard lock(mutex);
-            auto it = revisions.constFind(key);
-            if (it == revisions.cend()) {
-                revisions.insert(key, 0);
+            if (loading) {
+                unindexed.insert(id);
+            }
+            auto& images = revisions[id.first];
+            if (images.isEmpty()) {
                 QMetaObject::invokeMethod(
                   this,
                   [this, source] { track(source); },
                   Qt::QueuedConnection);
-            } else {
-                revision = it.value();
             }
+            revision = images[id.second];
         }
         return revision != 0 ? versioned(url, revision) : url;
     }
@@ -215,6 +236,7 @@ class LiveImages final
             }
         }
         for (const auto& file : std::as_const(files)) {
+            keysByFile.insert(file, source.key());
             themes::AssetWatcher::instance().watch(this, file);
         }
     }
@@ -226,10 +248,8 @@ class LiveImages final
         task.then(
           this,
           [this, key, request, publish = std::move(publish)](QFuture<T> ready) {
-              auto& watch = watches[key];
-              if (watch.request == request && publish(ready.takeResult())) {
-                  watch.reloadPixels = false;
-                  updateSources(key);
+              if (watches[key].request == request) {
+                  publish(ready.takeResult());
               }
           });
     }
@@ -253,15 +273,16 @@ class LiveImages final
             whenReady(
               key,
               provider->prepareReload(file, watch.reloadPixels),
-              [provider = QPointer(provider),
-               file](IniImageProvider::Sheet sheet) {
+              [this, key, provider = QPointer(provider), file](
+                IniImageProvider::Sheet sheet) {
                   if (!provider || sheet.image.isNull()) {
                       qWarning()
                         << "Keeping previous sprite sheet after invalid edit"
                         << file;
-                      return false;
+                      return;
                   }
-                  return provider->publish(file, std::move(sheet));
+                  watches[key].reloadPixels = false;
+                  updateSources(key, provider->publish(file, std::move(sheet)));
               });
             return;
         }
@@ -271,44 +292,62 @@ class LiveImages final
                           return support::extractDxaToMem(
                             support::qStringToPath(file));
                       }),
-                      [this, file](support::DXArchive archive) {
+                      [this, key, file](support::DXArchive archive) {
                           auto* dxa = dynamic_cast<DxaImageProvider*>(
                             engine.imageProvider("dxa"));
                           if (!dxa || archive.empty()) {
-                              return false;
+                              return;
                           }
                           dxa->publish(file, std::move(archive));
-                          return true;
+                          updateSources(key);
                       });
             return;
         }
-        whenReady(
-          key, QtConcurrent::run(canLoadAsset, watch.files), [key](bool valid) {
-              if (!valid) {
-                  qWarning()
-                    << "Keeping previous asset after invalid edit" << key;
-              }
-              return valid;
-          });
+        whenReady(key,
+                  QtConcurrent::run(canLoadAsset, watch.files),
+                  [this, key](bool valid) {
+                      if (valid) {
+                          updateSources(key);
+                      } else {
+                          qWarning()
+                            << "Keeping previous asset after invalid edit"
+                            << key;
+                      }
+                  });
     }
 
-    void updateSources(const QString& key)
+    void updateSources(const QString& key,
+                       const IniImageProvider::FrameChanges& changes = {})
     {
-        quint64 revision = 0;
-        {
-            const std::lock_guard lock(mutex);
-            revision = ++revisions[key];
+        const std::lock_guard lock(mutex);
+        for (auto [frame, revision] : revisions[key].asKeyValueRange()) {
+            if (!changes.affects(frame)) {
+                continue;
+            }
+            if (pendingUpdates.isEmpty()) {
+                QMetaObject::invokeMethod(
+                  this, &LiveImages::applyUpdates, Qt::QueuedConnection);
+            }
+            pendingUpdates.insert({ key, frame }, ++revision);
         }
-        if (pendingUpdates.isEmpty()) {
-            QMetaObject::invokeMethod(
-              this, &LiveImages::applyUpdates, Qt::QueuedConnection);
-        }
-        pendingUpdates.insert(key, revision);
     }
 
-    void applyUpdates()
+    auto absoluteSource(QObject* item, const QUrl& original) const -> QUrl
     {
-        const auto batch = std::exchange(pendingUpdates, {});
+        if (!original.isRelative() || original.isEmpty()) {
+            return original;
+        }
+        // resolvedUrl() would run our own interceptor and count a new load.
+        auto* context = qmlContext(item);
+        const auto base = context != nullptr ? context->baseUrl() : QUrl{};
+        return (base.isEmpty() ? engine.baseUrl() : base).resolved(original);
+    }
+
+    void indexConsumers()
+    {
+        // The URL interceptor sees no owner. Discover ordinary Qt Quick
+        // images lazily on the first edit, never during normal playback.
+        consumers.clear();
         // Include hidden preloads and delegates whose visual and QObject
         // parents differ. A sourceChanged handler can destroy other items.
         QSet<QObject*> seen;
@@ -321,7 +360,6 @@ class LiveImages final
         if (auto* app = qobject_cast<QQmlApplicationEngine*>(&engine)) {
             pending.append(app->rootObjects());
         }
-        QList<QPointer<QObject>> images;
         while (!pending.isEmpty()) {
             auto* item = pending.takeLast();
             if (item == nullptr || seen.contains(item)) {
@@ -342,21 +380,48 @@ class LiveImages final
                 continue;
             }
             if (qmlEngine(item) == &engine) {
-                images.append(item);
-            }
-        }
-        for (const auto& item : std::as_const(images)) {
-            if (!item) {
-                continue;
-            }
-            const auto original = item->property("source").toUrl();
-            auto url = original;
-            if (url.isRelative()) {
-                if (auto* context = qmlContext(item)) {
-                    url = context->resolvedUrl(url);
+                const auto url =
+                  absoluteSource(item, item->property("source").toUrl());
+                const auto source = identify(url);
+                if (!source.file.isEmpty()) {
+                    consumers[source.id()].append(item);
                 }
             }
-            if (const auto revision = batch.value(identify(url).key())) {
+        }
+    }
+
+    void applyUpdates()
+    {
+        const auto batch = std::exchange(pendingUpdates, {});
+        bool discover = false;
+        {
+            const std::lock_guard lock(mutex);
+            for (auto it = batch.cbegin(); it != batch.cend(); ++it) {
+                if (unindexed.contains(it.key())) {
+                    unindexed.clear();
+                    discover = true;
+                    break;
+                }
+            }
+        }
+        if (discover) {
+            indexConsumers();
+        }
+        for (const auto& [id, revision] : batch.asKeyValueRange()) {
+            // A delegate may be destroyed or reused by a sourceChanged
+            // handler, even while we are delivering this batch.
+            const auto targets = consumers.value(id);
+            for (const auto& item : targets) {
+                if (!item) {
+                    continue;
+                }
+                const auto original = item->property("source").toUrl();
+                const auto url = absoluteSource(item, original);
+                if (identify(url).id() != id) {
+                    continue;
+                }
+                const QScopedValueRollback guard(publishing,
+                                                 versioned(url, revision));
                 // QObject::setProperty retains the author's QML binding.
                 item->setProperty("source", versioned(original, revision));
             }

@@ -8,16 +8,14 @@
 #include <utility>
 
 namespace qml::providers {
-namespace {
 auto
-frameKey(const QString& name) -> QString
+IniImageProvider::frameKey(const QString& name) -> QString
 {
 #ifdef Q_OS_WIN
     return name.toCaseFolded();
 #else
     return name;
 #endif
-}
 }
 
 IniImageProvider::IniImageProvider()
@@ -98,17 +96,20 @@ IniImageProvider::prepareReload(const QString& path, bool reloadPixels)
 }
 
 auto
-IniImageProvider::publish(const QString& path, Sheet sheet) -> bool
+IniImageProvider::publish(const QString& path, Sheet sheet) -> FrameChanges
 {
     const auto bytes = sheet.image.sizeInBytes();
     const auto animation = sheet.animation;
-    bool refreshImages = true;
+    FrameChanges changes;
     bool refreshTiming = true;
     {
         const std::lock_guard lock(sheetsMutex);
         if (const auto* old = sheets.object(path)) {
-            refreshImages = old->image.cacheKey() != sheet.image.cacheKey() ||
-                            old->frames != sheet.frames;
+            if (old->image.cacheKey() == sheet.image.cacheKey()) {
+                // Both maps are implicitly shared. Only compare rectangles
+                // for frames that the engine actually requested.
+                changes = { false, old->frames, sheet.frames };
+            }
             refreshTiming = old->animation != animation;
         }
         sheets.insert(path, new Sheet(std::move(sheet)), bytes);
@@ -116,7 +117,7 @@ IniImageProvider::publish(const QString& path, Sheet sheet) -> bool
     if (refreshTiming) {
         emit animationChanged(path, animation);
     }
-    return refreshImages;
+    return changes;
 }
 
 auto
