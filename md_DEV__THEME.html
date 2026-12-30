@@ -118,27 +118,10 @@ Settings and translations</h1>
 <p>The manifest's <code>translations</code> field declares the languages a theme supports. Follow the <a href="./theme_tutorial_translations.html">translation lesson</a> for an example, or <a class="el" href="md_DEV__LANG.html">DEV_LANG.md</a> for the translation workflow.</p>
 <h1><a class="anchor" id="autotoc_md34"></a>
 Trying a theme</h1>
-<p>Copy the theme folder into <code>themes</code> while the game is running. Choose it in Settings &gt; Themes and edit the installed copy. If the user and installation directories contain themes with the same folder name, the user copy takes precedence.</p>
-<table class="markdownTable">
-<tr class="markdownTableHead">
-<th class="markdownTableHeadNone">What you change   </th><th class="markdownTableHeadNone">When you see the change    </th></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QML   </td><td class="markdownTableBodyNone">The open screen updates when you save. A syntax error leaves the last working version on screen until you fix it and save again.    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Theme folders, <code>theme.json</code> or settings files   </td><td class="markdownTableBodyNone">The game updates the choices in Settings. If you change a screen's QML path, open that screen again.    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Images, sprite sheets and their <code>.ini</code> files   </td><td class="markdownTableBodyNone">The open screen updates when you save.    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Font files   </td><td class="markdownTableBodyNone"><code>FontLoader</code> reloads the file. A replacement with the same family name may still look unchanged.    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Translations   </td><td class="markdownTableBodyNone">Rebuild the active language's <code>.qm</code> file to update the open screen.    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Sounds   </td><td class="markdownTableBodyNone">The next playback uses the new file. Sounds already playing continue.   </td></tr>
-</table>
-<p>For scripts imported directly from QML, saving a <code>.pragma library</code> script updates shared code and resets its shared state. Ordinary scripts update when the game creates a new instance of the component. Returning to a screen that stayed loaded keeps its original script.</p>
-<p>Qt can reevaluate bindings elsewhere in the game and recreate children when the layout changes. A save can briefly interrupt play, so avoid saving during timing tests.</p>
-<p>Press F10 to inspect errors in the log overlay, or read <code>log.txt</code> in the game's data folder. If a broken theme prevents you from reaching Settings, the tutorial explains <a href="./theme_tutorial.html#theme_tutorial_stuck">how to restore the screen choices</a>.</p>
-<p>Test your screens at different window sizes and with mouse, keyboard and controller input. The <a href="./theme_tutorial_qml.html">QML lesson</a> introduces layouts and scaling. Screens can remain loaded while another screen is shown, so pause custom sounds and shortcuts while your screen is disabled. The Standard components handle their own inactive state. </p>
+<p>Copy your theme folder into <code>themes</code> and select it in <b>Settings &gt; Themes</b>. Edit the installed copy while the game is running. RhythmGame watches the theme for changes and applies most edits as soon as you save.</p>
+<p>Looping sounds restart when you save a valid replacement. One-shot effects finish playing and use the new file the next time they play. If you change a screen's path in <code>theme.json</code>, reopen the screen to use the new path.</p>
+<p>If a QML edit has a syntax error, the last working version stays on screen. Press <b>F10</b> to see the error, fix it and save again. If you can't reach Settings, <a href="./theme_tutorial.html#theme_tutorial_stuck">restore the default screen choices</a>.</p>
+<p>Test at different window sizes with a mouse, keyboard and controller. Disable custom sounds and shortcuts while the screen is inactive. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->
