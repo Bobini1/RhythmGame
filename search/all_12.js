@@ -66,7 +66,7 @@ var searchData=
   ['inputmappingchanged_63',['inputmappingchanged',['../classgameplay_1_1CourseRunner.html#a1dad43446d6075fd6651043fa343450e',1,'gameplay::CourseRunner::inputMappingChanged()'],['../classgameplay_1_1ChartRunner.html#a2c538e1a79af46ccbd220c852b23f420',1,'gameplay::ChartRunner::inputMappingChanged()'],['../classqml_1_1GameplayContext.html#a0e4c75a0084a5c68b69a1a06a6312933',1,'qml::GameplayContext::inputMappingChanged()']]],
   ['inputsignalprovider_64',['inputSignalProvider',['../classqml_1_1InputAttached.html#a19a185a8b7a1fbf9f6f57b5a120a3765',1,'qml::InputAttached']]],
   ['inputsuppressed_65',['inputSuppressed',['../classgameplay_1_1ChartRunner.html#a96947790fc86804dc7e57ba15082759c',1,'gameplay::ChartRunner']]],
-  ['inputtranslator_66',['inputtranslator',['../classinput_1_1InputTranslator.html#a67666dbc6ea707c5a865cb591b9bad6d',1,'input::InputTranslator::InputTranslator()'],['../classinput_1_1InputTranslator.html',1,'input::InputTranslator'],['../classqml_1_1Rg.html#a24d68dd496af396c9865d5a9aac290cb',1,'qml::Rg::inputTranslator']]],
+  ['inputtranslator_66',['inputtranslator',['../classqml_1_1Rg.html#a24d68dd496af396c9865d5a9aac290cb',1,'qml::Rg::inputTranslator'],['../classinput_1_1InputTranslator.html',1,'input::InputTranslator'],['../classinput_1_1InputTranslator.html#a67666dbc6ea707c5a865cb591b9bad6d',1,'input::InputTranslator::InputTranslator()']]],
   ['inputtranslator_2ecpp_67',['InputTranslator.cpp',['../InputTranslator_8cpp.html',1,'']]],
   ['inputtranslator_2eh_68',['InputTranslator.h',['../InputTranslator_8h.html',1,'']]],
   ['inputtranslatorforeign_69',['InputTranslatorForeign',['../structqml_1_1InputTranslatorForeign.html',1,'qml']]],

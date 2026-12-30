@@ -77,6 +77,7 @@ $(function() {
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#signals">Signals</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="classqml_1_1providers_1_1IniImageProvider-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">qml::providers::IniImageProvider Class Reference<span class="mlabels"><span class="mlabel">final</span></span></div></div>
 </div><!--header-->
@@ -106,6 +107,8 @@ Collaboration diagram for qml::providers::IniImageProvider:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1FrameChanges.html">FrameChanges</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1Sheet.html">Sheet</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -120,12 +123,17 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a60aeab6a8e9f28d11116cdcb0d1ea975"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97e81bc36b0dd625b60af53e591b8249" id="r_a97e81bc36b0dd625b60af53e591b8249"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#a97e81bc36b0dd625b60af53e591b8249">prepareReload</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, bool <a class="el" href="LiveImages_8cpp.html#a356963c93b51922fcf852e4426c9a152">reloadPixels</a>) -&gt; QFuture&lt; <a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1Sheet.html">Sheet</a> &gt;</td></tr>
 <tr class="separator:a97e81bc36b0dd625b60af53e591b8249"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6bedb98093a0c541670b98ab37cb9c48" id="r_a6bedb98093a0c541670b98ab37cb9c48"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#a6bedb98093a0c541670b98ab37cb9c48">publish</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, <a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1Sheet.html">Sheet</a> sheet) -&gt; bool</td></tr>
-<tr class="separator:a6bedb98093a0c541670b98ab37cb9c48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a265f0e6f4888961880b70d90fc007bf6" id="r_a265f0e6f4888961880b70d90fc007bf6"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#a265f0e6f4888961880b70d90fc007bf6">publish</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>, <a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1Sheet.html">Sheet</a> sheet) -&gt; <a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1FrameChanges.html">FrameChanges</a></td></tr>
+<tr class="separator:a265f0e6f4888961880b70d90fc007bf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a437035d52ea289f6ed0472d5871e51eb" id="r_a437035d52ea289f6ed0472d5871e51eb"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#a437035d52ea289f6ed0472d5871e51eb">animation</a> (const QString &amp;<a class="el" href="SongAssetStore_8cpp.html#a34b772573db9a14b1acb61b24709ae73">path</a>) -&gt; QVariantMap</td></tr>
 <tr class="separator:a437035d52ea289f6ed0472d5871e51eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a435187f4c400747dad99985cdd63b0e7" id="r_a435187f4c400747dad99985cdd63b0e7"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#a435187f4c400747dad99985cdd63b0e7">requestPixmap</a> (const QString &amp;id, QSize *<a class="el" href="Lr2SkinParser_8cpp.html#a439227feff9d7f55384e8780cfc2eb82">size</a>, const QSize &amp;requestedSize) -&gt; QPixmap override</td></tr>
 <tr class="separator:a435187f4c400747dad99985cdd63b0e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:af19f53f486277f6944018896c72d5e65" id="r_af19f53f486277f6944018896c72d5e65"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqml_1_1providers_1_1IniImageProvider.html#af19f53f486277f6944018896c72d5e65">frameKey</a> (const QString &amp;name) -&gt; QString</td></tr>
+<tr class="separator:af19f53f486277f6944018896c72d5e65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a60aeab6a8e9f28d11116cdcb0d1ea975" name="a60aeab6a8e9f28d11116cdcb0d1ea975"></a>
@@ -200,6 +208,32 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="af19f53f486277f6944018896c72d5e65" name="af19f53f486277f6944018896c72d5e65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af19f53f486277f6944018896c72d5e65">&#9670;&#160;</a></span>frameKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto qml::providers::IniImageProvider::frameKey </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td> -&gt; QString</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a97e81bc36b0dd625b60af53e591b8249" name="a97e81bc36b0dd625b60af53e591b8249"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a97e81bc36b0dd625b60af53e591b8249">&#9670;&#160;</a></span>prepareReload()</h2>
 
@@ -228,8 +262,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6bedb98093a0c541670b98ab37cb9c48" name="a6bedb98093a0c541670b98ab37cb9c48"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6bedb98093a0c541670b98ab37cb9c48">&#9670;&#160;</a></span>publish()</h2>
+<a id="a265f0e6f4888961880b70d90fc007bf6" name="a265f0e6f4888961880b70d90fc007bf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a265f0e6f4888961880b70d90fc007bf6">&#9670;&#160;</a></span>publish()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,7 +283,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td> -&gt; bool</td>
+          <td></td><td> -&gt; <a class="el" href="structqml_1_1providers_1_1IniImageProvider_1_1FrameChanges.html">FrameChanges</a></td>
         </tr>
       </table>
 </div><div class="memdoc">

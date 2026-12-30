@@ -1,45 +1,47 @@
 <map id="src/support/PathToQString.h" name="src/support/PathToQString.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="2278,5,2478,31"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="2365,5,2565,31"/>
 <area shape="rect" id="Node000002" href="$AvatarImageProvider_8cpp.html" title=" " alt="" coords="5,79,209,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2264,23,1250,39,657,57,410,68,222,81,210,83,209,77,222,76,409,63,656,51,1249,34,2264,18"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2351,23,1910,28,1295,39,676,56,418,68,222,81,210,83,209,77,222,76,418,62,676,51,1295,33,1910,23,2351,18"/>
 <area shape="rect" id="Node000003" href="$ChartAudioPlayer_8cpp.html" title=" " alt="" coords="234,86,458,111"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2264,24,1366,43,849,60,634,70,470,81,412,89,411,83,470,76,633,65,849,54,1366,37,2264,18"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2350,24,1411,42,868,59,642,70,470,81,412,89,411,83,470,76,642,64,868,54,1411,37,2350,18"/>
 <area shape="rect" id="Node000004" href="$ChartDataFactory_8cpp.html" title=" " alt="" coords="482,86,709,111"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="2264,22,1991,24,1608,32,1168,50,942,63,721,81,662,89,662,83,720,76,942,58,1168,44,1608,26,1991,18,2264,16"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="2351,21,2065,23,1661,30,1195,48,955,63,721,81,662,89,662,83,720,76,955,57,1195,43,1661,25,2065,17,2351,16"/>
 <area shape="rect" id="Node000005" href="$loadBmsSounds_8cpp.html" title=" " alt="" coords="733,86,953,111"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="2264,23,2027,26,1705,35,1338,53,966,81,910,89,909,83,966,76,1338,47,1705,30,2027,21,2264,17"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="2351,22,2101,25,1758,34,1365,51,966,81,910,89,909,83,966,76,1364,46,1758,28,2101,20,2351,17"/>
 <area shape="rect" id="Node000006" href="$ChartFactory_8cpp.html" title=" " alt="" coords="978,86,1199,111"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="2265,24,1804,40,1509,57,1212,81,1156,89,1155,83,1211,76,1509,51,1804,34,2264,19"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="2351,23,2139,28,1856,38,1535,55,1212,81,1155,89,1154,83,1211,76,1535,50,1855,33,2139,23,2351,18"/>
 <area shape="rect" id="Node000007" href="$ChartLoader_8cpp.html" title=" " alt="" coords="1223,86,1442,111"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="2264,26,1903,44,1679,60,1454,81,1400,89,1399,83,1454,76,1679,55,1902,39,2264,21"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="2351,25,1954,43,1705,59,1454,81,1400,89,1399,83,1454,76,1704,54,1953,37,2351,20"/>
 <area shape="rect" id="Node000008" href="$SongAssetStore_8cpp.html" title=" " alt="" coords="1467,86,1687,111"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="2264,30,2006,50,1700,81,1646,89,1646,83,1699,76,2005,45,2264,24"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="2351,28,2055,48,1700,81,1646,89,1645,83,1699,76,2055,43,2350,23"/>
 <area shape="rect" id="Node000009" href="$SongDbScanner_8cpp.html" title=" " alt="" coords="1711,86,1930,111"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="2278,35,1942,81,1894,89,1893,83,1942,76,2277,30"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="2351,34,1942,81,1892,89,1891,83,1942,76,2351,28"/>
 <area shape="rect" id="Node000010" href="$BackbeatCatalog_8cpp.html" title=" " alt="" coords="1955,79,2119,119"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="2316,36,2119,81,2118,76,2315,31"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="2385,36,2130,81,2120,83,2119,78,2130,76,2384,30"/>
 <area shape="rect" id="Node000011" href="$BackbeatSource_8cpp.html" title=" " alt="" coords="2143,79,2301,119"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2344,39,2261,81,2259,76,2342,34"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2417,37,2281,81,2280,76,2415,32"/>
 <area shape="rect" id="Node000012" href="$main_8cpp.html" title=" " alt="" coords="2325,86,2431,111"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2381,44,2381,86,2375,86,2375,44"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="2443,42,2393,88,2389,84,2440,38"/>
 <area shape="rect" id="Node000013" href="$FileQuery_8cpp.html" title=" " alt="" coords="2455,86,2647,111"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="2417,34,2527,84,2525,88,2415,39"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="2490,38,2540,84,2537,88,2486,42"/>
 <area shape="rect" id="Node000014" href="$Profile_8cpp.html" title=" " alt="" coords="2671,86,2837,111"/>
-<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="2447,31,2700,83,2699,89,2446,36"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="2521,32,2713,83,2711,89,2519,37"/>
 <area shape="rect" id="Node000015" href="$SerializeConfig_8cpp.html" title=" " alt="" coords="2861,86,3082,111"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2488,30,2849,76,2899,83,2898,89,2848,81,2487,35"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="2552,30,2898,83,2897,89,2551,35"/>
 <area shape="rect" id="Node000016" href="$Vars_8cpp.html" title=" " alt="" coords="3106,86,3258,111"/>
-<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2492,22,2767,40,2931,55,3094,76,3134,83,3133,89,3094,81,2930,61,2766,45,2491,27"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="2579,23,2817,43,2956,57,3094,76,3134,83,3133,89,3094,81,2955,63,2816,48,2578,29"/>
 <area shape="rect" id="Node000017" href="$PathToQString_8cpp.html" title=" " alt="" coords="3283,86,3497,111"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2492,21,2840,40,3055,55,3270,76,3324,83,3323,89,3270,81,3054,61,2840,45,2492,26"/>
+<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="2579,22,2891,42,3080,57,3270,76,3323,83,3322,89,3270,81,3080,62,2891,47,2578,27"/>
 <area shape="rect" id="Node000018" href="$ScanThemes_8cpp.html" title=" " alt="" coords="3522,86,3730,111"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2492,19,2939,34,3223,51,3510,76,3563,83,3563,89,3510,81,3223,56,2938,39,2492,24"/>
-<area shape="rect" id="Node000019" href="$Themes_8cpp.html" title=" " alt="" coords="3755,86,3932,111"/>
-<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2492,16,2721,18,3032,27,3385,45,3566,58,3742,76,3790,83,3789,89,3742,81,3565,64,3385,50,3032,32,2721,24,2492,22"/>
-<area shape="rect" id="Node000020" href="$Lr2FontCache_8cpp.html" title=" " alt="" coords="3957,86,4191,111"/>
-<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="2492,17,2751,20,3112,28,3525,46,3737,59,3945,76,4005,83,4004,89,3944,81,3737,65,3525,51,3112,34,2751,25,2492,22"/>
-<area shape="rect" id="Node000021" href="$Lr2SkinParser_8cpp.html" title=" " alt="" coords="4216,86,4449,111"/>
-<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="2492,16,2790,17,3213,24,3704,43,3956,57,4204,76,4264,83,4264,89,4203,81,3956,62,3704,48,3213,30,2790,22,2492,21"/>
-<area shape="rect" id="Node000022" href="$Lr2ThemeScanner_8cpp.html" title=" " alt="" coords="4473,86,4736,111"/>
-<area shape="poly" id="edge21_Node000001_Node000022" title=" " alt="" coords="2492,16,2827,16,3314,23,3882,41,4175,56,4462,76,4529,83,4529,89,4462,81,4175,62,3882,47,3314,28,2827,22,2492,21"/>
+<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="2578,19,2990,36,3249,52,3510,76,3563,83,3563,89,3510,81,3249,58,2989,41,2578,25"/>
+<area shape="rect" id="Node000019" href="$ThemeSettings_8cpp.html" title=" " alt="" coords="3755,86,3977,111"/>
+<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="2578,18,2794,23,3084,33,3411,50,3742,76,3800,83,3799,89,3742,81,3411,55,3083,38,2794,28,2578,23"/>
+<area shape="rect" id="Node000020" href="$Themes_8cpp.html" title=" " alt="" coords="4001,86,4179,111"/>
+<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="2579,19,3296,38,3697,55,3864,65,3990,76,4037,83,4036,89,3990,81,3863,70,3697,60,3296,44,2578,24"/>
+<area shape="rect" id="Node000021" href="$Lr2FontCache_8cpp.html" title=" " alt="" coords="4203,86,4438,111"/>
+<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="2579,16,2862,18,3262,26,3723,44,3960,58,4192,76,4252,83,4251,89,4191,81,3959,63,3723,49,3262,31,2862,23,2579,22"/>
+<area shape="rect" id="Node000022" href="$Lr2SkinParser_8cpp.html" title=" " alt="" coords="4463,86,4696,111"/>
+<area shape="poly" id="edge21_Node000001_Node000022" title=" " alt="" coords="2578,18,3513,37,4054,54,4279,65,4450,76,4511,83,4511,89,4450,81,4279,70,4054,60,3513,43,2578,24"/>
+<area shape="rect" id="Node000023" href="$Lr2ThemeScanner_8cpp.html" title=" " alt="" coords="4720,86,4983,111"/>
+<area shape="poly" id="edge22_Node000001_Node000023" title=" " alt="" coords="2579,18,3635,37,4254,54,4513,64,4709,76,4776,83,4776,89,4708,81,4513,70,4254,59,3634,42,2579,23"/>
 </map>
