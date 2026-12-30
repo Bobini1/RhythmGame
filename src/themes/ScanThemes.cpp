@@ -5,7 +5,7 @@
 #include "ScanThemes.h"
 
 #include "app/Languages.h"
-#include "profiles/Vars.h"
+#include "themes/ThemeSettings.h"
 
 #include "themes/lr2/Lr2ThemeScanner.h"
 #include "support/PathToQString.h"
@@ -119,13 +119,13 @@ scanFolder(const std::filesystem::path& themesFolder,
                         }
                     }
                 }
-                QString settingsData;
+                themes::ThemeSettings settingsData;
                 if (!settingsUrl.isEmpty()) {
                     const auto settingsFile =
                       support::qStringToPath(settingsUrl.toLocalFile());
                     observe(settingsFile);
                     settingsData =
-                      profiles::validateThemeSettings(path, settingsFile);
+                      themes::ThemeSettings::fromFile(path, settingsFile);
                 }
 
                 auto screen = themes::Screen{

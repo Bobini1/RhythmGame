@@ -4,6 +4,7 @@
 
 #ifndef SKIN_H
 #define SKIN_H
+#include "ThemeSettings.h"
 #include <QMap>
 #include <QUrl>
 
@@ -14,12 +15,14 @@ class Screen
     Q_PROPERTY(QUrl script READ getScript CONSTANT)
     Q_PROPERTY(QUrl settings READ getSettings CONSTANT)
     Q_PROPERTY(QString settingsData READ getSettingsData CONSTANT)
+    Q_PROPERTY(
+      QJsonObject settingsDefinition READ getSettingsDefinition CONSTANT)
     Q_PROPERTY(QUrl settingsScript READ getSettingsScript CONSTANT)
     Q_PROPERTY(bool aliased READ isAliased CONSTANT)
     Q_PROPERTY(QString csvPath READ getCsvPath CONSTANT)
     QUrl script;
     QUrl settings;
-    QString settingsData;
+    ThemeSettings settingsData;
     QUrl settingsScript;
     bool aliased{};
     QString csvPath;
@@ -29,13 +32,15 @@ class Screen
     Screen() = default; // necessary for Qt
     Screen(QUrl initialScript,
            QUrl initialSettings,
-           QString initialSettingsData,
+           ThemeSettings initialSettingsData,
            QUrl initialSettingsScript,
            bool initialAliased = false,
            QString initialCsvPath = {});
     auto getScript() const -> QUrl;
     auto getSettings() const -> QUrl;
     auto getSettingsData() const -> QString;
+    auto getSettingsDefinition() const -> QJsonObject;
+    auto getThemeSettings() const -> const ThemeSettings&;
     auto getSettingsScript() const -> QUrl;
     auto isAliased() const -> bool;
     auto getCsvPath() const -> QString;

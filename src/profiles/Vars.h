@@ -639,11 +639,6 @@ class GeneralVars final : public QObject
     void rankingProviderChanged();
 };
 
-// Uses the same parser as profile settings. Throws for an invalid declaration.
-QString
-validateThemeSettings(const std::filesystem::path& themePath,
-                      const std::filesystem::path& settingsPath);
-
 class Vars final : public QObject
 {
     Q_OBJECT
@@ -696,7 +691,6 @@ class Vars final : public QObject
   signals:
     void generalVarsChanged();
     void themeVarsChanged();
-    void themeValuesReloaded(QQmlPropertyMap* values);
 };
 } // namespace profiles
 

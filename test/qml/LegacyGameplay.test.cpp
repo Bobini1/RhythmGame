@@ -327,7 +327,11 @@ checkLegacyGameplay(bool autoplay, bool popn)
     themes::Screen legacyScreen(
       QUrl("qrc:/qt/qml/RhythmGameQml/Lr2/Lr2GameplayScreen.qml"),
       {},
-      R"({"items":[{"id":"testOption","type":"checkbox","name":{"en":"Option"},"default":true}]})",
+      themes::ThemeSettings::parse(
+        support::qStringToPath(directory.path()),
+        QJsonDocument::fromJson(
+          R"({"items":[{"id":"testOption","type":"checkbox","name":{"en":"Option"},"default":true}]})")
+          .object()),
       {},
       false,
       skinPath);
@@ -1129,8 +1133,7 @@ Item {
         CHECK_FALSE(lateBadColumn->isHoldingLongNote());
         CHECK(lateBadBomb->property("dstTimerFire").toInt() < 0);
 
-        // The wrapper copies profile options when the screen opens.
-        // An external edit must reach that same live skin model.
+        // The open model follows both in-game and external option changes.
         auto* model = currentScreen->findChild<themes::lr2::Lr2SkinModel*>();
         REQUIRE(model);
         REQUIRE(model->settingValues().value("testOption").toBool());
@@ -1141,6 +1144,15 @@ Item {
         REQUIRE(QTest::qWaitFor(
           [&] { return model->settingValues().value("testOption") == false; },
           4000));
+        auto* options = profile->getVars()
+                          ->getThemeVars()
+                          ->value(key)
+                          .value<QQmlPropertyMap*>()
+                          ->value("Default")
+                          .value<QQmlPropertyMap*>();
+        REQUIRE(options);
+        options->insert("testOption", true);
+        CHECK(model->settingValues().value("testOption").toBool());
     }
 }
 

@@ -1,6 +1,13 @@
 .pragma library
 .import RhythmGameQml as Game
 
+function settingLabel(names) {
+    if (!names)
+        return "";
+    const languages = Game.Rg.languages;
+    return names[languages.getClosestLanguage(languages.selectedLanguage, Object.keys(names))] || "";
+}
+
 function resultOf(score) { return score ? (score.result || score) : null; }
 
 const clearTypePriorities = ["NOPLAY", "FAILED", "AEASY", "EASY", "NORMAL", "HARD", "EXHARD", "FC", "PERFECT", "MAX"]

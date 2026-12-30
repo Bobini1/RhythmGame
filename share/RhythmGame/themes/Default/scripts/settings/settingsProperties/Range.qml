@@ -1,33 +1,21 @@
-import QtQuick.Dialogs
+pragma ComponentBehavior: Bound
+
 import QtQuick.Controls
 import RhythmGameQml
 import QtQuick
 import QtQuick.Layouts
 import "../../common/helpers.js" as Helpers
-import ".."
 
-RowLayout {
+SettingField {
     id: range
-    spacing: 12
-    Layout.fillWidth: true
-    Layout.minimumHeight: 34
 
-    property real min: -Infinity
-    property real max: Infinity
-    property real sliderMax: max
-    property real sliderMin: min
-    property real default_: 0
-    property var destination
-    property string id_
-    property alias name: strLabel.text
-    property alias description: strLabel.description
-    property int decimals: min < -1 || max > 1 ? 0 : 2
-    property real increment: 10 ** -decimals
-    property real displayMultiplier: 1
-
-    SettingsLabel {
-        id: strLabel
-    }
+    property real min: definition.min ?? -Infinity
+    property real max: definition.max ?? Infinity
+    property real sliderMax: definition.sliderMax ?? max
+    property real sliderMin: definition.sliderMin ?? min
+    property int decimals: definition.decimals ?? (min < -1 || max > 1 ? 0 : 2)
+    property real increment: definition.increment ?? 10 ** -decimals
+    property real displayMultiplier: definition.displayMultiplier ?? 1
 
     RowLayout {
         id: rangeRow
@@ -91,16 +79,5 @@ RowLayout {
             ToolTip.text: "Limits: " + Qt.locale(Rg.languages.selectedLanguage).toString(doubleValidator.bottom, "f", -128) + " - " + Qt.locale(Rg.languages.selectedLanguage).toString(doubleValidator.top, "f", -128)
         }
 
-    }
-    ResetButton {
-        destination: range.destination
-        id_: range.id_
-        default_: range.default_
-        Layout.preferredWidth: 84
-        Layout.minimumWidth: 76
-
-        onClicked: {
-            range.destination[range.id_] = range.default_
-        }
     }
 }

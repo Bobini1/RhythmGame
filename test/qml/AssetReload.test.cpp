@@ -706,9 +706,9 @@ TEST_CASE("LR2 font pages and definitions retire after readers release them",
     CHECK(original->height == 12);
 }
 
-TEST_CASE("Reloaded settings preserve current choices, screen aliases and "
-          "future profiles",
-          "[AssetReload]")
+TEST_CASE(
+  "The open editor and new profiles share the reloaded settings definition",
+  "[AssetReload][SettingsEditor]")
 {
     QTemporaryDir directory;
     const auto path = directory.filePath("themes/Default");
@@ -743,6 +743,41 @@ TEST_CASE("Reloaded settings preserve current choices, screen aliases and "
                      [&] { profiles.reloadThemes(catalog.catalog()); });
     auto* player = profiles.getMainProfile();
     REQUIRE(player);
+    QQmlEngine engine;
+    app::Languages languages(original, &engine);
+    platform::FileQuery files;
+    qml::Rg rg{ nullptr, nullptr,    nullptr, nullptr,   nullptr, nullptr,
+                &files,  &catalog,   nullptr, &profiles, nullptr, nullptr,
+                nullptr, &languages, nullptr, nullptr,   &assets };
+    auto* previous = std::exchange(qml::Rg::instance, &rg);
+    const auto restore = qScopeGuard([&] { qml::Rg::instance = previous; });
+    const auto editorUrl = QUrl::fromLocalFile(
+      QString::fromUtf8(RHYTHMGAME_SOURCE_DIR) +
+      "/share/RhythmGame/themes/Default/scripts/settings/ScreenSettings.qml");
+    QQmlComponent component(&engine, editorUrl);
+    INFO(component.errorString().toStdString());
+    REQUIRE(component.isReady());
+    QQuickWindow window;
+    std::unique_ptr<QQuickItem> editor(qobject_cast<QQuickItem*>(
+      component.createWithInitialProperties({ { "screen", "k7" } })));
+    REQUIRE(editor);
+    editor->setParentItem(window.contentItem());
+    editor->setWidth(900);
+    const auto field = [&](const QString& name) -> QQuickItem* {
+        QList<QQuickItem*> pending{ editor.get() };
+        while (!pending.isEmpty()) {
+            auto* item = pending.takeLast();
+            if (item->property("id_") == name &&
+                item->property("definition").isValid()) {
+                return item;
+            }
+            pending.append(item->childItems());
+        }
+        return nullptr;
+    };
+    REQUIRE(QTest::qWaitFor([&] { return field("size"); }));
+    CHECK(field("size")->property("name") == "Size");
+    CHECK(field("size")->property("max").toInt() == 20);
     auto values = [](profiles::Profile* profile, const QString& mode) {
         auto* modes = profile->getVars()
                         ->getThemeVars()
@@ -758,10 +793,34 @@ TEST_CASE("Reloaded settings preserve current choices, screen aliases and "
     emit map->valueChanged("size", 9);
     QSignalSpy changed(&catalog,
                        &themes::Themes::availableThemeFamiliesChanged);
-    save(
-      path + "/options.json",
-      R"({"items":[{"id":"size","name":{"en":"Size"},"type":"range","min":1,"max":20,"default":3},{"id":"show","name":{"en":"Show"},"type":"checkbox","default":true}]})");
+    REQUIRE(QDir().mkpath(path + "/art"));
+    image(path + "/art/first.png", 9);
+    save(path + "/options.json",
+         R"({"items":[{"type":"group","name":{"en":"Options"},"items":[
+          {"id":"size","name":{"en":"Scale"},"type":"range","min":1,"max":30,"default":3},
+          {"id":"show","name":{"en":"Show"},"type":"checkbox","default":true}]},
+          {"id":"enabledFlag","name":{"en":"Enabled"},"type":"boolean","default":true},
+          {"id":"tint","name":{"en":"Tint"},"type":"color","default":"#112233"},
+          {"id":"title","name":{"en":"Title"},"type":"string","default":"Title"},
+          {"id":"fontName","name":{"en":"Font"},"type":"font"},
+          {"id":"art","name":{"en":"Image"},"type":"file","path":"art","filters":["*.png"]},
+          {"id":"mode","name":{"en":"Mode"},"type":"choice","default":"a","choices":[
+           {"value":"a","name":{"en":"First"}},{"value":"b","name":{"en":"Second"}}]},
+          {"id":"hidden","name":{"en":"Hidden"},"type":"hidden"}]})");
     REQUIRE(changed.wait(3000));
+    REQUIRE(QTest::qWaitFor([&] {
+        return field("show") && field("size") && field("art") &&
+               field("mode") && field("fontName") && field("title") &&
+               field("enabledFlag") && field("tint");
+    }));
+    CHECK(field("size")->property("name") == "Scale");
+    CHECK(field("size")->property("max").toInt() == 30);
+    CHECK(field("show")->property("destination").value<QObject*>() ==
+          values(player, "k7"));
+    CHECK_FALSE(field("hidden"));
+    CHECK(field("art")->property("themePath") == path);
+    CHECK(field("mode")->property("default_") == "a");
+    editor->setWidth(640);
     CHECK(values(player, "k7")->value("size").toInt() == 9);
     CHECK(values(player, "k7")->value("show").toBool());
     CHECK(values(player, "k5") == values(player, "k7"));
@@ -777,6 +836,23 @@ TEST_CASE("Reloaded settings preserve current choices, screen aliases and "
     REQUIRE(QTest::qWaitFor([&] { return alias->value("size").toInt() == 12; },
                             4000));
     CHECK(values(player, "k7")->value("size").toInt() == 9);
+
+    auto* reset = field("size")->findChild<QObject*>("resetSetting");
+    REQUIRE(reset);
+    REQUIRE(QMetaObject::invokeMethod(reset, "clicked"));
+    CHECK(values(player, "k5")->value("size").toInt() == 3);
+    CHECK(alias->value("size").toInt() == 12);
+
+    save(path + "/options.json", R"({"items":[]})");
+    REQUIRE(QTest::qWaitFor([&] { return !field("show"); }));
+    save(path + "/custom.qml",
+         "import QtQuick\nItem { objectName: 'customEditor' }");
+    save(
+      path + "/theme.json",
+      R"({"scripts":{"k7":"game.qml"},"settingsScripts":{"k7":"custom.qml"}})");
+    REQUIRE(QTest::qWaitFor(
+      [&] { return editor->findChild<QObject*>("customEditor"); }));
+    CHECK_FALSE(field("show"));
 }
 
 #ifdef Q_OS_WIN
@@ -808,12 +884,15 @@ TEST_CASE("Profile JSON edits update live bindings without echoing saves",
     db::defineDb(db);
     QNetworkAccessManager network;
     library::SongAssetStore assets;
-    const auto settings = R"({"items":[
+    const auto settings =
+      themes::ThemeSettings::parse(root,
+                                   QJsonDocument::fromJson(R"({"items":[
         {"id":"size","name":{"en":"Size"},"type":"range","min":1,"max":20,"default":5},
         {"id":"show","name":{"en":"Show"},"type":"checkbox","default":true},
         {"id":"color","name":{"en":"Color"},"type":"color","default":"#112233"},
         {"id":"layout","name":{"en":"Layout"},"type":"hidden"}
-    ]})";
+    ]})")
+                                     .object());
     const themes::ThemeFamily family{
         directory.path(),
         { { "k7", themes::Screen({}, {}, settings, {}) },
@@ -871,7 +950,7 @@ QtObject {
     QSignalSpy names(generalVars, &profiles::GeneralVars::nameChanged);
     QSignalSpy selections(player.getThemeConfig(),
                           &QQmlPropertyMap::valueChanged);
-    QSignalSpy updates(vars, &profiles::Vars::themeValuesReloaded);
+    QSignalSpy updates(view.get(), SIGNAL(sizeChanged()));
     const QByteArray manual =
       R"({"name":"Manual","noteOrderAlgorithm":"Mirror"})";
     const QByteArray screens = R"({"k7":"Other"})";

@@ -166,13 +166,16 @@ TEST_CASE("Default gameplay resizing preserves saved settings",
     const auto root = support::qStringToPath(directory.path());
     const auto themePath = QString::fromUtf8(RHYTHMGAME_SOURCE_DIR) +
                            "/share/RhythmGame/themes/Default";
+    const auto settingsPath = themePath + "/settings/" + key + ".json";
     const themes::ThemeFamily theme(
       themePath,
       { { key,
           themes::Screen{
             QUrl::fromLocalFile(themePath + "/scripts/gameplay/Gameplay.qml"),
-            QUrl::fromLocalFile(themePath + "/settings/" + key + ".json"),
-            {},
+            QUrl::fromLocalFile(settingsPath),
+            themes::ThemeSettings::fromFile(
+              support::qStringToPath(themePath),
+              support::qStringToPath(settingsPath)),
             {} } } },
       {});
     db::SqliteCppDb database(root / "songs.sqlite");

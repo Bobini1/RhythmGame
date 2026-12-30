@@ -1,31 +1,26 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import RhythmGameQml
 import QtQuick.Layouts
 import "../../common"
-import ".."
 
-RowLayout {
+SettingField {
     id: fontSetting
-    spacing: 12
-    Layout.fillWidth: true
-    Layout.minimumHeight: 34
 
-    property var destination
-    property string id_
-    property alias name: strLabel.text
-    property alias description: strLabel.description
-    property var default_
-    property string path
-    property bool monospaceOnly: false
-    property bool tabularDigitsOnly: false
+    resetValue: effectiveDefault
+    required property string themePath
+    property string path: definition.path ?? ""
+    property bool monospaceOnly: definition.monospaceOnly ?? false
+    property bool tabularDigitsOnly: definition.tabularDigitsOnly ?? false
 
     readonly property string defaultSystemFontFamily: default_ ? "" : Rg.fileQuery.getDefaultSystemFontFamily(monospaceOnly, tabularDigitsOnly)
     readonly property string systemDefault: defaultSystemFontFamily.length > 0 ? "system:" + defaultSystemFontFamily : ""
     readonly property string effectiveDefault: default_ || systemDefault
     readonly property string currentValue: destination[id_] || effectiveDefault
     readonly property var bundledFonts: fontDialog.visible && path.length > 0
-        ? Rg.fileQuery.fonts(Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path, monospaceOnly, tabularDigitsOnly).files
+        ? Rg.fileQuery.fonts(themePath + "/" + path, monospaceOnly, tabularDigitsOnly).files
         : []
     readonly property var systemFonts: fontDialog.visible
         ? Rg.fileQuery.getSystemFontFamilies(monospaceOnly, tabularDigitsOnly)
@@ -91,10 +86,6 @@ RowLayout {
 
         fallbackFileName: fontSetting.effectiveDefault || "file:NotoSans-VariableFont_wdth,wght.ttf"
         fileName: fontSetting.currentValue
-    }
-
-    SettingsLabel {
-        id: strLabel
     }
 
     Button {
@@ -191,18 +182,6 @@ RowLayout {
         onOpened: {
             searchField.forceActiveFocus();
             searchField.selectAll();
-        }
-    }
-
-    ResetButton {
-        destination: fontSetting.destination
-        id_: fontSetting.id_
-        default_: fontSetting.effectiveDefault
-        Layout.preferredWidth: 84
-        Layout.minimumWidth: 76
-
-        onClicked: {
-            fontSetting.destination[fontSetting.id_] = fontSetting.effectiveDefault
         }
     }
 }

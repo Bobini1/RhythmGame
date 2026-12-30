@@ -184,6 +184,11 @@ Subsequent saves reuse weak references and check each target's current
 source. A new load marks that source for discovery on its next edit. Run
 `[ImageIndex]` to check crop updates, delegate creation and reuse.
 
+`ThemeSettings` parses the settings definition during discovery. Profiles
+share its defaults and validation rules. The Default editor and legacy skins
+read `screen.settingsDefinition` and bind to the profile's live values. Run
+`[SettingsEditor]` to test editing a definition with the settings page open.
+
 An open LR2 help dialog follows its `#HELPFILE` index across CSV edits.
 Only the open text file needs a watch. Editing, creating or deleting that
 file refreshes the dialog without recompiling the skin. Run `[HelpReload]`

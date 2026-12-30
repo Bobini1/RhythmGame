@@ -4,6 +4,7 @@
 
 #include "ThemeFamily.h"
 
+#include <QJsonDocument>
 #include <utility>
 #include <QVariant>
 #include <QUrl>
@@ -37,7 +38,7 @@ ThemeFamily::ThemeFamily(QString pathArg,
 }
 Screen::Screen(QUrl initialScript,
                QUrl initialSettings,
-               QString initialSettingsData,
+               ThemeSettings initialSettingsData,
                QUrl initialSettingsScript,
                bool initialAliased,
                QString initialCsvPath)
@@ -61,6 +62,21 @@ Screen::getSettings() const -> QUrl
 }
 auto
 Screen::getSettingsData() const -> QString
+{
+    // Keep the string property for external themes using the original API.
+    const auto definition = getSettingsDefinition();
+    return definition.isEmpty()
+             ? QString{}
+             : QString::fromUtf8(
+                 QJsonDocument(definition).toJson(QJsonDocument::Compact));
+}
+auto
+Screen::getSettingsDefinition() const -> QJsonObject
+{
+    return settingsData.definition();
+}
+auto
+Screen::getThemeSettings() const -> const ThemeSettings&
 {
     return settingsData;
 }

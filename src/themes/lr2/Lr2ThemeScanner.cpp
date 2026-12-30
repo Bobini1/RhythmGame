@@ -10,7 +10,6 @@
 #include <QFile>
 #include <QHash>
 #include <QJsonArray>
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QStringDecoder>
@@ -414,7 +413,7 @@ auto
 buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
                      int& typeId,
                      QString& title,
-                     QString& maker) -> QString
+                     QString& maker) -> QJsonObject
 {
     QFile file(support::pathToQString(lr2SkinPath));
     if (!file.open(QIODevice::ReadOnly)) {
@@ -578,8 +577,7 @@ buildLr2SettingsData(const std::filesystem::path& lr2SkinPath,
     rootObj["type"] = typeId;
     rootObj["format"] = beatorajaSkin ? "beatoraja" : "lr2";
     rootObj["items"] = itemsArray;
-    return QString::fromUtf8(
-      QJsonDocument(rootObj).toJson(QJsonDocument::Compact));
+    return rootObj;
 }
 
 auto
@@ -604,7 +602,7 @@ lr2SkinTypeScreenKey(int typeId) -> QString
 
 auto
 makeLr2Screen(const QUrl& wrapperUrl,
-              const QString& settingsData,
+              const themes::ThemeSettings& settingsData,
               const QString& csvPath,
               bool aliased = false) -> themes::Screen
 {
@@ -642,7 +640,7 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory,
             int typeId = -1;
             QString title = "Unknown LR2 Skin";
             QString maker;
-            const auto settingsData =
+            const auto definition =
               buildLr2SettingsData(lr2Entry.path(), typeId, title, maker);
 
             const auto screenKey = lr2SkinTypeScreenKey(typeId);
@@ -668,6 +666,17 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory,
             const auto wrapperUrl = QUrl("qrc:///qt/qml/RhythmGameQml/Lr2/Lr2" +
                                          entryName + "Screen.qml");
 
+            const auto directory =
+              std::filesystem::absolute(lr2Entry.path().parent_path());
+            ThemeSettings settingsData;
+            try {
+                settingsData = ThemeSettings::parse(directory, definition);
+            } catch (const std::exception& error) {
+                spdlog::warn("Invalid skin settings in {}: {}",
+                             csvPath.toStdString(),
+                             error.what());
+                continue;
+            }
             auto themeMap = QMap<QString, themes::Screen>();
             themeMap.insert(screenKey,
                             makeLr2Screen(wrapperUrl, settingsData, csvPath));
@@ -687,12 +696,10 @@ scanThemeDirectory(const std::filesystem::path& themeDirectory,
                   makeLr2Screen(wrapperUrl, settingsData, csvPath, true));
             }
 
-            auto themeFamily = themes::ThemeFamily{
-                support::pathToQString(
-                  std::filesystem::absolute(lr2Entry.path().parent_path())),
-                std::move(themeMap),
-                QMap<QString, QUrl>()
-            };
+            auto themeFamily =
+              themes::ThemeFamily{ support::pathToQString(directory),
+                                   std::move(themeMap),
+                                   QMap<QString, QUrl>() };
             themeFamily.displayName = title;
             themeFamilies.insert(familyName, themeFamily);
         }

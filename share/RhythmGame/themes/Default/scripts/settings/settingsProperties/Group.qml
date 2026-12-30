@@ -1,103 +1,133 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick.Layouts
-import RhythmGameQml
 import QtQuick
+import QtQml.Models
+import QtQuick.Layouts
 import "../../common/helpers.js" as Helpers
 import ".."
+import "." as Fields
 
 WorkbenchPanel {
     id: groupFrame
 
-    property string name
-    property string description
-    property var items
-    property var destination
+    required property var items
+    required property var destination
+    required property string themePath
 
-    // One queue per screen. Budget nested groups together and discard any
-    // pending controls with the editor when switching themes.
-    property var loadQueue: fieldTimer
-    Timer {
-        id: fieldTimer
-        property var pending: []
-        interval: 1
-        repeat: true
-
-        function enqueue(field) {
-            pending.push(field);
-            start();
-        }
-
-        onTriggered: {
-            const deadline = Date.now() + 5;
-            while (pending.length > 0) {
-                pending.shift().loadField();
-                if (Date.now() >= deadline)
-                    return;
-            }
-            stop();
-        }
-    }
-
-    title: name
-    subtitle: description
     Layout.fillWidth: true
+
+    // Qt incubates the editors across frames and cancels pending work when
+    // a delegate disappears, including nested groups during a theme change.
+    component FieldLoader: Loader {
+        required property var modelData
+        asynchronous: true
+        Layout.fillWidth: true
+    }
 
     ColumnLayout {
         spacing: 10
         Layout.fillWidth: true
-
         Repeater {
             model: groupFrame.items
+            delegate: fields
+        }
+    }
 
-            Loader {
-                id: loader
-                required property var modelData
-                Layout.fillWidth: true
+    DelegateChooser {
+        id: fields
+        role: "type"
 
-                Component.onCompleted: groupFrame.loadQueue.enqueue(loader)
+        DelegateChoice {
+            roleValue: "group"
+            FieldLoader {
+                id: group
+                sourceComponent: WorkbenchPanel {
+                    title: Helpers.settingLabel(group.modelData.name)
+                    subtitle: Helpers.settingLabel(group.modelData.description)
+                    ColumnLayout {
+                        spacing: 10
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: group.modelData.items
+                            delegate: fields
+                        }
+                    }
+                }
+            }
+        }
+        DelegateChoice { roleValue: "boolean"; delegate: checkBox }
+        DelegateChoice { roleValue: "checkbox"; delegate: checkBox }
+        DelegateChoice {
+            roleValue: "choice"
+            FieldLoader {
+                id: choiceField
+                sourceComponent: Fields.Choice {
+                    definition: choiceField.modelData
+                    destination: groupFrame.destination
+                }
+            }
+        }
+        DelegateChoice {
+            roleValue: "color"
+            FieldLoader {
+                id: colorField
+                sourceComponent: Fields.Color {
+                    definition: colorField.modelData
+                    destination: groupFrame.destination
+                }
+            }
+        }
+        DelegateChoice {
+            roleValue: "file"
+            FieldLoader {
+                id: fileField
+                sourceComponent: Fields.File {
+                    definition: fileField.modelData
+                    destination: groupFrame.destination
+                    themePath: groupFrame.themePath
+                }
+            }
+        }
+        DelegateChoice {
+            roleValue: "font"
+            FieldLoader {
+                id: fontField
+                sourceComponent: Fields.Font {
+                    definition: fontField.modelData
+                    destination: groupFrame.destination
+                    themePath: groupFrame.themePath
+                }
+            }
+        }
+        DelegateChoice {
+            roleValue: "range"
+            FieldLoader {
+                id: rangeField
+                sourceComponent: Fields.Range {
+                    definition: rangeField.modelData
+                    destination: groupFrame.destination
+                }
+            }
+        }
+        DelegateChoice {
+            roleValue: "string"
+            FieldLoader {
+                id: stringField
+                sourceComponent: Fields.String {
+                    definition: stringField.modelData
+                    destination: groupFrame.destination
+                }
+            }
+        }
+    }
 
-                function loadField() {
-                    let props = {};
-                    Object.assign(props, modelData);
-                    if ("id" in props) {
-                        props.id_ = props.id;
-                    }
-                    delete props.id;
-                    if (props.type === "group") {
-                        props.loadQueue = groupFrame.loadQueue;
-                    } else {
-                        props.default_ = props.default;
-                    }
-                    delete props.default;
-                    if (props.type === "choice") {
-                        props.displayStrings = props.choices.map(choice => choice.name[Rg.languages.getClosestLanguage(Rg.languages.selectedLanguage, Object.keys(choice.name))])
-                        props.choices = props.choices.map(choice => choice.value);
-                    }
-                    delete props.type;
-                    props.destination = groupFrame.destination;
-                    props.description = loader.description;
-                    props.name = loader.name;
-                    setSource(Helpers.capitalizeFirstLetter(modelData.type) + ".qml", props);
-                }
-                readonly property string name: modelData.name[Rg.languages.getClosestLanguage(Rg.languages.selectedLanguage, Object.keys(modelData.name))] || "";
-                onNameChanged: {
-                    if (loader.item) {
-                        loader.item.name = name;
-                    }
-                }
-                readonly property string description: modelData.description ? modelData.description[Rg.languages.getClosestLanguage(Rg.languages.selectedLanguage, Object.keys(modelData.description))] || "" : "";
-                onDescriptionChanged: {
-                    if (loader.item) {
-                        loader.item.description = description;
-                    }
-                }
-                readonly property list<string> displayStrings: modelData.type === "choice" ? modelData.choices.map(choice => choice.name[Rg.languages.getClosestLanguage(Rg.languages.selectedLanguage, Object.keys(choice.name))]) : [];
-                onDisplayStringsChanged: {
-                    if (loader.item) {
-                        loader.item.displayStrings = displayStrings;
-                    }
-                }
+    Component {
+        id: checkBox
+        FieldLoader {
+            id: booleanField
+            sourceComponent: Fields.Boolean {
+                definition: booleanField.modelData
+                destination: groupFrame.destination
             }
         }
     }

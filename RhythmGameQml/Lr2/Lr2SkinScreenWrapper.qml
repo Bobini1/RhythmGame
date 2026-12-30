@@ -22,12 +22,12 @@ Item {
         ? root.resultContext.charts : []
     readonly property var course: root.resultContext instanceof CourseResultContext
         ? root.resultContext.course : null
-    property var skinSettings
-    property string skinSettingsData: ""
+    readonly property var skinSettings: root.copyObject(skinSettingsState.openedValues)
     property var selectContextRef: null
     property bool componentReady: false
     property bool customizeMode: false
-    property var legacySkinCustomizeItems: []
+    readonly property var legacySkinCustomizeItems: skinSettingsState.preview === root.effectiveScreenKey
+        ? skinSettingsState.items : skinSettingsState.buildItemsForScreen(root.effectiveScreenKey)
     readonly property var arenaSession: Rg.arenaSession
     readonly property bool arenaSeated: arenaSession.state === ArenaSession.InRoom
         || arenaSession.state === ArenaSession.Reconnecting
@@ -80,7 +80,7 @@ Item {
             ? Lr2SkinUtils.chartAssetUrl(root.chartAssetData,
                                          root.chartAssetData ? root.chartAssetData.banner : "")
             : "")
-    readonly property var lr2SkinMetadata: root.parseLr2SkinMetadata()
+    readonly property var lr2SkinMetadata: skinSettingsState.openedScreen?.settingsDefinition ?? ({})
     readonly property string lr2SkinFamily: root.lr2SkinMetadata.format === "beatoraja" ? "beatoraja" : "lr2"
     readonly property bool lr2SkinUsesBeatorajaSemantics: root.lr2SkinFamily === "beatoraja"
     readonly property bool lr2SkinUsesLunaticVibesSemantics: root.lr2SkinFamily === "lunaticvibes"
@@ -275,18 +275,6 @@ Item {
         70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
         80, 81, 82, 83, 84, 85, 86, 87
     ]
-
-    function parseLr2SkinMetadata() : var {
-        if (!root.skinSettingsData || root.skinSettingsData.length === 0) {
-            return {};
-        }
-        try {
-            return JSON.parse(root.skinSettingsData) || {};
-        } catch (error) {
-            console.warn("Failed to parse LR2 skin metadata for " + root.screenKey + ": " + error);
-            return {};
-        }
-    }
 
     function clearTypeOrNoplay(clearType: var) : var {
         return clearType === undefined || clearType === null || clearType === ""
@@ -1177,7 +1165,6 @@ Item {
     property alias lr2SkinCustomOffset: skinSettingsState.customOffset
     property alias lr2SkinSettingMetadata: skinSettingsState.metadata
     property alias lr2SkinSettingItems: skinSettingsState.items
-    property alias suppressNextSkinClockRestart: skinSettingsState.suppressNextClockRestart
 
     Lr2SkinSettingsState {
         id: skinSettingsState
@@ -1238,8 +1225,6 @@ Item {
     function lr2SkinPreviewTitle() : var { return skinSettingsState.previewTitle(); }
     function lr2SkinPreviewMaker() : var { return skinSettingsState.previewMaker(); }
     function normalizeLr2SkinSetting(item: var, family: var) : var { return skinSettingsState.normalizeSetting(item, family); }
-    function buildLr2SkinSettingItems() : var { return skinSettingsState.buildItems(); }
-    function refreshLr2SkinSettingItems() : void { skinSettingsState.refreshItems(); }
     function lr2SkinCustomMaxOffset() : var { return skinSettingsState.maxOffset(); }
     function lr2SkinCustomPosition() : var { return skinSettingsState.position(); }
     function setLr2SkinCustomPosition(position: var) : var { return skinSettingsState.setPosition(position); }
@@ -1252,12 +1237,6 @@ Item {
     function changeLr2SelectedTheme(delta: var) : var { return skinSettingsState.changeSelectedTheme(delta); }
     function queueSkinClockRestartAfterLoad() : void { skinSettingsState.queueSkinClockRestartAfterLoad(); }
 
-    function refreshLegacySkinCustomizeItems() : void {
-        root.legacySkinCustomizeItems =
-            skinSettingsState.buildItemsForScreen(
-                root.effectiveScreenKey, false);
-    }
-
     function legacySkinCustomizeValue(item: var) : var {
         return skinSettingsState.currentValueForScreen(
                     root.effectiveScreenKey, item);
@@ -1267,8 +1246,6 @@ Item {
         let changed = skinSettingsState.setSettingValueForScreen(
                     root.effectiveScreenKey, item, value);
         if (changed) {
-            root.legacySkinCustomizeItems =
-                root.legacySkinCustomizeItems.slice();
             root.queueSelectRuntimeActiveOptionsRefresh(
                         false, true, root.selectOptionResolvedTextIds);
         }
@@ -1277,9 +1254,6 @@ Item {
 
     function toggleCustomizeMode() : var {
         root.customizeMode = !root.customizeMode;
-        if (root.customizeMode) {
-            root.refreshLegacySkinCustomizeItems();
-        }
         return true;
     }
 
@@ -5259,7 +5233,6 @@ Item {
         root.updateGameplaySavedScores();
         root.handleScreenContextChanged();
         root.queueResolvedTextRefresh();
-        root.refreshLegacySkinCustomizeItems();
         Qt.callLater(root.playScreenEntrySound);
     }
     onArenaGameplayOwnedChanged: root.refreshArenaGameplayTargetPresentation()
@@ -5809,33 +5782,9 @@ Item {
             }
             root.openSelectIfNeeded();
             root.activateGameplayIfNeeded();
-            root.refreshLr2SkinSettingItems();
-            root.refreshLegacySkinCustomizeItems();
             selectUpdateController.refreshBaseActiveOptions();
             root.refreshSelectRuntimeActiveOptions();
             root.refreshGameplayRuntimeActiveOptions();
-        }
-    }
-
-    Connections {
-        target: Rg.themes
-        function onAvailableThemeFamiliesChanged(): void {
-            const screen = skinSettingsState.screenObject(root.screenKey);
-            if (screen && screen.csvPath === root.csvPath && screen.settingsData !== root.skinSettingsData) {
-                skinSettingsState.initializeScreen();
-            }
-            root.refreshLr2SkinSettingItems();
-            root.refreshLegacySkinCustomizeItems();
-        }
-    }
-
-    Connections {
-        target: Rg.profileList?.mainProfile?.vars ?? null
-        function onThemeValuesReloaded(values: var): void {
-            if (values === skinSettingsState.settingDestinationForScreen(root.screenKey)
-                && skinSettingsState.screenObject(root.screenKey)?.csvPath === root.csvPath) {
-                root.skinSettings = root.copyObject(values);
-            }
         }
     }
 
@@ -5843,16 +5792,12 @@ Item {
 
     onCsvPathChanged: root.openSelectIfNeeded()
     onSkinSettingsChanged: {
-        root.refreshLr2SkinSettingItems();
-        root.refreshLegacySkinCustomizeItems();
         selectUpdateController.refreshBaseActiveOptions();
         root.refreshSelectRuntimeActiveOptions();
     }
     onScreenKeyChanged: {
         root.openSelectIfNeeded();
         root.activateGameplayIfNeeded();
-        root.refreshLr2SkinSettingItems();
-        root.refreshLegacySkinCustomizeItems();
         selectUpdateController.refreshBaseActiveOptions();
         root.refreshSelectRuntimeActiveOptions();
     }
@@ -5867,8 +5812,6 @@ Item {
         root.activateGameplayIfNeeded();
         Qt.callLater(root.playScreenEntrySound);
         root.updateGameplaySavedScores();
-        root.refreshLr2SkinSettingItems();
-        root.refreshLegacySkinCustomizeItems();
         selectUpdateController.refreshBaseActiveOptions();
         root.refreshSelectRuntimeActiveOptions();
         root.refreshGameplayRuntimeActiveOptions();

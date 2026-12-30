@@ -354,6 +354,8 @@ qt_add_library(RhythmGame_lib OBJECT
         src/themes/ScanThemes.cpp
         src/themes/ThemeFamily.h
         src/themes/ThemeFamily.cpp
+        src/themes/ThemeSettings.cpp
+        src/themes/ThemeSettings.h
         src/themes/Themes.h
         src/themes/Themes.cpp
         src/themes/lr2/Lr2FontCache.h

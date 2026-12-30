@@ -9,9 +9,17 @@ QtObject {
 
     property string previewScreenKey: ""
     property int customOffset: 0
-    property var metadata: ({})
-    property var items: []
-    property bool suppressNextClockRestart: false
+    // A screen keeps its original theme until navigation creates a new one.
+    // The catalog and the profile's values for that theme remain live.
+    property string openedTheme: ""
+    readonly property var openedScreen: Rg.themes.availableThemeFamilies[openedTheme]?.screens[host.screenKey]
+    readonly property var openedValues: profileRoot()?.vars.themeVars[host.screenKey]?.[openedTheme]
+    readonly property string preview: currentPreviewScreen()
+    readonly property var metadata: settingsObjectForScreen(preview) ?? ({})
+    readonly property var items: buildItemsForScreen(preview)
+
+    onItemsChanged: customOffset = Math.min(maxOffset(), customOffset)
+
     readonly property var screenKeyBySkinType: ({
         0: "k7",
         1: "k5",
@@ -93,13 +101,9 @@ QtObject {
     }
 
     function initializeScreen() : void {
-        const screen = root.screenObject(root.host.screenKey);
-        // Keep this screen's configuration when another screen changes the profile.
-        // Set options before the CSV path starts loading the skin.
-        root.host.skinSettings = root.host.copyObject(
-            root.settingDestinationForScreen(root.host.screenKey));
-        root.host.skinSettingsData = screen.settingsData || "";
-        root.host.csvPath = screen.csvPath;
+        // Set the options before assigning the CSV path starts the initial load.
+        root.openedTheme = root.configuredThemeName(root.host.screenKey);
+        root.host.csvPath = root.openedScreen?.csvPath ?? "";
     }
 
     function currentPreviewScreen() : var {
@@ -127,7 +131,6 @@ QtObject {
         }
         root.previewScreenKey = screen;
         root.customOffset = 0;
-        root.refreshItems();
         return true;
     }
 
@@ -177,7 +180,7 @@ QtObject {
                 : "";
             if (directory.length > 0) {
                 let filters = item.filters || [];
-                let files = Rg.fileQuery.getSelectableFilesForDirectory(directory, filters) || [];
+                const files = Rg.fileQuery.files(directory, filters).files;
                 for (let j = 0; j < files.length; ++j) {
                     result.choices.push(String(files[j]));
                     result.labels.push(String(files[j]));
@@ -199,17 +202,7 @@ QtObject {
         if (screen === "soundset") {
             return null;
         }
-        let screenObject = root.screenObject(screen);
-        if (!screenObject || !screenObject.settingsData || screenObject.settingsData.length === 0) {
-            return null;
-        }
-
-        try {
-            return JSON.parse(screenObject.settingsData);
-        } catch (error) {
-            console.warn("Failed to parse LR2 settings data for " + screen + ": " + error);
-            return null;
-        }
+        return root.screenObject(screen)?.settingsDefinition ?? null;
     }
 
     function titleForScreen(screen: var) : var {
@@ -217,13 +210,10 @@ QtObject {
         return parsed ? (parsed.title || "") : "";
     }
 
-    function buildItemsForScreen(screen: var, updateMetadata: var) : var {
+    function buildItemsForScreen(screen: var) : var {
         let parsed = root.settingsObjectForScreen(screen);
         if (!parsed) {
             return [];
-        }
-        if (updateMetadata !== false) {
-            root.metadata = parsed;
         }
 
         let family = root.themeFamilyForScreen(screen);
@@ -236,16 +226,6 @@ QtObject {
             }
         }
         return result;
-    }
-
-    function buildItems() : var {
-        return root.buildItemsForScreen(root.currentPreviewScreen(), true);
-    }
-
-    function refreshItems() : void {
-        root.metadata = ({});
-        root.items = root.buildItems();
-        root.customOffset = Math.max(0, Math.min(root.maxOffset(), root.customOffset));
     }
 
     function maxOffset() : var {
@@ -314,17 +294,11 @@ QtObject {
             return false;
         }
 
-        let destination = root.settingDestinationForScreen(screen);
-        if (destination) {
-            destination[item.id] = nextValue;
+        const destination = root.settingDestinationForScreen(screen);
+        if (!destination) {
+            return false;
         }
-        if (screen === root.host.effectiveScreenKey || screen === root.host.screenKey) {
-            let refreshed = root.host.copyObject(destination || root.host.skinSettings);
-            refreshed[item.id] = nextValue;
-            root.suppressNextClockRestart = true;
-            root.host.skinSettings = refreshed;
-        }
-        root.items = root.items.slice();
+        destination[item.id] = nextValue;
         return true;
     }
 
@@ -345,7 +319,7 @@ QtObject {
         if (!vars) {
             return false;
         }
-        let choices = vars.getAvailableSoundsets ? vars.getAvailableSoundsets() : [];
+        const choices = vars.availableSoundsets;
         if (!choices || choices.length <= 0) {
             return false;
         }
@@ -355,7 +329,6 @@ QtObject {
             return false;
         }
         vars.soundset = next;
-        root.refreshItems();
         return true;
     }
 
@@ -382,15 +355,10 @@ QtObject {
 
         profile.themeConfig[screen] = next;
         root.customOffset = 0;
-        root.refreshItems();
         return true;
     }
 
     function queueSkinClockRestartAfterLoad() : var {
-        if (root.suppressNextClockRestart) {
-            root.suppressNextClockRestart = false;
-            return;
-        }
         Qt.callLater(() => {
             if (root.host && root.host.skinTimingRef) {
                 root.host.skinTimingRef.restartSkinClock();

@@ -1,38 +1,25 @@
-import Qt.labs.folderlistmodel
 import QtQuick
 import QtQuick.Controls
 import RhythmGameQml
 import QtQuick.Layouts
 import "../../common/helpers.js" as Helpers
-import ".."
 
-RowLayout {
+SettingField {
     id: file
-    spacing: 12
-    Layout.fillWidth: true
-    Layout.minimumHeight: 34
 
-    property var destination
-    property string id_
-    property alias name: strLabel.text
-    property alias description: strLabel.description
-    property var default_
-    property string path
-    property var filters: []
-
-    SettingsLabel {
-        id: strLabel
-    }
-
+    resetValue: default_ ?? fileComboBox.files[0]
+    required property string themePath
+    property string path: definition.path ?? ""
+    property var filters: definition.filters ?? []
 
     ComboBox {
         id: fileComboBox
         property var files: Rg.fileQuery.files(
-                                Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].path + "/" + path,
+                                file.themePath + "/" + file.path,
                                 file.filters || []).files
         model: files
         Binding on font.family {
-            when: strLabel.useCjkFont(file.name + fileComboBox.displayText)
+            when: file.settingLabel.useCjkFont(file.name + fileComboBox.displayText)
             value: "Noto Sans CJK JP"
         }
         Layout.fillWidth: true
@@ -46,19 +33,6 @@ RowLayout {
 
         onActivated: (_) => {
             file.destination[file.id_] = currentText;
-        }
-    }
-
-
-    ResetButton {
-        destination: file.destination
-        id_: file.id_
-        default_: file.default_
-        Layout.preferredWidth: 84
-        Layout.minimumWidth: 76
-
-        onClicked: {
-            file.destination[file.id_] = file.default_
         }
     }
 }

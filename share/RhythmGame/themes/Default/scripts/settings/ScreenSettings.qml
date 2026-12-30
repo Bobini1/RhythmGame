@@ -1,34 +1,22 @@
-import RhythmGameQml
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
-import QtQml
-import QtQuick.Controls
+import RhythmGameQml
 import "../common/helpers.js" as Helpers
+import "settingsProperties" as Fields
 
 Loader {
     id: screenSettingsLoader
-    active: true
-    function refresh() {
-        if (screenSettingsLoader.script) {
-            setSource(script);
-        } else {
-            let items = screenSettingsLoader.screenSettings.filter((item) => item.type !== "hidden");
-            if (items.length === 0) {
-                setSource("EmptyState.qml", {
-                    title: qsTr("No settings for this screen"),
-                    subtitle: qsTr("The selected theme does not expose configurable settings here.")
-                });
-                return;
-            }
-            let props = {
-                name: screenSettingsLoader.name,
-                items: items,
-                destination: screenSettingsLoader.destination
-            }
-            setSource("settingsProperties/Group.qml", props);
-        }
-    }
-    property var displayNames: {
+
+    required property string screen
+    readonly property var profile: Rg.profileList.mainProfile
+    readonly property string currentTheme: profile.themeConfig[screen] ?? ""
+    readonly property var family: Rg.themes.availableThemeFamilies[currentTheme]
+    readonly property var entry: family?.screens[screen]
+    readonly property var destination: profile.vars.themeVars[screen]?.[currentTheme]
+    readonly property var items: (entry?.settingsDefinition.items ?? []).filter(item => item.type !== "hidden")
+    readonly property url script: entry?.settingsScript ?? ""
+    readonly property var displayNames: {
         return {
             "k7": QT_TR_NOOP("7k Settings"),
             "k9": QT_TR_NOOP("9k Settings"),
@@ -43,55 +31,29 @@ Loader {
         };
     }
     readonly property string name: displayNames[screenSettingsLoader.screen] ? qsTr(displayNames[screenSettingsLoader.screen]) : qsTr("%1 Settings").arg(Helpers.capitalizeFirstLetter(screenSettingsLoader.screen))
-    onNameChanged: {
-        if (screenSettingsLoader.item && "name" in screenSettingsLoader.item) {
-            screenSettingsLoader.item.name = screenSettingsLoader.name;
-        }
-    }
-    readonly property var destination: {
-        let scr = Rg.profileList.mainProfile.vars.themeVars[screen]
-        if (scr && scr[currentTheme]) {
-            return scr[currentTheme];
-        }
-        return undefined;
+
+    sourceComponent: script.toString() ? customEditor : items.length && destination ? editor : empty
+
+    Component {
+        id: customEditor
+        Loader { source: screenSettingsLoader.script }
     }
 
-    // Coalesce a theme change into one refresh. The timer belongs to the
-    // editor so a pending setSource cannot outlive its QML context.
-    Timer {
-        id: refreshTimer
-        interval: 0
-        onTriggered: {
-            if (screenSettingsLoader.visible)
-                screenSettingsLoader.refresh();
+    Component {
+        id: empty
+        EmptyState {
+            title: qsTr("No settings for this screen")
+            subtitle: qsTr("The selected theme does not expose configurable settings here.")
         }
-    }
-    Component.onCompleted: refreshTimer.restart()
-    onVisibleChanged: if (visible) refreshTimer.restart()
-    onScriptChanged: refreshTimer.restart()
-    onScreenSettingsChanged: refreshTimer.restart()
-    onCurrentThemeChanged: refreshTimer.restart()
-    onDestinationChanged: refreshTimer.restart()
-
-    function openFile(fileUrl) {
-        let request = new XMLHttpRequest();
-        request.open("GET", fileUrl, false);
-        request.send(null);
-        return request.responseText;
     }
 
-    readonly property string script: Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].screens[screen].settingsScript
-    required property string screen
-    readonly property var screenSettings: {
-        if (screenSettingsData) {
-            return JSON.parse(screenSettingsData).items;
+    Component {
+        id: editor
+        Fields.Group {
+            title: screenSettingsLoader.name
+            items: screenSettingsLoader.items
+            destination: screenSettingsLoader.destination
+            themePath: screenSettingsLoader.family?.path ?? ""
         }
-        if (screenSettingsJson) {
-            return JSON.parse(openFile(screenSettingsJson)).items;
-        }
-        return [];
     }
-    readonly property string screenSettingsJson: Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].screens[screen].settings
-    readonly property string screenSettingsData: Rg.themes.availableThemeFamilies[Rg.profileList.mainProfile.themeConfig[screen]].screens[screen].settingsData
-    readonly property string currentTheme: Rg.profileList.mainProfile.themeConfig[screen]
 }

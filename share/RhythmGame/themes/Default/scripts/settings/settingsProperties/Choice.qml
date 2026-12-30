@@ -1,26 +1,19 @@
-import Qt.labs.folderlistmodel
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import RhythmGameQml
 import "../../common/helpers.js" as Helpers
-import ".."
 
-RowLayout {
+SettingField {
     id: choice
-    spacing: 12
-    Layout.fillWidth: true
-    Layout.minimumHeight: 34
 
     // for global vars only
     property bool assignIndex: false
-    property var destination
-    property string id_
-    property var choices
-    property var displayStrings: choices
-    property alias name: strLabel.text
-    property alias description: strLabel.description
-    property var default_
+    property var choices: (definition.choices ?? []).map(option => option.value)
+    property var displayStrings: definition.choices
+        ? definition.choices.map(option => Helpers.settingLabel(option.name))
+        : choices
     property var fontForIndex: null
     readonly property bool hasPerItemFonts: typeof fontForIndex === "function"
 
@@ -41,14 +34,11 @@ RowLayout {
         }
     }
 
-    SettingsLabel {
-        id: strLabel
-    }
     ComboBox {
         id: choiceComboBox
-        model: displayStrings
+        model: choice.displayStrings
         Binding on font.family {
-            when: !choice.hasPerItemFonts && strLabel.useCjkFont(choice.name + choiceComboBox.displayText)
+            when: !choice.hasPerItemFonts && choice.settingLabel.useCjkFont(choice.name + choiceComboBox.displayText)
             value: "Noto Sans CJK JP"
         }
         Layout.fillWidth: true
@@ -95,13 +85,5 @@ RowLayout {
                     choiceComboBox.currentIndex) || 0;
             }
         }
-    }
-
-    ResetButton {
-        destination: choice.destination
-        id_: choice.id_
-        default_: choice.default_
-        Layout.preferredWidth: 84
-        Layout.minimumWidth: 76
     }
 }
