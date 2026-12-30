@@ -370,6 +370,49 @@ TEST_CASE("LR2 sparse changes notify delegates by range and the runtime once",
     CHECK(changedRows == QList<int>{ 0, 2 });
 }
 
+TEST_CASE("Saving a new LR2 source before its destination keeps existing rows",
+          "[lr2][skin][AssetReload]")
+{
+    ensureCoreApplication();
+    QTemporaryDir tempDir;
+    const auto path = tempSkinPath(tempDir);
+    auto csv = QStringLiteral("#IMAGE,full.png\n") + fullScreenSprite() +
+               fullScreenSprite(100);
+    writeSkinFile(path, csv);
+    Lr2SkinModel model;
+    model.setCsvPath(support::pathToQString(path));
+    REQUIRE(model.rowCount() == 2);
+
+    int loaded = 0;
+    QList<int> changedRows;
+    QObject::connect(&model, &Lr2SkinModel::skinLoaded, [&] { ++loaded; });
+    QObject::connect(&model,
+                     &QAbstractItemModel::dataChanged,
+                     [&](const QModelIndex& first, const QModelIndex& last) {
+                         for (int i = first.row(); i <= last.row(); ++i) {
+                             changedRows.append(i);
+                         }
+                     });
+
+    csv += QStringLiteral("#SRC_NUMBER,0,0,0,406,132,13,11,1,0,0,31,0,8\n");
+    writeSkinFile(path, csv);
+    waitForSkinLoadCount(model, loaded, 1);
+    REQUIRE(loaded == 1);
+    CHECK(changedRows.isEmpty());
+    REQUIRE(model.rowCount() == 3);
+    CHECK(model.data(model.index(2), Lr2SkinModel::TypeRole).toInt() == 1);
+
+    changedRows.clear();
+    csv += QStringLiteral(
+      "#DST_NUMBER,0,200,220,144,6,8,0,0,255,255,255,1,0,0,0,250,26\n");
+    writeSkinFile(path, csv);
+    waitForSkinLoadCount(model, loaded, 2);
+    REQUIRE(loaded == 2);
+    CHECK(changedRows == QList<int>{ 2 });
+    CHECK(model.data(model.index(2), Lr2SkinModel::DstsRole).toList().size() ==
+          1);
+}
+
 TEST_CASE("LR2 skin model identifies event-driven gameplay textures",
           "[lr2][skin]")
 {

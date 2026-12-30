@@ -6,6 +6,7 @@
 #include <QSet>
 #include <QtConcurrentRun>
 #include <algorithm>
+#include <limits>
 #include <utility>
 #include <cstdlib>
 
@@ -453,12 +454,20 @@ selectBarElementLayer(const Lr2Element& element)
 double
 elementSortKey(const Lr2Element& element, int noteElementSortId)
 {
+    if (element.type == 8) {
+        return noteElementSortId;
+    }
+    // A save between #SRC and #DST must not shift every existing delegate
+    // twice. Unpositioned sources have no draw order yet.
+    if (element.dsts.isEmpty()) {
+        return std::numeric_limits<double>::infinity();
+    }
     if (isSelectBarElement(element)) {
         return firstSortId(element.dsts) +
                selectBarElementLayer(element) * 0.001;
     }
 
-    return element.type == 8 ? noteElementSortId : firstSortId(element.dsts);
+    return firstSortId(element.dsts);
 }
 
 void
