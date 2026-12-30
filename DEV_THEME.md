@@ -92,36 +92,17 @@ for an example, or [DEV_LANG.md](DEV_LANG.md) for the translation workflow.
 
 ## Trying a theme
 
-Copy the theme folder into `themes` while the game is running. Choose it in
-Settings > Themes and edit the installed copy. If the user and installation
-directories contain themes with the same folder name, the user copy takes
-precedence.
+Copy your theme folder into `themes` and select it in **Settings > Themes**.
+Edit the installed copy while the game is running. RhythmGame watches the
+theme for changes and applies most edits as soon as you save.
 
-| What you change | When you see the change |
-|-----------------|-------------------------|
-| QML | The open screen updates when you save. A syntax error leaves the last working version on screen until you fix it and save again. |
-| Theme folders, `theme.json` or settings files | The game updates the choices in Settings. If you change a screen's QML path, open that screen again. |
-| Images, sprite sheets and their `.ini` files | The open screen updates when you save. |
-| Font files | `FontLoader` reloads the file. A replacement with the same family name may still look unchanged. |
-| Translations | Rebuild the active language's `.qm` file to update the open screen. |
-| Sounds | The next playback uses the new file. Sounds already playing continue. |
+Looping sounds restart when you save a valid replacement. One-shot effects
+finish playing and use the new file the next time they play. If you change
+a screen's path in `theme.json`, reopen the screen to use the new path.
 
-For scripts imported directly from QML, saving a `.pragma library` script
-updates shared code and resets its shared state. Ordinary scripts update
-when the game creates a new instance of the component. Returning to a
-screen that stayed loaded keeps its original script.
+If a QML edit has a syntax error, the last working version stays on screen.
+Press **F10** to see the error, fix it and save again. If you can't reach Settings,
+[restore the default screen choices](https://bobini1.github.io/RhythmGame/theme_tutorial.html#theme_tutorial_stuck).
 
-Qt can reevaluate bindings elsewhere in the game and recreate children
-when the layout changes. A save can briefly interrupt play, so avoid saving
-during timing tests.
-
-Press F10 to inspect errors in the log overlay, or read `log.txt` in the
-game's data folder. If a broken theme prevents you from reaching Settings,
-the tutorial explains
-[how to restore the screen choices](https://bobini1.github.io/RhythmGame/theme_tutorial.html#theme_tutorial_stuck).
-
-Test your screens at different window sizes and with mouse, keyboard and
-controller input. The [QML lesson](https://bobini1.github.io/RhythmGame/theme_tutorial_qml.html) introduces
-layouts and scaling. Screens can remain loaded while another screen is shown,
-so pause custom sounds and shortcuts while your screen is disabled. The
-Standard components handle their own inactive state.
+Test at different window sizes with a mouse, keyboard and controller.
+Disable custom sounds and shortcuts while the screen is inactive.

@@ -168,7 +168,9 @@ Returning to a screen that stayed alive keeps its original local script.
 
 The watcher tracks files and parent directories, including missing sidecars
 and wildcard selections. Save a theme image or skin definition to refresh the
-open screen. Playing audio keeps its current data until the next trigger.
+open screen. `AudioPlayer` restarts active loops as soon as it can decode
+the replacement. One-shot and overlapping sounds finish with their original
+audio. The next trigger uses the new file.
 The theme catalog watches manifests and settings, with screen changes taking
 effect on re-entry. Run the `AssetReload` integration test after changing a
 loader, the watcher, or the image URL handling.

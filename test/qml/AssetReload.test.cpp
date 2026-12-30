@@ -622,8 +622,8 @@ TEST_CASE("LR2 recompiles nested includes and keeps scene timing",
     CHECK(model.fadeOut() == 140);
 }
 
-TEST_CASE("Reload local effects while overlapping voices keep their source",
-          "[AssetReload]")
+TEST_CASE("Local audio reload restarts loops and preserves one-shot playback",
+          "[AssetReload][AudioReload]")
 {
     QTemporaryDir directory;
     const auto stem = directory.filePath("sound");
@@ -635,30 +635,51 @@ TEST_CASE("Reload local effects while overlapping voices keep their source",
     audio::AudioPlayer player;
     player.setSource(stem);
     REQUIRE(player.isLoaded());
-    REQUIRE(player.playOverlapping());
-    sound(stem + ".wav", 9600);
-    REQUIRE(QTest::qWaitFor([&] { return player.getLength() < 0.21F; }, 3000));
-    CHECK(player.getLength() > 0.19F);
-    CHECK_FALSE(player.isPlaying());
-    REQUIRE(player.playOverlapping());
-    save(stem + ".wav", "bad");
-    QTest::qWait(350);
-    CHECK(player.getLength() > 0.19F);
-    sound(stem + ".wav", 24000);
-    REQUIRE(QTest::qWaitFor([&] { return player.getLength() > 0.49F; }, 3000));
-    player.setLooping(true);
-    player.play();
-    save(stem + ".wav", "bad");
-    QTest::qWait(350);
-    REQUIRE(player.playOverlapping());
-    sound(stem + ".wav", 14400);
-    QTest::qWait(500);
-    CHECK(player.isPlaying());
-    CHECK(player.getLength() > 0.49F);
-    player.stop();
-    player.play();
-    CHECK(player.getLength() > 0.29F);
-    CHECK(player.getLength() < 0.31F);
+
+    SECTION("a one-shot finishes before the replacement is played")
+    {
+        player.play();
+        QSignalSpy changes(&player, &audio::AudioPlayer::playingChanged);
+        sound(stem + ".wav", 14400);
+        REQUIRE(QTest::qWaitFor([&] { return !player.isPlaying(); }, 3000));
+        CHECK(changes.count() == 1);
+        CHECK(player.getLength() > 0.99F);
+        player.play();
+        CHECK(player.getLength() > 0.29F);
+        CHECK(player.getLength() < 0.31F);
+    }
+
+    SECTION("overlapping effects keep their source while a loop reloads")
+    {
+        REQUIRE(player.playOverlapping());
+        sound(stem + ".wav", 9600);
+        REQUIRE(
+          QTest::qWaitFor([&] { return player.getLength() < 0.21F; }, 3000));
+        CHECK(player.getLength() > 0.19F);
+        CHECK_FALSE(player.isPlaying());
+        REQUIRE(player.playOverlapping());
+        save(stem + ".wav", "bad");
+        QTest::qWait(350);
+        CHECK(player.getLength() > 0.19F);
+        sound(stem + ".wav", 24000);
+        REQUIRE(
+          QTest::qWaitFor([&] { return player.getLength() > 0.49F; }, 3000));
+        player.setLooping(true);
+        player.play();
+        QSignalSpy changes(&player, &audio::AudioPlayer::playingChanged);
+        save(stem + ".wav", "bad");
+        QTest::qWait(350);
+        CHECK(player.isPlaying());
+        CHECK(player.getLength() > 0.49F);
+        REQUIRE(player.playOverlapping());
+        sound(stem + ".wav", 14400);
+        REQUIRE(
+          QTest::qWaitFor([&] { return player.getLength() < 0.31F; }, 3000));
+        CHECK(player.getLength() > 0.29F);
+        CHECK(player.isPlaying());
+        CHECK(player.isLooping());
+        CHECK(changes.isEmpty());
+    }
 }
 
 TEST_CASE("A beatoraja JSON repair replaces the last valid definition",

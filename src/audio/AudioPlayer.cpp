@@ -226,7 +226,7 @@ AudioPlayer::reloadLocalSource()
         pendingSource = std::move(bytes);
         if (pendingSource.isEmpty()) {
             qWarning() << "Keeping previous sound after failed edit" << source;
-        } else if (!playing || !sound) {
+        } else if (!playing || !sound || looping) {
             applyPendingSource();
         }
     });
